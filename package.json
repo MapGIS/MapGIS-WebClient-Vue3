@@ -1,35 +1,36 @@
 {
-  "name": "vangle",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "@mapgis/components-vue3",
+  "version": "0.0.1",
+  "description": "mapgis components vue3",
+  "module": "src/index.ts",
+  "keywords": [
+    "vue"
+  ],
+  "files": [
+    "dist-libs"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "prettier": "prettier --write .",
-    "lint": "eslint --ext .ts packages/*/**.ts",
-    "lint:fix": "eslint --ext .ts packages/*/**.ts --fix",
-    "prepare": "husky"
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+    "lint:fix": "pnpm run lint --fix",
+    "preinstall": "npx only-allow pnpm -y"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "dependencies": {},
   "devDependencies": {
-    "@commitlint/cli": "^19.5.0",
-    "@commitlint/config-conventional": "^19.5.0",
-    "@typescript-eslint/eslint-plugin": "^8.7.0",
-    "@typescript-eslint/parser": "^8.7.0",
-    "eslint": "^9.11.1",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-prettier": "^5.2.1",
-    "husky": "^9.1.6",
-    "lint-staged": "^15.2.10",
-    "prettier": "^3.3.3",
-    "typescript": "^5.6.2"
-  },
-  "lint-staged": {
-    "*.{js,jsx,vue,ts,tsx}": [
-      "eslint --ext .ts packages/*/**.ts",
-      "eslint --ext .ts packages/*/**.ts --fix"
-    ]
+    "@typescript-eslint/eslint-plugin": "^5.4.0",
+    "@typescript-eslint/parser": "^5.4.0",
+    "@vue/eslint-config-prettier": "^8.0.0",
+    "@vue/eslint-config-typescript": "^11.0.0",
+    "eslint": "^8.3.0",
+    "eslint-config-prettier": "^8.0.0",
+    "eslint-plugin-html": "^6.0.0",
+    "eslint-plugin-import": "^2.24.2",
+    "eslint-plugin-jest": "^26.0.0",
+    "eslint-plugin-markdown": "^2.0.0",
+    "eslint-plugin-no-explicit-type-exports": "^0.12.0",
+    "eslint-plugin-prettier": "^3.1.0",
+    "eslint-plugin-vue": "^9.17.0",
+    "prettier": "^2.2.0",
+    "typescript": "~4.9.3"
   }
 }

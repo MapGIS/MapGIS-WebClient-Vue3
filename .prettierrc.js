@@ -1,7 +1,16 @@
 module.exports = {
-  semi: false,
+  printWidth: 120,
   singleQuote: true,
-  printWidth: 80,
+  semi: false,
   trailingComma: 'none',
-  arrowParens: 'avoid'
+  arrowParens: 'avoid',
+  endOfLine: 'auto',
+  overrides: [
+    {
+      files: '.prettierrc',
+      options: {
+        parser: 'json'
+      }
+    }
+  ]
 }

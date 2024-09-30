@@ -1,0 +1,6 @@
+dist/
+dist-libs/
+node_modules/
+public/
+storybook/
+docs/.vuepress/dist/

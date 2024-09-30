@@ -1,0 +1,13 @@
+node_modules/
+src/
+examples/
+.browserslistrc
+.editorconfig
+.eslintignore
+.eslintrc.js
+.gitignore
+.prettierignore
+.prettierrc.js
+pnpm-lock.yaml
+pnpm-workspace.yaml
+tsconfig.json
