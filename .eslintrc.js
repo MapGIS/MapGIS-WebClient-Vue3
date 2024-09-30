@@ -57,28 +57,26 @@ module.exports = {
     }
   ],
   rules: {
-    '@typescript-eslint/no-explicit-any': 0,
-    '@typescript-eslint/no-empty-function': 0,
-    '@typescript-eslint/no-unused-vars': [
-      'error',
-      {
-        vars: 'all',
-        args: 'after-used',
-        ignoreRestSiblings: true,
-        argsIgnorePattern: '^_'
-      }
-    ],
-    'import/no-named-as-default': 'off',
-    'import/namespace': [2, { allowComputed: true }],
-    'import/no-named-as-default-member': 'off',
-    'import/no-unresolved': [2, { ignore: ['ant-design-vue'] }],
+    'no-console': 'off',
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+    'no-mixed-operators': 0,
     'no-var': 'error',
     'no-console': [2, { allow: ['warn', 'error'] }],
-    'object-shorthand': 2,
     'no-unused-vars': [2, { ignoreRestSiblings: true, argsIgnorePattern: '^_' }],
     'no-undef': 2,
-    camelcase: 'off',
     'no-extra-boolean-cast': 'off',
+    'no-eval': 'off',
+    'no-delete-var': 2,
+    'object-shorthand': 2,
+    'generator-star-spacing': 'off',
+    quotes: [
+      2,
+      'single',
+      {
+        avoidEscape: true,
+        allowTemplateLiterals: true
+      }
+    ],
     semi: [
       2,
       'never',
@@ -86,7 +84,30 @@ module.exports = {
         beforeStatementContinuationChars: 'never'
       }
     ],
+    camelcase: 'off',
+    'prefer-const': [
+      2,
+      {
+        ignoreReadBeforeAssign: false
+      }
+    ],
+    'template-curly-spacing': 'off',
+    indent: 'off',
     'prettier/prettier': 'off',
+    'import/no-named-as-default': 'off',
+    'import/namespace': [2, { allowComputed: true }],
+    'import/no-named-as-default-member': 'off',
+    'import/no-unresolved': [2, { ignore: ['ant-design-vue'] }],
+    'vue/attribute-hyphenation': 0,
+    'vue/html-self-closing': 0,
+    'vue/component-name-in-template-casing': 0,
+    'vue/html-closing-bracket-spacing': 0,
+    'vue/singleline-html-element-content-newline': 0,
+    'vue/no-unused-components': 0,
+    'vue/multiline-html-element-content-newline': 0,
+    'vue/no-use-v-if-with-v-for': 0,
+    'vue/html-closing-bracket-newline': 0,
+    'vue/no-parsing-error': 0,
     'vue/no-v-html': 'off',
     'vue/require-explicit-emits': 'off',
     'vue/require-prop-types': 'off',
@@ -100,10 +121,22 @@ module.exports = {
     'vue/max-attributes-per-line': [
       2,
       {
-        singleline: 20,
+        singleline: 8,
         multiline: 1
       }
     ],
-    'vue/multi-word-component-names': 'off'
+    'vue/multi-word-component-names': 'off',
+    'vue/html-indent': 'off',
+    '@typescript-eslint/no-explicit-any': 0,
+    '@typescript-eslint/no-empty-function': 0,
+    '@typescript-eslint/no-unused-vars': [
+      'error',
+      {
+        vars: 'all',
+        args: 'after-used',
+        ignoreRestSiblings: true,
+        argsIgnorePattern: '^_'
+      }
+    ]
   }
 }
