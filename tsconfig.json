@@ -20,24 +20,17 @@
     "allowJs": true,
     "stripInternal": true,
     "resolveJsonModule": true,
-    "paths": {
-      "@/*": [
-        "src/*"
-      ]
-    }
+    "paths": {}
   },
   "exclude": [
     "node_modules",
     "dist",
-    "dist-libs",
-    "public",
     "storybook",
-    "**/__tests__/**",
+    "public"
   ],
   "include": [
-    "vite.config.*",
-    "vitest.config.*",
-    "src/**/*",
-    "examples/**/*"
+    "liba/**/*.ts",
+    "liba/**/*.tsx",
+    "liba/**/*.vue"
   ]
 }

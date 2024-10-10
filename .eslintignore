@@ -1,6 +1,7 @@
-dist/
-dist-libs/
 node_modules/
-public/
+dist/
 storybook/
-docs/.vitepress/dist/
+docs/.vitepress/cache/
+coverage/
+
+public/

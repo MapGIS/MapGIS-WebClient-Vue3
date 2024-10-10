@@ -1,0 +1,8 @@
+{
+  "name": "@mapgis/components-liba-components",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "test": "vitest --coverage"
+  }
+}

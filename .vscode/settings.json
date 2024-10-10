@@ -12,6 +12,14 @@
   "[javascript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  // json文件的格式化配置
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  // yaml文件的格式化配置
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
   // ESLint配置
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"

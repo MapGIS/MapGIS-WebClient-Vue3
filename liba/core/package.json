@@ -1,0 +1,14 @@
+{
+  "name": "@mapgis/components-liba",
+  "version": "1.0.0",
+  "description": "MapGIS Components library by Vue3 + TS",
+  "main": "index.ts",
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "mapgis",
+    "vue3"
+  ],
+  "scripts": {}
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@mapgis/components-liba-utils",
+  "private": true,
+  "main": "index.ts",
+  "peerDependencies": {
+    "vue": "^3.2.0"
+  }
+}
