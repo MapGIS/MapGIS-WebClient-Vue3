@@ -25,7 +25,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "storybook",
+    "storybook-static",
     "public"
   ],
   "include": [

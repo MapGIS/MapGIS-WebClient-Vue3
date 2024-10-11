@@ -1,7 +1,7 @@
 .DS_Store
 node_modules
 dist
-storybook
+storybook-static
 docs/.vitepress/cache
 coverage
 
@@ -24,3 +24,4 @@ pnpm-debug.log*
 *.sw?
 
 .eslintcache
+*storybook.log

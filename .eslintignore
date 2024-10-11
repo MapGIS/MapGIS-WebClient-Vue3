@@ -1,6 +1,6 @@
 node_modules/
 dist/
-storybook/
+storybook-static/
 docs/.vitepress/cache/
 coverage/
 

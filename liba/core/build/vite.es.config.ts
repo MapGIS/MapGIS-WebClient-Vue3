@@ -1,10 +1,14 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'path'
-import { readdirSync } from 'fs'
-import { filter, map } from 'lodash-es'
+import { readdirSync, readdir } from 'fs'
+import { delay, defer, filter, map } from 'lodash-es'
+import shell from 'shelljs'
+import { default as hooks } from '../hooksPlugin'
 
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
+
+const TRY_MOVE_STYLES_DELAY = 800 as const
 
 function getDirectoriesSync(basePath: string) {
   const entries = readdirSync(basePath, { withFileTypes: true })
@@ -15,12 +19,23 @@ function getDirectoriesSync(basePath: string) {
   )
 }
 
+function moveStyles() {
+  readdir('./dist/es/theme', err => {
+    if (err) return delay(moveStyles, TRY_MOVE_STYLES_DELAY)
+    defer(() => shell.mv('./dist/es/theme', './dist'))
+  })
+}
+
 export default defineConfig({
   plugins: [
     vue(),
     dts({
       tsconfigPath: '../tsconfig.json',
       outDir: 'dist/types'
+    }),
+    hooks({
+      rmFiles: ['./dist/es', './dist/theme', './dist/types'],
+      afterBuild: moveStyles
     })
   ],
   build: {

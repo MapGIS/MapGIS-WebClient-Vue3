@@ -12,5 +12,7 @@
     "utils/**/*.ts",
     "components/**/*.ts"
   ],
-  "exclude": []
+  "exclude": [
+    "components/**/*.stories.ts"
+  ]
 }
