@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@mapgis/components-liba-components": [
+        "./liba/components"
+      ]
+    }
+  },
+  "include": [
+    "core/index.ts",
+    "utils/**/*.ts",
+    "components/**/*.ts"
+  ],
+  "exclude": []
+}

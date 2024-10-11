@@ -4,7 +4,9 @@
   "scripts": {
     "liba:serve": "pnpm --filter @mapgis/components-liba-examples serve",
     "liba:examples:build": "pnpm --filter @mapgis/components-liba-examples build",
+    "liba:build": "pnpm --filter @mapgis/components-liba build",
     "liba:test": "pnpm --filter @mapgis/components-liba-components test",
+    "liba:test:coverage": "pnpm --filter @mapgis/components-liba-components test:coverage",
     "prettier": "prettier --write .",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint . --ext .vue,.js,.ts,.jsx,.tsx --max-warnings 0 --cache --ignore-path .gitignore",
@@ -17,13 +19,17 @@
   "dependencies": {
     "@mapgis/components-liba": "workspace:*",
     "@mapgis/components-liba-components": "workspace:*",
-    "@mapgis/components-liba-utils": "workspace:*"
+    "@mapgis/components-liba-utils": "workspace:*",
+    "lodash-es": "^4.17.21"
   },
   "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "@types/lodash-es": "^4.17.12",
+    "@types/node": "^22.7.5",
     "@typescript-eslint/eslint-plugin": "^5.4.0",
     "@typescript-eslint/parser": "^5.4.0",
-    "@vitejs/plugin-vue": "^3.0.0",
-    "@vitejs/plugin-vue-jsx": "^2.1.1",
+    "@vitejs/plugin-vue": "^5.0.4",
+    "@vitejs/plugin-vue-jsx": "^3.1.0",
     "@vitest/coverage-v8": "^2.1.2",
     "@vue/eslint-config-prettier": "^8.0.0",
     "@vue/eslint-config-typescript": "^11.0.0",
@@ -42,9 +48,11 @@
     "less-loader": "^10.0.0",
     "npm-run-all2": "^5.0.0",
     "prettier": "^3.0.0",
-    "typescript": "~4.9.3",
-    "unplugin-vue-macros": "2.7.11",
-    "vite": "^3.0.0",
+    "typescript": "^5.2.2",
+    "unplugin-vue-macros": "^2.7.11",
+    "vite": "^5.1.4",
+    "vite-plugin-compression2": "^1.3.0",
+    "vite-plugin-dts": "^4.2.3",
     "vitest": "^2.0.5",
     "vue": "^3.2.0",
     "vue-tsc": "^1.8.27"
