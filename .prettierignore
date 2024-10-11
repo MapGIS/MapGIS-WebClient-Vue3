@@ -7,3 +7,5 @@ coverage/
 public/
 
 *.json
+
+pnpm-lock.yaml

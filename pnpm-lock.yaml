@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@mapgis/components-liba':
         specifier: workspace:*
-        version: link:liba/core
+        version: link:liba/entrance
       '@mapgis/components-liba-components':
         specifier: workspace:*
         version: link:liba/components
@@ -44,10 +44,10 @@ importers:
         version: 8.3.5(storybook@8.3.5)
       '@storybook/vue3':
         specifier: ^8.3.5
-        version: 8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.4.2))
+        version: 8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.1.6))
       '@storybook/vue3-vite':
         specifier: ^8.3.5
-        version: 8.3.5(storybook@8.3.5)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
+        version: 8.3.5(storybook@8.3.5)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
       '@types/jsdom':
         specifier: ^21.1.7
         version: 21.1.7
@@ -62,16 +62,16 @@ importers:
         version: 0.8.15
       '@typescript-eslint/eslint-plugin':
         specifier: ^5.4.0
-        version: 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)
+        version: 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)
       '@typescript-eslint/parser':
         specifier: ^5.4.0
-        version: 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+        version: 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       '@vitejs/plugin-vue':
         specifier: ^5.0.4
-        version: 5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))
+        version: 5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))
       '@vitejs/plugin-vue-jsx':
         specifier: ^3.1.0
-        version: 3.1.0(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))
+        version: 3.1.0(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))
       '@vitest/coverage-v8':
         specifier: ^2.1.2
         version: 2.1.2(vitest@2.1.2(@types/node@22.7.5)(jsdom@24.1.3)(less@4.2.0)(terser@5.34.1))
@@ -80,7 +80,7 @@ importers:
         version: 8.0.0(@types/eslint@8.56.12)(eslint@8.57.1)(prettier@3.3.3)
       '@vue/eslint-config-typescript':
         specifier: ^11.0.0
-        version: 11.0.3(eslint-plugin-vue@9.28.0(eslint@8.57.1))(eslint@8.57.1)(typescript@5.4.2)
+        version: 11.0.3(eslint-plugin-vue@9.28.0(eslint@8.57.1))(eslint@8.57.1)(typescript@5.1.6)
       '@vue/test-utils':
         specifier: ^2.4.5
         version: 2.4.6
@@ -95,16 +95,16 @@ importers:
         version: 6.2.0
       eslint-plugin-import:
         specifier: ^2.24.2
-        version: 2.30.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)
+        version: 2.30.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)
       eslint-plugin-jest:
         specifier: ^26.0.0
-        version: 26.9.0(@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)
+        version: 26.9.0(@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)
       eslint-plugin-markdown:
         specifier: ^2.0.0
         version: 2.2.1(eslint@8.57.1)
       eslint-plugin-no-explicit-type-exports:
         specifier: ^0.12.0
-        version: 0.12.1(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)
+        version: 0.12.1(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)
       eslint-plugin-prettier:
         specifier: ^3.1.0
         version: 3.4.1(eslint-config-prettier@8.10.0(eslint@8.57.1))(eslint@8.57.1)(prettier@3.3.3)
@@ -133,11 +133,11 @@ importers:
         specifier: ^8.3.5
         version: 8.3.5
       typescript:
-        specifier: ^5.2.2
-        version: 5.4.2
+        specifier: ~5.1.0
+        version: 5.1.6
       unplugin-vue-macros:
         specifier: ^2.7.11
-        version: 2.7.11(esbuild@0.21.5)(rollup@4.24.0)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)(webpack@5.95.0(esbuild@0.21.5))
+        version: 2.7.11(esbuild@0.21.5)(rollup@4.24.0)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)(webpack@5.95.0(esbuild@0.21.5))
       vite:
         specifier: ^5.1.4
         version: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
@@ -146,26 +146,26 @@ importers:
         version: 1.3.0(rollup@4.24.0)
       vite-plugin-dts:
         specifier: ^4.2.3
-        version: 4.2.3(@types/node@22.7.5)(rollup@4.24.0)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))
+        version: 4.2.3(@types/node@22.7.5)(rollup@4.24.0)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))
       vitest:
         specifier: ^2.0.5
         version: 2.1.2(@types/node@22.7.5)(jsdom@24.1.3)(less@4.2.0)(terser@5.34.1)
       vue:
         specifier: ^3.2.0
-        version: 3.5.10(typescript@5.4.2)
+        version: 3.5.10(typescript@5.1.6)
       vue-tsc:
         specifier: ^1.8.27
-        version: 1.8.27(typescript@5.4.2)
+        version: 1.8.27(typescript@5.1.6)
 
   liba/components: {}
 
-  liba/core:
+  liba/docs: {}
+
+  liba/entrance:
     dependencies:
       vue:
         specifier: ^3.2.0
         version: 3.5.10(typescript@5.4.2)
-
-  liba/docs: {}
 
   liba/examples: {}
 
@@ -3678,6 +3678,11 @@ packages:
     resolution: {integrity: sha512-/OxDN6OtAk5KBpGb28T+HZc2M+ADtvRxXrKKbUwtsLgdoxgX13hyy7ek6bFRl5+aBs2yZzB0c4CnQfAtVypW/g==}
     engines: {node: '>= 0.4'}
 
+  typescript@5.1.6:
+    resolution: {integrity: sha512-zaWCozRZ6DLEWAWFrVDz1H6FVXzUSfTy5FUMWsQlU8Ym5JP9eO4xkTIROFCQvhQf61z6O/G6ugw3SgAnvvm+HA==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   typescript@5.4.2:
     resolution: {integrity: sha512-+2/g0Fds1ERlP6JsakQQDXjZdZMM+rqpamFZJEKh4kwTIn3iDkgKtby0CeNd5ATNZ4Ry1ax15TMx0W2V+miizQ==}
     engines: {node: '>=14.17'}
@@ -4654,7 +4659,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@storybook/builder-vite@8.3.5(storybook@8.3.5)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(webpack-sources@3.2.3)':
+  '@storybook/builder-vite@8.3.5(storybook@8.3.5)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(webpack-sources@3.2.3)':
     dependencies:
       '@storybook/csf-plugin': 8.3.5(storybook@8.3.5)(webpack-sources@3.2.3)
       '@types/find-cache-dir': 3.2.1
@@ -4668,7 +4673,7 @@ snapshots:
       ts-dedent: 2.2.0
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
       - webpack-sources
@@ -4753,17 +4758,17 @@ snapshots:
     dependencies:
       storybook: 8.3.5
 
-  '@storybook/vue3-vite@8.3.5(storybook@8.3.5)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@storybook/vue3-vite@8.3.5(storybook@8.3.5)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@storybook/builder-vite': 8.3.5(storybook@8.3.5)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(webpack-sources@3.2.3)
-      '@storybook/vue3': 8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.4.2))
+      '@storybook/builder-vite': 8.3.5(storybook@8.3.5)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(webpack-sources@3.2.3)
+      '@storybook/vue3': 8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.1.6))
       find-package-json: 1.2.0
       magic-string: 0.30.11
       storybook: 8.3.5
-      typescript: 5.4.2
+      typescript: 5.1.6
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
-      vue-component-meta: 2.1.6(typescript@5.4.2)
-      vue-docgen-api: 4.79.2(vue@3.5.10(typescript@5.4.2))
+      vue-component-meta: 2.1.6(typescript@5.1.6)
+      vue-docgen-api: 4.79.2(vue@3.5.10(typescript@5.1.6))
     transitivePeerDependencies:
       - '@preact/preset-vite'
       - supports-color
@@ -4771,7 +4776,7 @@ snapshots:
       - vue
       - webpack-sources
 
-  '@storybook/vue3@8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.4.2))':
+  '@storybook/vue3@8.3.5(storybook@8.3.5)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@storybook/components': 8.3.5(storybook@8.3.5)
       '@storybook/global': 5.0.0
@@ -4782,7 +4787,7 @@ snapshots:
       storybook: 8.3.5
       ts-dedent: 2.2.0
       type-fest: 2.19.0
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
       vue-component-type-helpers: 2.1.6
 
   '@testing-library/dom@10.4.0':
@@ -4927,29 +4932,29 @@ snapshots:
 
   '@types/uuid@9.0.8': {}
 
-  '@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)':
+  '@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
       '@eslint-community/regexpp': 4.11.1
-      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       '@typescript-eslint/scope-manager': 5.62.0
-      '@typescript-eslint/type-utils': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
-      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/type-utils': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
+      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       debug: 4.3.7
       eslint: 8.57.1
       graphemer: 1.4.0
       ignore: 5.3.2
       natural-compare-lite: 1.4.0
       semver: 7.6.3
-      tsutils: 3.21.0(typescript@5.4.2)
+      tsutils: 3.21.0(typescript@5.1.6)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/experimental-utils@2.34.0(eslint@8.57.1)(typescript@5.4.2)':
+  '@typescript-eslint/experimental-utils@2.34.0(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
       '@types/json-schema': 7.0.15
-      '@typescript-eslint/typescript-estree': 2.34.0(typescript@5.4.2)
+      '@typescript-eslint/typescript-estree': 2.34.0(typescript@5.1.6)
       eslint: 8.57.1
       eslint-scope: 5.1.1
       eslint-utils: 2.1.0
@@ -4957,15 +4962,15 @@ snapshots:
       - supports-color
       - typescript
 
-  '@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2)':
+  '@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/types': 5.62.0
-      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.4.2)
+      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.1.6)
       debug: 4.3.7
       eslint: 8.57.1
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
@@ -4974,21 +4979,21 @@ snapshots:
       '@typescript-eslint/types': 5.62.0
       '@typescript-eslint/visitor-keys': 5.62.0
 
-  '@typescript-eslint/type-utils@5.62.0(eslint@8.57.1)(typescript@5.4.2)':
+  '@typescript-eslint/type-utils@5.62.0(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
-      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.4.2)
-      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.1.6)
+      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       debug: 4.3.7
       eslint: 8.57.1
-      tsutils: 3.21.0(typescript@5.4.2)
+      tsutils: 3.21.0(typescript@5.1.6)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
   '@typescript-eslint/types@5.62.0': {}
 
-  '@typescript-eslint/typescript-estree@2.34.0(typescript@5.4.2)':
+  '@typescript-eslint/typescript-estree@2.34.0(typescript@5.1.6)':
     dependencies:
       debug: 4.3.7
       eslint-visitor-keys: 1.3.0
@@ -4996,13 +5001,13 @@ snapshots:
       is-glob: 4.0.3
       lodash: 4.17.21
       semver: 7.6.3
-      tsutils: 3.21.0(typescript@5.4.2)
+      tsutils: 3.21.0(typescript@5.1.6)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@5.62.0(typescript@5.4.2)':
+  '@typescript-eslint/typescript-estree@5.62.0(typescript@5.1.6)':
     dependencies:
       '@typescript-eslint/types': 5.62.0
       '@typescript-eslint/visitor-keys': 5.62.0
@@ -5010,20 +5015,20 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       semver: 7.6.3
-      tsutils: 3.21.0(typescript@5.4.2)
+      tsutils: 3.21.0(typescript@5.1.6)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@5.62.0(eslint@8.57.1)(typescript@5.4.2)':
+  '@typescript-eslint/utils@5.62.0(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
       '@eslint-community/eslint-utils': 4.4.0(eslint@8.57.1)
       '@types/json-schema': 7.0.15
       '@types/semver': 7.5.8
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/types': 5.62.0
-      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.4.2)
+      '@typescript-eslint/typescript-estree': 5.62.0(typescript@5.1.6)
       eslint: 8.57.1
       eslint-scope: 5.1.1
       semver: 7.6.3
@@ -5038,20 +5043,20 @@ snapshots:
 
   '@ungap/structured-clone@1.2.0': {}
 
-  '@vitejs/plugin-vue-jsx@3.1.0(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))':
+  '@vitejs/plugin-vue-jsx@3.1.0(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/core': 7.25.2
       '@babel/plugin-transform-typescript': 7.25.2(@babel/core@7.25.2)
       '@vue/babel-plugin-jsx': 1.2.5(@babel/core@7.25.2)
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-vue@5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))':
+  '@vitejs/plugin-vue@5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
 
   '@vitest/coverage-v8@2.1.2(vitest@2.1.2(@types/node@22.7.5)(jsdom@24.1.3)(less@4.2.0)(terser@5.34.1))':
     dependencies:
@@ -5158,52 +5163,52 @@ snapshots:
       path-browserify: 1.0.1
       vscode-uri: 3.0.8
 
-  '@vue-macros/api@0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/api@0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/types': 7.25.6
-      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       resolve.exports: 2.0.2
     transitivePeerDependencies:
       - rollup
       - vue
 
-  '@vue-macros/api@0.9.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/api@0.9.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/types': 7.25.6
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       resolve.exports: 2.0.2
     transitivePeerDependencies:
       - rollup
       - vue
 
-  '@vue-macros/better-define@1.7.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/better-define@1.7.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/api': 0.9.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/api': 0.9.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/boolean-prop@0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/boolean-prop@0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-core': 3.5.10
     transitivePeerDependencies:
       - rollup
       - vue
 
-  '@vue-macros/chain-call@0.2.5(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/chain-call@0.2.5(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/common@1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/common@1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/types': 7.25.6
       '@rollup/pluginutils': 5.1.2(rollup@4.24.0)
@@ -5212,11 +5217,11 @@ snapshots:
       local-pkg: 0.5.0
       magic-string-ast: 0.3.0
     optionalDependencies:
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
 
-  '@vue-macros/common@1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/common@1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/types': 7.25.6
       '@rollup/pluginutils': 5.1.2(rollup@4.24.0)
@@ -5225,11 +5230,11 @@ snapshots:
       local-pkg: 0.5.0
       magic-string-ast: 0.6.2
     optionalDependencies:
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
 
-  '@vue-macros/common@1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/common@1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
       '@babel/types': 7.25.6
       '@rollup/pluginutils': 5.1.2(rollup@4.24.0)
@@ -5238,23 +5243,23 @@ snapshots:
       local-pkg: 0.5.0
       magic-string-ast: 0.6.2
     optionalDependencies:
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
 
-  '@vue-macros/define-emit@0.2.8(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-emit@0.2.8(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/api': 0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/api': 0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/define-models@1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-models@1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       ast-walker-scope: 0.5.0(rollup@4.24.0)
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
@@ -5262,112 +5267,112 @@ snapshots:
       - vue
       - webpack-sources
 
-  '@vue-macros/define-prop@0.3.8(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-prop@0.3.8(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/api': 0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/api': 0.10.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/common': 1.11.0(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/define-props-refs@1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-props-refs@1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/define-props@2.0.3(@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3))(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-props@2.0.3(@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3))(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/reactivity-transform': 0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/reactivity-transform': 0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/define-render@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-render@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/define-slots@1.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/define-slots@1.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/devtools@0.2.0(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))':
+  '@vue-macros/devtools@0.2.0(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))':
     dependencies:
       sirv: 2.0.4
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     optionalDependencies:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
     transitivePeerDependencies:
       - typescript
 
-  '@vue-macros/export-expose@0.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/export-expose@0.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-sfc': 3.5.10
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/export-props@0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/export-props@0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/export-render@0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/export-render@0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-sfc': 3.5.10
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/hoist-static@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/hoist-static@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/jsx-directive@0.8.9(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/jsx-directive@0.8.9(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.4(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/named-template@0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/named-template@0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-dom': 3.5.10
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
@@ -5375,22 +5380,22 @@ snapshots:
       - vue
       - webpack-sources
 
-  '@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
       '@babel/parser': 7.25.6
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-core': 3.5.10
       '@vue/shared': 3.5.10
       magic-string: 0.30.11
       unplugin: 1.14.1(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - rollup
       - webpack-sources
 
-  '@vue-macros/setup-block@0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/setup-block@0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-dom': 3.5.10
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
@@ -5398,44 +5403,44 @@ snapshots:
       - vue
       - webpack-sources
 
-  '@vue-macros/setup-component@0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/setup-component@0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/setup-sfc@0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/setup-sfc@0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/short-bind@0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/short-bind@0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-core': 3.5.10
     transitivePeerDependencies:
       - rollup
       - vue
 
-  '@vue-macros/short-emits@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)':
+  '@vue-macros/short-emits@1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
       - rollup
       - vue
       - webpack-sources
 
-  '@vue-macros/short-vmodel@1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))':
+  '@vue-macros/short-vmodel@1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))':
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       '@vue/compiler-core': 3.5.10
     transitivePeerDependencies:
       - rollup
@@ -5515,19 +5520,19 @@ snapshots:
     transitivePeerDependencies:
       - '@types/eslint'
 
-  '@vue/eslint-config-typescript@11.0.3(eslint-plugin-vue@9.28.0(eslint@8.57.1))(eslint@8.57.1)(typescript@5.4.2)':
+  '@vue/eslint-config-typescript@11.0.3(eslint-plugin-vue@9.28.0(eslint@8.57.1))(eslint@8.57.1)(typescript@5.1.6)':
     dependencies:
-      '@typescript-eslint/eslint-plugin': 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)
-      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/eslint-plugin': 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)
+      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       eslint: 8.57.1
       eslint-plugin-vue: 9.28.0(eslint@8.57.1)
       vue-eslint-parser: 9.4.3(eslint@8.57.1)
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
     transitivePeerDependencies:
       - supports-color
 
-  '@vue/language-core@1.8.27(typescript@5.4.2)':
+  '@vue/language-core@1.8.27(typescript@5.1.6)':
     dependencies:
       '@volar/language-core': 1.11.1
       '@volar/source-map': 1.11.1
@@ -5539,9 +5544,9 @@ snapshots:
       path-browserify: 1.0.1
       vue-template-compiler: 2.7.16
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
 
-  '@vue/language-core@2.1.6(typescript@5.4.2)':
+  '@vue/language-core@2.1.6(typescript@5.1.6)':
     dependencies:
       '@volar/language-core': 2.4.6
       '@vue/compiler-dom': 3.5.10
@@ -5552,7 +5557,7 @@ snapshots:
       muggle-string: 0.4.1
       path-browserify: 1.0.1
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
 
   '@vue/reactivity@3.5.10':
     dependencies:
@@ -5569,6 +5574,12 @@ snapshots:
       '@vue/runtime-core': 3.5.10
       '@vue/shared': 3.5.10
       csstype: 3.1.3
+
+  '@vue/server-renderer@3.5.10(vue@3.5.10(typescript@5.1.6))':
+    dependencies:
+      '@vue/compiler-ssr': 3.5.10
+      '@vue/shared': 3.5.10
+      vue: 3.5.10(typescript@5.1.6)
 
   '@vue/server-renderer@3.5.10(vue@3.5.10(typescript@5.4.2))':
     dependencies:
@@ -6303,11 +6314,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1):
+  eslint-module-utils@2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
-      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.9
     transitivePeerDependencies:
@@ -6317,7 +6328,7 @@ snapshots:
     dependencies:
       htmlparser2: 7.2.0
 
-  eslint-plugin-import@2.30.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1):
+  eslint-plugin-import@2.30.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.8
@@ -6328,7 +6339,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1)
+      eslint-module-utils: 2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1)
       hasown: 2.0.2
       is-core-module: 2.15.1
       is-glob: 4.0.3
@@ -6339,18 +6350,18 @@ snapshots:
       semver: 6.3.1
       tsconfig-paths: 3.15.0
     optionalDependencies:
-      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-jest@26.9.0(@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2):
+  eslint-plugin-jest@26.9.0(@typescript-eslint/eslint-plugin@5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6):
     dependencies:
-      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/utils': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       eslint: 8.57.1
     optionalDependencies:
-      '@typescript-eslint/eslint-plugin': 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/eslint-plugin': 5.62.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6)
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -6362,13 +6373,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-no-explicit-type-exports@0.12.1(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint@8.57.1)(typescript@5.4.2):
+  eslint-plugin-no-explicit-type-exports@0.12.1(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint@8.57.1)(typescript@5.1.6):
     dependencies:
-      '@typescript-eslint/experimental-utils': 2.34.0(eslint@8.57.1)(typescript@5.4.2)
-      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.4.2)
+      '@typescript-eslint/experimental-utils': 2.34.0(eslint@8.57.1)(typescript@5.1.6)
+      '@typescript-eslint/parser': 5.62.0(eslint@8.57.1)(typescript@5.1.6)
       eslint: 8.57.1
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.4.2))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1)
+      eslint-module-utils: 2.12.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.1.6))(eslint-import-resolver-node@0.3.9)(eslint@8.57.1)
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
@@ -8052,10 +8063,10 @@ snapshots:
 
   tslib@2.7.0: {}
 
-  tsutils@3.21.0(typescript@5.4.2):
+  tsutils@3.21.0(typescript@5.1.6):
     dependencies:
       tslib: 1.14.1
-      typescript: 5.4.2
+      typescript: 5.1.6
 
   tween-functions@1.2.0: {}
 
@@ -8105,6 +8116,8 @@ snapshots:
       has-proto: 1.0.3
       is-typed-array: 1.1.13
       possible-typed-array-names: 1.0.0
+
+  typescript@5.1.6: {}
 
   typescript@5.4.2: {}
 
@@ -8158,9 +8171,9 @@ snapshots:
     transitivePeerDependencies:
       - webpack-sources
 
-  unplugin-vue-define-options@1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3):
+  unplugin-vue-define-options@1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3):
     dependencies:
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       ast-walker-scope: 0.5.0(rollup@4.24.0)
       unplugin: 1.14.1(webpack-sources@3.2.3)
     transitivePeerDependencies:
@@ -8168,37 +8181,37 @@ snapshots:
       - vue
       - webpack-sources
 
-  unplugin-vue-macros@2.7.11(esbuild@0.21.5)(rollup@4.24.0)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)(webpack@5.95.0(esbuild@0.21.5)):
+  unplugin-vue-macros@2.7.11(esbuild@0.21.5)(rollup@4.24.0)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)(webpack@5.95.0(esbuild@0.21.5)):
     dependencies:
-      '@vue-macros/better-define': 1.7.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/boolean-prop': 0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/chain-call': 0.2.5(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/define-emit': 0.2.8(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-models': 1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-prop': 0.3.8(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-props': 2.0.3(@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3))(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-props-refs': 1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-render': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/define-slots': 1.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/devtools': 0.2.0(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))
-      '@vue-macros/export-expose': 0.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/export-props': 0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/export-render': 0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/hoist-static': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/jsx-directive': 0.8.9(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/named-template': 0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/reactivity-transform': 0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/setup-block': 0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/setup-component': 0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/setup-sfc': 0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/short-bind': 0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
-      '@vue-macros/short-emits': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      '@vue-macros/short-vmodel': 1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))
+      '@vue-macros/better-define': 1.7.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/boolean-prop': 0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/chain-call': 0.2.5(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/common': 1.10.1(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/define-emit': 0.2.8(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-models': 1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-prop': 0.3.8(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-props': 2.0.3(@vue-macros/reactivity-transform@0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3))(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-props-refs': 1.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-render': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/define-slots': 1.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/devtools': 0.2.0(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))
+      '@vue-macros/export-expose': 0.1.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/export-props': 0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/export-render': 0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/hoist-static': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/jsx-directive': 0.8.9(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/named-template': 0.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/reactivity-transform': 0.4.3(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/setup-block': 0.3.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/setup-component': 0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/setup-sfc': 0.17.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/short-bind': 0.2.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
+      '@vue-macros/short-emits': 1.5.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      '@vue-macros/short-vmodel': 1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))
       unplugin: 1.14.1(webpack-sources@3.2.3)
       unplugin-combine: 0.8.1(esbuild@0.21.5)(rollup@4.24.0)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(webpack-sources@3.2.3)(webpack@5.95.0(esbuild@0.21.5))
-      unplugin-vue-define-options: 1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.4.2))(webpack-sources@3.2.3)
-      vue: 3.5.10(typescript@5.4.2)
+      unplugin-vue-define-options: 1.4.2(rollup@4.24.0)(vue@3.5.10(typescript@5.1.6))(webpack-sources@3.2.3)
+      vue: 3.5.10(typescript@5.1.6)
     transitivePeerDependencies:
       - '@vueuse/core'
       - esbuild
@@ -8275,18 +8288,18 @@ snapshots:
     transitivePeerDependencies:
       - rollup
 
-  vite-plugin-dts@4.2.3(@types/node@22.7.5)(rollup@4.24.0)(typescript@5.4.2)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)):
+  vite-plugin-dts@4.2.3(@types/node@22.7.5)(rollup@4.24.0)(typescript@5.1.6)(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)):
     dependencies:
       '@microsoft/api-extractor': 7.47.7(@types/node@22.7.5)
       '@rollup/pluginutils': 5.1.2(rollup@4.24.0)
       '@volar/typescript': 2.4.6
-      '@vue/language-core': 2.1.6(typescript@5.4.2)
+      '@vue/language-core': 2.1.6(typescript@5.1.6)
       compare-versions: 6.1.1
       debug: 4.3.7
       kolorist: 1.8.0
       local-pkg: 0.5.0
       magic-string: 0.30.11
-      typescript: 5.4.2
+      typescript: 5.1.6
     optionalDependencies:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
     transitivePeerDependencies:
@@ -8344,18 +8357,18 @@ snapshots:
 
   vscode-uri@3.0.8: {}
 
-  vue-component-meta@2.1.6(typescript@5.4.2):
+  vue-component-meta@2.1.6(typescript@5.1.6):
     dependencies:
       '@volar/typescript': 2.4.6
-      '@vue/language-core': 2.1.6(typescript@5.4.2)
+      '@vue/language-core': 2.1.6(typescript@5.1.6)
       path-browserify: 1.0.1
       vue-component-type-helpers: 2.1.6
     optionalDependencies:
-      typescript: 5.4.2
+      typescript: 5.1.6
 
   vue-component-type-helpers@2.1.6: {}
 
-  vue-docgen-api@4.79.2(vue@3.5.10(typescript@5.4.2)):
+  vue-docgen-api@4.79.2(vue@3.5.10(typescript@5.1.6)):
     dependencies:
       '@babel/parser': 7.25.6
       '@babel/types': 7.25.6
@@ -8368,8 +8381,8 @@ snapshots:
       pug: 3.0.3
       recast: 0.23.9
       ts-map: 1.0.3
-      vue: 3.5.10(typescript@5.4.2)
-      vue-inbrowser-compiler-independent-utils: 4.71.1(vue@3.5.10(typescript@5.4.2))
+      vue: 3.5.10(typescript@5.1.6)
+      vue-inbrowser-compiler-independent-utils: 4.71.1(vue@3.5.10(typescript@5.1.6))
 
   vue-eslint-parser@9.4.3(eslint@8.57.1):
     dependencies:
@@ -8384,21 +8397,31 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-inbrowser-compiler-independent-utils@4.71.1(vue@3.5.10(typescript@5.4.2)):
+  vue-inbrowser-compiler-independent-utils@4.71.1(vue@3.5.10(typescript@5.1.6)):
     dependencies:
-      vue: 3.5.10(typescript@5.4.2)
+      vue: 3.5.10(typescript@5.1.6)
 
   vue-template-compiler@2.7.16:
     dependencies:
       de-indent: 1.0.2
       he: 1.2.0
 
-  vue-tsc@1.8.27(typescript@5.4.2):
+  vue-tsc@1.8.27(typescript@5.1.6):
     dependencies:
       '@volar/typescript': 1.11.1
-      '@vue/language-core': 1.8.27(typescript@5.4.2)
+      '@vue/language-core': 1.8.27(typescript@5.1.6)
       semver: 7.6.3
-      typescript: 5.4.2
+      typescript: 5.1.6
+
+  vue@3.5.10(typescript@5.1.6):
+    dependencies:
+      '@vue/compiler-dom': 3.5.10
+      '@vue/compiler-sfc': 3.5.10
+      '@vue/runtime-dom': 3.5.10
+      '@vue/server-renderer': 3.5.10(vue@3.5.10(typescript@5.1.6))
+      '@vue/shared': 3.5.10
+    optionalDependencies:
+      typescript: 5.1.6
 
   vue@3.5.10(typescript@5.4.2):
     dependencies:
