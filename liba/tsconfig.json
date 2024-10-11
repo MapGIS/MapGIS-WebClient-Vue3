@@ -13,6 +13,7 @@
     "components/**/*.ts"
   ],
   "exclude": [
-    "components/**/*.stories.ts"
+    "components/**/*.stories.ts",
+    "storybook/**/*.stories.ts"
   ]
 }

@@ -1,3 +1,5 @@
+import vue from '@vitejs/plugin-vue'
+
 /** @type { import('@storybook/vue3-vite').StorybookConfig } */
 const config = {
   stories: [
@@ -16,6 +18,14 @@ const config = {
   framework: {
     name: '@storybook/vue3-vite',
     options: {}
+  },
+  staticDirs: ['../../examples/public', '../public'],
+  async viteFinal(config) {
+    const { mergeConfig } = await import('vite')
+
+    return mergeConfig(config, {
+      plugins: [vue()]
+    })
   }
 }
 export default config
