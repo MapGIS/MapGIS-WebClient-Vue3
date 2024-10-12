@@ -1,0 +1,18 @@
+# 安装
+
+### 使用包管理器
+
+使用此方式前请先检查电脑中是否已安装应用程序 [Node.js](https://nodejs.org/zh-cn/)，若未安装，可通过下载 [安装程序](https://nodejs.org/zh-cn/) 来安装。然后在命令行中输入以下命令安装：
+
+```
+# npm
+npm install @mapgis/components-liba
+
+# yarn
+yarn add @mapgis/components-liba
+
+# pnpm
+$ pnpm add @mapgis/components-liba
+```
+
+如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

@@ -1,7 +1,7 @@
 {
   "name": "@mapgis/components-liba",
   "version": "1.0.0",
-  "description": "MapGIS Components library by Vue3 + TS",
+  "description": "MapGIS Components Library A by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
   "module": "./dist/es/index.js",

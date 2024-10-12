@@ -1,0 +1,50 @@
+# 快速上手
+
+本节将介绍如何在项目中使用，使用前请先确认是否已安装 npm ，没有安装请先参考安装章节。
+
+## 使用之前
+
+在开始使用 mapgis-components-liba 之前，请先确保开发者已经了解并掌握 vue3 开发的基本操作，重点包含以下内容。
+
+- [Vue 组件](https://cn.vuejs.org/guide/essentials/component-basics.html)
+- [单文件组件](https://cn.vuejs.org/guide/scaling-up/sfc.html)
+
+mapgis-components-liba 中涵盖以下 vue 的技术点，建议先掌握其使用方法。
+
+- prop 传递数据
+- slot 内容分发
+- events $emit @click 事件
+
+## 用法
+
+在 main.ts 中写入以下内容：
+
+### 完整引入
+
+```js
+import { createApp } from 'vue'
+import App from './App.vue'
+import MapGISComponents from '@mapgis/components-liba'
+import '@mapgis/components-liba/dist/index.css'
+
+createApp(App).use(MapGISComponents).mount('#app')
+```
+
+### 按需导入
+
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/components-liba'; 就会有按需加载的效果
+
+```vue
+<template>
+  <aaa></aaa>
+</template>
+
+<script>
+import { Aaa } from '@mapgis/components-liba'
+export default {
+  components: { Aaa }
+}
+</script>
+```
+
+## 入门示例
