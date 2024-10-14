@@ -131,6 +131,9 @@ importers:
 
   liba/docs:
     devDependencies:
+      '@vitepress-demo-preview/component':
+        specifier: ^2.3.2
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(less@4.2.0)(postcss@8.4.47)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.4.2))(vue@3.5.10(typescript@5.4.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.2.3
         version: 1.2.3(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(less@4.2.0)(postcss@8.4.47)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.4.2))(vue@3.5.10(typescript@5.4.2))
@@ -1196,6 +1199,12 @@ packages:
     peerDependencies:
       vite: ^5.0.0
       vue: ^3.2.25
+
+  '@vitepress-demo-preview/component@2.3.2':
+    resolution: {integrity: sha512-+GCYl3eHA7uoBGZyH2nTP1uab6pHFGEdykj5bSz4Nt2carH05xomBf18kBecuK1SncSqB7kWV/6JHT2Y349NbQ==}
+    peerDependencies:
+      vitepress: '*'
+      vue: ^3.2.0
 
   '@vitepress-demo-preview/plugin@1.2.3':
     resolution: {integrity: sha512-uUb6UNkcRZnA+bwIEJV9fnpwnF6v3bow+9iQAOgFWdcwiII6/kT2c21RYe8ywmoIlBkniJmlqo+qeU4Mi8rx/Q==}
@@ -5609,6 +5618,11 @@ snapshots:
   '@vitejs/plugin-vue@5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.4.2))':
     dependencies:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
+      vue: 3.5.10(typescript@5.4.2)
+
+  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(less@4.2.0)(postcss@8.4.47)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.4.2))(vue@3.5.10(typescript@5.4.2))':
+    dependencies:
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(less@4.2.0)(postcss@8.4.47)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.4.2)
       vue: 3.5.10(typescript@5.4.2)
 
   '@vitepress-demo-preview/plugin@1.2.3(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(less@4.2.0)(postcss@8.4.47)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.4.2))(vue@3.5.10(typescript@5.4.2))':

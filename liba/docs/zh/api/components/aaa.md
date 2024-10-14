@@ -6,23 +6,7 @@
 
 ## 基本用法
 
-:::demo
-
-```html
-<template>
-  <aaa></aaa>
-</template>
-
-<script>
-  export default {
-    data() {
-      return {}
-    }
-  }
-</script>
-```
-
-:::
+<preview path="../../../examples/aaa/Basic.vue"></preview>
 
 ## API
 
