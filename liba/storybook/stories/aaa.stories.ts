@@ -26,7 +26,9 @@ export const BasicAaa: Story = {
     setup() {
       return { args }
     },
-    template: `<aaa v-bind="args"></aaa>`
+    template: `
+    <aaa v-bind="args"></aaa>
+    `
   })
 }
 

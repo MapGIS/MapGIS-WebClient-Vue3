@@ -2,6 +2,7 @@
   "name": "@mapgis/components-workspace",
   "version": "1.0.0",
   "scripts": {
+    "liba:dev": "pnpm liba:serve",
     "liba:serve": "pnpm --filter @mapgis/components-liba-examples serve",
     "liba:examples:build": "pnpm --filter @mapgis/components-liba-examples build",
     "liba:build": "pnpm --filter @mapgis/components-liba build",

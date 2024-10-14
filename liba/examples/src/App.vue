@@ -2,8 +2,22 @@
 
 <template>
   <div>
-    <aaa></aaa>
+    <aaa />
+    <bbb />
+    <bbb-xxx />
+    <lll />
+    <mmm-xxx />
+    <ddd />
+    <ppp />
+    <uuu />
+    <vvv />
+    <vvv-xxx />
   </div>
 </template>
 
-<style></style>
+<style>
+#app {
+  text-align: center;
+  margin-top: 60px;
+}
+</style>

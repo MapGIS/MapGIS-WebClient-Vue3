@@ -1,10 +1,17 @@
 import type { App, Plugin } from 'vue'
 
 import Aaa from './aaa'
+import Bbb from './bbb'
+import Lll from './ccc/lll'
+import Mmm from './ccc/mmm'
+import Ddd from './ddd'
+import Ppp from './ddd/ppp'
+import Uuu from './ddd/qqq/uuu'
+import Vvv from './ddd/qqq/vvv'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
-const components: Plugin[] = [Aaa]
+const components: Plugin[] = [Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv]
 
 const install = (app: App, options = {}) => {
   if (app[INSTALLED_KEY]) return
@@ -15,7 +22,7 @@ const install = (app: App, options = {}) => {
   })
 }
 
-export { Aaa }
+export { Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }
 
 export default {
   install
