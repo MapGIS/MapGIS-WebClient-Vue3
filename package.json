@@ -11,6 +11,8 @@
     "liba:storybook-only": "pnpm --filter @mapgis/components-liba-storybook storybook",
     "liba:build-storybook": "run-s liba:build liba:build-storybook-only",
     "liba:build-storybook-only": "pnpm --filter @mapgis/components-liba-storybook build-storybook",
+    "liba:docs:dev": "pnpm --filter @mapgis/components-liba-docs docs:dev",
+    "liba:docs:build": "pnpm --filter @mapgis/components-liba-docs docs:build",
     "prettier": "prettier --write .",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint . --ext .vue,.js,.ts,.jsx,.tsx --max-warnings 0 --cache --ignore-path .gitignore",

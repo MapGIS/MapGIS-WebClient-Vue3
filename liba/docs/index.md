@@ -8,14 +8,14 @@ hero:
     src: /logo.png
   actions:
     - theme: brand
-      text: 开始使用
+      text: Get Started →
       link: /zh/api/guide/introduction
 
 features:
-  - title: Vue3组件库
-    details: 使用流行的技术Vue3 + Vite + TS
-  - title: 文档和示例丰富
-    details: 包含详细的组件文档和示例
+  - title: Vue3 Component Library
+    details: Using popular technology：Vue3 + Vite + TS
+  - title: Rich Documentation And Examples
+    details: Contains detailed component documentation and examples
 ---
 
 ## Getting Started
