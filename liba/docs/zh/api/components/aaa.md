@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../examples/aaa/Basic.vue"></preview>
+<preview path="../../../examples/aaa/basic.vue"></preview>
 
 ## API
 

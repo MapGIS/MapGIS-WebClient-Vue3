@@ -1,28 +1,12 @@
-# Ddd
+# Uuu
 
 介绍。
 
-> `<ddd></ddd>`
+> `<uuu></uuu>`
 
 ## 基本用法
 
-:::demo
-
-```html
-<template>
-  <ddd></ddd>
-</template>
-
-<script>
-  export default {
-    data() {
-      return {}
-    }
-  }
-</script>
-```
-
-:::
+<preview path="../../../../../examples/ddd/qqq/uuu/basic.vue"></preview>
 
 ## API
 

@@ -58,7 +58,7 @@ export const zh = defineConfig({
             },
             {
               text: 'Ddd',
-              link: '/zh/api/components/ddd'
+              link: '/zh/api/components/ddd/ddd'
             },
             {
               text: 'Ddd子组件',
@@ -66,11 +66,11 @@ export const zh = defineConfig({
               items: [
                 {
                   text: 'Uuu',
-                  link: '/zh/api/components/uuu'
+                  link: '/zh/api/components/ddd/qqq/uuu'
                 },
                 {
                   text: 'Vvv',
-                  link: '/zh/api/components/vvv'
+                  link: '/zh/api/components/ddd/qqq/vvv'
                 }
               ]
             }

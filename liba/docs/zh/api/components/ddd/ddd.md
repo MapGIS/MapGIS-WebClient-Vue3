@@ -1,28 +1,12 @@
-# Vvv
+# Ddd
 
 介绍。
 
-> `<vvv></vvv>`
+> `<ddd></ddd>`
 
 ## 基本用法
 
-:::demo
-
-```html
-<template>
-  <vvv></vvv>
-</template>
-
-<script>
-  export default {
-    data() {
-      return {}
-    }
-  }
-</script>
-```
-
-:::
+<preview path="../../../../examples/ddd/basic.vue"></preview>
 
 ## API
 

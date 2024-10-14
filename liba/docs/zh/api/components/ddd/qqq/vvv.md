@@ -1,28 +1,12 @@
-# Uuu
+# Vvv
 
 介绍。
 
-> `<uuu></uuu>`
+> `<vvv></vvv>`
 
 ## 基本用法
 
-:::demo
-
-```html
-<template>
-  <uuu></uuu>
-</template>
-
-<script>
-  export default {
-    data() {
-      return {}
-    }
-  }
-</script>
-```
-
-:::
+<preview path="../../../../../examples/ddd/qqq/vvv/basic.vue"></preview>
 
 ## API
 
