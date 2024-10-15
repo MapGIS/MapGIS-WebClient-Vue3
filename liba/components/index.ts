@@ -22,6 +22,10 @@ const install = (app: App, options = {}) => {
   })
 }
 
+if (typeof window !== 'undefined' && (window as any).Vue) {
+  ;(window as any).MapGISComponentsLiba = install
+}
+
 export { Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }
 
 export default {

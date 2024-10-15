@@ -32,7 +32,7 @@ export default defineConfig({
     outDir: 'dist/umd',
     lib: {
       entry: resolve(__dirname, '../index.ts'),
-      name: 'mapgis-components-vue3',
+      name: 'MapGISComponentsLiba',
       fileName: 'index',
       formats: ['umd']
     },

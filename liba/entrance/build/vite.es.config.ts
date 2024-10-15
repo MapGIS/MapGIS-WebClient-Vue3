@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'path'
-import { readdirSync, readdir } from 'fs'
-import { delay, defer, filter, map } from 'lodash-es'
+import { readdirSync, readdir, lstatSync } from 'fs'
+import { delay, defer } from 'lodash-es'
 import shell from 'shelljs'
 import { default as hooks } from '../hooksPlugin'
 
@@ -10,13 +10,23 @@ import dts from 'vite-plugin-dts'
 
 const TRY_MOVE_STYLES_DELAY = 800 as const
 
-function getDirectoriesSync(basePath: string) {
-  const entries = readdirSync(basePath, { withFileTypes: true })
+function getDirectoryNames(directory) {
+  const directoryNames: string[] = []
 
-  return map(
-    filter(entries, entry => entry.isDirectory()),
-    entry => entry.name
-  )
+  function getDirectories(directory) {
+    const filesAndDirectories = readdirSync(directory, { withFileTypes: true })
+    filesAndDirectories.forEach(item => {
+      const fullPath = resolve(directory, item.name)
+      const stat = lstatSync(fullPath)
+      if (stat.isDirectory()) {
+        directoryNames.push(item.name)
+        getDirectories(fullPath)
+      }
+    })
+  }
+
+  getDirectories(directory)
+  return directoryNames
 }
 
 function moveStyles() {
@@ -43,7 +53,7 @@ export default defineConfig({
     cssCodeSplit: true,
     lib: {
       entry: resolve(__dirname, '../index.ts'),
-      name: 'mapgis-components-vue3',
+      name: 'MapGISComponentsLiba',
       fileName: 'index',
       formats: ['es']
     },
@@ -64,8 +74,8 @@ export default defineConfig({
           if (id.includes('/liba/utils') || id.includes('plugin-vue:export-helper')) {
             return 'utils'
           }
-          for (const dirName of getDirectoriesSync('../components')) {
-            if (id.includes(`/liba/components/${dirName}`)) {
+          for (const dirName of getDirectoryNames('../components')) {
+            if (id.includes(`${dirName}.vue`)) {
               return dirName
             }
           }
