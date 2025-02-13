@@ -1,1 +1,8 @@
-export interface UuuProps {}
+import type { ExtractPropTypes } from 'vue'
+
+export const uuuProps = {}
+
+export const uuuEmits = {}
+
+export type UuuProps = ExtractPropTypes<typeof uuuProps>
+export type UuuEmits = typeof uuuEmits

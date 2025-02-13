@@ -1,12 +1,8 @@
-import type { App, Plugin, AppContext } from 'vue'
-export type SFCWithInstall<T> = T & Plugin
-
-export type SFCInstallWithContext<T> = SFCWithInstall<T> & {
-  _context: AppContext | null
-}
+import type { App, Directive } from 'vue'
+import type { SFCInstallWithContext, SFCWithInstall } from './typescript'
 
 export const withInstall = <T, E extends Record<string, any>>(main: T, extra?: E) => {
-  ;(main as any).install = (app: App): void => {
+  ;(main as SFCWithInstall<T>).install = (app): void => {
     for (const comp of [main, ...Object.values(extra ?? {})]) {
       app.component(comp.name, comp)
     }
@@ -27,4 +23,12 @@ export const withInstallFunction = <T>(fn: T, name: string) => {
   }
 
   return fn as SFCInstallWithContext<T>
+}
+
+export const withInstallDirective = <T extends Directive>(directive: T, name: string) => {
+  ;(directive as SFCWithInstall<T>).install = (app: App): void => {
+    app.directive(name, directive)
+  }
+
+  return directive as SFCWithInstall<T>
 }

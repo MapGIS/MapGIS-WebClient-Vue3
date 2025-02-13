@@ -1,20 +1,24 @@
 <template>
-  <div :class="[n()]">
+  <div :class="[ns.b()]">
     <slot>Ddd</slot>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { DddProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { dddProps, dddEmits } from './types'
+import { useDdd } from './use-ddd'
 
 defineOptions({
   name: 'Ddd'
 })
 
-withDefaults(defineProps<DddProps>(), {})
+const props = defineProps(dddProps)
+const emit = defineEmits(dddEmits)
 
-const { n } = createNamespace('ddd')
+const ns = useNamespace('ddd')
+
+const {} = useDdd(props, emit)
 </script>
 
 <style lang="less" scoped>

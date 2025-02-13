@@ -12,7 +12,7 @@ const meta: Meta<typeof Aaa> = {
   argTypes: {
     type: {
       control: { type: 'select' },
-      options: ['primary', 'success', 'warning', 'danger', 'info', '']
+      options: ['primary', 'success', 'warning', 'danger', 'info']
     }
   }
 }

@@ -1,22 +1,24 @@
 <template>
-  <button :class="[n(), type && n(`--${type}`)]">
+  <button :class="[ns.b(), type && ns.m(`${type}`)]" @click="handleClick">
     <slot>Aaa</slot>
   </button>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { AaaProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { aaaProps, aaaEmits } from './types'
+import { useAaa } from './use-aaa'
 
 defineOptions({
   name: 'Aaa'
 })
 
-withDefaults(defineProps<AaaProps>(), {
-  type: 'primary'
-})
+const props = defineProps(aaaProps)
+const emit = defineEmits(aaaEmits)
 
-const { n } = createNamespace('aaa')
+const ns = useNamespace('aaa')
+
+const { handleClick } = useAaa(props, emit)
 </script>
 
 <style lang="less" scoped>

@@ -1,20 +1,24 @@
 <template>
-  <div :class="[n()]">
+  <div :class="[ns.b()]">
     <slot>Mmm</slot>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { MmmProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { mmmProps, mmmEmits } from './types'
+import { useMmm } from './use-mmm'
 
 defineOptions({
   name: 'Mmm'
 })
 
-withDefaults(defineProps<MmmProps>(), {})
+const props = defineProps(mmmProps)
+const emit = defineEmits(mmmEmits)
 
-const { n } = createNamespace('mmm')
+const ns = useNamespace('mmm')
+
+const {} = useMmm(props, emit)
 </script>
 
 <style lang="less" scoped>

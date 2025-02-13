@@ -1,20 +1,24 @@
 <template>
-  <div :class="[n()]">
+  <div :class="[ns.b()]">
     <slot>Uuu</slot>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { UuuProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { uuuProps, uuuEmits } from './types'
+import { useUuu } from './use-uuu'
 
 defineOptions({
   name: 'Uuu'
 })
 
-withDefaults(defineProps<UuuProps>(), {})
+const props = defineProps(uuuProps)
+const emit = defineEmits(uuuEmits)
 
-const { n } = createNamespace('uuu')
+const ns = useNamespace('uuu')
+
+const {} = useUuu(props, emit)
 </script>
 
 <style lang="less" scoped>

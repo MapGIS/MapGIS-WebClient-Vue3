@@ -1,20 +1,24 @@
 <template>
-  <div :class="[n()]">
+  <div :class="[ns.b()]">
     <slot>Vvv</slot>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { VvvProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { vvvProps, vvvEmits } from './types'
+import { useVvv } from './use-vvv'
 
 defineOptions({
   name: 'Vvv'
 })
 
-withDefaults(defineProps<VvvProps>(), {})
+const props = defineProps(vvvProps)
+const emit = defineEmits(vvvEmits)
 
-const { n } = createNamespace('vvv')
+const ns = useNamespace('vvv')
+
+const {} = useVvv(props, emit)
 </script>
 
 <style lang="less" scoped>

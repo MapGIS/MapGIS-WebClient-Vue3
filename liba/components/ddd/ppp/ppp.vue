@@ -1,20 +1,24 @@
 <template>
-  <div :class="[n()]">
+  <div :class="[ns.b()]">
     <slot>Ppp</slot>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { createNamespace } from '@mapgis/components-liba-utils'
-import { PppProps } from './types'
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/components-liba-utils'
+import { pppProps, pppEmits } from './types'
+import { usePpp } from './use-ppp'
 
 defineOptions({
   name: 'Ppp'
 })
 
-withDefaults(defineProps<PppProps>(), {})
+const props = defineProps(pppProps)
+const emit = defineEmits(pppEmits)
 
-const { n } = createNamespace('ppp')
+const ns = useNamespace('ppp')
+
+const {} = usePpp(props, emit)
 </script>
 
 <style lang="less" scoped>
