@@ -7,35 +7,16 @@ cd /d %~dp0
 
 setlocal
 
-set SERVER_IP=%1
+set REGISTRY_TYPE=%1
+set REGISTRY_RUL=https://registry.npmjs.org/
 
-if "%SERVER_IP%" == "" (
-  echo "未传入参数！"
-  exit /B 0 
-) else ( 
-  echo "传入的参数为：%SERVER_IP%"
-)
+echo "传入的源参数为：%REGISTRY_TYPE%"
 
-set CURRENT_DIR=%cd%
+if "%REGISTRY_TYPE%" == "private" set REGISTRY_RUL=http://192.168.11.130:4873/
 
-set EXAMPLES_RELEASE_DIR=%CURRENT_DIR%/examples/dist
-set DOCS_RELEASE_DIR=%CURRENT_DIR%/docs/.vuepress/dist
-set STORYBOOK_RELEASE_DIR=%CURRENT_DIR%/storybook/storybook-static
-set SERVER_DIR=\\%SERVER_IP%\MapGIS-Components-Vue3-Liba
-
-cd examples
+cd entrance
 call pnpm build
 
-cd ../docs
-call pnpm docs:build
-
-cd ../storybook
-call yarn build-storybook
-
-xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples"
-
-xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-components-liba-docs"
-
-xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook"
+call npm publish --registry=%REGISTRY_RUL% --access=public
 
 endlocal
