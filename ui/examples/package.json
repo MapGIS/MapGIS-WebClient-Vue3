@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/components-liba-examples",
+  "name": "@mapgis/webclient-vue-ui-examples",
   "private": true,
   "scripts": {
     "serve": "pnpm dev",

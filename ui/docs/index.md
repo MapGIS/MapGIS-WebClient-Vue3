@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: MapGIS Components Library A
-  tagline: MapGIS Components Library A by Vue3 + TS
+  name: MapGIS WebClient Vue UI
+  tagline: MapGIS WebClient Vue UI by Vue3 + TS
   image:
     src: /logo.png
   actions:
@@ -22,9 +22,9 @@ features:
 
 ```bash
 # clone the project
-git clone https://github.com/MapGIS/MapGIS-Components-Vue3.git
+git clone https://github.com/MapGIS/WebClient-Vue.git
 
 # enter the project directory
-cd MapGIS-Components-Vue3
+cd WebClient-Vue
 
 ```

@@ -6,7 +6,7 @@ import './table.css'
 import { AntDesignContainer } from '@vitepress-demo-preview/component'
 import '@vitepress-demo-preview/component/dist/style.css'
 
-import MapGISComponents from '@mapgis/components-liba-components'
+import MapGISComponents from '@mapgis/webclient-vue-ui-components'
 
 export default {
   ...DefaultTheme,

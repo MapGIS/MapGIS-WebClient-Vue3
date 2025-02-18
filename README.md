@@ -14,15 +14,14 @@
 ### 代码结构
 
 ```text
-├── liba                            // a组件库
+├── ui                              // ui组件库
 │   ├── components                  // 组件库源码
 │   ├── docs                        // VitePress API文档
 │   ├── entrance                    // 组件库入口
 │   ├── examples                    // 示例程序
+│   ├── hooks                       // 可复用的功能
 │   ├── storybook                   // 组件故事书
 │   ├── utils                       // 工具包
-├── libb                            // b组件库
-├── libc                            // c组件库
 ```
 
 ### 环境准备
@@ -46,16 +45,16 @@ yarn global add yarn安装pnpm
 pnpm install
 
 # 运行组件库a示例
-pnpm liba:serve
+pnpm ui:serve
 
 # 打包组件库a
-pnpm liba:build
+pnpm ui:build
 
 # 运行组件库a地图故事
-pnpm liba:storybook
+pnpm ui:storybook
 
 # 运行组件库a文档
-pnpm liba:docs:dev
+pnpm ui:docs:dev
 
 ```
 

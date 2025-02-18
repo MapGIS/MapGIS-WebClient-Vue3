@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/components-liba-utils'
+import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
 import { vvvProps, vvvEmits } from './types'
 import { useVvv } from './use-vvv'
 

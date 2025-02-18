@@ -21,7 +21,7 @@ set CURRENT_DIR=%cd%
 set EXAMPLES_RELEASE_DIR=%CURRENT_DIR%/examples/dist
 set DOCS_RELEASE_DIR=%CURRENT_DIR%/docs/.vuepress/dist
 set STORYBOOK_RELEASE_DIR=%CURRENT_DIR%/storybook/storybook-static
-set SERVER_DIR=\\%SERVER_IP%\MapGIS-Components-Vue3-Liba
+set SERVER_DIR=\\%SERVER_IP%\MapGIS-WebClient-Vue3-UI
 
 cd examples
 call pnpm build
@@ -34,7 +34,7 @@ call yarn build-storybook
 
 xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples"
 
-xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-components-liba-docs"
+xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-webclient-vue-ui-docs"
 
 xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook"
 

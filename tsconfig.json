@@ -29,9 +29,9 @@
     "public"
   ],
   "include": [
-    "liba/**/*.ts",
-    "liba/**/*.tsx",
-    "liba/**/*.vue",
-    "liba/**/*.mts",
+    "ui/**/*.ts",
+    "ui/**/*.tsx",
+    "ui/**/*.vue",
+    "ui/**/*.mts",
   ]
 }

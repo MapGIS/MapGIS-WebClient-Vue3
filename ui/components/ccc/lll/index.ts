@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/components-liba-utils'
+import { withInstall } from '@mapgis/webclient-vue-ui-utils'
 import Lll from './lll.vue'
 
 export default withInstall(Lll)

@@ -23,7 +23,7 @@ const install = (app: App, options = {}) => {
 }
 
 if (typeof window !== 'undefined' && (window as any).Vue) {
-  ;(window as any).MapGISComponentsLiba = install
+  ;(window as any).MapGISUIComponents = install
 }
 
 export { Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }

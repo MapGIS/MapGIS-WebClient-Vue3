@@ -1,4 +1,4 @@
-# MapGIS Components Library A
+# MapGIS WebClient Vue UI
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/components-liba
+npm install @mapgis/webclient-vue-ui
 
 # yarn
-yarn add @mapgis/components-liba
+yarn add @mapgis/webclient-vue-ui
 
 # pnpm
-$ pnpm add @mapgis/components-liba
+$ pnpm add @mapgis/webclient-vue-ui
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/components-liba
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISComponents from '@mapgis/components-liba'
-import '@mapgis/components-liba/dist/index.css'
+import MapGISComponents from '@mapgis/webclient-vue-ui'
+import '@mapgis/webclient-vue-ui/dist/index.css'
 
 createApp(App).use(MapGISComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/components-liba'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/webclient-vue-ui'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/components-liba'
+import { Aaa } from '@mapgis/webclient-vue-ui'
 export default {
   components: { Aaa }
 }

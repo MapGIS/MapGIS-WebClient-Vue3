@@ -4,12 +4,12 @@
 
 ## 使用之前
 
-在开始使用 mapgis-components-liba 之前，请先确保开发者已经了解并掌握 vue3 开发的基本操作，重点包含以下内容。
+在开始使用 mapgis-webclient-vue-ui 之前，请先确保开发者已经了解并掌握 vue3 开发的基本操作，重点包含以下内容。
 
 - [Vue 组件](https://cn.vuejs.org/guide/essentials/component-basics.html)
 - [单文件组件](https://cn.vuejs.org/guide/scaling-up/sfc.html)
 
-mapgis-components-liba 中涵盖以下 vue 的技术点，建议先掌握其使用方法。
+mapgis-webclient-vue-ui 中涵盖以下 vue 的技术点，建议先掌握其使用方法。
 
 - prop 传递数据
 - slot 内容分发
@@ -24,15 +24,15 @@ mapgis-components-liba 中涵盖以下 vue 的技术点，建议先掌握其使�
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISComponents from '@mapgis/components-liba'
-import '@mapgis/components-liba/dist/index.css'
+import MapGISComponents from '@mapgis/webclient-vue-ui'
+import '@mapgis/webclient-vue-ui/dist/index.css'
 
 createApp(App).use(MapGISComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/components-liba'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/webclient-vue-ui'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -40,7 +40,7 @@ createApp(App).use(MapGISComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/components-liba'
+import { Aaa } from '@mapgis/webclient-vue-ui'
 export default {
   components: { Aaa }
 }

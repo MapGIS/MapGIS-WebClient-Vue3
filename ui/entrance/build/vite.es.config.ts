@@ -53,7 +53,7 @@ export default defineConfig({
     cssCodeSplit: true,
     lib: {
       entry: resolve(__dirname, '../index.ts'),
-      name: 'MapGISComponentsLiba',
+      name: 'MapGISUIComponents',
       fileName: 'index',
       formats: ['es']
     },
@@ -71,7 +71,7 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             return 'vendor'
           }
-          if (id.includes('/liba/utils') || id.includes('plugin-vue:export-helper')) {
+          if (id.includes('/ui/utils') || id.includes('plugin-vue:export-helper')) {
             return 'utils'
           }
           for (const dirName of getDirectoryNames('../components')) {

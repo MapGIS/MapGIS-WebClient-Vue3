@@ -6,13 +6,13 @@
 
 ```
 # npm
-npm install @mapgis/components-liba
+npm install @mapgis/webclient-vue-ui
 
 # yarn
-yarn add @mapgis/components-liba
+yarn add @mapgis/webclient-vue-ui
 
 # pnpm
-$ pnpm add @mapgis/components-liba
+$ pnpm add @mapgis/webclient-vue-ui
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

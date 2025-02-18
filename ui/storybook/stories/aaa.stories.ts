@@ -1,7 +1,7 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
-import { Aaa } from '@mapgis/components-liba'
+import { Aaa } from '@mapgis/webclient-vue-ui'
 
-import '@mapgis/components-liba/dist/theme/aaa.css'
+import '@mapgis/webclient-vue-ui/dist/theme/aaa.css'
 
 type Story = StoryObj<typeof Aaa> & { argTypes?: ArgTypes }
 

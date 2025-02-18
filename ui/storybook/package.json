@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/components-liba-storybook",
+  "name": "@mapgis/webclient-vue-ui-storybook",
   "private": true,
   "scripts": {
     "storybook": "storybook dev -p 6006",
