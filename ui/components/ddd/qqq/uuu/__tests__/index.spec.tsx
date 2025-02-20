@@ -3,9 +3,9 @@ import { mount } from '@vue/test-utils'
 import Uuu from '../uuu.vue'
 
 describe('uuu.vue', () => {
-  it('render', () => {
+  it('should has the correct base class', () => {
     const wrapper = mount(Uuu)
 
-    expect(wrapper.text()).toMatch('Uuu')
+    expect(wrapper.classes()).toContain('mapgis-uuu')
   })
 })

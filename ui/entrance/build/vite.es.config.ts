@@ -58,7 +58,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['vue'],
+      external: ['vue', 'ant-design-vue'],
       output: {
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'

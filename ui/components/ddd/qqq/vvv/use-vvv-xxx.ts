@@ -2,8 +2,10 @@ import type { SetupContext } from 'vue'
 import type { VvvXxxProps, VvvXxxEmits } from './types'
 
 export const useVvvXxx = (props: VvvXxxProps, emit: SetupContext<VvvXxxEmits>['emit']) => {
-  console.log(props)
-  console.log(emit)
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  void props
+  void emit
 
   return {}
 }

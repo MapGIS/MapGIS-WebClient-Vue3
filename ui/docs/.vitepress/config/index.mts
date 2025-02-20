@@ -18,5 +18,20 @@ export default defineConfigWithTheme({
       link: '/zh/',
       ...zh
     }
+  },
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 4096,
+      rollupOptions: {
+        output: {
+          manualChunks: id => {
+            if (id.includes('@vue/') || id.includes('/vue/')) return 'vue'
+            if (id.includes('ant-design-vue')) {
+              return 'antd'
+            }
+          }
+        }
+      }
+    }
   }
 })

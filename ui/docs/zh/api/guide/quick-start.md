@@ -32,7 +32,7 @@ createApp(App).use(MapGISComponents).mount('#app')
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } f'@mapgis/webclient-vue-ui'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue-ui'; 就会有按需加载的效果
 
 ```vue
 <template>

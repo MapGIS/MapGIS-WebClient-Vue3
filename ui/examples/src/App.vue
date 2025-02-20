@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-  <div>
+  <theme-provider>
     <aaa />
     <bbb />
     <bbb-xxx />
@@ -13,7 +13,7 @@
     <uuu />
     <vvv />
     <vvv-xxx />
-  </div>
+  </theme-provider>
 </template>
 
 <style>

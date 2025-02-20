@@ -30,7 +30,7 @@ cd ../docs
 call pnpm docs:build
 
 cd ../storybook
-call yarn build-storybook
+call yarn storybook:build
 
 xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples"
 

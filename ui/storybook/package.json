@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "storybook:build": "storybook build",
+    "storybook:preview": "serve storybook-static"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "1.9.0",

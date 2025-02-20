@@ -24,7 +24,18 @@ const config = {
     const { mergeConfig } = await import('vite')
 
     return mergeConfig(config, {
-      plugins: [vue()]
+      plugins: [vue()],
+      build: {
+        chunkSizeWarningLimit: 4096,
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              vue: ['vue'],
+              antd: ['ant-design-vue']
+            }
+          }
+        }
+      }
     })
   }
 }

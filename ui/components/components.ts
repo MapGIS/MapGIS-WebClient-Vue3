@@ -1,5 +1,7 @@
 import type { App, Plugin } from 'vue'
 
+import ThemeProvider from './theme-provider'
+
 import Aaa from './aaa'
 import Bbb from './bbb'
 import Lll from './ccc/lll'
@@ -11,7 +13,7 @@ import Vvv from './ddd/qqq/vvv'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
-const components: Plugin[] = [Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv]
+const components: Plugin[] = [ThemeProvider, Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv]
 
 const install = (app: App, options = {}) => {
   if (app[INSTALLED_KEY]) return
@@ -26,7 +28,7 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
   ;(window as any).MapGISUIComponents = install
 }
 
-export { Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }
+export { ThemeProvider, Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }
 
 export default {
   install

@@ -3,9 +3,9 @@ import { mount } from '@vue/test-utils'
 import Bbb from '../bbb.vue'
 
 describe('bbb.vue', () => {
-  it('render', () => {
+  it('should has the correct base class', () => {
     const wrapper = mount(Bbb)
 
-    expect(wrapper.text()).toMatch('Bbb')
+    expect(wrapper.classes()).toContain('mapgis-bbb')
   })
 })
