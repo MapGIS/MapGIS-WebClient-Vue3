@@ -1,20 +1,13 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
-import { ThemeProvider, Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv } from '@mapgis/webclient-vue-ui-components'
+import ElementPlus from 'element-plus'
+import MapGISComponents from '@mapgis/webclient-vue-ui-components'
 
 import App from './App.vue'
 
 import 'ant-design-vue/dist/reset.css'
+import 'element-plus/dist/index.css'
+import './global.less'
 
-createApp(App)
-  .use(Antd)
-  .use(ThemeProvider)
-  .use(Aaa)
-  .use(Bbb)
-  .use(Lll)
-  .use(Mmm)
-  .use(Ddd)
-  .use(Ppp)
-  .use(Uuu)
-  .use(Vvv)
-  .mount('#app')
+createApp(App).use(createPinia()).use(Antd).use(ElementPlus).use(MapGISComponents).mount('#app')

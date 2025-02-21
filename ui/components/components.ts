@@ -11,9 +11,24 @@ import Ppp from './ddd/ppp'
 import Uuu from './ddd/qqq/uuu'
 import Vvv from './ddd/qqq/vvv'
 
+// general
+import IconIdentity from './general/icon-identity'
+
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
-const components: Plugin[] = [ThemeProvider, Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv]
+const components: Plugin[] = [
+  ThemeProvider,
+  Aaa,
+  Bbb,
+  Lll,
+  Mmm,
+  Ddd,
+  Ppp,
+  Uuu,
+  Vvv,
+  // general
+  IconIdentity
+]
 
 const install = (app: App, options = {}) => {
   if (app[INSTALLED_KEY]) return
@@ -28,7 +43,19 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
   ;(window as any).MapGISUIComponents = install
 }
 
-export { ThemeProvider, Aaa, Bbb, Lll, Mmm, Ddd, Ppp, Uuu, Vvv }
+export {
+  ThemeProvider,
+  Aaa,
+  Bbb,
+  Lll,
+  Mmm,
+  Ddd,
+  Ppp,
+  Uuu,
+  Vvv,
+  // general
+  IconIdentity
+}
 
 export default {
   install

@@ -7,6 +7,9 @@ export * from './ddd/ppp'
 export * from './ddd/qqq/uuu'
 export * from './ddd/qqq/vvv'
 
+// general
+export * from './general/icon-identity'
+
 import MapGISComponents from './components'
 
 export * from './components'

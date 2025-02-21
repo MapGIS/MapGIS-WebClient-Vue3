@@ -1,0 +1,35 @@
+html,
+body,
+#root {
+  height: 100%;
+}
+
+canvas {
+  display: block;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--mapgis-color-border);
+}
+
+::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 1px var(--mapgis-color-border);
+  border-radius: 3px;
+  background: var(--mapgis-color-border-secondary);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--mapgis-color-bg-layout);
+}

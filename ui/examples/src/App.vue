@@ -1,24 +1,14 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import Layout from './views/layout/index.vue'
+import { useAppStore } from './stores/app'
+
+const appStore = useAppStore()
+</script>
 
 <template>
-  <theme-provider>
-    <aaa />
-    <bbb />
-    <bbb-xxx />
-    <lll />
-    <mmm />
-    <mmm-xxx />
-    <ddd />
-    <ppp />
-    <uuu />
-    <vvv />
-    <vvv-xxx />
-  </theme-provider>
+  <a-config-provider :theme="appStore.theme">
+    <theme-provider>
+      <Layout></Layout>
+    </theme-provider>
+  </a-config-provider>
 </template>
-
-<style>
-#app {
-  text-align: center;
-  margin-top: 60px;
-}
-</style>

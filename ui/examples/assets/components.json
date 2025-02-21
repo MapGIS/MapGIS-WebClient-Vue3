@@ -1,0 +1,130 @@
+[
+  {
+    "id": "base",
+    "name": "基础",
+    "groups": [
+      {
+        "id": "Overview",
+        "name": "概览"
+      }
+    ]
+  },
+  {
+    "id": "self-developed",
+    "name": "自研",
+    "groups": [
+      {
+        "id": "general",
+        "name": "通用",
+        "components": [
+          {
+            "id": "IconIdentity",
+            "name": "特征图标"
+          },
+          {
+            "id": "Iconfont",
+            "name": "字体图标"
+          }
+        ]
+      },
+      {
+        "id": "layout",
+        "name": "布局",
+        "components": [
+          {
+            "id": "Div",
+            "name": "区块"
+          },
+          {
+            "id": "RowFlex",
+            "name": "弹性布局行"
+          },
+          {
+            "id": "SettingFooter",
+            "name": "设置页脚"
+          }
+        ]
+      },
+      {
+        "id": "data-entry",
+        "name": "数据录入",
+        "components": [
+          {
+            "id": "ColorCheckbox",
+            "name": "颜色多选框"
+          },
+          {
+            "id": "ColorPicker",
+            "name": "颜色选择器"
+          },
+          {
+            "id": "ColorPickPanel",
+            "name": "颜色选择面板"
+          },
+          {
+            "id": "ColorsSetting",
+            "name": "颜色列表设置"
+          },
+          {
+            "id": "ExportFileModal",
+            "name": "导出文件对话框"
+          },
+          {
+            "id": "ImgCheckbox",
+            "name": "图片多选框"
+          },
+          {
+            "id": "InputNumberPanel",
+            "name": "数字输入框面板"
+          },
+          {
+            "id": "SettingForm",
+            "name": "设置表单"
+          },
+          {
+            "id": "SubsectionSetting",
+            "name": "分段列表设置"
+          },
+          {
+            "id": "SwitchPanel",
+            "name": "开关面板"
+          }
+        ]
+      },
+      {
+        "id": "data-dispaly",
+        "name": "数据显示",
+        "components": [
+          {
+            "id": "CollapseButton",
+            "name": "折叠按钮"
+          },
+          {
+            "id": "CommandCard",
+            "name": "命令卡片"
+          },
+          {
+            "id": "GroupTab",
+            "name": "分组标签"
+          },
+          {
+            "id": "Mask",
+            "name": "遮罩层"
+          },
+          {
+            "id": "Placement",
+            "name": "定位容器"
+          },
+          {
+            "id": "Window",
+            "name": "窗口"
+          },
+          {
+            "id": "Toolbar",
+            "name": "工具栏"
+          }
+        ]
+      }
+    ]
+  }
+]
