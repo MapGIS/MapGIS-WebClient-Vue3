@@ -7,10 +7,15 @@ import OverviewPreview from './base/Overview.vue'
 import IconfontPreview from './self-developed/general/Iconfont.vue'
 import IconIdentityPreview from './self-developed/general/IconIdentity.vue'
 
+// self-developed layout
+import DivPreview from './self-developed/layout/Div.vue'
+
 export {
   // base
   OverviewPreview,
   // self-developed general
   IconfontPreview,
-  IconIdentityPreview
+  IconIdentityPreview,
+  // self-developed layout
+  DivPreview
 }

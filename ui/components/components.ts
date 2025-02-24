@@ -15,6 +15,9 @@ import Vvv from './ddd/qqq/vvv'
 import Iconfont from './general/iconfont'
 import IconIdentity from './general/icon-identity'
 
+// layout
+import Div from './layout/div'
+
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
@@ -29,7 +32,9 @@ const components: Plugin[] = [
   Vvv,
   // general
   Iconfont,
-  IconIdentity
+  IconIdentity,
+  //layout
+  Div
 ]
 
 const install = (app: App, options = {}) => {
@@ -57,7 +62,9 @@ export {
   Vvv,
   // general
   Iconfont,
-  IconIdentity
+  IconIdentity,
+  //layout
+  Div
 }
 
 export default {

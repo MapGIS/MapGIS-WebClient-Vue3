@@ -11,6 +11,9 @@ export * from './ddd/qqq/vvv'
 export * from './general/iconfont'
 export * from './general/icon-identity'
 
+// layout
+export * from './layout/div'
+
 import MapGISComponents from './components'
 
 export * from './components'
