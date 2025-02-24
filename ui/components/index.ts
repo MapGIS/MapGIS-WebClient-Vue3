@@ -8,6 +8,7 @@ export * from './ddd/qqq/uuu'
 export * from './ddd/qqq/vvv'
 
 // general
+export * from './general/iconfont'
 export * from './general/icon-identity'
 
 import MapGISComponents from './components'

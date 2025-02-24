@@ -8,6 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "element-plus": "^2.9.5"
+    "element-plus": "^2.9.5",
+    "vue-clipboard3": "^2.0.0"
   }
 }

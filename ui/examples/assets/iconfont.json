@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "41937401",
+      "name": "moveto-test",
+      "font_class": "moveto-test",
+      "unicode": "e616",
+      "unicode_decimal": 58902
+    },
+    {
+      "icon_id": "41862954",
+      "name": "移动",
+      "font_class": "moveto",
+      "unicode": "e614",
+      "unicode_decimal": 58900
+    },
+    {
+      "icon_id": "41862580",
+      "name": "缩放",
+      "font_class": "scale",
+      "unicode": "e615",
+      "unicode_decimal": 58901
+    },
+    {
+      "icon_id": "41862406",
+      "name": "旋转",
+      "font_class": "rotate",
+      "unicode": "e613",
+      "unicode_decimal": 58899
+    },
+    {
       "icon_id": "39678643",
       "name": "辅助线颜色",
       "font_class": "fuzhuxianyanse",

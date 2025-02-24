@@ -12,6 +12,7 @@ import Uuu from './ddd/qqq/uuu'
 import Vvv from './ddd/qqq/vvv'
 
 // general
+import Iconfont from './general/iconfont'
 import IconIdentity from './general/icon-identity'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -27,6 +28,7 @@ const components: Plugin[] = [
   Uuu,
   Vvv,
   // general
+  Iconfont,
   IconIdentity
 ]
 
@@ -54,6 +56,7 @@ export {
   Uuu,
   Vvv,
   // general
+  Iconfont,
   IconIdentity
 }
 
