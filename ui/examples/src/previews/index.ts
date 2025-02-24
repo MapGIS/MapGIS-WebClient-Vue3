@@ -9,6 +9,7 @@ import IconIdentityPreview from './self-developed/general/IconIdentity.vue'
 
 // self-developed layout
 import DivPreview from './self-developed/layout/Div.vue'
+import RowFlexPreview from './self-developed/layout/RowFlex.vue'
 
 export {
   // base
@@ -17,5 +18,6 @@ export {
   IconfontPreview,
   IconIdentityPreview,
   // self-developed layout
-  DivPreview
+  DivPreview,
+  RowFlexPreview
 }

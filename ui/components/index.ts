@@ -13,6 +13,7 @@ export * from './general/icon-identity'
 
 // layout
 export * from './layout/div'
+export * from './layout/row-flex'
 
 import MapGISComponents from './components'
 
