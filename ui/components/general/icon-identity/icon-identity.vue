@@ -14,7 +14,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
 import { iconIdentityProps, iconIdentityEmits } from './types'
 import { useIconIdentity } from './use-icon-identity'
@@ -26,7 +25,7 @@ defineOptions({
 const props = defineProps(iconIdentityProps)
 const emit = defineEmits(iconIdentityEmits)
 
-const ns = useNamespace('icon-identity', ref('mapgis-ui'))
+const ns = useNamespace('ui-icon-identity')
 
 const { isSvg, isBase64 } = useIconIdentity(props, emit)
 </script>

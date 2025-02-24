@@ -1,0 +1,26 @@
+<template>
+  <div :class="[ns.b()]">
+    <slot>{{pascalCaseName}}</slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
+import { {{camelCaseName}}Props, {{camelCaseName}}Emits } from './types'
+import { use{{pascalCaseName}} } from './use-{{kebabCaseName}}'
+
+defineOptions({
+  name: 'Mapgis{{pascalCaseComponentIdentifier}}{{pascalCaseName}}'
+})
+
+const props = defineProps({{camelCaseName}}Props)
+const emit = defineEmits({{camelCaseName}}Emits)
+
+const ns = useNamespace('{{kebabCaseComponentIdentifier}}{{kebabCaseName}}')
+
+const {} = use{{pascalCaseName}}(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>

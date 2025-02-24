@@ -9,3 +9,5 @@ public/
 *.json
 
 pnpm-lock.yaml
+
+templates/

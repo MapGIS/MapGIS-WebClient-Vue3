@@ -7,7 +7,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
 import { iconfontProps, iconfontEmits } from './types'
 import { useIconfont } from './use-iconfont'
@@ -19,7 +18,7 @@ defineOptions({
 const props = defineProps(iconfontProps)
 const emit = defineEmits(iconfontEmits)
 
-const ns = useNamespace('iconfont', ref('mapgis-ui'))
+const ns = useNamespace('ui-iconfont')
 
 const {} = useIconfont(props, emit)
 </script>
