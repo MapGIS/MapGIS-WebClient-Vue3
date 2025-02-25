@@ -16,6 +16,9 @@ export * from './layout/div'
 export * from './layout/row-flex'
 export * from './layout/setting-footer'
 
+// data entry
+export * from './data-entry/color-checkbox'
+
 import MapGISComponents from './components'
 
 export * from './components'

@@ -1,3 +1,4 @@
+import {} from 'vue'
 import type { SetupContext } from 'vue'
 import type { AaaProps, AaaEmits } from './types'
 

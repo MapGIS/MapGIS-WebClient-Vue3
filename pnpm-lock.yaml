@@ -32,6 +32,9 @@ importers:
       lodash-es:
         specifier: ^4.17.21
         version: 4.17.21
+      lodash-unified:
+        specifier: ^1.0.2
+        version: 1.0.3(@types/lodash-es@4.17.12)(lodash-es@4.17.21)(lodash@4.17.21)
       pinia:
         specifier: ^3.0.1
         version: 3.0.1(typescript@5.1.6)(vue@3.5.10(typescript@5.1.6))

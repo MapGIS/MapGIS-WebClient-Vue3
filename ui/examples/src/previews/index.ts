@@ -12,6 +12,9 @@ import DivPreview from './self-developed/layout/Div.vue'
 import RowFlexPreview from './self-developed/layout/RowFlex.vue'
 import SettingFooterPreview from './self-developed/layout/SettingFooter.vue'
 
+// self-developed data entry
+import ColorCheckboxPreview from './self-developed/data-entry/ColorCheckbox.vue'
+
 export {
   // base
   OverviewPreview,
@@ -21,5 +24,7 @@ export {
   // self-developed layout
   DivPreview,
   RowFlexPreview,
-  SettingFooterPreview
+  SettingFooterPreview,
+  // self-developed data entry
+  ColorCheckboxPreview
 }

@@ -20,6 +20,9 @@ import Div from './layout/div'
 import RowFlex from './layout/row-flex'
 import SettingFooter from './layout/setting-footer'
 
+// data entry
+import ColorCheckbox from './data-entry/color-checkbox'
+
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
@@ -38,7 +41,9 @@ const components: Plugin[] = [
   //layout
   Div,
   RowFlex,
-  SettingFooter
+  SettingFooter,
+  // data entry
+  ColorCheckbox
 ]
 
 const install = (app: App, options = {}) => {
@@ -70,7 +75,9 @@ export {
   //layout
   Div,
   RowFlex,
-  SettingFooter
+  SettingFooter,
+  // data entry
+  ColorCheckbox
 }
 
 export default {
