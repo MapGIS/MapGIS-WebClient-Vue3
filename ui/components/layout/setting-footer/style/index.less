@@ -1,0 +1,21 @@
+.mapgis-ui-setting-footer {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 0px;
+  border-top: 1px solid var(--mapgis-color-border);
+  &.center {
+    justify-content: center;
+    :deep(.ant-btn) {
+      margin: 0 4px;
+    }
+  }
+  :deep(.ant-btn) {
+    margin-right: 8px;
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}

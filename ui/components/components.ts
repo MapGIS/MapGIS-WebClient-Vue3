@@ -18,6 +18,7 @@ import IconIdentity from './general/icon-identity'
 // layout
 import Div from './layout/div'
 import RowFlex from './layout/row-flex'
+import SettingFooter from './layout/setting-footer'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -36,7 +37,8 @@ const components: Plugin[] = [
   IconIdentity,
   //layout
   Div,
-  RowFlex
+  RowFlex,
+  SettingFooter
 ]
 
 const install = (app: App, options = {}) => {
@@ -67,7 +69,8 @@ export {
   IconIdentity,
   //layout
   Div,
-  RowFlex
+  RowFlex,
+  SettingFooter
 }
 
 export default {
