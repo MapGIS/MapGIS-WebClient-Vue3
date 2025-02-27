@@ -23,6 +23,7 @@ import SettingFooter from './layout/setting-footer'
 // data entry
 import ColorCheckbox from './data-entry/color-checkbox'
 import ColorPicker from './data-entry/color-picker'
+import ColorPickPanel from './data-entry/color-pick-panel'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -45,7 +46,8 @@ const components: Plugin[] = [
   SettingFooter,
   // data entry
   ColorCheckbox,
-  ColorPicker
+  ColorPicker,
+  ColorPickPanel
 ]
 
 const install = (app: App, options = {}) => {
@@ -80,7 +82,8 @@ export {
   SettingFooter,
   // data entry
   ColorCheckbox,
-  ColorPicker
+  ColorPicker,
+  ColorPickPanel
 }
 
 export default {
