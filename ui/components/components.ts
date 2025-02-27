@@ -22,6 +22,7 @@ import SettingFooter from './layout/setting-footer'
 
 // data entry
 import ColorCheckbox from './data-entry/color-checkbox'
+import ColorPicker from './data-entry/color-picker'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -43,7 +44,8 @@ const components: Plugin[] = [
   RowFlex,
   SettingFooter,
   // data entry
-  ColorCheckbox
+  ColorCheckbox,
+  ColorPicker
 ]
 
 const install = (app: App, options = {}) => {
@@ -77,7 +79,8 @@ export {
   RowFlex,
   SettingFooter,
   // data entry
-  ColorCheckbox
+  ColorCheckbox,
+  ColorPicker
 }
 
 export default {

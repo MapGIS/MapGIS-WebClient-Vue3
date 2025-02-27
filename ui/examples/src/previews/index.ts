@@ -14,6 +14,7 @@ import SettingFooterPreview from './self-developed/layout/SettingFooter.vue'
 
 // self-developed data entry
 import ColorCheckboxPreview from './self-developed/data-entry/ColorCheckbox.vue'
+import ColorPickerPreview from './self-developed/data-entry/ColorPicker.vue'
 
 export {
   // base
@@ -26,5 +27,6 @@ export {
   RowFlexPreview,
   SettingFooterPreview,
   // self-developed data entry
-  ColorCheckboxPreview
+  ColorCheckboxPreview,
+  ColorPickerPreview
 }

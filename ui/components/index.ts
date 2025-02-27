@@ -18,6 +18,7 @@ export * from './layout/setting-footer'
 
 // data entry
 export * from './data-entry/color-checkbox'
+export * from './data-entry/color-picker'
 
 import MapGISComponents from './components'
 
