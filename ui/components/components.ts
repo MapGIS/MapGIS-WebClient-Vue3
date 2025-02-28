@@ -26,6 +26,7 @@ import ColorCheckbox from './data-entry/color-checkbox'
 import ColorsSetting from './data-entry/colors-setting'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
+import ExportFileModal from './data-entry/export-file-modal'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -51,7 +52,8 @@ const components: Plugin[] = [
   ColorCheckbox,
   ColorsSetting,
   ColorPicker,
-  ColorPickPanel
+  ColorPickPanel,
+  ExportFileModal
 ]
 
 const install = (app: App, options = {}) => {
@@ -89,7 +91,8 @@ export {
   ColorCheckbox,
   ColorsSetting,
   ColorPicker,
-  ColorPickPanel
+  ColorPickPanel,
+  ExportFileModal
 }
 
 export default {

@@ -22,6 +22,7 @@ export * from './data-entry/color-checkbox'
 export * from './data-entry/colors-setting'
 export * from './data-entry/color-picker'
 export * from './data-entry/color-pick-panel'
+export * from './data-entry/export-file-modal'
 
 import MapGISComponents from './components'
 

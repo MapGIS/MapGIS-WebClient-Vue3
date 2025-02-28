@@ -18,6 +18,7 @@ import ColorCheckboxPreview from './self-developed/data-entry/ColorCheckbox.vue'
 import ColorsSettingPreview from './self-developed/data-entry/ColorsSetting.vue'
 import ColorPickerPreview from './self-developed/data-entry/ColorPicker.vue'
 import ColorPickPanelPreview from './self-developed/data-entry/ColorPickPanel.vue'
+import ExportFileModalPreview from './self-developed/data-entry/ExportFileModal.vue'
 
 export {
   // base
@@ -34,5 +35,6 @@ export {
   ColorCheckboxPreview,
   ColorsSettingPreview,
   ColorPickerPreview,
-  ColorPickPanelPreview
+  ColorPickPanelPreview,
+  ExportFileModalPreview
 }
