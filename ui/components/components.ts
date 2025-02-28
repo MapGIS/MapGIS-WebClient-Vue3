@@ -27,6 +27,7 @@ import ColorsSetting from './data-entry/colors-setting'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
 import ExportFileModal from './data-entry/export-file-modal'
+import InputNumberPanel from './data-entry/input-number-panel'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -53,7 +54,8 @@ const components: Plugin[] = [
   ColorsSetting,
   ColorPicker,
   ColorPickPanel,
-  ExportFileModal
+  ExportFileModal,
+  InputNumberPanel
 ]
 
 const install = (app: App, options = {}) => {
@@ -92,7 +94,8 @@ export {
   ColorsSetting,
   ColorPicker,
   ColorPickPanel,
-  ExportFileModal
+  ExportFileModal,
+  InputNumberPanel
 }
 
 export default {

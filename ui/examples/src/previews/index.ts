@@ -19,6 +19,7 @@ import ColorsSettingPreview from './self-developed/data-entry/ColorsSetting.vue'
 import ColorPickerPreview from './self-developed/data-entry/ColorPicker.vue'
 import ColorPickPanelPreview from './self-developed/data-entry/ColorPickPanel.vue'
 import ExportFileModalPreview from './self-developed/data-entry/ExportFileModal.vue'
+import InputNumberPanelPreview from './self-developed/data-entry/InputNumberPanel.vue'
 
 export {
   // base
@@ -36,5 +37,6 @@ export {
   ColorsSettingPreview,
   ColorPickerPreview,
   ColorPickPanelPreview,
-  ExportFileModalPreview
+  ExportFileModalPreview,
+  InputNumberPanelPreview
 }

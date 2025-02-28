@@ -1,0 +1,102 @@
+.mapgis-ui-input-number-panel {
+  border-radius: 3px;
+  min-width: 200px;
+
+  :deep(.ant-input-number) {
+    line-height: 24px;
+    width: 100%;
+  }
+
+  &__left {
+    padding-right: 8px;
+    &--label {
+      height: 32px;
+      line-height: 32px;
+      font-size: 14px;
+    }
+  }
+
+  &__right-range {
+    &--right {
+      display: block;
+      float: right;
+    }
+    &--range {
+      display: inline-block;
+      width: 100%;
+      line-height: 32px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  &__right-panel {
+    padding: 3px 0;
+    &--right {
+      display: block;
+      float: right;
+    }
+  }
+  &--small {
+    .mapgis-ui-input-number-panel__left {
+      &--label {
+        height: 32px;
+        line-height: 32px;
+        font-size: 14px;
+        font-weight: 400;
+      }
+      &--slider {
+        position: absolute;
+        width: 100%;
+        z-index: 100;
+        opacity: 0.1;
+        &:hover {
+          opacity: 1;
+        }
+      }
+      &--range {
+        font-size: 12px;
+        font-weight: 400;
+        &:hover {
+          opacity: 0.5;
+        }
+      }
+    }
+    :deep(.ant-row) {
+      height: 32px;
+    }
+    :deep(.ant-slider) {
+      margin: 12px 8px 8px;
+      width: 90%;
+    }
+    :deep(.ant-input-number-sm) {
+      margin: 2px;
+      opacity: 1 !important;
+    }
+  }
+  &--medium {
+    .mapgis-ui-input-number-panel__left {
+      &--label {
+        margin: 0;
+        font-size: 14px;
+      }
+      &--range {
+        display: block;
+        width: 100%;
+        line-height: 32px;
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    :deep(.ant-row) {
+      height: 32px;
+      overflow: hidden;
+    }
+    :deep(.ant-slider) {
+      margin: 0;
+    }
+  }
+}

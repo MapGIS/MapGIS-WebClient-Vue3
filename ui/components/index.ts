@@ -23,6 +23,7 @@ export * from './data-entry/colors-setting'
 export * from './data-entry/color-picker'
 export * from './data-entry/color-pick-panel'
 export * from './data-entry/export-file-modal'
+export * from './data-entry/input-number-panel'
 
 import MapGISComponents from './components'
 
