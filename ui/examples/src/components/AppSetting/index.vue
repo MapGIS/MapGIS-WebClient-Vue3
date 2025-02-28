@@ -12,13 +12,25 @@
         <a-switch :checked="isDarkAlgorithm" checked-children="暗" un-checked-children="浅" @change="toggleAlgorithm" />
       </a-form-item>
       <a-form-item label="品牌主色">
-        <el-color-picker :model-value="theme.token.colorPrimary" @active-change="toggleColorPrimary" />
+        <mapgis-ui-color-picker
+          :color="theme.token.colorPrimary"
+          :showColorText="false"
+          @update:color="toggleColorPrimary"
+        />
       </a-form-item>
       <a-form-item label="基础文本色">
-        <el-color-picker :model-value="theme.token.colorTextBase" @active-change="toggleColorTextBase" />
+        <mapgis-ui-color-picker
+          :color="theme.token.colorTextBase"
+          :showColorText="false"
+          @update:color="toggleColorTextBase"
+        />
       </a-form-item>
       <a-form-item label="基础背景色">
-        <el-color-picker :model-value="theme.token.colorBgBase" @active-change="toggleColorBgBase" />
+        <mapgis-ui-color-picker
+          :color="theme.token.colorBgBase"
+          :showColorText="false"
+          @update:color="toggleColorBgBase"
+        />
       </a-form-item>
     </a-form>
   </div>
@@ -46,16 +58,5 @@ function handleThemeChange(e) {
 <style lang="less" scoped>
 :deep(.ant-form-item-control) {
   text-align: right;
-}
-:deep(.el-color-picker__trigger) {
-  border: 1px solid var(--mapgis-color-border);
-  .el-color-picker__color {
-    border: 1px solid var(--mapgis-color-border);
-  }
-}
-:deep(.el-color-picker) {
-  &:hover:not(.is-disabled, .is-focused) .el-color-picker__trigger {
-    border-color: var(--mapgis-color-border);
-  }
 }
 </style>
