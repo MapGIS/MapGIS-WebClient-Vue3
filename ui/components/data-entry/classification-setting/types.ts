@@ -9,7 +9,7 @@ export type ClassificationItem = {
 }
 
 export const classificationSettingProps = {
-  // [{ min: 0, max: 2, config: '0, 0, 0' }...]
+  // [{ min: 0, max: 2, config: 'rgba(244, 67, 54, 0.5)' }...]
   items: {
     type: definePropType<ClassificationItem[] | string[]>(Array)
   },

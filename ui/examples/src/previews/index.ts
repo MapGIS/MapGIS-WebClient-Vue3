@@ -15,6 +15,7 @@ import SettingFooterPreview from './self-developed/layout/SettingFooter.vue'
 // self-developed data entry
 import ClassificationSettingPreview from './self-developed/data-entry/ClassificationSetting.vue'
 import ColorCheckboxPreview from './self-developed/data-entry/ColorCheckbox.vue'
+import ColorsSettingPreview from './self-developed/data-entry/ColorsSetting.vue'
 import ColorPickerPreview from './self-developed/data-entry/ColorPicker.vue'
 import ColorPickPanelPreview from './self-developed/data-entry/ColorPickPanel.vue'
 
@@ -31,6 +32,7 @@ export {
   // self-developed data entry
   ClassificationSettingPreview,
   ColorCheckboxPreview,
+  ColorsSettingPreview,
   ColorPickerPreview,
   ColorPickPanelPreview
 }

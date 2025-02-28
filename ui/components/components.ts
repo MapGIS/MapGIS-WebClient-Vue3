@@ -23,6 +23,7 @@ import SettingFooter from './layout/setting-footer'
 // data entry
 import ClassificationSetting from './data-entry/classification-setting'
 import ColorCheckbox from './data-entry/color-checkbox'
+import ColorsSetting from './data-entry/colors-setting'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
 
@@ -48,6 +49,7 @@ const components: Plugin[] = [
   // data entry
   ClassificationSetting,
   ColorCheckbox,
+  ColorsSetting,
   ColorPicker,
   ColorPickPanel
 ]
@@ -85,6 +87,7 @@ export {
   // data entry
   ClassificationSetting,
   ColorCheckbox,
+  ColorsSetting,
   ColorPicker,
   ColorPickPanel
 }

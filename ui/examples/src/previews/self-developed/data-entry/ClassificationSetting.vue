@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="classification-setting-preview">
     <a-switch v-model:checked="showValue" checked-children="显示值" un-checked-children="不显示值" />
     <a-divider orientation="left">范围分段值</a-divider>
     <mapgis-ui-classification-setting
