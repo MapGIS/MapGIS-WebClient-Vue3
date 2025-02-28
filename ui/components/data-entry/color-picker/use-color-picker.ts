@@ -23,7 +23,7 @@ export const useColorPicker = (props: ColorPickerProps, emit: SetupContext<Color
 
   function onColorChange(val) {
     getPickColor(val)
-    emit('input', val)
+    emit('change', val)
     const rgba = val.rgba
     const color = colorObjectToRgba(rgba, props.disableAlpha)
     emit('update:color', color)
@@ -54,7 +54,7 @@ export const useColorPicker = (props: ColorPickerProps, emit: SetupContext<Color
 
   function handleConfirmCancel() {
     pickColor.value = defaultColor.value
-    emit('input', _colorChange(defaultColor))
+    emit('change', _colorChange(defaultColor))
     visible.value = false
   }
 

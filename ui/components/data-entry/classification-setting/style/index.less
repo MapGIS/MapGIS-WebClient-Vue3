@@ -1,0 +1,62 @@
+.mapgis-ui-classification-setting {
+  :deep(.ant-table) {
+    font-size: 12px;
+    width: 100%;
+  }
+
+  :deep(.ant-input) {
+    height: 22px;
+    font-size: 12px;
+    border: none;
+    border-radius: 0;
+    &-focused {
+      box-shadow: none;
+    }
+    &-focused,
+    &:hover,
+    &:focus {
+      border-color: var(--mapgis-color-border);
+    }
+  }
+
+  :deep(.ant-input-number),
+  :deep(.ant-input-number-affix-wrapper) {
+    width: 100%;
+    font-size: 12px;
+    border: none;
+    border-radius: 0 !important;
+    &-focused {
+      box-shadow: none;
+    }
+    &-focused,
+    &:hover,
+    &:focus {
+      border-color: var(--mapgis-color-border);
+    }
+  }
+  :deep(.ant-input-affix-wrapper .ant-input-number:not(:first-child)) {
+    padding-left: 23px;
+  }
+
+  &__operation {
+    &:hover {
+      color: var(--mapgis-color-primary);
+    }
+    &--delete {
+      margin-right: 8px;
+    }
+  }
+
+  :deep(.ant-tooltip) {
+    font-size: 12px;
+  }
+
+  :deep(th) {
+    padding: 6px 8px !important;
+  }
+
+  :deep(td) {
+    padding: 0 !important;
+    height: 28px;
+  }
+}

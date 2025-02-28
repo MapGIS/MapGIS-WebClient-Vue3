@@ -1,6 +1,9 @@
+import type { PropType } from 'vue'
 import { isNil } from 'lodash-unified'
 export { isNil } from 'lodash-unified'
 export { isVNode } from 'vue'
+
+export const definePropType = <T>(val: any): PropType<T> => val
 
 export const isArray: typeof Array.isArray = Array.isArray
 export const isMap = (val: unknown): val is Map<any, any> => toTypeString(val) === '[object Map]'

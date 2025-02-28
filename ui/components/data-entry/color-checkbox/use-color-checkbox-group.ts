@@ -35,7 +35,7 @@ export const useColorCheckboxGroup = (
       }
     } else {
       if (!props.multiple) {
-        values.splice(0, values.length, [value])
+        values.splice(0, values.length, value)
         options.forEach(item => {
           if (item.value !== value) {
             item.sChecked = false

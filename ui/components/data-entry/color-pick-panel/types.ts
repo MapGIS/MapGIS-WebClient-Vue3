@@ -40,7 +40,7 @@ export const colorPickPanelProps = {
   }
 }
 
-export const colorPickPanelEmits = { 'update:color': color => isString(color), input: color => isObject(color) }
+export const colorPickPanelEmits = { 'update:color': color => isString(color), change: color => isObject(color) }
 
 export type ColorPickPanelProps = ExtractPropTypes<typeof colorPickPanelProps>
 export type ColorPickPanelEmits = typeof colorPickPanelEmits

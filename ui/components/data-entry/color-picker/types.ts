@@ -37,7 +37,7 @@ export const colorPickerProps = {
   }
 }
 
-export const colorPickerEmits = { 'update:color': color => isString(color), input: color => isObject(color) }
+export const colorPickerEmits = { 'update:color': color => isString(color), change: color => isObject(color) }
 
 export type ColorPickerProps = ExtractPropTypes<typeof colorPickerProps>
 export type ColorPickerEmits = typeof colorPickerEmits

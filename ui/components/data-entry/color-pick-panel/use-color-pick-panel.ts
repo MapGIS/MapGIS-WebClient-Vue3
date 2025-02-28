@@ -8,7 +8,7 @@ export const useColorPickPanel = (props: ColorPickPanelProps, emit: SetupContext
   void props
 
   function inputChange(color) {
-    emit('input', color)
+    emit('change', color)
     emit('update:color', props.disableAlpha ? color.hex : color.hex8)
   }
 

@@ -21,6 +21,7 @@ import RowFlex from './layout/row-flex'
 import SettingFooter from './layout/setting-footer'
 
 // data entry
+import ClassificationSetting from './data-entry/classification-setting'
 import ColorCheckbox from './data-entry/color-checkbox'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
@@ -45,6 +46,7 @@ const components: Plugin[] = [
   RowFlex,
   SettingFooter,
   // data entry
+  ClassificationSetting,
   ColorCheckbox,
   ColorPicker,
   ColorPickPanel
@@ -81,6 +83,7 @@ export {
   RowFlex,
   SettingFooter,
   // data entry
+  ClassificationSetting,
   ColorCheckbox,
   ColorPicker,
   ColorPickPanel

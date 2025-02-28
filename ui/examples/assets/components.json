@@ -50,6 +50,10 @@
         "name": "数据录入",
         "components": [
           {
+            "id": "ClassificationSetting",
+            "name": "分类设置"
+          },
+          {
             "id": "ColorCheckbox",
             "name": "颜色多选框"
           },
@@ -80,10 +84,6 @@
           {
             "id": "SettingForm",
             "name": "设置表单"
-          },
-          {
-            "id": "SubsectionSetting",
-            "name": "分段列表设置"
           },
           {
             "id": "SwitchPanel",

@@ -1,0 +1,182 @@
+import { ref, computed, watch } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ClassificationSettingProps, ClassificationSettingEmits } from './types'
+import { uniqueId } from 'lodash-es'
+
+export const useClassificationSetting = (
+  props: ClassificationSettingProps,
+  emit: SetupContext<ClassificationSettingEmits>['emit']
+) => {
+  const tableData = ref([])
+
+  const tableColumns = computed(() => {
+    const columns = [
+      {
+        title: props.configLabel,
+        dataIndex: 'config',
+        align: 'center'
+      }
+    ]
+
+    // 如果只有配置不会增加其他列
+    if (onlyHasConfig.value) {
+    } else {
+      // 显示值就显示值列
+      if (props.showValue) {
+        columns.push({
+          title: props.valueLabel,
+          dataIndex: 'value',
+          align: 'center'
+        })
+      }
+      // 是范围值就显示操作列
+      if (!props.uniqueValue) {
+        columns.push({
+          title: '操作',
+          dataIndex: 'operation',
+          align: 'center'
+        })
+      }
+    }
+
+    return columns
+  })
+
+  const defaultConfig = computed(() => {
+    if (props.items && props.items.length > 0) {
+      return typeof props.items[0] === 'string' ? '' : props.items[0].config
+    }
+    return ''
+  })
+
+  const onlyHasConfig = computed(() => {
+    return props.items && props.items.length > 0 && typeof props.items[0] === 'string'
+  })
+
+  watch(
+    tableData,
+    () => {
+      const newItems = tableData.value.map(item => {
+        if (onlyHasConfig.value) {
+          return item.config
+        } else {
+          if (props.uniqueValue) {
+            return {
+              unique: item.unique,
+              config: item.config
+            }
+          } else {
+            return {
+              min: item.min,
+              max: item.max,
+              config: item.config
+            }
+          }
+        }
+      })
+
+      emit('update:items', newItems)
+      emit('change', newItems)
+    },
+    {
+      deep: true
+    }
+  )
+
+  /**
+   * 修改选中行的最大值，后面一行的最小值同步变化
+   */
+  function changeMax(record, index) {
+    if (index == tableData.value.length - 1) {
+      tableData.value[index].max = record.max
+      return
+    }
+    if (record.max > tableData.value[index + 1].max) {
+      record.max = tableData.value[index + 1].max
+    }
+    if (index < tableData.value.length - 1) {
+      tableData.value[index + 1].min = record.max
+    }
+  }
+
+  /**
+   * 获取每行的可输入最大值（就是后一行的最大值）
+   */
+  function getMax(index) {
+    return index < tableData.value.length - 1
+      ? tableData.value[index + 1].max
+      : tableData.value[tableData.value.length - 1].max
+  }
+
+  /**
+   * 初始化列表数据
+   */
+  function initTableData() {
+    if (!props.items || props.items.length === 0) {
+      return
+    }
+    tableData.value = props.items.map(item => {
+      return {
+        key: uniqueId(),
+        ...item
+      }
+    })
+    if (onlyHasConfig.value) {
+      tableData.value = []
+      props.items.forEach(item => {
+        tableData.value.push({
+          key: uniqueId(),
+          config: item
+        })
+      })
+    }
+  }
+
+  /**
+   * 删除，删除后，前一行和后一行要衔接上
+   */
+  function remove(index) {
+    const length = tableData.value.length
+
+    // 只有一行时，不允许移除
+    if (length === 1) {
+      return
+    }
+
+    // 传入的只有配置，没有范围和唯一值时
+    if (onlyHasConfig.value) {
+      tableData.value.splice(index, 1)
+      return
+    }
+
+    if (index === 0) {
+      tableData.value[index + 1].min = tableData.value[index].min
+    } else if (index < length - 1) {
+      tableData.value[index + 1].min = tableData.value[index].min
+      tableData.value[index - 1].max = tableData.value[index + 1].min
+    } else {
+      tableData.value[index - 1].max = tableData.value[index].min
+    }
+    tableData.value.splice(index, 1)
+  }
+
+  /**
+   * 添加，向下插入一行，把该行的最大最小值的间隔一分为二
+   */
+  function add(index) {
+    const { min, max } = tableData.value[index]
+    const num = Math.ceil((max + min) / 2)
+    tableData.value[index].max = num
+    const node = {
+      key: uniqueId(),
+      config: defaultConfig,
+      min: num,
+      max
+    }
+    tableData.value.splice(index + 1, 0, node)
+  }
+
+  initTableData()
+
+  return { tableColumns, tableData, changeMax, getMax, remove, add }
+}

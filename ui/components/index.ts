@@ -17,6 +17,7 @@ export * from './layout/row-flex'
 export * from './layout/setting-footer'
 
 // data entry
+export * from './data-entry/classification-setting'
 export * from './data-entry/color-checkbox'
 export * from './data-entry/color-picker'
 export * from './data-entry/color-pick-panel'
