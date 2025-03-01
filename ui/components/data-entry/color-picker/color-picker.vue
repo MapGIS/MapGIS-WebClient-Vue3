@@ -24,7 +24,7 @@
           :class="ns.e('color-container')"
           :style="{
             padding: showBorder ? '4px 8px' : '0',
-            border: showBorder ? '1px solid var(--mapgis-color-border)' : 'none',
+            border: showBorder ? '1px solid var(--mapgis-color-border-secondary)' : 'none',
             flex: '1',
             'border-radius': hasAddonBefore
               ? '0 calc(var(--mapgis-border-radius) * 1px) calc(var(--mapgis-border-radius) * 1px) 0px'

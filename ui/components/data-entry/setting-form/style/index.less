@@ -1,0 +1,109 @@
+.mapgis-ui-setting-form {
+  white-space: normal;
+  :deep(.ant-form-item-control-input),
+  :deep(.ant-input-number-group-wrapper) {
+    width: 100%;
+  }
+  &--mini {
+    :deep(label),
+    :deep(.ant-form-item),
+    :deep(.ant-input),
+    :deep(.ant-select),
+    :deep(.ant-input-number),
+    :deep(.ant-btn),
+    :deep(.ant-slider-mark),
+    :deep(.ant-form-explain),
+    :deep(.ant-form-extra),
+    :deep(.ant-time-picker-input),
+    :deep(.ant-input-group-addon),
+    :deep(.ant-input-number-group-addon),
+    :deep(.ant-upload.ant-upload-drag p.ant-upload-hint) {
+      font-size: 12px;
+    }
+    :deep(.ant-upload.ant-upload-drag p.ant-upload-text) {
+      font-size: 14px;
+    }
+    :deep(.ant-slider) {
+      margin: 10px 6px;
+      &.ant-slider-with-marks {
+        margin: 14px 6px;
+      }
+    }
+    :deep(.ant-table) {
+      font-size: 12px;
+    }
+    :deep(.ant-table-pagination.ant-pagination) {
+      font-size: 12px;
+      margin: 8px 0;
+    }
+  }
+  &.ant-form-horizontal {
+    :deep(.ant-form-item) {
+      .ant-form-item-label {
+        line-height: normal;
+        white-space: normal;
+        word-break: break-all;
+      }
+      .ant-form-item-control {
+        flex-direction: row;
+        .ant-form-item-control-input {
+          line-height: 32px;
+        }
+      }
+    }
+    &.mapgis-ui-setting-form--wrapper-align-left {
+      :deep(.ant-form-item) {
+        .ant-form-item-control {
+          justify-content: flex-start !important;
+          .ant-form-item-control-input {
+            text-align: start;
+          }
+        }
+      }
+    }
+    &.mapgis-ui-setting-form--wrapper-align-right {
+      :deep(.ant-form-item) {
+        .ant-form-item-control {
+          justify-content: flex-end !important;
+          .ant-form-item-control-input {
+            text-align: end;
+          }
+        }
+      }
+    }
+    &.mapgis-ui-setting-form--fixed-wrapper {
+      :deep(.ant-form-item) {
+        .ant-form-item-control {
+          .ant-form-item-control-input {
+            width: inherit;
+          }
+        }
+      }
+    }
+  }
+  &.ant-form-vertical.mapgis-ui-setting-form--compact {
+    :deep(.ant-form-item) {
+      padding-bottom: 8px;
+    }
+    :deep(.ant-slider) {
+      margin-top: 8px;
+      margin-bottom: 4px;
+      &.ant-slider-with-marks {
+        margin-top: 8px;
+        margin-bottom: 4px;
+      }
+    }
+  }
+  &.mapgis-ui-setting-form--compact {
+    :deep(.ant-form-item) {
+      margin-bottom: 2px;
+    }
+  }
+  &.mapgis-ui-setting-form--no-last-margin-bottom {
+    :deep(.ant-form-item) {
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}

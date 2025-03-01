@@ -3,14 +3,14 @@
     padding: 4px 8px;
     width: 100%;
     height: 32px;
-    border: 1px solid var(--mapgis-color-border);
+    border: 1px solid var(--mapgis-color-border-secondary);
     border-radius: 4px;
     display: flex;
     align-items: center;
     cursor: pointer;
     color: var(--mapgis-color-text);
     &--color-div {
-      border: 1px solid var(--mapgis-color-border);
+      border: 1px solid var(--mapgis-color-border-secondary);
     }
   }
 
@@ -44,7 +44,7 @@
       border-radius: calc(var(--mapgis-border-radius) * 1px);
       transition: all 0.3s;
       background-color: var(--mapgis-color-fill-alter);
-      border: 1px solid var(--mapgis-color-border);
+      border: 1px solid var(--mapgis-color-border-secondary);
       color: var(--mapgis-color-text);
       &:first-child {
         border-inline-end: 0;
@@ -62,10 +62,11 @@
       display: flex;
       flex: 1;
       align-items: center;
+      font-size: 12px;
       div {
         width: 24px;
         height: 18px;
-        border: 1px solid black;
+        border: 1px solid var(--mapgis-color-border);
       }
       span {
         margin: 0 2px;
@@ -74,10 +75,28 @@
     &--btns {
       button {
         margin: 0 5px;
+        font-size: 12px;
         &:last-child {
           margin: 0;
         }
       }
     }
+  }
+}
+
+.vc-sketch {
+  background-color: var(--mapgis-color-bg-container);
+  :deep(.vc-editable-input) {
+    .vc-input__input {
+      border: 1px solid var(--mapgis-color-border-secondary);
+      background-color: var(--mapgis-color-bg-container);
+      box-shadow: none;
+    }
+    .vc-input__label {
+      color: var(--mapgis-color-text);
+    }
+  }
+  :deep(.vc-sketch-presets) {
+    border-top: 1px solid var(--mapgis-color-border-secondary);
   }
 }
