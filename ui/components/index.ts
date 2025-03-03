@@ -23,6 +23,7 @@ export * from './data-entry/colors-setting'
 export * from './data-entry/color-picker'
 export * from './data-entry/color-pick-panel'
 export * from './data-entry/export-file-modal'
+export * from './data-entry/img-checkbox'
 export * from './data-entry/input-number-panel'
 export * from './data-entry/setting-form'
 

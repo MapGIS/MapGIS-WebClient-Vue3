@@ -19,6 +19,7 @@ import ColorsSettingPreview from './self-developed/data-entry/ColorsSetting.vue'
 import ColorPickerPreview from './self-developed/data-entry/ColorPicker.vue'
 import ColorPickPanelPreview from './self-developed/data-entry/ColorPickPanel.vue'
 import ExportFileModalPreview from './self-developed/data-entry/ExportFileModal.vue'
+import ImgCheckboxPreview from './self-developed/data-entry/ImgCheckbox.vue'
 import InputNumberPanelPreview from './self-developed/data-entry/InputNumberPanel.vue'
 import SettingFormPreview from './self-developed/data-entry/SettingForm.vue'
 import SwitchPanelPreview from './self-developed/data-entry/SwitchPanel.vue'
@@ -44,6 +45,7 @@ export {
   ColorPickerPreview,
   ColorPickPanelPreview,
   ExportFileModalPreview,
+  ImgCheckboxPreview,
   InputNumberPanelPreview,
   SettingFormPreview,
   SwitchPanelPreview,

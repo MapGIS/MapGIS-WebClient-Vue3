@@ -1,15 +1,13 @@
 <template>
   <div class="color-checkbox-preview">
-    <h4>多选框单独使用</h4>
+    <a-divider orientation="left">多选框单独使用</a-divider>
     <mapgis-ui-color-checkbox
       :value="colorConfig[0].name"
       :color="colorConfig[0].color"
       :checked="true"
       @change="handleChange"
     />
-    <br />
-    <br />
-    <h4>多选框组单选</h4>
+    <a-divider orientation="left">多选框组单选</a-divider>
     <mapgis-ui-color-checkbox-group :default-values="[color]" @change="handleSingleColorChange">
       <mapgis-ui-color-checkbox
         v-for="colorItem in colorConfig"
@@ -18,8 +16,7 @@
         :color="colorItem.color"
       />
     </mapgis-ui-color-checkbox-group>
-    <br />
-    <h4>多选框组多选</h4>
+    <a-divider orientation="left">多选框组多选</a-divider>
     <mapgis-ui-color-checkbox-group :default-values="colors" :multiple="true" @change="handleMultipleColorChange">
       <mapgis-ui-color-checkbox
         v-for="colorItem in colorConfig"
@@ -62,10 +59,4 @@ function handleMultipleColorChange(values, colors) {
 }
 </script>
 
-<style lang="less" scoped>
-.color-checkbox-preview {
-  h4 {
-    margin: 0px 0px 16px;
-  }
-}
-</style>
+<style lang="less" scoped></style>

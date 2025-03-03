@@ -48,7 +48,7 @@
         </a-switch>
       </template>
     </mapgis-ui-group-tab>
-    <a-form :layout="layout" v-bind="formItemLayout" labelAlign="left" :class="ns.e('form')" :colon="colon">
+    <a-form :layout="layout" v-bind="formItemLayout" labelAlign="left" :colon="colon">
       <div
         v-show="$slots.default && _checked"
         :class="ns.e('parameter')"

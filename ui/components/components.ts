@@ -27,6 +27,7 @@ import ColorsSetting from './data-entry/colors-setting'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
 import ExportFileModal from './data-entry/export-file-modal'
+import ImgCheckbox from './data-entry/img-checkbox'
 import InputNumberPanel from './data-entry/input-number-panel'
 import SettingForm from './data-entry/setting-form'
 import SwitchPanel from './data-entry/switch-panel'
@@ -61,6 +62,7 @@ const components: Plugin[] = [
   ColorPicker,
   ColorPickPanel,
   ExportFileModal,
+  ImgCheckbox,
   InputNumberPanel,
   SettingForm,
   SwitchPanel,
@@ -106,6 +108,7 @@ export {
   ColorPicker,
   ColorPickPanel,
   ExportFileModal,
+  ImgCheckbox,
   InputNumberPanel,
   SettingForm,
   SwitchPanel,
