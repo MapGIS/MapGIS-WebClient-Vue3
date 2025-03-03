@@ -1,0 +1,46 @@
+.mapgis-ui-switch-panel {
+  &__form {
+    :deep(.ant-form-item) {
+      margin: 0;
+      padding: 0;
+      .ant-form-item-control {
+        text-align: right;
+        overflow: hidden;
+      }
+
+      .ant-form-item-label {
+        padding: 0px;
+        font-size: 14px;
+      }
+
+      .ant-form-item-no-colon {
+        font-size: 14px;
+      }
+
+      .ant-input-sm {
+        font-size: 12px;
+      }
+      .ant-input-number,
+      .ant-input-number-group-wrapper {
+        width: 100%;
+      }
+    }
+  }
+
+  &__switch {
+    float: right;
+    &--small {
+      float: right;
+    }
+  }
+
+  &__parameter {
+    border-radius: 4px;
+    overflow: hidden;
+    max-height: 0px;
+    transition: max-height 0.5s;
+    -moz-transition: max-height 0.5s; /* Firefox 4 */
+    -webkit-transition: max-height 0.5s; /* Safari and Chrome */
+    -o-transition: max-height 0.5s; /* Opera */
+  }
+}

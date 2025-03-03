@@ -26,6 +26,10 @@ export * from './data-entry/export-file-modal'
 export * from './data-entry/input-number-panel'
 export * from './data-entry/setting-form'
 
+// data display
+export * from './data-display/group-tab'
+export * from './data-display/toolbar'
+
 import MapGISComponents from './components'
 
 export * from './components'

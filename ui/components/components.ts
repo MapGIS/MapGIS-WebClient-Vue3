@@ -29,6 +29,11 @@ import ColorPickPanel from './data-entry/color-pick-panel'
 import ExportFileModal from './data-entry/export-file-modal'
 import InputNumberPanel from './data-entry/input-number-panel'
 import SettingForm from './data-entry/setting-form'
+import SwitchPanel from './data-entry/switch-panel'
+
+// data display
+import GroupTab from './data-display/group-tab'
+import Toolbar from './data-display/toolbar'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -57,7 +62,11 @@ const components: Plugin[] = [
   ColorPickPanel,
   ExportFileModal,
   InputNumberPanel,
-  SettingForm
+  SettingForm,
+  SwitchPanel,
+  // data display
+  GroupTab,
+  Toolbar
 ]
 
 const install = (app: App, options = {}) => {
@@ -98,7 +107,11 @@ export {
   ColorPickPanel,
   ExportFileModal,
   InputNumberPanel,
-  SettingForm
+  SettingForm,
+  SwitchPanel,
+  // data display
+  GroupTab,
+  Toolbar
 }
 
 export default {

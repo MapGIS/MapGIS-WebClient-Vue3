@@ -1,0 +1,32 @@
+<template>
+  <div
+    :class="[
+      ns.b(),
+      removeFirstCommandLeftMargin && ns.e('remove-first-command-left-margin'),
+      removeLastCommandRightMargin && ns.e('remove-last-command-right-margin')
+    ]"
+  >
+    <slot></slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
+import { toolbarCommandGroupProps, toolbarCommandGroupEmits } from './types'
+import { useToolbarCommandGroup } from './use-toolbar-command-group'
+
+defineOptions({
+  name: 'MapgisUiToolbarCommandGroup'
+})
+
+const props = defineProps(toolbarCommandGroupProps)
+const emit = defineEmits(toolbarCommandGroupEmits)
+
+const ns = useNamespace('ui-toolbar-command-group')
+
+const {} = useToolbarCommandGroup(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>

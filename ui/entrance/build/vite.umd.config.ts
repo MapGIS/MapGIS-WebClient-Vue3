@@ -37,7 +37,7 @@ export default defineConfig({
       formats: ['umd']
     },
     rollupOptions: {
-      external: ['vue', 'ant-design-vue'],
+      external: ['vue', 'ant-design-vue', '@ant-design/icons-vue'],
       output: {
         exports: 'named',
         globals: {

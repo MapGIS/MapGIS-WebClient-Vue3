@@ -21,6 +21,11 @@ import ColorPickPanelPreview from './self-developed/data-entry/ColorPickPanel.vu
 import ExportFileModalPreview from './self-developed/data-entry/ExportFileModal.vue'
 import InputNumberPanelPreview from './self-developed/data-entry/InputNumberPanel.vue'
 import SettingFormPreview from './self-developed/data-entry/SettingForm.vue'
+import SwitchPanelPreview from './self-developed/data-entry/SwitchPanel.vue'
+
+// self-developed data display
+import GroupTabPreview from './self-developed/data-display/GroupTab.vue'
+import ToolbarPreview from './self-developed/data-display/Toolbar.vue'
 
 export {
   // base
@@ -40,5 +45,9 @@ export {
   ColorPickPanelPreview,
   ExportFileModalPreview,
   InputNumberPanelPreview,
-  SettingFormPreview
+  SettingFormPreview,
+  SwitchPanelPreview,
+  // self-developed data display
+  GroupTabPreview,
+  ToolbarPreview
 }
