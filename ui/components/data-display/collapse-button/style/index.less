@@ -1,0 +1,43 @@
+.mapgis-ui-collapse-button {
+  position: relative;
+  &__indicator {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--mapgis-color-border);
+    background-color: var(--mapgis-color-bg-layout);
+    cursor: pointer;
+    &--left {
+      height: 64px;
+      top: calc(50% - 32px);
+      right: 0;
+      border-radius: 4px 0 0 4px;
+      border-right-color: transparent;
+    }
+    &--right {
+      height: 64px;
+      top: calc(50% - 32px);
+      border-radius: 0 4px 4px 0;
+      border-left-color: transparent;
+    }
+    &--top {
+      width: 64px;
+      left: calc(50% - 32px);
+      bottom: 0;
+      border-radius: 4px 4px 0 0;
+      border-bottom-color: transparent;
+    }
+    &--bottom {
+      width: 64px;
+      left: calc(50% - 32px);
+      border-radius: 0 0 4px 4px;
+      border-top-color: transparent;
+    }
+  }
+
+  &:hover {
+    color: var(--mapgis-color-primary);
+  }
+}

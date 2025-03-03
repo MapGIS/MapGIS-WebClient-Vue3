@@ -25,6 +25,7 @@ import SettingFormPreview from './self-developed/data-entry/SettingForm.vue'
 import SwitchPanelPreview from './self-developed/data-entry/SwitchPanel.vue'
 
 // self-developed data display
+import CollapseButtonPreview from './self-developed/data-display/CollapseButton.vue'
 import GroupTabPreview from './self-developed/data-display/GroupTab.vue'
 import ToolbarPreview from './self-developed/data-display/Toolbar.vue'
 
@@ -50,6 +51,7 @@ export {
   SettingFormPreview,
   SwitchPanelPreview,
   // self-developed data display
+  CollapseButtonPreview,
   GroupTabPreview,
   ToolbarPreview
 }

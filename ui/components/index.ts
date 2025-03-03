@@ -30,6 +30,7 @@ export * from './data-entry/setting-form'
 // data display
 export * from './data-display/group-tab'
 export * from './data-display/toolbar'
+export * from './data-display/collapse-button'
 
 import MapGISComponents from './components'
 

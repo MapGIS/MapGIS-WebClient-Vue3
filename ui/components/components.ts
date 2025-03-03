@@ -33,6 +33,7 @@ import SettingForm from './data-entry/setting-form'
 import SwitchPanel from './data-entry/switch-panel'
 
 // data display
+import CollapseButton from './data-display/collapse-button'
 import GroupTab from './data-display/group-tab'
 import Toolbar from './data-display/toolbar'
 
@@ -67,6 +68,7 @@ const components: Plugin[] = [
   SettingForm,
   SwitchPanel,
   // data display
+  CollapseButton,
   GroupTab,
   Toolbar
 ]
@@ -113,6 +115,7 @@ export {
   SettingForm,
   SwitchPanel,
   // data display
+  CollapseButton,
   GroupTab,
   Toolbar
 }
