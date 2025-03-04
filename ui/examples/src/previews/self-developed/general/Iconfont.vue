@@ -1,19 +1,17 @@
 <template>
-  <div class="iconfont-preview">
-    <a-input-search
-      style="margin-bottom: 16px"
-      placeholder="在此搜索图标，点击图标可复制代码"
-      allowClear
-      autoFocus
-      @change="handleSearchIcon"
-    />
-    <ul>
-      <li v-for="item in icons" :key="item.icon_id" @click="onCopied(text(item.font_class))">
-        <mapgis-ui-iconfont :type="`mapgis-${item.font_class}`" class="icon" />
-        <span class="icon-name"> {{ item.name }}</span>
-      </li>
-    </ul>
-  </div>
+  <a-input-search
+    style="margin-bottom: 16px"
+    placeholder="在此搜索图标，点击图标可复制代码"
+    allowClear
+    autoFocus
+    @change="handleSearchIcon"
+  />
+  <ul>
+    <li v-for="item in icons" :key="item.icon_id" @click="onCopied(text(item.font_class))">
+      <mapgis-ui-iconfont :type="`mapgis-${item.font_class}`" class="icon" />
+      <span class="icon-name"> {{ item.name }}</span>
+    </li>
+  </ul>
 </template>
 
 <script setup lang="ts">
@@ -50,46 +48,44 @@ function onCopied(text) {
 </script>
 
 <style lang="less" scoped>
-.iconfont-preview {
-  ul,
-  li {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow: hidden;
-  }
+ul,
+li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
 
-  li {
-    float: left;
-    width: 16.66%;
-    text-align: center;
-    list-style: none;
-    cursor: pointer;
-    height: 100px;
-    transition:
-      color 0.3s ease-in-out,
-      background-color 0.3s ease-in-out;
-    position: relative;
-    margin: 3px 0;
-    border-radius: 4px;
-    overflow: hidden;
-    padding: 10px 0 0;
-    &:hover {
-      background-color: var(--mapgis-color-primary);
-      color: #fff;
-    }
+li {
+  float: left;
+  width: 16.66%;
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  height: 100px;
+  transition:
+    color 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
+  position: relative;
+  margin: 3px 0;
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 10px 0 0;
+  &:hover {
+    background-color: var(--mapgis-color-primary);
+    color: #fff;
   }
-  .icon {
-    font-size: 36px;
-    margin: 12px 0 8px;
-    transition: transform 0.3s ease-in-out;
-    will-change: transform;
-  }
-  .icon-name {
-    display: block;
-    text-align: center;
-    transform: scale(0.83);
-    white-space: nowrap;
-  }
+}
+.icon {
+  font-size: 36px;
+  margin: 12px 0 8px;
+  transition: transform 0.3s ease-in-out;
+  will-change: transform;
+}
+.icon-name {
+  display: block;
+  text-align: center;
+  transform: scale(0.83);
+  white-space: nowrap;
 }
 </style>

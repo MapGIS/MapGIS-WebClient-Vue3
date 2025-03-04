@@ -1,51 +1,49 @@
 <template>
-  <div class="input-number-panel-preview">
-    <div class="control-panel">
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">大小:</div>
-        <div class="control-panel-item-content">
-          <a-radio-group v-model:value="size" button-style="solid">
-            <a-radio-button value="small"> small </a-radio-button>
-            <a-radio-button value="medium"> medium </a-radio-button>
-            <a-radio-button value="large"> large </a-radio-button>
-          </a-radio-group>
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">是否显示范围:</div>
-        <div class="control-panel-item-content">
-          <a-switch v-model:checked="rangeShow" />
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">是否显示滑动条:</div>
-        <div class="control-panel-item-content">
-          <a-switch v-model:checked="slider" />
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">是否禁用(输入框):</div>
-        <div class="control-panel-item-content">
-          <a-switch v-model:checked="disabled" />
-        </div>
+  <div class="control-panel">
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">大小:</div>
+      <div class="control-panel-item-content">
+        <a-radio-group v-model:value="size" button-style="solid">
+          <a-radio-button value="small"> small </a-radio-button>
+          <a-radio-button value="medium"> medium </a-radio-button>
+          <a-radio-button value="large"> large </a-radio-button>
+        </a-radio-group>
       </div>
     </div>
-    <a-divider />
-    <mapgis-ui-input-number-panel
-      v-model="value"
-      :size="size"
-      label="标题"
-      :tooltip="tooltip"
-      :range="range"
-      :rangeShow="rangeShow"
-      :step="step"
-      :slider="slider"
-      :disabled="disabled"
-      :labelCol="labelCol"
-      :wrapperCol="wrapperCol"
-      @change="handleChange"
-    />
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">是否显示范围:</div>
+      <div class="control-panel-item-content">
+        <a-switch v-model:checked="rangeShow" />
+      </div>
+    </div>
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">是否显示滑动条:</div>
+      <div class="control-panel-item-content">
+        <a-switch v-model:checked="slider" />
+      </div>
+    </div>
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">是否禁用(输入框):</div>
+      <div class="control-panel-item-content">
+        <a-switch v-model:checked="disabled" />
+      </div>
+    </div>
   </div>
+  <a-divider />
+  <mapgis-ui-input-number-panel
+    v-model="value"
+    :size="size"
+    label="标题"
+    :tooltip="tooltip"
+    :range="range"
+    :rangeShow="rangeShow"
+    :step="step"
+    :slider="slider"
+    :disabled="disabled"
+    :labelCol="labelCol"
+    :wrapperCol="wrapperCol"
+    @change="handleChange"
+  />
 </template>
 
 <script setup lang="ts">
@@ -66,19 +64,17 @@ function handleChange() {}
 </script>
 
 <style lang="less" scoped>
-.input-number-panel-preview {
-  .control-panel {
-    margin-bottom: 16px;
-    &-item {
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      &-label {
-        width: 30%;
-      }
-      &-content {
-        flex: 1;
-      }
+.control-panel {
+  margin-bottom: 16px;
+  &-item {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    &-label {
+      width: 30%;
+    }
+    &-content {
+      flex: 1;
     }
   }
 }

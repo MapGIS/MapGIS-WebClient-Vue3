@@ -1,10 +1,8 @@
 <template>
-  <div class="mask-preview">
-    <div class="mask-wrapper">
-      <mapgis-ui-mask parentDivClass="mask-wrapper" :loading="maskShow" :text="maskText" :percent="percent">
-      </mapgis-ui-mask>
-      <a-button type="primary" @click="handleClick">分析</a-button>
-    </div>
+  <div class="mask-wrapper">
+    <mapgis-ui-mask parentDivClass="mask-wrapper" :loading="maskShow" :text="maskText" :percent="percent">
+    </mapgis-ui-mask>
+    <a-button type="primary" @click="handleClick">分析</a-button>
   </div>
 </template>
 

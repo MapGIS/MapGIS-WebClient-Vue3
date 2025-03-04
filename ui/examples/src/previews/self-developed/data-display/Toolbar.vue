@@ -1,105 +1,98 @@
 <template>
-  <div class="toolbar-preview">
-    <a-divider orientation="left">简单示例</a-divider>
-    <mapgis-ui-toolbar>
-      <mapgis-ui-toolbar-title>
-        {{ title }}
-      </mapgis-ui-toolbar-title>
-      <mapgis-ui-toolbar-command-group>
-        <mapgis-ui-toolbar-command
-          v-for="tool in tools"
-          :key="tool.label"
-          :title="tool.label"
-          :icon="tool.icon"
-          :active="tool.label === activeTool.label"
-          @click="handleCommandClick(tool)"
-        >
-        </mapgis-ui-toolbar-command>
-      </mapgis-ui-toolbar-command-group>
-    </mapgis-ui-toolbar>
-    <a-divider orientation="left">高级示例</a-divider>
-    <div class="control-panel">
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">工具栏边框：</div>
-        <div class="control-panel-item-content">
-          <a-switch v-model:checked="bordered" />
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">工具栏命令边框：</div>
-        <div class="control-panel-item-content">
-          <a-switch v-model:checked="hoverBordered" />
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">工具栏大小:</div>
-        <div class="control-panel-item-content">
-          <a-radio-group v-model:value="size" button-style="solid">
-            <a-radio-button value="small"> small </a-radio-button>
-            <a-radio-button value="default"> default </a-radio-button>
-          </a-radio-group>
-        </div>
-      </div>
-      <div class="control-panel-item">
-        <div class="control-panel-item-label">工具栏命令大小:</div>
-        <div class="control-panel-item-content">
-          <a-radio-group v-model:value="commandSize" button-style="solid">
-            <a-radio-button value="small"> small </a-radio-button>
-            <a-radio-button value="default"> default </a-radio-button>
-            <a-radio-button value="large"> large </a-radio-button>
-          </a-radio-group>
-        </div>
+  <a-divider orientation="left">简单示例</a-divider>
+  <mapgis-ui-toolbar>
+    <mapgis-ui-toolbar-title>
+      {{ title }}
+    </mapgis-ui-toolbar-title>
+    <mapgis-ui-toolbar-command-group>
+      <mapgis-ui-toolbar-command
+        v-for="tool in tools"
+        :key="tool.label"
+        :title="tool.label"
+        :icon="tool.icon"
+        :active="tool.label === activeTool.label"
+        @click="handleCommandClick(tool)"
+      >
+      </mapgis-ui-toolbar-command>
+    </mapgis-ui-toolbar-command-group>
+  </mapgis-ui-toolbar>
+  <a-divider orientation="left">高级示例</a-divider>
+  <div class="control-panel">
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">工具栏边框：</div>
+      <div class="control-panel-item-content">
+        <a-switch v-model:checked="bordered" />
       </div>
     </div>
-    <mapgis-ui-toolbar :size="size" :bordered="bordered">
-      <mapgis-ui-toolbar-command title="缩放至已选择" :hoverBordered="hoverBordered" :size="commandSize">
-        <template #icon>
-          <EnvironmentOutlined></EnvironmentOutlined>
-        </template>
-      </mapgis-ui-toolbar-command>
-      <mapgis-ui-toolbar-command
-        title="清除选择"
-        icon="mapgis-close-circle"
-        :hoverBordered="hoverBordered"
-        :size="commandSize"
-      />
-      <mapgis-ui-toolbar-space />
-      <mapgis-ui-toolbar-command-group>
-        <mapgis-ui-toolbar-command title="命令x" :icon="svgIcon" :hoverBordered="hoverBordered" :size="commandSize" />
-        <mapgis-ui-toolbar-command
-          title="命令y"
-          :icon="base64Icon"
-          :hoverBordered="hoverBordered"
-          :size="commandSize"
-        />
-        <mapgis-ui-toolbar-command title="命令z" :icon="imgUrl" :hoverBordered="hoverBordered" :size="commandSize" />
-      </mapgis-ui-toolbar-command-group>
-      <mapgis-ui-toolbar-space />
-      <a-dropdown>
-        <template #overlay>
-          <a-menu>
-            <a-menu-item key="jsonData"> 导出json文件 </a-menu-item>
-            <a-menu-item key="csvData"> 导出csv文件 </a-menu-item>
-          </a-menu>
-        </template>
-        <mapgis-ui-toolbar-command title="导出" :hoverBordered="hoverBordered" :size="commandSize">
-          <template #icon>
-            <DownloadOutlined></DownloadOutlined>
-          </template>
-        </mapgis-ui-toolbar-command>
-      </a-dropdown>
-      <mapgis-ui-toolbar-command title="属性统计" :disabled="true" :hoverBordered="hoverBordered" :size="commandSize">
-        <template #icon>
-          <BarChartOutlined></BarChartOutlined>
-        </template>
-      </mapgis-ui-toolbar-command>
-      <mapgis-ui-toolbar-command title="过滤器" :hoverBordered="hoverBordered" :size="commandSize">
-        <template #icon>
-          <FilterOutlined></FilterOutlined>
-        </template>
-      </mapgis-ui-toolbar-command>
-    </mapgis-ui-toolbar>
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">工具栏命令边框：</div>
+      <div class="control-panel-item-content">
+        <a-switch v-model:checked="hoverBordered" />
+      </div>
+    </div>
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">工具栏大小:</div>
+      <div class="control-panel-item-content">
+        <a-radio-group v-model:value="size" button-style="solid">
+          <a-radio-button value="small"> small </a-radio-button>
+          <a-radio-button value="default"> default </a-radio-button>
+        </a-radio-group>
+      </div>
+    </div>
+    <div class="control-panel-item">
+      <div class="control-panel-item-label">工具栏命令大小:</div>
+      <div class="control-panel-item-content">
+        <a-radio-group v-model:value="commandSize" button-style="solid">
+          <a-radio-button value="small"> small </a-radio-button>
+          <a-radio-button value="default"> default </a-radio-button>
+          <a-radio-button value="large"> large </a-radio-button>
+        </a-radio-group>
+      </div>
+    </div>
   </div>
+  <mapgis-ui-toolbar :size="size" :bordered="bordered">
+    <mapgis-ui-toolbar-command title="缩放至已选择" :hoverBordered="hoverBordered" :size="commandSize">
+      <template #icon>
+        <EnvironmentOutlined></EnvironmentOutlined>
+      </template>
+    </mapgis-ui-toolbar-command>
+    <mapgis-ui-toolbar-command
+      title="清除选择"
+      icon="mapgis-close-circle"
+      :hoverBordered="hoverBordered"
+      :size="commandSize"
+    />
+    <mapgis-ui-toolbar-space />
+    <mapgis-ui-toolbar-command-group>
+      <mapgis-ui-toolbar-command title="命令x" :icon="svgIcon" :hoverBordered="hoverBordered" :size="commandSize" />
+      <mapgis-ui-toolbar-command title="命令y" :icon="base64Icon" :hoverBordered="hoverBordered" :size="commandSize" />
+      <mapgis-ui-toolbar-command title="命令z" :icon="imgUrl" :hoverBordered="hoverBordered" :size="commandSize" />
+    </mapgis-ui-toolbar-command-group>
+    <mapgis-ui-toolbar-space />
+    <a-dropdown>
+      <template #overlay>
+        <a-menu>
+          <a-menu-item key="jsonData"> 导出json文件 </a-menu-item>
+          <a-menu-item key="csvData"> 导出csv文件 </a-menu-item>
+        </a-menu>
+      </template>
+      <mapgis-ui-toolbar-command title="导出" :hoverBordered="hoverBordered" :size="commandSize">
+        <template #icon>
+          <DownloadOutlined></DownloadOutlined>
+        </template>
+      </mapgis-ui-toolbar-command>
+    </a-dropdown>
+    <mapgis-ui-toolbar-command title="属性统计" :disabled="true" :hoverBordered="hoverBordered" :size="commandSize">
+      <template #icon>
+        <BarChartOutlined></BarChartOutlined>
+      </template>
+    </mapgis-ui-toolbar-command>
+    <mapgis-ui-toolbar-command title="过滤器" :hoverBordered="hoverBordered" :size="commandSize">
+      <template #icon>
+        <FilterOutlined></FilterOutlined>
+      </template>
+    </mapgis-ui-toolbar-command>
+  </mapgis-ui-toolbar>
 </template>
 
 <script setup lang="ts">
@@ -161,19 +154,17 @@ function handleCommandClick(tool) {
 </script>
 
 <style lang="less" scoped>
-.toolbar-preview {
-  .control-panel {
-    margin-bottom: 16px;
-    &-item {
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      &-label {
-        width: 30%;
-      }
-      &-content {
-        flex: 1;
-      }
+.control-panel {
+  margin-bottom: 16px;
+  &-item {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    &-label {
+      width: 30%;
+    }
+    &-content {
+      flex: 1;
     }
   }
 }

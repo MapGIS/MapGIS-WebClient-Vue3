@@ -1,20 +1,18 @@
 <template>
-  <div class="command-card-preview">
-    <a-radio-group v-model:value="size" button-style="solid">
-      <a-radio-button value="small"> small </a-radio-button>
-      <a-radio-button value="default"> default </a-radio-button>
-      <a-radio-button value="large"> large </a-radio-button>
-    </a-radio-group>
-    <br />
-    <br />
-    <mapgis-ui-command-card :size="size" :loading="loading" :box-shadow="true" :commands="commands">
-      <template #title>Card title</template>
-      <p>card content</p>
-      <p>card content</p>
-      <p>card content</p>
-    </mapgis-ui-command-card>
-    <a-button style="margin-top: 16px" @click="handleClick"> Toggle loading </a-button>
-  </div>
+  <a-radio-group v-model:value="size" button-style="solid">
+    <a-radio-button value="small"> small </a-radio-button>
+    <a-radio-button value="default"> default </a-radio-button>
+    <a-radio-button value="large"> large </a-radio-button>
+  </a-radio-group>
+  <br />
+  <br />
+  <mapgis-ui-command-card :size="size" :loading="loading" :box-shadow="true" :commands="commands">
+    <template #title>Card title</template>
+    <p>card content</p>
+    <p>card content</p>
+    <p>card content</p>
+  </mapgis-ui-command-card>
+  <a-button style="margin-top: 16px" @click="handleClick"> Toggle loading </a-button>
 </template>
 
 <script setup lang="ts">

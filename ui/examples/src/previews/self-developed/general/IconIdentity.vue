@@ -1,12 +1,10 @@
 <template>
-  <div class="icon-identity-preview">
-    <h4>SVG图标</h4>
-    <mapgis-ui-icon-identity :icon="svgIcon" :width="128" :height="128"></mapgis-ui-icon-identity>
-    <h4>Base64图标</h4>
-    <mapgis-ui-icon-identity :icon="base64Icon" :width="64" :height="64"></mapgis-ui-icon-identity>
-    <h4>基于URL的图标</h4>
-    <mapgis-ui-icon-identity :icon="imgUrl"></mapgis-ui-icon-identity>
-  </div>
+  <h4>SVG图标</h4>
+  <mapgis-ui-icon-identity :icon="svgIcon" :width="128" :height="128"></mapgis-ui-icon-identity>
+  <h4>Base64图标</h4>
+  <mapgis-ui-icon-identity :icon="base64Icon" :width="64" :height="64"></mapgis-ui-icon-identity>
+  <h4>基于URL的图标</h4>
+  <mapgis-ui-icon-identity :icon="imgUrl"></mapgis-ui-icon-identity>
 </template>
 
 <script setup lang="ts">
@@ -24,12 +22,10 @@ const imgUrl = ref('/logo.png')
 </script>
 
 <style lang="less" scoped>
-.icon-identity-preview {
-  h4 {
-    margin: 0px 0px 16px;
-  }
-  .mapgis-ui-icon-identity {
-    margin-bottom: 16px;
-  }
+h4 {
+  margin: 0px 0px 16px;
+}
+.mapgis-ui-icon-identity {
+  margin-bottom: 16px;
 }
 </style>

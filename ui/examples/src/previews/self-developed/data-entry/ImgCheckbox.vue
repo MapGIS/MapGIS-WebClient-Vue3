@@ -1,34 +1,32 @@
 <template>
-  <div class="img-checkbox-preview">
-    <a-divider orientation="left">多选框单独使用</a-divider>
+  <a-divider orientation="left">多选框单独使用</a-divider>
+  <mapgis-ui-img-checkbox
+    :title="themeConfig[0].name"
+    :img="themeConfig[0].thumbnail"
+    :value="themeConfig[0].mode"
+    :checked="true"
+    @change="handleChange"
+  />
+  <a-divider orientation="left">多选框组单选</a-divider>
+  <mapgis-ui-img-checkbox-group :default-values="[themeMode]" @change="handleSingleThemeModeChange">
     <mapgis-ui-img-checkbox
-      :title="themeConfig[0].name"
-      :img="themeConfig[0].thumbnail"
-      :value="themeConfig[0].mode"
-      :checked="true"
-      @change="handleChange"
+      v-for="theme in themeConfig"
+      :key="theme.name"
+      :title="theme.name"
+      :img="theme.thumbnail"
+      :value="theme.mode"
     />
-    <a-divider orientation="left">多选框组单选</a-divider>
-    <mapgis-ui-img-checkbox-group :default-values="[themeMode]" @change="handleSingleThemeModeChange">
-      <mapgis-ui-img-checkbox
-        v-for="theme in themeConfig"
-        :key="theme.name"
-        :title="theme.name"
-        :img="theme.thumbnail"
-        :value="theme.mode"
-      />
-    </mapgis-ui-img-checkbox-group>
-    <a-divider orientation="left">多选框组多选</a-divider>
-    <mapgis-ui-img-checkbox-group :default-values="themeModes" :multiple="true" @change="handleMultipleThemeModeChange">
-      <mapgis-ui-img-checkbox
-        v-for="theme in themeConfig"
-        :key="theme.name"
-        :title="theme.name"
-        :img="theme.thumbnail"
-        :value="theme.mode"
-      />
-    </mapgis-ui-img-checkbox-group>
-  </div>
+  </mapgis-ui-img-checkbox-group>
+  <a-divider orientation="left">多选框组多选</a-divider>
+  <mapgis-ui-img-checkbox-group :default-values="themeModes" :multiple="true" @change="handleMultipleThemeModeChange">
+    <mapgis-ui-img-checkbox
+      v-for="theme in themeConfig"
+      :key="theme.name"
+      :title="theme.name"
+      :img="theme.thumbnail"
+      :value="theme.mode"
+    />
+  </mapgis-ui-img-checkbox-group>
 </template>
 
 <script setup lang="ts">

@@ -1,39 +1,37 @@
 <template>
-  <div class="classification-setting-preview">
-    <a-switch v-model:checked="showValue" checked-children="显示值" un-checked-children="不显示值" />
-    <a-divider orientation="left">范围分段值</a-divider>
-    <mapgis-ui-classification-setting
-      v-model:items="items1"
-      configLabel="颜色"
-      valueLabel="坡向范围"
-      :showValue="showValue"
-      @change="handleChange1"
-    >
-    </mapgis-ui-classification-setting>
-    <a-divider orientation="left">唯一值（字符串型）</a-divider>
-    <mapgis-ui-classification-setting
-      v-model:items="items2"
-      configLabel="颜色"
-      valueLabel="坡向"
-      uniqueValue
-      :showValue="showValue"
-      @change="handleChange2"
-    >
-    </mapgis-ui-classification-setting>
-    <a-divider orientation="left">唯一值（数值型）</a-divider>
-    <mapgis-ui-classification-setting
-      v-model:items="items3"
-      configLabel="颜色"
-      valueLabel="坡向"
-      uniqueValue
-      :showValue="showValue"
-      @change="handleChange3"
-    >
-    </mapgis-ui-classification-setting>
-    <a-divider orientation="left">只有配置没有值</a-divider>
-    <mapgis-ui-classification-setting v-model:items="items4" configLabel="颜色" @change="handleChange4">
-    </mapgis-ui-classification-setting>
-  </div>
+  <a-switch v-model:checked="showValue" checked-children="显示值" un-checked-children="不显示值" />
+  <a-divider orientation="left">范围分段值</a-divider>
+  <mapgis-ui-classification-setting
+    v-model:items="items1"
+    configLabel="颜色"
+    valueLabel="坡向范围"
+    :showValue="showValue"
+    @change="handleChange1"
+  >
+  </mapgis-ui-classification-setting>
+  <a-divider orientation="left">唯一值（字符串型）</a-divider>
+  <mapgis-ui-classification-setting
+    v-model:items="items2"
+    configLabel="颜色"
+    valueLabel="坡向"
+    uniqueValue
+    :showValue="showValue"
+    @change="handleChange2"
+  >
+  </mapgis-ui-classification-setting>
+  <a-divider orientation="left">唯一值（数值型）</a-divider>
+  <mapgis-ui-classification-setting
+    v-model:items="items3"
+    configLabel="颜色"
+    valueLabel="坡向"
+    uniqueValue
+    :showValue="showValue"
+    @change="handleChange3"
+  >
+  </mapgis-ui-classification-setting>
+  <a-divider orientation="left">只有配置没有值</a-divider>
+  <mapgis-ui-classification-setting v-model:items="items4" configLabel="颜色" @change="handleChange4">
+  </mapgis-ui-classification-setting>
 </template>
 
 <script setup lang="ts">

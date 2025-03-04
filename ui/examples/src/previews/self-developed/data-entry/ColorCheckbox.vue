@@ -1,31 +1,29 @@
 <template>
-  <div class="color-checkbox-preview">
-    <a-divider orientation="left">多选框单独使用</a-divider>
+  <a-divider orientation="left">多选框单独使用</a-divider>
+  <mapgis-ui-color-checkbox
+    :value="colorConfig[0].name"
+    :color="colorConfig[0].color"
+    :checked="true"
+    @change="handleChange"
+  />
+  <a-divider orientation="left">多选框组单选</a-divider>
+  <mapgis-ui-color-checkbox-group :default-values="[color]" @change="handleSingleColorChange">
     <mapgis-ui-color-checkbox
-      :value="colorConfig[0].name"
-      :color="colorConfig[0].color"
-      :checked="true"
-      @change="handleChange"
+      v-for="colorItem in colorConfig"
+      :key="colorItem.name"
+      :value="colorItem.name"
+      :color="colorItem.color"
     />
-    <a-divider orientation="left">多选框组单选</a-divider>
-    <mapgis-ui-color-checkbox-group :default-values="[color]" @change="handleSingleColorChange">
-      <mapgis-ui-color-checkbox
-        v-for="colorItem in colorConfig"
-        :key="colorItem.name"
-        :value="colorItem.name"
-        :color="colorItem.color"
-      />
-    </mapgis-ui-color-checkbox-group>
-    <a-divider orientation="left">多选框组多选</a-divider>
-    <mapgis-ui-color-checkbox-group :default-values="colors" :multiple="true" @change="handleMultipleColorChange">
-      <mapgis-ui-color-checkbox
-        v-for="colorItem in colorConfig"
-        :key="colorItem.name"
-        :value="colorItem.name"
-        :color="colorItem.color"
-      />
-    </mapgis-ui-color-checkbox-group>
-  </div>
+  </mapgis-ui-color-checkbox-group>
+  <a-divider orientation="left">多选框组多选</a-divider>
+  <mapgis-ui-color-checkbox-group :default-values="colors" :multiple="true" @change="handleMultipleColorChange">
+    <mapgis-ui-color-checkbox
+      v-for="colorItem in colorConfig"
+      :key="colorItem.name"
+      :value="colorItem.name"
+      :color="colorItem.color"
+    />
+  </mapgis-ui-color-checkbox-group>
 </template>
 
 <script setup lang="ts">

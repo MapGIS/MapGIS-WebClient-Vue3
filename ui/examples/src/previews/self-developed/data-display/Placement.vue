@@ -1,10 +1,8 @@
 <template>
-  <div class="placement-preview">
-    <div style="width: 100%; height: 400px; position: relative; border: 1px solid var(--mapgis-color-border)">
-      <mapgis-ui-placement v-for="position in positions" :key="position" :position="position" :offset="[16, 16]">
-        <a-card>{{ position }}</a-card>
-      </mapgis-ui-placement>
-    </div>
+  <div style="width: 100%; height: 400px; position: relative; border: 1px solid var(--mapgis-color-border)">
+    <mapgis-ui-placement v-for="position in positions" :key="position" :position="position" :offset="[16, 16]">
+      <a-card>{{ position }}</a-card>
+    </mapgis-ui-placement>
   </div>
 </template>
 

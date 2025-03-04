@@ -1,22 +1,20 @@
 <template>
-  <div class="export-file-modal-preview">
-    <a-button type="primary" @click="handleExport">{{ title }}</a-button>
-    <mapgis-ui-export-file-modal
-      :visible="visible"
-      :title="title"
-      :fileTypes="exportFileTypes"
-      :fileName="exportOptions.exportFileName"
-      :fileType="exportOptions.exportFileType"
-      @cancel="handleExportCancel"
-      @ok="handleExportOk"
-    >
-    </mapgis-ui-export-file-modal>
-    <br />
-    <br />
-    <div>文件名称：{{ exportOptions.exportFileName }}</div>
-    <br />
-    <div>文件类型：{{ exportOptions.exportFileType }}</div>
-  </div>
+  <a-button type="primary" @click="handleExport">{{ title }}</a-button>
+  <mapgis-ui-export-file-modal
+    :visible="visible"
+    :title="title"
+    :fileTypes="exportFileTypes"
+    :fileName="exportOptions.exportFileName"
+    :fileType="exportOptions.exportFileType"
+    @cancel="handleExportCancel"
+    @ok="handleExportOk"
+  >
+  </mapgis-ui-export-file-modal>
+  <br />
+  <br />
+  <div>文件名称：{{ exportOptions.exportFileName }}</div>
+  <br />
+  <div>文件类型：{{ exportOptions.exportFileType }}</div>
 </template>
 
 <script setup lang="ts">
