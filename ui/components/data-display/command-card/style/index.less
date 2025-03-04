@@ -1,0 +1,53 @@
+.mapgis-ui-command-card {
+  @height-lg: 36px;
+  @height-md: 30px;
+  @height-sm: 24px;
+  @padding-lg: 12px;
+  @padding-md: 8px;
+  @padding-sm: 4px;
+  &.ant-card {
+    :deep(.ant-card-head) {
+      min-height: @height-md;
+      line-height: @height-md;
+      padding: 0 @padding-md;
+
+      .ant-card-head-title,
+      .ant-card-extra {
+        padding: 0;
+      }
+    }
+    :deep(.ant-card-body) {
+      padding: @padding-md;
+    }
+  }
+
+  &--small {
+    &.ant-card {
+      :deep(.ant-card-head) {
+        min-height: @height-sm;
+        line-height: @height-sm;
+        padding: 0 @padding-sm;
+      }
+      :deep(.ant-card-body) {
+        padding: @padding-sm;
+      }
+    }
+  }
+
+  &--large {
+    &.ant-card {
+      :deep(.ant-card-head) {
+        padding: 0 @padding-lg;
+        min-height: @height-lg;
+        line-height: @height-lg;
+      }
+      :deep(.ant-card-body) {
+        padding: @padding-lg;
+      }
+    }
+  }
+
+  &--box-shadow {
+    box-shadow: 0px 0px 2px 1px var(--mapgis-box-shadow);
+  }
+}

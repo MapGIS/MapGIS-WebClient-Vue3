@@ -34,6 +34,7 @@ import SwitchPanel from './data-entry/switch-panel'
 
 // data display
 import CollapseButton from './data-display/collapse-button'
+import CommandCard from './data-display/command-card'
 import GroupTab from './data-display/group-tab'
 import Toolbar from './data-display/toolbar'
 
@@ -69,6 +70,7 @@ const components: Plugin[] = [
   SwitchPanel,
   // data display
   CollapseButton,
+  CommandCard,
   GroupTab,
   Toolbar
 ]
@@ -116,6 +118,7 @@ export {
   SwitchPanel,
   // data display
   CollapseButton,
+  CommandCard,
   GroupTab,
   Toolbar
 }
