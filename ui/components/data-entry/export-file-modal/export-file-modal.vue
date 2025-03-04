@@ -33,12 +33,12 @@ defineOptions({
   name: 'MapgisUiExportFileModal'
 })
 
-const formRef = ref()
-
 const props = defineProps(exportFileModalProps)
 const emit = defineEmits(exportFileModalEmits)
 
 const ns = useNamespace('ui-export-file-modal')
+
+const formRef = ref()
 
 const { formState, rules, handleCancel, handleOk } = useExportFileModal(props, emit, formRef)
 </script>

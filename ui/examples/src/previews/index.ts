@@ -31,6 +31,7 @@ import GroupTabPreview from './self-developed/data-display/GroupTab.vue'
 import MaskPreview from './self-developed/data-display/Mask.vue'
 import PlacementPreview from './self-developed/data-display/Placement.vue'
 import ToolbarPreview from './self-developed/data-display/Toolbar.vue'
+import WindowPreview from './self-developed/data-display/Window.vue'
 
 export {
   // base
@@ -59,5 +60,6 @@ export {
   GroupTabPreview,
   MaskPreview,
   PlacementPreview,
-  ToolbarPreview
+  ToolbarPreview,
+  WindowPreview
 }

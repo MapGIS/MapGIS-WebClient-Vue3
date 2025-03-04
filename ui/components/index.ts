@@ -34,6 +34,7 @@ export * from './data-display/group-tab'
 export * from './data-display/mask'
 export * from './data-display/placement'
 export * from './data-display/toolbar'
+export * from './data-display/window'
 
 import MapGISComponents from './components'
 

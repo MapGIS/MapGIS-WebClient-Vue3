@@ -1,0 +1,45 @@
+.mapgis-ui-window {
+  background-color: var(--mapgis-color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0px 1px 2px 0px var(--mapgis-color-shadow);
+  white-space: nowrap;
+  .window-head {
+    display: flex;
+    padding: 0 12px;
+    font-size: 14px;
+    height: 36px;
+    border-bottom: 1px solid var(--mapgis-color-border-secondary);
+    &.shrink {
+      border-bottom: none;
+    }
+    .title {
+      flex: auto;
+      padding: 8px 0;
+      color: var(--mapgis-color-text-heading);
+    }
+    .actions {
+      padding: 8px 0;
+      color: var(--mapgis-color-text);
+      .action {
+        cursor: pointer;
+        padding-left: 8px;
+        &:hover {
+          color: var(--mapgis-color-primary);
+        }
+      }
+    }
+  }
+  .window-content {
+    flex: auto;
+    overflow-y: auto;
+  }
+  .window-padding {
+    padding: 12px;
+  }
+  .window-panel-scroll-height {
+    display: flex;
+    flex-direction: column;
+  }
+}

@@ -39,6 +39,7 @@ import GroupTab from './data-display/group-tab'
 import Mask from './data-display/mask'
 import Placement from './data-display/placement'
 import Toolbar from './data-display/toolbar'
+import Window from './data-display/window'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
@@ -76,7 +77,8 @@ const components: Plugin[] = [
   GroupTab,
   Mask,
   Placement,
-  Toolbar
+  Toolbar,
+  Window
 ]
 
 const install = (app: App, options = {}) => {
@@ -126,7 +128,8 @@ export {
   GroupTab,
   Mask,
   Placement,
-  Toolbar
+  Toolbar,
+  Window
 }
 
 export default {
