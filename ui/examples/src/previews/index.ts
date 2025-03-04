@@ -28,6 +28,7 @@ import SwitchPanelPreview from './self-developed/data-entry/SwitchPanel.vue'
 import CollapseButtonPreview from './self-developed/data-display/CollapseButton.vue'
 import CommandCardPreview from './self-developed/data-display/CommandCard.vue'
 import GroupTabPreview from './self-developed/data-display/GroupTab.vue'
+import MaskPreview from './self-developed/data-display/Mask.vue'
 import ToolbarPreview from './self-developed/data-display/Toolbar.vue'
 
 export {
@@ -55,5 +56,6 @@ export {
   CollapseButtonPreview,
   CommandCardPreview,
   GroupTabPreview,
+  MaskPreview,
   ToolbarPreview
 }

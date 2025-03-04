@@ -36,6 +36,7 @@ import SwitchPanel from './data-entry/switch-panel'
 import CollapseButton from './data-display/collapse-button'
 import CommandCard from './data-display/command-card'
 import GroupTab from './data-display/group-tab'
+import Mask from './data-display/mask'
 import Toolbar from './data-display/toolbar'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -72,6 +73,7 @@ const components: Plugin[] = [
   CollapseButton,
   CommandCard,
   GroupTab,
+  Mask,
   Toolbar
 ]
 
@@ -120,6 +122,7 @@ export {
   CollapseButton,
   CommandCard,
   GroupTab,
+  Mask,
   Toolbar
 }
 
