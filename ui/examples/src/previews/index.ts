@@ -29,6 +29,7 @@ import CollapseButtonPreview from './self-developed/data-display/CollapseButton.
 import CommandCardPreview from './self-developed/data-display/CommandCard.vue'
 import GroupTabPreview from './self-developed/data-display/GroupTab.vue'
 import MaskPreview from './self-developed/data-display/Mask.vue'
+import PlacementPreview from './self-developed/data-display/Placement.vue'
 import ToolbarPreview from './self-developed/data-display/Toolbar.vue'
 
 export {
@@ -57,5 +58,6 @@ export {
   CommandCardPreview,
   GroupTabPreview,
   MaskPreview,
+  PlacementPreview,
   ToolbarPreview
 }

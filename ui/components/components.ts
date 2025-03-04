@@ -37,6 +37,7 @@ import CollapseButton from './data-display/collapse-button'
 import CommandCard from './data-display/command-card'
 import GroupTab from './data-display/group-tab'
 import Mask from './data-display/mask'
+import Placement from './data-display/placement'
 import Toolbar from './data-display/toolbar'
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -74,6 +75,7 @@ const components: Plugin[] = [
   CommandCard,
   GroupTab,
   Mask,
+  Placement,
   Toolbar
 ]
 
@@ -123,6 +125,7 @@ export {
   CommandCard,
   GroupTab,
   Mask,
+  Placement,
   Toolbar
 }
 
