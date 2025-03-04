@@ -40,6 +40,45 @@ export const useAppStore = defineStore('app', () => {
         colorTextBase: '#fff',
         colorBgBase: '#0a1a2b'
       }
+    },
+    {
+      name: '浅暗',
+      isDarkAlgorithm: true,
+      token: {
+        colorPrimary: '#1677ff',
+        colorTextBase: '#fff',
+        colorBgBase: '#1f1f1f',
+        controlOutline: 'tansparent',
+        controlTmpOutline: 'tansparent',
+        colorErrorOutline: 'tansparent'
+      }
+    },
+    {
+      name: '青绿',
+      isDarkAlgorithm: false,
+      token: {
+        colorPrimary: '#389e0d',
+        colorTextBase: '#000',
+        colorBgBase: '#f6ffed'
+      }
+    },
+    {
+      name: '深紫',
+      isDarkAlgorithm: true,
+      token: {
+        colorPrimary: '#ff0080',
+        colorTextBase: '#e0e0ff',
+        colorBgBase: 'rgba(16,16,32,0.95)'
+      }
+    },
+    {
+      name: '科技',
+      isDarkAlgorithm: true,
+      token: {
+        colorPrimary: '#00FFE0',
+        colorTextBase: 'rgba(230,247,255,0.95)',
+        colorBgBase: '#000B1A'
+      }
     }
   ])
 
