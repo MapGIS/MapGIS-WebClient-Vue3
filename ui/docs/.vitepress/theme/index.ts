@@ -1,27 +1,66 @@
-import type { App } from 'vue'
-import { h } from 'vue'
+import type { App, Component } from 'vue'
+import { h, defineComponent, shallowRef, onMounted, computed } from 'vue'
 import DefaultTheme from 'vitepress/theme'
+import { useData } from 'vitepress'
 import './global.less'
 import './table.css'
 
 import { AntDesignContainer } from '@vitepress-demo-preview/component'
 import '@vitepress-demo-preview/component/dist/style.css'
 
-import Antd from 'ant-design-vue'
+import { theme as antdTheme } from 'ant-design-vue/es'
 import 'ant-design-vue/dist/reset.css'
-
-import MapGISComponents, { ThemeProvider } from '@mapgis/webclient-vue-ui-components'
 
 export default {
   extends: DefaultTheme,
-  enhanceApp({ app }: { app: App }) {
+  async enhanceApp({ app }: { app: App }) {
+    if (import.meta.env.SSR) return
+
     app.component('demo-preview', AntDesignContainer)
+
+    const Antd = (await import('ant-design-vue')).default
+    const MapGISComponents = (await import('@mapgis/webclient-vue-ui-components')).default
+
     app.use(Antd)
     app.use(MapGISComponents)
   },
-  Layout: () => {
-    return h(DefaultTheme.Layout, null, {
-      'layout-top': () => h(ThemeProvider)
-    })
-  }
+  Layout: defineComponent({
+    setup() {
+      const { isDark } = useData()
+      const AntConfigProviderContent = shallowRef<Component | null>(null)
+      const ThemeProviderContent = shallowRef<Component | null>(null)
+
+      onMounted(async () => {
+        const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
+          import('@mapgis/webclient-vue-ui-components'),
+          import('ant-design-vue')
+        ])
+
+        ThemeProviderContent.value = ThemeProvider
+        AntConfigProviderContent.value = ConfigProvider
+      })
+
+      const { darkAlgorithm, defaultAlgorithm } = antdTheme
+      const themeConfig = computed(() => ({
+        algorithm: isDark.value ? darkAlgorithm : defaultAlgorithm
+      }))
+
+      return () =>
+        h(DefaultTheme.Layout, null, {
+          'layout-top': () => {
+            if (!AntConfigProviderContent.value || !ThemeProviderContent.value) return null
+
+            return h(
+              AntConfigProviderContent.value,
+              {
+                theme: {
+                  algorithm: themeConfig.value.algorithm
+                }
+              },
+              () => h(ThemeProviderContent.value)
+            )
+          }
+        })
+    }
+  })
 }

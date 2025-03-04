@@ -73,6 +73,38 @@ export const zh = defineConfig({
                   link: '/zh/api/components/ddd/qqq/vvv'
                 }
               ]
+            },
+            {
+              text: '基础',
+              collapsed: false,
+              items: [
+                {
+                  text: 'Iconfont 字体图标',
+                  link: '/zh/api/components/general/iconfont'
+                },
+                {
+                  text: 'IconIdentity 特征图标',
+                  link: '/zh/api/components/general/icon-identity'
+                }
+              ]
+            },
+            {
+              text: '布局',
+              collapsed: false,
+              items: [
+                {
+                  text: 'Div 区块',
+                  link: '/zh/api/components/layout/div'
+                },
+                {
+                  text: 'RowFlex 弹性布局行',
+                  link: '/zh/api/components/layout/row-flex'
+                },
+                {
+                  text: 'SettingFooter 设置页脚',
+                  link: '/zh/api/components/layout/setting-footer'
+                }
+              ]
             }
           ]
         },
