@@ -2,7 +2,7 @@
   "name": "@mapgis/components-workspace",
   "private": true,
   "scripts": {
-    "create:component": "node scripts/component-generator.js",
+    "cc": "node scripts/component-generator.js",
     "commit": "czg",
     "ui:publish": "ui\\publish.bat",
     "ui:publish:private": "ui\\publish.bat private",
