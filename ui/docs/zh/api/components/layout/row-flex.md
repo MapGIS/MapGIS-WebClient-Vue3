@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../examples/layout/row-flex/basic.vue"></preview>
+<preview path="../../../../../examples/src/previews/self-developed/layout/RowFlex.vue"></preview>
 
 :::api
 

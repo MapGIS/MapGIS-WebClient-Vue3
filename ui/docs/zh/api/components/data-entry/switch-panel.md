@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../examples/data-entry/switch-panel/basic.vue"></preview>
+<preview path="../../../../../examples/src/previews/self-developed/data-entry/SwitchPanel.vue"></preview>
 
 :::api
 

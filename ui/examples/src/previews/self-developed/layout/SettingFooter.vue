@@ -15,7 +15,3 @@
     <a-button> 清除 </a-button>
   </mapgis-ui-setting-footer>
 </template>
-
-<script setup lang="ts"></script>
-
-<style></style>

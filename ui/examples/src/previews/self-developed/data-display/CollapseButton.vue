@@ -55,7 +55,7 @@ function handleChange(collapsed) {
 }
 </script>
 
-<style scoped>
+<style lang="less" scoped>
 .layout {
   display: flex;
   flex-direction: column;

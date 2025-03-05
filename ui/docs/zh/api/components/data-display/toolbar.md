@@ -14,7 +14,7 @@
 
 ## 基本用法
 
-<preview path="../../../../examples/data-display/toolbar/basic.vue"></preview>
+<preview path="../../../../../examples/src/previews/self-developed/data-display/Toolbar.vue"></preview>
 
 :::api
 

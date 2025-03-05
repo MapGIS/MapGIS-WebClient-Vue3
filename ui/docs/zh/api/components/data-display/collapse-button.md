@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../examples/data-display/collapse-button/basic.vue"></preview>
+<preview path="../../../../../examples/src/previews/self-developed/data-display/CollapseButton.vue"></preview>
 
 :::api
 
