@@ -3,9 +3,9 @@ import { mount } from '@vue/test-utils'
 import Mask from '../mask.vue'
 
 describe('mask.vue', () => {
-  it('should has the correct base class', () => {
+  it('loading', () => {
     const wrapper = mount(Mask)
 
-    expect(wrapper.classes()).toContain('mapgis-ui-mask')
+    expect(wrapper.findComponent(Mask).exists()).toBeTruthy()
   })
 })

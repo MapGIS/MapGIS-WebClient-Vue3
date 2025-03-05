@@ -3,7 +3,6 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
 import { maskProps, maskEmits } from './types'
 import { useMask } from './use-mask'
 
@@ -13,8 +12,6 @@ defineOptions({
 
 const props = defineProps(maskProps)
 const emit = defineEmits(maskEmits)
-
-const ns = useNamespace('ui-mask')
 
 const {} = useMask(props, emit)
 </script>
