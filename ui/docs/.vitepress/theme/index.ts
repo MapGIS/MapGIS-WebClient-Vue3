@@ -4,11 +4,12 @@ import DefaultTheme from 'vitepress/theme'
 import { useData } from 'vitepress'
 import './global.less'
 import './table.css'
+import './palette.less'
 
 import { AntDesignContainer } from '@vitepress-demo-preview/component'
 import '@vitepress-demo-preview/component/dist/style.css'
 
-import { theme as antdTheme } from 'ant-design-vue/es'
+import { theme as antdTheme } from 'ant-design-vue'
 import 'ant-design-vue/dist/reset.css'
 
 export default {

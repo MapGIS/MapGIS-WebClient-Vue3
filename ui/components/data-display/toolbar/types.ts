@@ -3,7 +3,7 @@ import type { ExtractPropTypes } from 'vue'
 
 export const toolbarProps = {
   /**
-   * 大小 `small` 或者 `default`, 默认`default`
+   * @description 大小
    */
   size: {
     type: String,
@@ -13,7 +13,7 @@ export const toolbarProps = {
     }
   },
   /**
-   * 边界线，默认`true`
+   * @description 是否显示边框
    */
   bordered: {
     type: Boolean,
@@ -28,7 +28,7 @@ export type ToolbarEmits = typeof toolbarEmits
 
 export const toolbarTitleProps = {
   /**
-   * 是否激活内距padding， 默认`true`
+   * @description 是否显示内边距
    */
   hasPadding: {
     type: Boolean,
@@ -50,42 +50,42 @@ export type ToolbarSpaceEmits = typeof toolbarSpaceEmits
 
 export const toolbarCommandProps = {
   /**
-   * 标题
+   * @description 标题
    */
   title: {
     type: String,
     required: true
   },
   /**
-   * 图片内容  svg、base64、url、iconfont
+   * @description 图片，支持 SVG、Base64、URL、MapGIS Iconfont
    */
   icon: {
     type: String,
     required: false
   },
   /**
-   * 激活状态，默认 false
+   * @description 是否激活
    */
   active: {
     type: Boolean,
     default: false
   },
   /**
-   * 禁用, 默认`false`
+   * @description 是否禁用
    */
   disabled: {
     type: Boolean,
     default: false
   },
   /**
-   * 鼠标移入是否显示边框, 默认 false
+   * @description 鼠标移入是否显示边框
    */
   hoverBordered: {
     type: Boolean,
     default: false
   },
   /**
-   * 大小， 可选 'small', 'defalut', 'large'
+   * @description 大小
    */
   size: {
     type: String,
@@ -103,14 +103,14 @@ export type ToolbarCommandEmits = typeof toolbarCommandEmits
 
 export const toolbarCommandGroupProps = {
   /**
-   * 是否删除第一个命令的左边距, 默认值 `true`
+   * @description 是否删除第一个命令的左边距
    */
   removeFirstCommandLeftMargin: {
     type: Boolean,
     default: true
   },
   /**
-   * 是否删除最后一个命令的右边距, 默认值 `true`
+   * @description 是否删除最后一个命令的右边距
    */
   removeLastCommandRightMargin: {
     type: Boolean,

@@ -2,22 +2,37 @@ import { isString } from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const exportFileModalProps = {
+  /**
+   * @description 对话框是否可见
+   */
   visible: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 标题
+   */
   title: {
     type: String,
-    default: '导出文件'
+    default: ''
   },
+  /**
+   * @description 可选择的导出文件类型，形如['type1', 'type2']
+   */
   fileTypes: {
     type: Array,
     default: () => []
   },
+  /**
+   * @description 默认的导出文件名
+   */
   fileName: {
     type: String,
     default: ''
   },
+  /**
+   * @description 默认的导出文件类型
+   */
   fileType: {
     type: String,
     default: ''

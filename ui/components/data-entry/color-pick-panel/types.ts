@@ -2,41 +2,68 @@ import { isString, isObject } from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const colorPickPanelProps = {
+  /**
+   * @description 大小
+   */
   size: {
     type: String,
     default: 'default',
     validator: v => ['small', 'default', 'large'].includes(v)
   },
+  /**
+   * @description 	标题
+   */
   label: {
     type: String,
-    default: '标题'
+    default: ''
   },
+  /**
+   * @description 颜色
+   */
   color: {
     type: String,
     default: 'rgb(255,255,102)'
   },
+  /**
+   * @description 是否显示颜色文本
+   */
   showColorText: {
     type: Boolean,
     default: true
   },
+  /**
+   * @description 是否禁用透明度
+   */
   disableAlpha: {
     type: Boolean,
     default: true
   },
+  /**
+   * @description 是否禁用确认框
+   */
   disableConfirm: {
     type: Boolean,
     default: true
   },
-  colorStyle: {
-    type: Object
-  },
+  /**
+   * @description 标签栅格占位格数
+   */
   labelCol: {
     type: Number,
     default: 6
   },
+  /**
+   * @description 控件栅格占位格数
+   */
   wrapperCol: {
     type: Number,
     default: 18
+  },
+  /**
+   * @description 颜色面板样式
+   */
+  colorStyle: {
+    type: Object
   }
 }
 

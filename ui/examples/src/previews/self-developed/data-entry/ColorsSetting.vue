@@ -2,7 +2,7 @@
   <a-switch v-model:checked="showValue" checked-children="显示值" un-checked-children="不显示值" />
   <a-divider orientation="left">范围分段值</a-divider>
   <mapgis-ui-colors-setting
-    v-model:items="items1"
+    v-model:items="rangeItems"
     configLabel="颜色"
     valueLabel="坡向范围"
     :showValue="showValue"
@@ -11,7 +11,7 @@
   </mapgis-ui-colors-setting>
   <a-divider orientation="left">唯一值（字符串型）</a-divider>
   <mapgis-ui-colors-setting
-    v-model:items="items2"
+    v-model:items="uniqueStringItems"
     configLabel="颜色"
     valueLabel="坡向"
     uniqueValue
@@ -21,7 +21,7 @@
   </mapgis-ui-colors-setting>
   <a-divider orientation="left">唯一值（数值型）</a-divider>
   <mapgis-ui-colors-setting
-    v-model:items="items3"
+    v-model:items="uniqueNumberItems"
     configLabel="颜色"
     valueLabel="坡向"
     uniqueValue
@@ -30,16 +30,16 @@
   >
   </mapgis-ui-colors-setting>
   <a-divider orientation="left">只有配置没有值</a-divider>
-  <mapgis-ui-colors-setting v-model:items="items4" configLabel="颜色" @change="handleChange4">
+  <mapgis-ui-colors-setting v-model:items="onlyConfigItems" configLabel="颜色" @change="handleChange4">
   </mapgis-ui-colors-setting>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref } from 'vue'
 
 const showValue = ref(true)
 
-const items1 = reactive([
+const rangeItems = ref([
   { min: 0, max: 60, config: 'rgba(244, 67, 54, 0.5)' },
   { min: 60, max: 120, config: 'rgba(233, 30, 99, 0.5)' },
   { min: 120, max: 180, config: 'rgba(156, 39, 176, 0.5)' },
@@ -48,7 +48,7 @@ const items1 = reactive([
   { min: 300, max: 360, config: 'rgba(76, 175, 80, 0.5)' }
 ])
 
-const items2 = reactive([
+const uniqueStringItems = ref([
   { unique: '60', config: 'rgba(244, 67, 54, 0.5)' },
   { unique: '120', config: 'rgba(233, 30, 99, 0.5)' },
   { unique: '180', config: 'rgba(156, 39, 176, 0.5)' },
@@ -57,7 +57,7 @@ const items2 = reactive([
   { unique: '360', config: 'rgba(76, 175, 80, 0.5)' }
 ])
 
-const items3 = reactive([
+const uniqueNumberItems = ref([
   { unique: 60, config: 'rgba(244, 67, 54, 0.5)' },
   { unique: 120, config: 'rgba(233, 30, 99, 0.5)' },
   { unique: 180, config: 'rgba(156, 39, 176, 0.5)' },
@@ -66,7 +66,7 @@ const items3 = reactive([
   { unique: 360, config: 'rgba(76, 175, 80, 0.5)' }
 ])
 
-const items4 = reactive([
+const onlyConfigItems = ref([
   'rgba(244, 67, 54, 0.5)',
   'rgba(233, 30, 99, 0.5)',
   'rgba(156, 39, 176, 0.5)',
@@ -76,20 +76,18 @@ const items4 = reactive([
 ])
 
 function handleChange1(items) {
-  console.log('items1', items)
+  console.log('rangeItems', items)
 }
 
 function handleChange2(items) {
-  console.log('items2', items)
+  console.log('uniqueStringItems', items)
 }
 
 function handleChange3(items) {
-  console.log('items3', items)
+  console.log('uniqueNumberItems', items)
 }
 
 function handleChange4(items) {
-  console.log('items4', items)
+  console.log('onlyConfigItems', items)
 }
 </script>
-
-<style></style>

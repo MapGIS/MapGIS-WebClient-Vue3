@@ -151,20 +151,3 @@ const span = computed(() => {
     : [undefined, undefined]
 })
 </script>
-
-<style lang="less" scoped>
-.control-panel {
-  margin-bottom: 16px;
-  &-item {
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    &-label {
-      width: 30%;
-    }
-    &-content {
-      flex: 1;
-    }
-  }
-}
-</style>

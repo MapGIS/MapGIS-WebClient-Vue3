@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { containerPreview, componentPreview } from '@vitepress-demo-preview/plugin'
 import { search as zhSearch } from './zh.mts'
+import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
@@ -24,8 +25,14 @@ export const shared = defineConfig({
   },
   markdown: {
     config: md => {
-      md.use(containerPreview)
-      md.use(componentPreview)
+      md.use(containerPreview, { clientOnly: true })
+      md.use(componentPreview, { clientOnly: true })
+      md.use(container, 'api', {
+        validate: params => params.trim() === 'api',
+        render: (tokens, idx) => {
+          return tokens[idx].nesting === 1 ? '<section class="api-container">' : '</section>'
+        }
+      })
     }
   }
 })

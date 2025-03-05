@@ -2,7 +2,7 @@
   <mapgis-ui-classification-setting
     :items="items"
     :class="[ns.b()]"
-    configLabel="颜色"
+    :configLabel="configLabel"
     :valueLabel="valueLabel"
     :uniqueValue="uniqueValue"
     :showValue="showValue"

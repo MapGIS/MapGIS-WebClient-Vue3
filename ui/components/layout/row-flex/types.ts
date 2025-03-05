@@ -3,7 +3,7 @@ import type { ExtractPropTypes } from 'vue'
 
 export const rowFlexProps = {
   /**
-   * 布局类型，"horizontal", "vertical", 默认'horizontal'
+   * @description 布局类型，"horizontal", "vertical", 默认'horizontal'
    */
   type: {
     type: String,
@@ -13,7 +13,7 @@ export const rowFlexProps = {
     }
   },
   /**
-   * align 垂直对齐方式，只对水平布局有效，"top", "middle", "bottom", 默认'middle'
+   * @description 垂直对齐方式，只对水平布局有效，"top", "middle", "bottom", 默认'middle'
    */
   align: {
     type: String,
@@ -23,7 +23,7 @@ export const rowFlexProps = {
     }
   },
   /**
-   * justify 水平排列方式，只对水平布局有效，并且只有关闭栅格才有效，"start", "end", "center", "space-between", "space-around", 默认'start'
+   * @description 水平排列方式，只对水平布局有效，并且只有关闭栅格才有效，"start", "end", "center", "space-between", "space-around", 默认'start'
    */
   justify: {
     type: String,
@@ -33,46 +33,46 @@ export const rowFlexProps = {
     }
   },
   /**
-   * gutter 栅格间隔，只对水平布局有效(px)， 默认0
+   * @description gutter 栅格间隔，只对水平布局有效(px)， 默认0
    */
   gutter: {
     type: [Array, Number],
     default: 0
   },
   /**
-   * 文本和内容栅格占位格数，默认[5, 19]，传入 [undefined, undefined]表示关闭栅格
+   * @description 文本和内容栅格占位格数，默认[5, 19]，传入 [undefined, undefined]表示关闭栅格
    */
   span: {
     type: Array,
     default: () => [5, 19]
   },
   /**
-   * 是否显示冒号，只对水平布局有效， 默认`true`
+   * @description 是否显示冒号，只对水平布局有效， 默认`true`
    */
   colon: {
     type: Boolean,
     default: true
   },
   /**
-   * 标题
+   * @description 标题，同 label
    */
   title: {
     type: String
   },
   /**
-   * 标签文本
+   * @description 标签文本
    */
   label: {
     type: String
   },
   /**
-   * 标题宽度，如果激活了该宽度，则 type = 'vertical'时无效
+   * @description 标题宽度，如果激活了该宽度，则 type = 'vertical'时无效
    */
   labelWidth: {
     type: Number
   },
   /**
-   * 标题对齐方向， "left", "center", "right", 默认'left'
+   * @description 标题对齐方向， "left", "center", "right", 默认'left'
    */
   labelAlign: {
     type: String,
@@ -82,7 +82,7 @@ export const rowFlexProps = {
     }
   },
   /**
-   * 内容对齐方向， "left", "center", "right", 默认'left'
+   * @description 内容对齐方向， "left", "center", "right", 默认'left'
    */
   contentAlign: {
     type: String,

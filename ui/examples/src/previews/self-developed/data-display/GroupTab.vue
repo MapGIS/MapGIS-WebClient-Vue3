@@ -110,20 +110,3 @@ const hasLeftMargin = ref(true)
 const hasRightMargin = ref(true)
 const isTitleBold = ref(true)
 </script>
-
-<style lang="less" scoped>
-.control-panel {
-  margin-bottom: 16px;
-  &-item {
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    &-label {
-      width: 30%;
-    }
-    &-content {
-      flex: 1;
-    }
-  }
-}
-</style>

@@ -1,7 +1,7 @@
 import { ref, reactive } from 'vue'
 import { defineStore } from 'pinia'
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context'
-import { theme as antdTheme } from 'ant-design-vue/es'
+import { theme as antdTheme } from 'ant-design-vue'
 
 export const useAppStore = defineStore('app', () => {
   const themeList = reactive([

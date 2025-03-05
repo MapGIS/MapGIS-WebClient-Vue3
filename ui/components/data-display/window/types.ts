@@ -2,70 +2,128 @@ import { isBoolean, isNumber, isString, isUndefined } from '@mapgis/webclient-vu
 import type { ExtractPropTypes } from 'vue'
 
 export const windowProps = {
-  // 窗体方位
-  // top-left | top-right | bottom-right | bottom-left |
-  // top-center | bottom-center | center-right |  center-left | center-center
+  /**
+   * @description 窗体方位
+   */
   anchor: {
     type: String,
-    default: 'top-right'
+    default: 'top-right',
+    validator: v =>
+      [
+        'top-right',
+        'top-left',
+        'bottom-right',
+        'bottom-left',
+        'top-center',
+        'bottom-center',
+        'center-right',
+        'center-left',
+        'center-center'
+      ].includes(v)
   },
-  // 水平偏移
+  /**
+   * @description 水平偏移
+   */
   horizontalOffset: {
     type: Number,
     default: 0
   },
-  // 垂直偏移
+  /**
+   * @description 垂直偏移
+   */
   verticalOffset: {
     type: Number,
     default: 0
   },
-  // 是否展开
+  /**
+   * @description 是否展开
+   */
   expand: {
     type: Boolean,
     default: false
   },
-  // 是否可拖拽
+  /**
+   * @description 是否可拖拽
+   */
   dragable: {
     type: Boolean,
     default: true
   },
-  // 显示标题
+  /**
+   * @description 标题
+   */
   title: { type: String, default: '' },
-  // 显示图标
+  /**
+   * @description 图标
+   */
   icon: { type: String, required: false },
-  // 是否显示
+  /**
+   * @description 是否显示
+   */
   visible: { type: Boolean, default: false },
-  // 内容宽度
+  /**
+   * @description 内容宽度
+   */
   width: { type: Number, required: false },
-  // 内容高度
+  /**
+   * @description 内容高度
+   */
   height: { type: Number, required: false },
-  // 内容最小宽度
+  /**
+   * @description 内容最小宽度
+   */
   minWidth: { type: Number, required: false },
-  // 内容最大宽度
+  /**
+   * @description 内容最大宽度
+   */
   maxWidth: { type: Number, required: false },
-  // 内容最小高度
+  /**
+   * @description 内容最小高度
+   */
   minHeight: { type: Number, required: false },
-  // 内容最大高度
+  /**
+   * @description 内容最大高度
+   */
   maxHeight: { type: Number, required: false },
-  // 相对于主视图顶的距离
+  /**
+   * @description 相对于主视图顶的距离
+   */
   top: { type: Number },
-  // 相对于主视图底的距离
+  /**
+   * @description 相对于主视图底的距离
+   */
   bottom: { type: Number },
-  // 是否有收缩动作
+  /**
+   * @description 是否有收缩动作
+   */
   shrinkAction: { type: Boolean, default: true },
-  // 是否有全屏动作
+  /**
+   * @description 是否有全屏动作
+   */
   fullScreenAction: { type: Boolean, default: true },
-  // 是否有关闭动作
+  /**
+   * @description 是否有关闭动作
+   */
   closeAction: { type: Boolean, default: true },
-  // 是否窗口范围内拖动
+  /**
+   * @description 是否窗口范围内拖动
+   */
   dragRange: { type: Boolean, default: true },
-  // 是否调整窗口大小
+  /**
+   * @description 是否调整窗口大小
+   */
   resizable: { type: Boolean, default: true },
-  // 是否全屏
+  /**
+   * @description 是否全屏
+   */
   isFullScreen: { type: Boolean, default: false },
-  // 是否有边距
+  /**
+   * @description 是否有边距
+   */
   hasPadding: { type: Boolean, default: true },
-  // 层级
+  /**
+   * @description 层级
+   */
   zIndex: { type: Number, default: 1 }
 }
 

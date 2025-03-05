@@ -9,7 +9,6 @@
       wrapperAlign === 'right' && ns.m('wrapper-align-right'),
       isFiexedWrapper && ns.m('fixed-wrapper')
     ]"
-    :form="form"
     v-bind="formItemLayout"
     :hideRequiredMark="hideRequiredMark"
     :labelAlign="labelAlign"

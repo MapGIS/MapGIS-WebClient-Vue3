@@ -2,12 +2,9 @@ import {} from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const groupTabProps = {
-  title: String,
-  tip: String,
-  background: {
-    type: Boolean,
-    default: false
-  },
+  /**
+   * @description 大小
+   */
   size: {
     type: String,
     default: 'default',
@@ -15,22 +12,52 @@ export const groupTabProps = {
       return ['default', 'large', 'small', 'mini'].includes(val)
     }
   },
+  /**
+   * @description 标题
+   */
+  title: String,
+  /**
+   * @description 提示
+   */
+  tip: String,
+  /**
+   * @description 是否有背景
+   */
+  background: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * @description 是否有上边距
+   */
   hasTopMargin: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 是否有下边距
+   */
   hasBottomMargin: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 是否有左边距
+   */
   hasLeftMargin: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description	是否有右边距
+   */
   hasRightMargin: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 标题是否加粗
+   */
   isTitleBold: {
     type: Boolean,
     default: true

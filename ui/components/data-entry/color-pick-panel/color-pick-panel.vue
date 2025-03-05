@@ -15,7 +15,7 @@
           :disableAlpha="disableAlpha"
           :size="size"
           :disableConfirm="disableConfirm"
-          @input="inputChange"
+          @change="inputChange"
         />
       </a-col>
     </a-row>

@@ -26,5 +26,3 @@ function handleClick() {
   }, 200)
 }
 </script>
-
-<style lang="less" scoped></style>

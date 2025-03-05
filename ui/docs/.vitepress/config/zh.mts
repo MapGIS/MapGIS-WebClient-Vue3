@@ -105,6 +105,86 @@ export const zh = defineConfig({
                   link: '/zh/api/components/layout/setting-footer'
                 }
               ]
+            },
+            {
+              text: '数据录入',
+              collapsed: false,
+              items: [
+                {
+                  text: 'ClassificationSetting 分类设置',
+                  link: '/zh/api/components/data-entry/classification-setting'
+                },
+                {
+                  text: 'ColorCheckbox 颜色多选框',
+                  link: '/zh/api/components/data-entry/color-checkbox'
+                },
+                {
+                  text: 'ColorPicker 颜色选择器',
+                  link: '/zh/api/components/data-entry/color-picker'
+                },
+                {
+                  text: 'ColorPickPanel 颜色选择面板',
+                  link: '/zh/api/components/data-entry/color-pick-panel'
+                },
+                {
+                  text: 'ColorsSetting 颜色列表设置',
+                  link: '/zh/api/components/data-entry/colors-setting'
+                },
+                {
+                  text: 'ExportFileModal 导出文件对话框',
+                  link: '/zh/api/components/data-entry/export-file-modal'
+                },
+                {
+                  text: 'ImgCheckbox 图片多选框',
+                  link: '/zh/api/components/data-entry/img-checkbox'
+                },
+                {
+                  text: 'InputNumberPanel 数字输入框面板',
+                  link: '/zh/api/components/data-entry/input-number-panel'
+                },
+                {
+                  text: 'SettingForm 设置表单',
+                  link: '/zh/api/components/data-entry/setting-form'
+                },
+                {
+                  text: 'SwitchPanel 开关面板',
+                  link: '/zh/api/components/data-entry/switch-panel'
+                }
+              ]
+            },
+            {
+              text: '数据显示',
+              collapsed: false,
+              items: [
+                {
+                  text: 'CollapseButton 折叠按钮',
+                  link: '/zh/api/components/data-display/collapse-button'
+                },
+                {
+                  text: 'CommandCard 命令卡片',
+                  link: '/zh/api/components/data-display/command-card'
+                },
+                {
+                  text: 'GroupTab 分组标签',
+                  link: '/zh/api/components/data-display/group-tab'
+                },
+                {
+                  text: 'Mask 遮罩层',
+                  link: '/zh/api/components/data-display/mask'
+                },
+                {
+                  text: 'Placement 定位容器',
+                  link: '/zh/api/components/data-display/placement'
+                },
+                {
+                  text: 'Toolbar 工具栏',
+                  link: '/zh/api/components/data-display/toolbar'
+                },
+                {
+                  text: 'Window 窗口',
+                  link: '/zh/api/components/data-display/window'
+                }
+              ]
             }
           ]
         },

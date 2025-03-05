@@ -9,21 +9,21 @@ export type CommandType = {
 
 export const commandCardProps = {
   /**
-   * 标题
+   * @description 标题
    */
   title: {
     type: String,
     default: ''
   },
   /**
-   * 命令列表 [{title, icon, method}]
+   * @description 命令列表，形如[{title, icon, method}]，其中method是命令点击后执行的函数，参数是{title, icon, method}
    */
   commands: {
     type: definePropType<CommandType[]>(Array),
     default: () => []
   },
   /**
-   * 默认大小
+   * @description 大小
    */
   size: {
     type: String,
@@ -33,21 +33,21 @@ export const commandCardProps = {
     }
   },
   /**
-   * 盒子阴影
+   * @description 是否有阴影
    */
   boxShadow: {
     type: Boolean,
     default: false
   },
   /**
-   * 是否有边框
+   * @description 是否有边框
    */
   bordered: {
     type: Boolean,
     default: true
   },
   /**
-   * 加载状态
+   * @description 加载状态
    */
   loading: {
     type: Boolean,

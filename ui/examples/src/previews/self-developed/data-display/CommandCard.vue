@@ -51,5 +51,3 @@ function handleClick() {
   loading.value = !loading.value
 }
 </script>
-
-<style></style>

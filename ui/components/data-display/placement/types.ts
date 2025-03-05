@@ -2,6 +2,9 @@ import {} from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const placementProps = {
+  /**
+   * @description 位置
+   */
   position: {
     type: String,
     default: 'bottom-right',
@@ -18,11 +21,16 @@ export const placementProps = {
         'center-center'
       ].includes(v)
   },
+  /**
+   * @description 偏移，单位像素，数组结构，两个元素都是 number，[top&bottom, left&right]
+   */
   offset: {
     type: Array,
     validator: v => v.length === 2
   },
-  // 层级
+  /**
+   * @description 层次顺序
+   */
   zIndex: {
     type: Number,
     default: 1

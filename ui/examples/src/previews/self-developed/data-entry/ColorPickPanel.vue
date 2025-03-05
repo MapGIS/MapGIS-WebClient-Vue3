@@ -49,7 +49,7 @@
     :disableConfirm="disableConfirm"
     :labelCol="24"
     :wrapperCol="24"
-    @input="handleChange"
+    @change="handleChange"
   />
 </template>
 
@@ -67,20 +67,3 @@ function handleChange(color) {
   colorRgb.value = `rgb(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b})`
 }
 </script>
-
-<style lang="less" scoped>
-.control-panel {
-  margin-bottom: 16px;
-  &-item {
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    &-label {
-      width: 30%;
-    }
-    &-content {
-      flex: 1;
-    }
-  }
-}
-</style>

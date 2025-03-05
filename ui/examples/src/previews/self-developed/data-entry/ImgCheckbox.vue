@@ -35,17 +35,17 @@ import { ref, reactive } from 'vue'
 const themeConfig = reactive([
   {
     name: '经典深色',
-    thumbnail: '/night.png',
+    thumbnail: `${import.meta.env.BASE_URL}night.png`,
     mode: 'night'
   },
   {
     name: '经典浅色',
-    thumbnail: '/light.png',
+    thumbnail: `${import.meta.env.BASE_URL}light.png`,
     mode: 'light'
   },
   {
     name: '科技风格',
-    thumbnail: '/technology.png',
+    thumbnail: `${import.meta.env.BASE_URL}technology.png`,
     mode: 'technology'
   }
 ])
@@ -65,5 +65,3 @@ function handleMultipleThemeModeChange(values) {
   console.log(values)
 }
 </script>
-
-<style lang="less" scoped></style>

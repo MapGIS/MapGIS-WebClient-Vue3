@@ -3,18 +3,36 @@ import type { ExtractPropTypes } from 'vue'
 import type { ClassificationItem } from '../classification-setting/types'
 
 export const colorsSettingProps = {
-  // [{ min: 0, max: 2, config: 'rgba(244, 67, 54, 0.5)' }...]
+  /**
+   * @description 颜色分类列表，形如：[{min, max, config}]、[{unique, config}]或['config1', 'config2', 'config3']
+   */
   items: {
     type: definePropType<ClassificationItem[] | string[]>(Array)
   },
+  /**
+   * @description 值项标签，即{min, max}或{unique}对应的名称
+   */
   valueLabel: {
     type: String,
-    default: '范围'
+    default: ''
   },
+  /**
+   * @description 配置项标签，即{config}或item字符串元素对应的名称
+   */
+  configLabel: {
+    type: String,
+    default: ''
+  },
+  /**
+   * @description 是否是唯一值，默认false
+   */
   uniqueValue: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 是否显示值，默认true
+   */
   showValue: {
     type: Boolean,
     default: true

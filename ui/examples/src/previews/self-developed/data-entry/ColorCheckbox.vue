@@ -56,5 +56,3 @@ function handleMultipleColorChange(values, colors) {
   console.log(values, colors)
 }
 </script>
-
-<style lang="less" scoped></style>

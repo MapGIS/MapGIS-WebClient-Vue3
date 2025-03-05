@@ -29,5 +29,3 @@ const positions = ref([
   'center-center'
 ])
 </script>
-
-<style lang="less" scoped></style>

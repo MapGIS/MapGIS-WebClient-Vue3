@@ -15,7 +15,7 @@
     :disableAlpha="false"
     :showColorText="false"
     :color="visibleColor"
-    @input="val => (visibleColor = `rgba(${val.rgba.r}, ${val.rgba.g}, ${val.rgba.b}, ${val.rgba.a})`)"
+    @change="val => (visibleColor = `rgba(${val.rgba.r}, ${val.rgba.g}, ${val.rgba.b}, ${val.rgba.a})`)"
   >
     <template #addonBefore>
       <a-tooltip title="可视">
@@ -52,5 +52,3 @@ const colorHex2 = ref('#ff0000')
 const colorRgb = ref('rgba(255, 0, 0)')
 const visibleColor = ref('#00ff00')
 </script>
-
-<style></style>

@@ -41,5 +41,3 @@ function handleExportCancel() {
   visible.value = false
 }
 </script>
-
-<style></style>

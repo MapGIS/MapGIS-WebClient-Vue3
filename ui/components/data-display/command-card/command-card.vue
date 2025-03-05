@@ -8,7 +8,7 @@
       <slot name="title">{{ title }} </slot>
     </template>
     <template #extra>
-      <slot name="extra">
+      <slot name="commands">
         <mapgis-ui-toolbar-command-group>
           <mapgis-ui-toolbar-command
             v-for="command in commands"

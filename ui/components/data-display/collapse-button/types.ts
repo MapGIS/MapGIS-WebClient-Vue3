@@ -2,6 +2,9 @@ import { isBoolean } from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const collapseButtonProps = {
+  /**
+   * @description 折叠方向，位于被折叠区域的位置
+   */
   direction: {
     type: String,
     validator(value) {
@@ -9,10 +12,16 @@ export const collapseButtonProps = {
     },
     default: 'right'
   },
+  /**
+   * @description 折叠状态
+   */
   collapsed: {
     type: Boolean,
     default: false
   },
+  /**
+   * @description 层叠顺序
+   */
   zIndex: {
     type: Number,
     default: 1

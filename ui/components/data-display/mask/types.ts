@@ -2,19 +2,26 @@ import {} from '@mapgis/webclient-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const maskProps = {
+  /**
+   * @description 父级区块的类选择器
+   */
   parentDivClass: {
     type: String,
     default: ''
   },
+  /**
+   * @description	加载状态
+   */
   loading: {
     type: Boolean,
-    required: true,
     default: false
   },
+  /**
+   * @description加载文本
+   */
   text: {
     type: String,
-    required: false,
-    default: '加载中...'
+    default: 'Loading...'
   }
 }
 
