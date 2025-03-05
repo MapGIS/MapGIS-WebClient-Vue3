@@ -7,7 +7,7 @@
     <div class="right-content">
       <a-space size="0">
         <div class="item">
-          <a href="/webclient-vue-ui-docs" target="_blank">文档</a>
+          <a href="/mapgis-webclient-vue-ui-docs" target="_blank">文档</a>
         </div>
         <div class="item">
           <a href="/storybook" target="_blank">Storybook</a>

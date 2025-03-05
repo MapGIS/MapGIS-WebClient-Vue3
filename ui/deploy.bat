@@ -19,7 +19,7 @@ if "%SERVER_IP%" == "" (
 set CURRENT_DIR=%cd%
 
 set EXAMPLES_RELEASE_DIR=%CURRENT_DIR%/examples/dist
-set DOCS_RELEASE_DIR=%CURRENT_DIR%/docs/.vuepress/dist
+set DOCS_RELEASE_DIR=%CURRENT_DIR%/docs/.vitepress/dist
 set STORYBOOK_RELEASE_DIR=%CURRENT_DIR%/storybook/storybook-static
 set SERVER_DIR=\\%SERVER_IP%\MapGIS-WebClient-Vue3-UI
 
@@ -32,10 +32,10 @@ call pnpm docs:build
 cd ../storybook
 call yarn storybook:build
 
-xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples"
+xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\"
 
-xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-webclient-vue-ui-docs"
+xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-webclient-vue-ui-docs\"
 
-xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook"
+xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook\"
 
 endlocal
