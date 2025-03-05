@@ -10,36 +10,41 @@
   >
     <div
       ref="headerContainerRef"
-      :class="{ 'window-head': true, shrink: shrink }"
+      :class="[ns.e('header'), shrink && ns.em('header', 'shrink')]"
       :style="{
         cursor: canDragable ? 'all-scroll' : 'auto'
       }"
       @mousedown="onMousedown(onDrag, onBeforeDrag, $event)"
     >
-      <div class="title">
+      <div :class="ns.e('title')">
         <slot name="title">{{ title }}</slot>
       </div>
       <slot name="toolbar"> </slot>
-      <div :class="toolbarClass">
+      <div :class="ns.e('actions')">
         <mapgis-ui-iconfont
           v-if="shrinkAction"
-          class="action"
+          :class="ns.em('actions', 'action')"
           :type="shrink ? 'mapgis-up' : 'mapgis-down'"
           @click="shrink = !shrink"
         />
         <mapgis-ui-iconfont
           v-if="fullScreenAction"
-          class="action"
+          :class="ns.em('actions', 'action')"
           :type="fullScreen ? 'mapgis-fullscreen-exit' : 'mapgis-fullscreen-ant'"
           @click="onFullScreen"
         />
-        <mapgis-ui-iconfont v-if="closeAction" class="action" type="mapgis-close" @click="onClose" />
+        <mapgis-ui-iconfont
+          v-if="closeAction"
+          :class="ns.em('actions', 'action')"
+          type="mapgis-close"
+          @click="onClose"
+        />
       </div>
     </div>
     <div
       v-show="!shrink"
       ref="contentContainerRef"
-      :class="['window-content', 'window-panel-scroll-height', hasPadding ? 'window-padding' : '']"
+      :class="[ns.e('content'), ns.em('content', 'scroll'), hasPadding && ns.em('content', 'padding')]"
       :style="currentHeightPixel ? null : { 'max-height': maxHeightPixelContent }"
     >
       <slot />
@@ -73,7 +78,6 @@ const contentContainerRef = ref()
 
 const {
   style,
-  toolbarClass,
   shrink,
   fullScreen,
   canDragable,

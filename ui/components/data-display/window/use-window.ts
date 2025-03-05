@@ -211,12 +211,6 @@ export const useWindow = (
     return styleObj
   })
 
-  const toolbarClass = computed(() => {
-    return {
-      actions: true
-    }
-  })
-
   watch(
     () => props.horizontalOffset,
     newVal => {
@@ -472,7 +466,6 @@ export const useWindow = (
 
   return {
     style,
-    toolbarClass,
     shrink,
     fullScreen,
     canDragable,
