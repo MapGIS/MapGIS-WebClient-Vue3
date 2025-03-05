@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/self-developed/general/Iconfont.vue"></preview>
+<preview path="../../../../../examples/src/previews/general/Iconfont.vue"></preview>
 
 :::api
 
