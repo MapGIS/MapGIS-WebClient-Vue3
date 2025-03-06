@@ -1,4 +1,8 @@
 import { defineConfigWithTheme } from 'vitepress'
+import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { normalizePath } from 'vite'
+import serveStatic from 'serve-static'
+import path from 'path'
 
 import { en } from './en.mts'
 import { shared } from './shared.mts'
@@ -20,6 +24,36 @@ export default defineConfigWithTheme({
     }
   },
   vite: {
+    plugins: [
+      {
+        name: 'multi-static-dirs',
+        configureServer(server) {
+          const base = server.config.base || '/'
+
+          const staticDirs = [
+            path.resolve(__dirname, '../../public'),
+            path.resolve(__dirname, '../../../examples/public')
+          ]
+
+          staticDirs.forEach(dir => {
+            server.middlewares.use(base, serveStatic(dir))
+          })
+        }
+      },
+      viteStaticCopy({
+        targets: [
+          {
+            src: normalizePath(path.resolve(__dirname, '../../../examples/public/**/*')),
+            dest: normalizePath(path.resolve(__dirname, '../dist'))
+          },
+          {
+            src: normalizePath(path.resolve(__dirname, '../../public/**/*')),
+            dest: normalizePath(path.resolve(__dirname, '../dist'))
+          }
+        ],
+        silent: false
+      })
+    ],
     build: {
       chunkSizeWarningLimit: 4096,
       rollupOptions: {
