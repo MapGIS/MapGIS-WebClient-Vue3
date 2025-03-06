@@ -13,7 +13,7 @@ export const colorCheckboxProps = {
   /**
    * @description 颜色选中后对应的值
    */
-  name: {
+  value: {
     type: [String, Number],
     required: true
   },
