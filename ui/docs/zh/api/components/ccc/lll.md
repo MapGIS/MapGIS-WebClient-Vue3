@@ -1,12 +1,12 @@
-# Ddd
+# Lll
 
 介绍。
 
-> `<ddd></ddd>`
+> `<lll></lll>`
 
 ## 基本用法
 
-<preview path="../../../../examples/ddd/basic.vue"></preview>
+<preview path="../../../../../components/ccc/lll/examples/basic.vue"></preview>
 
 :::api
 

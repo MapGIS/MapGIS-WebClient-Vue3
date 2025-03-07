@@ -57,20 +57,48 @@ export const zh = defineConfig({
               link: '/zh/api/components/aaa'
             },
             {
-              text: 'Ddd',
-              link: '/zh/api/components/ddd/ddd'
+              text: 'Bbb',
+              link: '/zh/api/components/bbb'
             },
             {
-              text: 'Ddd子组件',
+              text: 'Ccc',
               collapsed: false,
               items: [
                 {
-                  text: 'Uuu',
-                  link: '/zh/api/components/ddd/qqq/uuu'
+                  text: 'Lll',
+                  link: '/zh/api/components/ccc/lll'
                 },
                 {
-                  text: 'Vvv',
-                  link: '/zh/api/components/ddd/qqq/vvv'
+                  text: 'Mmm',
+                  link: '/zh/api/components/ccc/mmm'
+                }
+              ]
+            },
+            {
+              text: 'Ddd',
+              link: '/zh/api/components/ddd'
+            },
+            {
+              text: 'Ddd',
+              collapsed: false,
+              items: [
+                {
+                  text: 'Ppp',
+                  link: '/zh/api/components/ddd/ppp'
+                },
+                {
+                  text: 'Qqq',
+                  collapsed: false,
+                  items: [
+                    {
+                      text: 'Uuu',
+                      link: '/zh/api/components/ddd/qqq/uuu'
+                    },
+                    {
+                      text: 'Vvv',
+                      link: '/zh/api/components/ddd/qqq/vvv'
+                    }
+                  ]
                 }
               ]
             },

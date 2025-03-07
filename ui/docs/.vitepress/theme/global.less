@@ -3,15 +3,18 @@
  * -------------------------------------------------------------------------- */
 
 :root {
-  --vp-c-brand: #646cff;
-  --vp-c-brand-light: #747bff;
-  --vp-c-brand-lighter: #9499ff;
-  --vp-c-brand-lightest: #bcc0ff;
-  --vp-c-brand-dark: #535bf2;
-  --vp-c-brand-darker: #454ce1;
+  --vp-c-brand: #1677ff;
+  --vp-c-brand-1: #1890ff;
+  --vp-c-brand-2: #40a9ff;
+  --vp-c-brand-3: #096dd9;
+  --vp-c-brand-light: #4096ff;
+  --vp-c-brand-lighter: #69b1ff;
+  --vp-c-brand-lightest: #91caff;
+  --vp-c-brand-dark: #1965e0;
+  --vp-c-brand-darker: #0958d9;
   --vp-c-brand-dimm: rgba(100, 108, 255, 0.08);
-  --c-brand: #646cff;
-  --c-brand-light: #747bff;
+  --c-brand: #1677ff;
+  --c-brand-light: #4096ff;
   --vp-layout-max-width: 1540px;
   --vp-sidebar-width: 320px;
 }
@@ -291,7 +294,7 @@ h1 {
   }
   &:hover {
     transform: scale(1.1);
-    color: #bd34fe;
+    color: #1677ff;
     .VPImage {
       transform: scale(1.1);
     }
@@ -301,7 +304,7 @@ h1 {
   .VPNavBarTitle .title {
     color: rgba(255, 255, 255, 0.88);
     &:hover {
-      color: #09c8ce;
+      color: #1677ff;
     }
   }
 }
@@ -331,7 +334,7 @@ h1 {
   transition: all 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   &:hover {
     transform: scale(1.05);
-    border-color: #bd34fe;
+    border-color: #1677ff;
     background-color: rgba(235, 235, 235, 0.6);
     box-shadow: 0 0 3px 3px rgba(189, 52, 254, 0.12);
   }
@@ -340,7 +343,7 @@ h1 {
   .DocSearch-Button {
     background-color: rgba(22, 22, 22, 0.6);
     &:hover {
-      border-color: #09c8ce;
+      border-color: #1677ff;
       background-color: rgba(22, 22, 22, 0.6);
       box-shadow: 0 0 3px 3px rgba(9, 200, 206, 0.12);
     }
@@ -427,4 +430,8 @@ h1 {
 }
 .VPLink p {
   margin: 0;
+}
+
+.VPSidebarItem.level-1 .items {
+  border-left: none !important;
 }
