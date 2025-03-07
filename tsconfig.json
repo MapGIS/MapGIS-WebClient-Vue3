@@ -20,7 +20,10 @@
     "allowJs": true,
     "stripInternal": true,
     "resolveJsonModule": true,
-    "paths": {}
+    "paths": {},
+    "types": [
+      "vite/client"
+    ],
   },
   "exclude": [
     "node_modules",
