@@ -6,4 +6,4 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/layout/SettingFooter.vue"></preview>
+<preview path="../../../../../components/layout/setting-footer/examples/basic.vue"></preview>

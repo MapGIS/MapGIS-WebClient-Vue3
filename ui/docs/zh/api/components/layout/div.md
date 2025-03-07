@@ -6,4 +6,4 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/layout/Div.vue"></preview>
+<preview path="../../../../../components/layout/div/examples/basic.vue"></preview>

@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/ClassificationSetting.vue"></preview>
+<preview path="../../../../../components/data-entry/classification-setting/examples/basic.vue"></preview>
 
 :::api
 

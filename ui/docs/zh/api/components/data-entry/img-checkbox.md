@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/ImgCheckbox.vue"></preview>
+<preview path="../../../../../components/data-entry/img-checkbox/examples/basic.vue"></preview>
 
 :::api
 

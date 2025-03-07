@@ -7,7 +7,5 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "dependencies": {
-    "vue-clipboard3": "^2.0.0"
-  }
+  "dependencies": {}
 }

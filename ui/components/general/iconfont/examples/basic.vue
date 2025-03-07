@@ -18,7 +18,7 @@
 import { ref, reactive, computed } from 'vue'
 import { message } from 'ant-design-vue'
 import useClipboard from 'vue-clipboard3'
-import iconfontConfigData from '../../../assets/iconfont.json'
+import iconfontConfigData from '../iconfont.json'
 
 const iconfontConfig = reactive(iconfontConfigData)
 const searchkey = ref('')

@@ -11,7 +11,7 @@ export default meta
 
 type Story = StoryObj<typeof meta> & { argTypes?: ArgTypes }
 
-export const BasicDdd: Story = {
+export const BasicStory: Story = {
   name: '基本用法',
   args: {},
   parameters: {

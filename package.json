@@ -47,7 +47,8 @@
     "lodash-es": "^4.17.21",
     "lodash-unified": "^1.0.2",
     "pinia": "^3.0.1",
-    "tinycolor2": "^1.6.0"
+    "tinycolor2": "^1.6.0",
+    "vue-clipboard3": "^2.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",

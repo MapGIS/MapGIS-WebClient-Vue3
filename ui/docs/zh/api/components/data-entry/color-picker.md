@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/ColorPicker.vue"></preview>
+<preview path="../../../../../components/data-entry/color-picker/examples/basic.vue"></preview>
 
 :::api
 

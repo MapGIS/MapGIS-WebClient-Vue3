@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/InputNumberPanel.vue"></preview>
+<preview path="../../../../../components/data-entry/input-number-panel/examples/basic.vue"></preview>
 
 :::api
 

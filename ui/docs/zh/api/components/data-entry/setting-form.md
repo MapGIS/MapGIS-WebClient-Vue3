@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/SettingForm.vue"></preview>
+<preview path="../../../../../components/data-entry/setting-form/examples/basic.vue"></preview>
 
 :::api
 

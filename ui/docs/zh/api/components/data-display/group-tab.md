@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-display/GroupTab.vue"></preview>
+<preview path="../../../../../components/data-display/group-tab/examples/basic.vue"></preview>
 
 :::api
 

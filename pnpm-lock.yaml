@@ -44,6 +44,9 @@ importers:
       tinycolor2:
         specifier: ^1.6.0
         version: 1.6.0
+      vue-clipboard3:
+        specifier: ^2.0.0
+        version: 2.0.0
     devDependencies:
       '@commitlint/cli':
         specifier: ^19.7.1
@@ -214,11 +217,7 @@ importers:
         specifier: ^3.2.0
         version: 3.5.10(typescript@5.8.2)
 
-  ui/examples:
-    dependencies:
-      vue-clipboard3:
-        specifier: ^2.0.0
-        version: 2.0.0
+  ui/examples: {}
 
   ui/hooks:
     dependencies:

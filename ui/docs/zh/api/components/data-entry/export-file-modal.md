@@ -6,7 +6,7 @@
 
 ## 基本用法
 
-<preview path="../../../../../examples/src/previews/data-entry/ExportFileModal.vue"></preview>
+<preview path="../../../../../components/data-entry/export-file-modal/examples/basic.vue"></preview>
 
 :::api
 

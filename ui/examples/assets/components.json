@@ -116,12 +116,12 @@
             "name": "定位容器"
           },
           {
-            "id": "Window",
-            "name": "窗口"
-          },
-          {
             "id": "Toolbar",
             "name": "工具栏"
+          },
+          {
+            "id": "Window",
+            "name": "窗口"
           }
         ]
       }
