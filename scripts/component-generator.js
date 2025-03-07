@@ -64,12 +64,17 @@ async function generateComponent() {
       throw new Error(`组件目录已存在: ${path.relative(projectRoot, finalComponentDir)}`)
     }
     fs.mkdirSync(finalComponentDir, { recursive: true })
-    fs.mkdirSync(finalComponentDir + '/__tests__', { recursive: true })
-    fs.mkdirSync(finalComponentDir + '/style', { recursive: true })
+
+    const subDirs = ['__tests__', 'examples', 'stories', 'style']
+    subDirs.forEach(dir => {
+      fs.mkdirSync(`${finalComponentDir}/${dir}`, { recursive: true })
+    })
 
     // 5. 文件模板配置
     const templates = [
       { template: '__tests__/index.spec.tsx.hbs', output: '__tests__/index.spec.tsx' },
+      { template: 'examples/basic.vue.hbs', output: 'examples/basic.vue' },
+      { template: 'stories/component.stories.ts.hbs', output: `stories/${templateData.kebabCaseName}.stories.ts` },
       { template: 'style/index.less.hbs', output: 'style/index.less' },
       { template: 'component.vue.hbs', output: `${templateData.kebabCaseName}.vue` },
       { template: 'index.ts.hbs', output: 'index.ts' },
