@@ -58,7 +58,7 @@ import { LeftOutlined, RightOutlined } from '@ant-design/icons-vue'
 import AppSetting from '../../components/AppSetting/index.vue'
 
 import componentsConfigData from '../../../assets/components.json'
-import * as PreviewComponents from '../../previews'
+import { default as PreviewComponents } from '../../previews'
 
 const width = ref(320)
 const rightWidth = ref(280)
