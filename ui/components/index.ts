@@ -36,6 +36,8 @@ export * from './data-display/placement'
 export * from './data-display/toolbar'
 export * from './data-display/window'
 
+// 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
+
 import MapGISComponents from './components'
 
 export * from './components'

@@ -41,6 +41,8 @@ import Placement from './data-display/placement'
 import Toolbar from './data-display/toolbar'
 import Window from './data-display/window'
 
+// 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
+
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
@@ -79,6 +81,7 @@ const components: Plugin[] = [
   Placement,
   Toolbar,
   Window
+  // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
 const install = (app: App, options = {}) => {
@@ -130,6 +133,8 @@ export {
   Placement,
   Toolbar,
   Window
+  // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
+  // prettier-ignore
 }
 
 export default {
