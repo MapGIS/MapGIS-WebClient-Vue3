@@ -361,6 +361,88 @@ changelog
      ...
    ```
 
+10. 添加组件文档
+
+    组件文档项目基于VitePress编写，所有的组件文档都在组件库的docs项目内，其目录结构如下：
+
+    ```text
+    ├── .vitepress                      // VitePress主题和配置目录
+    │   ├── components                  // 组件配置
+    │       ├── zh.json                 // 中文版组件列表配置
+    │   ├── config                      // VitePress配置目录
+    │       ├── en.mts                  // 英文版配置，包括导航条和侧边栏配置
+    │       ├── index.mts               // 配置入口，集成其他配置
+    │       ├── shared.mts              // 公共配置，与语言无关
+    │       ├── zh.mts                  // 中文版配置，包括导航条和侧边栏配置
+    │   ├── theme                       // VitePress主题目录，可在此目录内引入组件，配置主题和全局样式
+    ├── api                             // 保留的组件英文版文档目录，内部结构与zh目录相同
+    ├── examples                        // 保留的组件用法示例，目前用法示例均在组件内部，此处暂保留
+    ├── public                          // 静态资源
+    │   ├── images                      // 保留的图片静态资源，当文档中有图片需要展示时，可将图片放到此目录内
+    ├── zh                              // 组件中文版文档目录
+    │   ├── api                         // api文档目录
+    │       ├── components              // 组件部分的文档，结构与组件结构一致
+    │       ├── guide                   // 开发指南部分的文档，包括介绍、安装和快速上手
+    │       ├── other                   // 其他部分的文档，包括更新日志和常见问题
+    │       ├── index.md                // 首页内容
+    ├── index.md                        // 英文版首页内容
+    ```
+
+    在`zh/api/components`目录下按照新增组件的同结构创建以组件kebab-case命名的md文档，内容可复制于aaa.md，然后修改里面与组件名称、用法路径相关的内容
+
+    这里按照前面的示例，我们需要创建文档`zh/api/components/my-dir/my-com.md`
+
+    ```markdown
+    # MyCom
+    
+    介绍。
+    
+    > `<my-com></my-com>`
+    
+    ## 基本用法
+    
+    <preview path="../../../../../components/my-dir/my-com/examples/basic.vue"></preview>
+    
+    :::api
+    
+    ## API
+    
+    ### 属性
+    
+    | 参数 | 说明 | 类型 | 默认值 | 版本 |
+    | ---- | ---- | ---- | ------ | ---- |
+    
+    ### 事件
+    
+    | 事件名称 | 说明 | 回调参数 | 版本 |
+    | -------- | ---- | -------- | ---- |
+    
+    ### 方法
+    
+    | 名称 | 描述 | 版本 |
+    | ---- | ---- | ---- |
+    
+    :::
+    ```
+
+    在左侧导航条中增加组件菜单，修改`.vitepress/components/zh.json`：
+
+    ```js
+    [
+      {
+        "text": "MyDir",
+        "collapsed": false,
+        "base": "/zh/api/components/my-dir/",
+        "items": [
+          {
+            "text": "MyCom",
+            "link": "my-com"
+          }
+        ]
+      }
+    ]
+    ```
+
 > ⚠️⚠️⚠️ 请仔细检查每一处修改！！！务必遵守规范！！！
 
 ### 5.2 自动新增（推荐）
@@ -379,6 +461,7 @@ PS E:\MapGIS-Client-Vue3> pnpm cc
 ? 组件模块（如ui等模块）: ui
 ? 组件目录（相对组件模块components目录，默认为空）: my-dir
 ✔ 生成: __tests__/index.spec.tsx
+✔ 生成: E:\MapGIS-Client-Vue3\ui\docs\zh\api\components\my-dir/my-com.md
 ✔ 生成: examples/basic.vue
 ✔ 生成: stories/my-com.stories.ts
 ✔ 生成: style/index.less
@@ -399,8 +482,6 @@ PS E:\MapGIS-Client-Vue3> pnpm cc
 **components/components.ts**
 
 ```js
-
-
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const components: Plugin[] = [
@@ -421,9 +502,13 @@ export {
 
 ### 5.3 新增组件初次测试
 
-此时，我们仅仅是按照组件规范完成了组件代码的初步编写，当我们执行`pnpm ui:storybook`的时候，已经可以在组件故事的左侧看到我们新增的组件故事了。
+此时，我们仅仅是按照组件规范完成了组件代码的初步编写。
 
-> 以ui组件库为例，新增组件后，虽然组件故事可以展示，但是当我们执行yarn ui:dev和yarn ui:docs:dev时不会有效果，因为示例项目中没有增加对该组件的示例，文档中也没有增加对该组件的文档
+当我们执行`pnpm ui:storybook`的时候，已经可以在组件故事的左侧看到我们新增的组件故事了。
+
+当我们执行`pnpm ui:docs:dev`的时候，也可以在组件文档的左侧看到我们新增的组件文档了。
+
+> 以ui组件库为例，新增组件后，虽然组件故事和组件文档可以展示，但是当我们执行yarn ui:dev时不会有效果，因为示例项目中没有增加对该组件的示例
 
 ### 5.4 展示组件示例
 
@@ -458,102 +543,7 @@ export {
 
 运行命令`pnpm ui:dev`可以看到新增的组件示例了，当我们修改组件结构内examples/basic.vue的内容时，示例效果也会跟随变化。
 
-### 5.5 展示组件文档
-
-组件文档项目基于VitePress编写，所有的组件文档都在组件库的docs项目内，其目录结构如下：
-
-```text
-├── .vitepress                      // VitePress主题和配置目录
-│   ├── config                      // VitePress配置目录
-│       ├── en.mts                  // 英文版配置，包括导航条和侧边栏配置
-│       ├── index.mts               // 配置入口，集成其他配置
-│       ├── shared.mts              // 公共配置，与语言无关
-│       ├── zh.mts                  // 中文版配置，包括导航条和侧边栏配置
-│   ├── theme                       // VitePress主题目录，可在此目录内引入组件，配置主题和全局样式
-├── api                             // 保留的组件英文版文档目录，内部结构与zh目录相同
-├── examples                        // 保留的组件用法示例，目前用法示例均在组件内部，此处暂保留
-├── public                          // 静态资源
-│   ├── images                      // 保留的图片静态资源，当文档中有图片需要展示时，可将图片放到此目录内
-├── zh                              // 组件中文版文档目录
-│   ├── api                         // api文档目录
-│       ├── components              // 组件部分的文档，结构与组件结构一致
-│       ├── guide                   // 开发指南部分的文档，包括介绍、安装和快速上手
-│       ├── other                   // 其他部分的文档，包括更新日志和常见问题
-│       ├── index.md                // 首页内容
-├── index.md                        // 英文版首页内容
-```
-
-因组件文档在组件新增的时候未能自动化地生成和配置，所以需要手动完成。
-
-- 在`zh/api/components`目录下按照新增组件的同结构创建以组件kebab-case命名的md文档，内容可复制于aaa.md，然后修改里面与组件名称、用法路径相关的内容
-
-  这里按照前面的示例，我们需要创建文档`zh/api/components/my-dir/my-com.md`
-
-  ```markdown
-  # MyCom
-
-  介绍。
-
-  > `<my-com></my-com>`
-
-  ## 基本用法
-
-  <preview path="../../../../../components/my-dir/my-com/examples/basic.vue"></preview>
-
-  :::api
-
-  ## API
-
-  ### 属性
-
-  | 参数 | 说明 | 类型 | 默认值 | 版本 |
-  | ---- | ---- | ---- | ------ | ---- |
-
-  ### 事件
-
-  | 事件名称 | 说明 | 回调参数 | 版本 |
-  | -------- | ---- | -------- | ---- |
-
-  ### 方法
-
-  | 名称 | 描述 | 版本 |
-  | ---- | ---- | ---- |
-
-  :::
-  ```
-
-- 在左侧导航条中增加组件菜单，修改`.vitepress/config/zh.mts`：
-
-  ```js
-  export const zh = defineConfig({
-    themeConfig: {
-      sidebar: {
-        '/zh/api': [
-          {
-            text: '组件',
-            collapsed: false,
-            items: [
-              {
-                text: 'MyDir',
-                collapsed: false,
-                items: [
-                  {
-                    text: 'MyCom',
-                    link: '/zh/api/components/my-dir/my-com'
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    }
-  })
-  ```
-
-运行命令`pnpm ui:docs:dev`可以看到新增的组件文档了，当我们修改组件结构内examples/basic.vue的内容时，示例效果也会跟随变化。
-
-### 5.6 新增组件综合测试
+### 5.5 新增组件综合测试
 
 至此，组件基本用法示例在示例项目、组件文档和组件故事中都可以展示了，可通过如下命令进行确认：
 
@@ -711,9 +701,12 @@ ns.em('item', 'actived')
 
 在组件脚本部分调用组合式函数后，需要解构导出的数据和方法，同时我们需要仔细分析是否符合响应式需求，原则上，我们的业务逻辑都是写在use开头的组合式函数中，组件文件中更多的是组件模板的内容，但是像ref()的使用则必须在组件文件中使用，然后再传入到业务逻辑模块中
 
-```js
+```text
 <script setup lang="ts">
-  import {ref} from 'vue' const formRef = ref() const {} = useExportFileModal(props, emit, formRef)
+  import { ref} from 'vue'
+
+  const formRef = ref()
+  const {} = useExportFileModal(props, emit, formRef)
 </script>
 ```
 
@@ -745,7 +738,7 @@ colorPrimary               -> var(--mapgis-color-primary)
 colorTextBase              -> var(--mapgis-color-text-base)
 ```
 
-更多Token可参考：https://antdv.com/docs/vue/customize-theme-cn#api
+更多Token可参考：[https://antdv.com/docs/vue/customize-theme-cn#api](https://antdv.com/docs/vue/customize-theme-cn#api)
 
 当我们想对项目的样式添加相关的内容时，可参考如下：
 

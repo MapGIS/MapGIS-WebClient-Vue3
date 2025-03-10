@@ -25,6 +25,13 @@ function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+const toPascalCase = str => {
+  return str
+    .split(/(?=[A-Z])|[\s_-]/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('')
+}
+
 const toCamelCase = str =>
   str
     .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => (index === 0 ? word.toLowerCase() : word.toUpperCase()))
@@ -56,7 +63,7 @@ async function generateComponent() {
       {
         type: 'input',
         name: 'targetModuleDir',
-        message: '组件目录（相对组件模块components目录，默认为空）:',
+        message: '组件目录（kebab-case，相对组件模块components目录，如果存在多级目录时，请以/分隔，默认为空）:',
         default: ''
       }
     ])
@@ -64,8 +71,16 @@ async function generateComponent() {
     // 2. 路径处理
     const projectRoot = process.cwd()
     const targetDir = path.resolve(projectRoot, answers.targetModule + '/components/' + answers.targetModuleDir.trim())
+    const targetZhDocDir = path.resolve(
+      projectRoot,
+      answers.targetModule + '/docs/zh/api/components/' + answers.targetModuleDir.trim()
+    )
     const indexFilePath = path.resolve(projectRoot, answers.targetModule + '/components/index.ts')
     const componentsFilePath = path.resolve(projectRoot, answers.targetModule + '/components/components.ts')
+    const targetZhDocConfigFilePath = path.resolve(
+      projectRoot,
+      answers.targetModule + '/docs/.vitepress/components/zh.json'
+    )
 
     // 3. 验证占位符
     verifyIndexPlaceholders(indexFilePath)
@@ -73,22 +88,33 @@ async function generateComponent() {
 
     // 4. 生成命名变量
     const isUiComponent = answers.targetModule.toLowerCase() === 'ui'
+    const targetModuleDirWithSeparator = answers.targetModuleDir.trim() ? answers.targetModuleDir.trim() + '/' : ''
 
     const templateData = {
       pascalCaseName: answers.componentName,
       camelCaseName: toCamelCase(answers.componentName),
       kebabCaseName: toKebabCase(answers.componentName),
       pascalCaseComponentIdentifier: isUiComponent ? 'Ui' : '',
-      kebabCaseComponentIdentifier: isUiComponent ? 'ui-' : ''
+      kebabCaseComponentIdentifier: isUiComponent ? 'ui-' : '',
+      basicExampleRelativeDocPath: getBasicExampleRelativeDocPath(
+        answers.targetModuleDir.trim(),
+        targetModuleDirWithSeparator,
+        toKebabCase(answers.componentName)
+      )
     }
 
     // 5. 创建最终目录
     const finalComponentDir = path.join(targetDir, templateData.kebabCaseName)
+    const finalZhDocDir = targetZhDocDir
+    const componentDocFilePath = `${finalZhDocDir}/${templateData.kebabCaseName}.md`
 
     if (fs.existsSync(finalComponentDir)) {
       throw new Error(`组件目录已存在: ${path.relative(projectRoot, finalComponentDir)}`)
     }
     fs.mkdirSync(finalComponentDir, { recursive: true })
+
+    // 创建组件文档目录
+    fs.mkdirSync(finalZhDocDir, { recursive: true })
 
     const subDirs = ['__tests__', 'examples', 'stories', 'style']
     subDirs.forEach(dir => {
@@ -98,6 +124,7 @@ async function generateComponent() {
     // 6. 文件模板配置
     const templates = [
       { template: '__tests__/index.spec.tsx.hbs', output: '__tests__/index.spec.tsx' },
+      { template: 'docs/components.md.hbs', output: `${componentDocFilePath}`, isAbsolute: true },
       { template: 'examples/basic.vue.hbs', output: 'examples/basic.vue' },
       { template: 'stories/component.stories.ts.hbs', output: `stories/${templateData.kebabCaseName}.stories.ts` },
       { template: 'style/index.less.hbs', output: 'style/index.less' },
@@ -109,10 +136,15 @@ async function generateComponent() {
     ]
 
     // 7. 渲染模板
-    templates.forEach(({ template, output }) => {
+    templates.forEach(({ template, output, isAbsolute }) => {
       const templatePath = path.join(__dirname, '../templates', template)
       const content = handlebars.compile(fs.readFileSync(templatePath, 'utf-8'))(templateData)
-      fs.writeFileSync(path.join(finalComponentDir, output), content)
+      if (isAbsolute) {
+        fs.writeFileSync(output, content)
+      } else {
+        fs.writeFileSync(path.join(finalComponentDir, output), content)
+      }
+
       console.log(`✔ 生成: ${output}`)
     })
 
@@ -121,11 +153,20 @@ async function generateComponent() {
     console.log(`组件生成成功！路径: ${relativePath}`)
 
     // 9. 更新组件导出和注册文件
-    updateComponentExportFile(indexFilePath, `./${answers.targetModuleDir.trim()}/${templateData.kebabCaseName}`)
+    updateComponentExportFile(indexFilePath, `./${targetModuleDirWithSeparator}${templateData.kebabCaseName}`)
     updateComponentRegistryFile(
       componentsFilePath,
       answers.componentName,
-      `./${answers.targetModuleDir.trim()}/${templateData.kebabCaseName}`
+      `./${targetModuleDirWithSeparator}${templateData.kebabCaseName}`
+    )
+
+    // 10. 更新组件文档
+    updateComponentsDocConfigFile(
+      'zh',
+      targetZhDocConfigFilePath,
+      answers.componentName,
+      templateData.kebabCaseName,
+      answers.targetModuleDir.trim()
     )
   } catch (error) {
     console.error('❌ 生成失败:', error.message)
@@ -280,6 +321,79 @@ function updateComponentRegistryFile(componentsFilePath, componentName, componen
 
   // 4. 写回更新后的文件
   fs.writeFileSync(componentsFilePath, content)
+}
+
+function getBasicExampleRelativeDocPath(targetModuleDir, targetModuleDirWithSeparator, kebabCaseName) {
+  let parentDir = ''
+
+  if (targetModuleDir !== '') {
+    parentDir = new Array(targetModuleDir.split('/').length).fill('../').join('')
+  }
+  return `../../../../${parentDir}components/${targetModuleDirWithSeparator}${kebabCaseName}/examples/basic.vue`
+}
+
+function getTargetComponentList(lang, curComponentList, paths, curPathIndex, joinPath) {
+  const subComponentList = curComponentList.find(node => {
+    return node.hasOwnProperty('items') && node.base === `/zh/api/components/${joinPath}/`
+  })
+
+  if (subComponentList) {
+    if (curPathIndex === paths.length - 1) {
+      return subComponentList.items
+    } else {
+      return getTargetComponentList(
+        lang,
+        subComponentList.items,
+        paths,
+        curPathIndex + 1,
+        `${joinPath}/${paths[curPathIndex + 1]}`
+      )
+    }
+  } else {
+    // 没找到，需要创建
+    curComponentList.push({
+      text: toPascalCase(paths[curPathIndex]),
+      collapsed: false,
+      base: `/zh/api/components/${joinPath}/`,
+      items: []
+    })
+    if (curPathIndex === paths.length - 1) {
+      return curComponentList[curComponentList.length - 1].items
+    } else {
+      return getTargetComponentList(
+        lang,
+        curComponentList[curComponentList.length - 1].items,
+        paths,
+        curPathIndex + 1,
+        `${joinPath}/${paths[curPathIndex + 1]}`
+      )
+    }
+  }
+}
+
+function updateComponentsDocConfigFile(lang, targetZhDocConfigFilePath, componentName, kebabCaseName, targetModuleDir) {
+  // 1. 读取文件内容
+  const content = fs.readFileSync(targetZhDocConfigFilePath, 'utf-8')
+  const components = JSON.parse(content)
+  // 存放新增组件所处的组件列表，来源于components
+  let targetComponentList
+
+  // 2. 根据targetModuleDir查找新增组件应该处于的位置
+  if (targetModuleDir === '') {
+    targetComponentList = components
+  } else {
+    const paths = targetModuleDir.split('/')
+    targetComponentList = getTargetComponentList(lang, components, paths, 0, paths[0])
+  }
+
+  // 3. 写入当前组件
+  targetComponentList.push({
+    text: componentName,
+    link: kebabCaseName
+  })
+
+  // 4. 写回更新后的文件
+  fs.writeFileSync(targetZhDocConfigFilePath, JSON.stringify(components, null, 2))
 }
 
 // 执行程序
