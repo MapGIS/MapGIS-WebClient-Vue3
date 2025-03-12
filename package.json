@@ -4,9 +4,9 @@
   "scripts": {
     "cc": "node scripts/component-generator.js",
     "commit": "czg",
-    "ui:publish": "ui\\publish.bat",
-    "ui:publish:private": "ui\\publish.bat private",
-    "ui:deploy": "ui\\deploy.bat",
+    "ui:publish": "packages\\ui\\publish.bat",
+    "ui:publish:private": "packages\\ui\\publish.bat private",
+    "ui:deploy": "packages\\ui\\deploy.bat",
     "ui:dev": "pnpm ui:serve",
     "ui:serve": "pnpm --filter @mapgis/client-vue-ui-examples serve",
     "ui:examples:build": "pnpm --filter @mapgis/client-vue-ui-examples build",

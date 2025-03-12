@@ -2,7 +2,7 @@
 node_modules
 dist
 storybook-static
-/*/docs/.vitepress/cache
+/**/docs/.vitepress/cache
 coverage
 
 # local env files
@@ -26,4 +26,4 @@ pnpm-debug.log*
 .eslintcache
 *storybook.log
 
-/*/entrance/build/*.mjs
+/**/entrance/build/*.mjs

@@ -32,9 +32,9 @@
     "public"
   ],
   "include": [
-    "ui/**/*.ts",
-    "ui/**/*.tsx",
-    "ui/**/*.vue",
-    "ui/**/*.mts",
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "packages/**/*.vue",
+    "packages/**/*.mts",
   ]
 }

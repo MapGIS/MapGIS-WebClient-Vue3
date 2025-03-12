@@ -19,31 +19,32 @@
 ├── .vscode                         // 工作区配置目录
 ├── scripts                         // 脚本资源
 ├── templates                       // 组件模板
-├── ui                              // ui组件库
-│   ├── components                  // 组件库源码
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── docs                        // VitePress API文档
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── entrance                    // 组件库入口
-│       ├── package.json            // 项目清单文件（发布）
-│   ├── examples                    // 示例程序
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── hooks                       // 可复用的功能
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── storybook                   // 组件故事书
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── utils                       // 工具包
-│       ├── package.json            // 项目清单文件（不发布）
-│   ├── deploy.bat                  // 组件库资源部署脚本
-│   ├── publish.bat                 // 组件库发布脚本
-├── common                          // common组件库
-│   ├── ...                         // 同ui库
-├── leaflet                         // leaflet组件库
-│   ├── ...                         // 同ui库
-├── mapboxgl                        // mapboxgl组件库
-│   ├── ...                         // 同ui库
-├── cesium                          // cesium组件库
-│   ├── ...                         // 同ui库
+├── packages                        // 组件库目录
+│   ├── ui                          // ui组件库
+│       ├── components              // 组件库源码
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── docs                    // VitePress API文档
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── entrance                // 组件库入口
+│           ├── package.json        // 项目清单文件（发布）
+│       ├── examples                // 示例程序
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── hooks                   // 可复用的功能
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── storybook               // 组件故事书
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── utils                   // 工具包
+│           ├── package.json        // 项目清单文件（不发布）
+│       ├── deploy.bat              // 组件库资源部署脚本
+│       ├── publish.bat             // 组件库发布脚本
+│   ├── common                      // common组件库
+│       ├── ...                     // 同ui库
+│   ├── leaflet                     // leaflet组件库
+│       ├── ...                     // 同ui库
+│   ├── mapboxgl                    // mapboxgl组件库
+│       ├── ...                     // 同ui库
+│   ├── cesium                      // cesium组件库
+│       ├── ...                     // 同ui库
 ├── package.json                    // 项目清单文件（不发布）
 ├── pnpm-workspace.yaml             // pnpm工作空间文件
 ```

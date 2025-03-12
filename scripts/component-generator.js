@@ -69,7 +69,8 @@ async function generateComponent() {
     ])
 
     // 2. 路径处理
-    const projectRoot = process.cwd()
+    const projectRoot = path.resolve(process.cwd(), 'packages')
+
     const targetDir = path.resolve(projectRoot, answers.targetModule + '/components/' + answers.targetModuleDir.trim())
     const targetZhDocDir = path.resolve(
       projectRoot,
