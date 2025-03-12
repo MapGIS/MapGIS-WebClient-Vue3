@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/webclient-vue-ui-utils'
+import { withInstall } from '@mapgis/client-vue-ui-utils'
 import SettingForm from './setting-form.vue'
 
 export default withInstall(SettingForm)

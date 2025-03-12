@@ -394,40 +394,40 @@ changelog
 
     ```markdown
     # MyCom
-    
+
     介绍。
-    
+
     > `<my-com></my-com>`
-    
+
     ## 基本用法
-    
+
     <preview path="../../../../../components/my-dir/my-com/examples/basic.vue"></preview>
-    
+
     :::api
-    
+
     ## API
-    
+
     ### 属性
-    
+
     | 参数 | 说明 | 类型 | 默认值 | 版本 |
     | ---- | ---- | ---- | ------ | ---- |
-    
+
     ### 事件
-    
+
     | 事件名称 | 说明 | 回调参数 | 版本 |
     | -------- | ---- | -------- | ---- |
-    
+
     ### 方法
-    
+
     | 名称 | 描述 | 版本 |
     | ---- | ---- | ---- |
-    
+
     :::
     ```
 
     在左侧导航条中增加组件菜单，修改`.vitepress/components/zh.json`：
 
-    ```js
+    ```json
     [
       {
         "text": "MyDir",
@@ -614,7 +614,7 @@ pnpm ui:docs:preview-only
 修改组件内部的types.ts文件，增加对外的属性和事件，并补充好注释内容，此内容**需要**同步到组件文档的API部分，请确保二者务必一致，以CollapseButton组件为例：
 
 ```js
-import { isBoolean } from '@mapgis/webclient-vue-ui-utils'
+import { isBoolean } from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const collapseButtonProps = {
@@ -896,11 +896,11 @@ export const SizeStory: Story = {
 
 当组件示例、文档和故事需要部署时，需要对各个子项目进行打包构建，在组件示例中集成了文档和故事的连接，当他们部署在一起的时候，可快捷地进行跳转，各组件库内置了`deploy.bat`脚本，支持传入服务器的ip，辅助我们快速地将打包后的资源推送到该服务器上。
 
-以ui组件库为例，会将静态资源全部发送到远程服务器的`MapGIS-WebClient-Vue3-UI`共享目录内，在该目录内会形成如下结构：
+以ui组件库为例，会将静态资源全部发送到远程服务器的`MapGIS-Client-Vue3-UI`共享目录内，在该目录内会形成如下结构：
 
 ```text
 ├── examples                        // 组件库示例项目静态资源
-├── mapgis-webclient-vue-ui-docs    // 组件库文档项目静态资源
+├── mapgis-client-vue-ui-docs    // 组件库文档项目静态资源
 ├── storybook                       // 组件库故事项目静态资源
 ```
 
@@ -911,19 +911,19 @@ export const SizeStory: Story = {
         listen       8888;
         location / {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI/examples;
+            root  D:/MapGIS-Client-Vue3-UI/examples;
             try_files $uri $uri/ /index.html;
         }
 
-        location /mapgis-webclient-vue-ui-docs {
+        location /mapgis-client-vue-ui-docs {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI;
-            try_files $uri $uri/ /mapgis-webclient-vue-ui-docs/index.html;
+            root  D:/MapGIS-Client-Vue3-UI;
+            try_files $uri $uri/ /mapgis-client-vue-ui-docs/index.html;
         }
 
         location /storybook {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI;
+            root  D:/MapGIS-Client-Vue3-UI;
             try_files $uri $uri/ /storybook/index.html;
         }
 

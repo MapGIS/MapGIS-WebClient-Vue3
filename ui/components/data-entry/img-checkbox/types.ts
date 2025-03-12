@@ -1,4 +1,4 @@
-import { isString, isBoolean, isArray } from '@mapgis/webclient-vue-ui-utils'
+import { isString, isBoolean, isArray } from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const imgCheckboxProps = {

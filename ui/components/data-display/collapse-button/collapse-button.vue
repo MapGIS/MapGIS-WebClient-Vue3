@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
 import { collapseButtonProps, collapseButtonEmits } from './types'
 import { useCollapseButton } from './use-collapse-button'
 

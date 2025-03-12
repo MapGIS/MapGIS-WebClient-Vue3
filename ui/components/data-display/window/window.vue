@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
 import { windowProps, windowEmits } from './types'
 import { useWindow } from './use-window'
 

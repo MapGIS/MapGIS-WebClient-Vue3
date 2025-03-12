@@ -1,4 +1,4 @@
-import { isBoolean, isNumber, isString, isUndefined } from '@mapgis/webclient-vue-ui-utils'
+import { isBoolean, isNumber, isString, isUndefined } from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const windowProps = {

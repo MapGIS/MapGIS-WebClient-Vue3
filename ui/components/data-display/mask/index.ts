@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/webclient-vue-ui-utils'
+import { withInstall } from '@mapgis/client-vue-ui-utils'
 import Mask from './mask.vue'
 
 export default withInstall(Mask)

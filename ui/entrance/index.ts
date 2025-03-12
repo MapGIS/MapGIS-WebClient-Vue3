@@ -1,8 +1,8 @@
-import MapGISComponents from '@mapgis/webclient-vue-ui-components'
+import MapGISComponents from '@mapgis/client-vue-ui-components'
 
 import { version } from './package.json'
 
-export * from '@mapgis/webclient-vue-ui-components'
+export * from '@mapgis/client-vue-ui-components'
 
 export default {
   ...MapGISComponents,

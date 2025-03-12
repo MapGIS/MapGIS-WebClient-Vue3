@@ -5,7 +5,7 @@ addons.setConfig({
   showPanel: false,
   theme: create({
     base: 'dark',
-    brandTitle: 'MapGIS WebClient Vue UI',
+    brandTitle: 'MapGIS Client Vue UI',
     brandUrl: 'https://github.com/MapGIS/WebClient-Vue.git'
   })
 })

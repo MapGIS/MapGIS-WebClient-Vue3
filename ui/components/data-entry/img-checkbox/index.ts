@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/webclient-vue-ui-utils'
+import { withInstall } from '@mapgis/client-vue-ui-utils'
 import ImgCheckbox from './img-checkbox.vue'
 import ImgCheckboxGroup from './img-checkbox-group.vue'
 

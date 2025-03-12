@@ -20,7 +20,7 @@ export default {
     app.component('demo-preview', AntDesignContainer)
 
     const Antd = (await import('ant-design-vue')).default
-    const MapGISComponents = (await import('@mapgis/webclient-vue-ui-components')).default
+    const MapGISComponents = (await import('@mapgis/client-vue-ui-components')).default
 
     app.use(Antd)
     app.use(MapGISComponents)
@@ -33,7 +33,7 @@ export default {
 
       onMounted(async () => {
         const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
-          import('@mapgis/webclient-vue-ui-components'),
+          import('@mapgis/client-vue-ui-components'),
           import('ant-design-vue')
         ])
 

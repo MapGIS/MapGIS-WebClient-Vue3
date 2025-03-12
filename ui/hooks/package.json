@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/webclient-vue-ui-hooks",
+  "name": "@mapgis/client-vue-ui-hooks",
   "private": true,
   "main": "index.ts",
   "peerDependencies": {

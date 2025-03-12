@@ -14,16 +14,16 @@ importers:
       '@ckpack/vue-color':
         specifier: ^1.6.0
         version: 1.6.0(vue@3.5.10(typescript@5.1.6))
-      '@mapgis/webclient-vue-ui':
+      '@mapgis/client-vue-ui':
         specifier: workspace:*
         version: link:ui/entrance
-      '@mapgis/webclient-vue-ui-components':
+      '@mapgis/client-vue-ui-components':
         specifier: workspace:*
         version: link:ui/components
-      '@mapgis/webclient-vue-ui-hooks':
+      '@mapgis/client-vue-ui-hooks':
         specifier: workspace:*
         version: link:ui/hooks
-      '@mapgis/webclient-vue-ui-utils':
+      '@mapgis/client-vue-ui-utils':
         specifier: workspace:*
         version: link:ui/utils
       ant-design-vue:

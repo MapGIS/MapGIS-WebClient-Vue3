@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/webclient-vue-ui-components",
+  "name": "@mapgis/client-vue-ui-components",
   "private": true,
   "main": "index.ts",
   "scripts": {

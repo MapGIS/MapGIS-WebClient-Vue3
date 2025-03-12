@@ -2,7 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@mapgis/webclient-vue-ui-components": [
+      "@mapgis/client-vue-ui-components": [
         "./ui/components"
       ]
     }

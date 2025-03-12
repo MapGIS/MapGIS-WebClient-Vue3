@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: MapGIS WebClient Vue UI
-  tagline: MapGIS WebClient Vue UI by Vue3 + TS
+  name: MapGIS Client Vue UI
+  tagline: MapGIS Client Vue UI by Vue3 + TS
   image:
     src: /logo.png
   actions:

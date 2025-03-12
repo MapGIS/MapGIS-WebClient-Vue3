@@ -1,4 +1,4 @@
-import {} from '@mapgis/webclient-vue-ui-utils'
+import {} from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const settingFormProps = {

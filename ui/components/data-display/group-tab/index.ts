@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/webclient-vue-ui-utils'
+import { withInstall } from '@mapgis/client-vue-ui-utils'
 import GroupTab from './group-tab.vue'
 
 export default withInstall(GroupTab)

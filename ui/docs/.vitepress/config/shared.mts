@@ -5,9 +5,9 @@ import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
-  title: 'MapGIS WebClient Vue UI',
-  description: 'MapGIS WebClient Vue UI by Vue3 + TS',
-  base: '/mapgis-webclient-vue-ui-docs/',
+  title: 'MapGIS Client Vue UI',
+  description: 'MapGIS Client Vue UI by Vue3 + TS',
+  base: '/mapgis-client-vue-ui-docs/',
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

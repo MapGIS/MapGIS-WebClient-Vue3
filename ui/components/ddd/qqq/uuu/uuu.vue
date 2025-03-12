@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/webclient-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
 import { uuuProps, uuuEmits } from './types'
 import { useUuu } from './use-uuu'
 

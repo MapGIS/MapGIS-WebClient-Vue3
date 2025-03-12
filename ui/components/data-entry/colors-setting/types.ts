@@ -1,4 +1,4 @@
-import { definePropType, isArray } from '@mapgis/webclient-vue-ui-utils'
+import { definePropType, isArray } from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 import type { ClassificationItem } from '../classification-setting/types'
 

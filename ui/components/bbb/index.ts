@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/webclient-vue-ui-utils'
+import { withInstall } from '@mapgis/client-vue-ui-utils'
 import Bbb from './bbb.vue'
 import BbbXxx from './bbb-xxx.vue'
 

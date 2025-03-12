@@ -377,7 +377,7 @@ export const useWindow = (
       func({ delta: { x: offsetX, y: offsetY } })
     }
 
-    const up = moveEvent => {
+    const up = () => {
       document.removeEventListener('mousemove', move, true)
       document.removeEventListener('mouseup', up, true)
     }

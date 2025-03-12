@@ -1,11 +1,11 @@
 /** @type { import('@storybook/vue3').Preview } */
 import { setup } from '@storybook/vue3'
 import Antd from 'ant-design-vue'
-import MapGISComponents, { ThemeProvider } from '@mapgis/webclient-vue-ui'
+import MapGISComponents, { ThemeProvider } from '@mapgis/client-vue-ui'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
-import '@mapgis/webclient-vue-ui/dist/index.css'
+import '@mapgis/client-vue-ui/dist/index.css'
 
 // 安装组件库
 setup(app => {
