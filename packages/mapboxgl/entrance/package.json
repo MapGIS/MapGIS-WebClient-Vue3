@@ -1,0 +1,36 @@
+{
+  "name": "@mapgis/client-vue-mapboxgl",
+  "version": "0.0.1",
+  "description": "MapGIS Client Vue MapboxGL by Vue3 + TS",
+  "type": "module",
+  "main": "./dist/umd/index.umd.cjs",
+  "module": "./dist/es/index.js",
+  "types": "./dist/types/entrance/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/es/index.js",
+      "require": "./dist/umd/index.umd.cjs",
+      "types": "./dist/types/entrance/index.d.ts"
+    },
+    "./dist/": {
+      "import": "./dist/",
+      "require": "./dist/"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "mapgis",
+    "vue3"
+  ],
+  "scripts": {
+    "build": "run-p build-es build-umd",
+    "build-umd": "vite build --config build/vite.umd.config.ts",
+    "build-es": "vite build --config build/vite.es.config.ts"
+  },
+  "peerDependencies": {
+    "vue": "^3.2.0",
+    "ant-design-vue": "^4.2.6"
+  }
+}

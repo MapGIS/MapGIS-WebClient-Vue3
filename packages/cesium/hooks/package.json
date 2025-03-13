@@ -1,0 +1,8 @@
+{
+  "name": "@mapgis/client-vue-cesium-hooks",
+  "private": true,
+  "main": "index.ts",
+  "peerDependencies": {
+    "vue": "^3.2.0"
+  }
+}

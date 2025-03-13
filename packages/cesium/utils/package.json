@@ -1,0 +1,9 @@
+{
+  "name": "@mapgis/client-vue-cesium-utils",
+  "private": true,
+  "main": "index.ts",
+  "peerDependencies": {
+    "vue": "^3.2.0",
+    "ant-design-vue": "^4.2.6"
+  }
+}

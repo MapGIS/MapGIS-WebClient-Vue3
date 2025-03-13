@@ -1,0 +1,79 @@
+.control-panel {
+  margin-bottom: 16px;
+}
+.control-panel-item {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+.control-panel-item-label {
+  width: 30%;
+}
+.control-panel-item-content {
+  flex: 1;
+}
+
+.ant-table {
+  .ant-table-header,
+  .ant-table-body {
+    table {
+      display: table;
+      margin: 0;
+    }
+  }
+}
+
+.api-container {
+  table {
+    display: block;
+    margin: 2em 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 0;
+    -webkit-overflow-scrolling: touch;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 12px;
+      border-width: 1px 0;
+    }
+
+    th {
+      padding-top: 14px;
+      border-width: 1px 0 2px 0;
+    }
+
+    td {
+      &:first-child {
+        width: 18%;
+        color: var(--gray-8);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      &:nth-child(2) {
+        width: 55%;
+      }
+      &:nth-child(3) {
+        width: 22%;
+        color: #409eff;
+      }
+      &:nth-child(4) {
+        width: 15%;
+      }
+      &:nth-child(5) {
+        width: 8%;
+      }
+      &:nth-last-child(3):first-child {
+        width: 38%;
+      }
+      &:nth-last-child(3):first-child ~ td:nth-last-child(2) {
+        width: 70%;
+      }
+    }
+  }
+
+  hr {
+    margin: 12px 0;
+  }
+}

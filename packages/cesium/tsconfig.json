@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@mapgis/client-vue-cesium-components": [
+        "./cesium/components"
+      ]
+    }
+  },
+  "include": [
+    "entrance/index.ts",
+    "utils/**/*.ts",
+    "components/**/*.ts"
+  ],
+  "exclude": [
+    "components/**/*.stories.ts",
+    "storybook/**/*.stories.ts"
+  ]
+}

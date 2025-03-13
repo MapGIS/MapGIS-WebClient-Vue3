@@ -1,0 +1,29 @@
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background-color: hsla(0, 0%, 96%, 0);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background-color: #666666;
+}
+
+.control-panel {
+  margin-bottom: 16px;
+}
+.control-panel-item {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+.control-panel-item-label {
+  width: 30%;
+}
+.control-panel-item-content {
+  flex: 1;
+}
+
+.sb-show-main {
+  font-size: 14px;
+}

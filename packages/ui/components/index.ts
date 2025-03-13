@@ -38,9 +38,9 @@ export * from './data-display/window'
 
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
-import MapGISComponents from './components'
+import MapGISUIComponents from './components'
 
 export * from './components'
 export default {
-  ...MapGISComponents
+  ...MapGISUIComponents
 }

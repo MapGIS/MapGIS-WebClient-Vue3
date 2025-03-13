@@ -1,0 +1,69 @@
+import type { App, Component } from 'vue'
+import { h, defineComponent, shallowRef, onMounted, computed } from 'vue'
+import DefaultTheme from 'vitepress/theme'
+import { useData } from 'vitepress'
+import './global.less'
+import './table.css'
+import './palette.less'
+
+import { AntDesignContainer } from '@vitepress-demo-preview/component'
+import '@vitepress-demo-preview/component/dist/style.css'
+
+import { theme as antdTheme } from 'ant-design-vue'
+import 'ant-design-vue/dist/reset.css'
+
+export default {
+  extends: DefaultTheme,
+  async enhanceApp({ app }: { app: App }) {
+    if (import.meta.env.SSR) return
+
+    app.component('demo-preview', AntDesignContainer)
+
+    const Antd = (await import('ant-design-vue')).default
+    const MapGISUIComponents = (await import('@mapgis/client-vue-ui-components')).default
+    const MapGISCommonComponents = (await import('@mapgis/client-vue-common-components')).default
+
+    app.use(Antd)
+    app.use(MapGISUIComponents)
+    app.use(MapGISCommonComponents)
+  },
+  Layout: defineComponent({
+    setup() {
+      const { isDark } = useData()
+      const AntConfigProviderContent = shallowRef<Component | null>(null)
+      const ThemeProviderContent = shallowRef<Component | null>(null)
+
+      onMounted(async () => {
+        const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
+          import('@mapgis/client-vue-common-components'),
+          import('ant-design-vue')
+        ])
+
+        ThemeProviderContent.value = ThemeProvider
+        AntConfigProviderContent.value = ConfigProvider
+      })
+
+      const { darkAlgorithm, defaultAlgorithm } = antdTheme
+      const themeConfig = computed(() => ({
+        algorithm: isDark.value ? darkAlgorithm : defaultAlgorithm
+      }))
+
+      return () =>
+        h(DefaultTheme.Layout, null, {
+          'layout-top': () => {
+            if (!AntConfigProviderContent.value || !ThemeProviderContent.value) return null
+
+            return h(
+              AntConfigProviderContent.value,
+              {
+                theme: {
+                  algorithm: themeConfig.value.algorithm
+                }
+              },
+              () => h(ThemeProviderContent.value)
+            )
+          }
+        })
+    }
+  })
+}

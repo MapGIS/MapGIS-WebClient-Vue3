@@ -1,0 +1,11 @@
+{
+  "name": "@mapgis/client-vue-mapboxgl-examples",
+  "private": true,
+  "scripts": {
+    "serve": "pnpm dev",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {}
+}

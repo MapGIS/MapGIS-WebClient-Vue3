@@ -1,0 +1,22 @@
+{
+  "name": "@mapgis/client-vue-cesium-storybook",
+  "private": true,
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build",
+    "storybook:preview": "serve storybook-static"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "1.9.0",
+    "@storybook/addon-essentials": "8.3.5",
+    "@storybook/addon-interactions": "8.3.5",
+    "@storybook/addon-links": "8.3.5",
+    "@storybook/addon-onboarding": "8.3.5",
+    "@storybook/addon-docs": "8.3.5",
+    "@storybook/addon-storysource": "8.3.5",
+    "@storybook/blocks": "8.3.5",
+    "@storybook/test": "8.3.5",
+    "@storybook/vue3-vite": "8.3.5",
+    "storybook": "8.3.5"
+  }
+}

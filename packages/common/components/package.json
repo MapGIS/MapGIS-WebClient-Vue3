@@ -1,0 +1,9 @@
+{
+  "name": "@mapgis/client-vue-common-components",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "test": "vitest",
+    "test:coverage": "vitest --coverage"
+  }
+}

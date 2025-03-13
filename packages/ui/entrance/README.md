@@ -27,10 +27,10 @@ $ pnpm add @mapgis/client-vue-ui
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISComponents from '@mapgis/client-vue-ui'
+import MapGISUIComponents from '@mapgis/client-vue-ui'
 import '@mapgis/client-vue-ui/dist/index.css'
 
-createApp(App).use(MapGISComponents).mount('#app')
+createApp(App).use(MapGISUIComponents).mount('#app')
 ```
 
 ### 按需导入

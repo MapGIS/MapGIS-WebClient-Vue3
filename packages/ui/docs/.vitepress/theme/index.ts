@@ -20,10 +20,10 @@ export default {
     app.component('demo-preview', AntDesignContainer)
 
     const Antd = (await import('ant-design-vue')).default
-    const MapGISComponents = (await import('@mapgis/client-vue-ui-components')).default
+    const MapGISUIComponents = (await import('@mapgis/client-vue-ui-components')).default
 
     app.use(Antd)
-    app.use(MapGISComponents)
+    app.use(MapGISUIComponents)
   },
   Layout: defineComponent({
     setup() {
