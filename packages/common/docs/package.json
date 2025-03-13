@@ -7,7 +7,7 @@
     "docs:preview": "vitepress preview"
   },
   "dependencies": {
-    "markdown-it-container": "^4.0.0"
+    "markdown-it-container": "^3.0.0"
   },
   "devDependencies": {
     "@types/serve-static": "^1.15.7",

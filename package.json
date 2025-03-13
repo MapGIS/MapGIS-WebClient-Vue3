@@ -122,6 +122,7 @@
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
     "@ckpack/vue-color": "^1.6.0",
+    "@mapgis/cesium": "^17.2.6",
     "@mapgis/client-vue-ui": "workspace:*",
     "@mapgis/client-vue-ui-components": "workspace:*",
     "@mapgis/client-vue-ui-hooks": "workspace:*",
@@ -142,6 +143,10 @@
     "@mapgis/client-vue-cesium-components": "workspace:*",
     "@mapgis/client-vue-cesium-hooks": "workspace:*",
     "@mapgis/client-vue-cesium-utils": "workspace:*",
+    "@mapgis/webclient-cesium-plugin": "^17.2.12",
+    "@mapgis/webclient-common": "^17.2.12",
+    "@mapgis/webclient-leaflet-plugin": "^17.2.12",
+    "@mapgis/webclient-mapboxgl-plugin": "^17.2.12",
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.13",
     "lodash-es": "^4.17.21",

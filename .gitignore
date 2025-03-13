@@ -27,3 +27,5 @@ pnpm-debug.log*
 *storybook.log
 
 /**/entrance/build/*.mjs
+
+/**/public/Cesium
