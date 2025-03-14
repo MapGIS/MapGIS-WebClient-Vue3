@@ -8,6 +8,7 @@ export const shared = defineConfig({
   title: 'MapGIS Client Vue MapboxGL',
   description: 'MapGIS Client Vue MapboxGL by Vue3 + TS',
   base: '/mapgis-client-vue-mapboxgl-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-mapboxgl-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

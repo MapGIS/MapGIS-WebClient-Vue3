@@ -12,7 +12,9 @@ const TRY_MOVE_STYLES_DELAY = 800 as const
 
 function moveStyles() {
   readFile('./dist/umd/index.css.gz', err => {
-    if (err) return delay(moveStyles, TRY_MOVE_STYLES_DELAY)
+    if (err) {
+      return delay(moveStyles, TRY_MOVE_STYLES_DELAY)
+    }
     defer(() => shell.cp('./dist/umd/index.css', './dist/index.css'))
   })
 }
@@ -21,7 +23,8 @@ export default defineConfig({
   plugins: [
     vue(),
     compression({
-      include: /.(cjs|css)$/i
+      include: /.(cjs|css)$/i,
+      skipIfLargerOrEqual: false
     }),
     hooks({
       rmFiles: ['./dist/umd', './dist/index.css'],

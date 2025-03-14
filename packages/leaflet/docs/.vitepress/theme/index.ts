@@ -35,7 +35,7 @@ export default {
 
       onMounted(async () => {
         const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
-          import('@mapgis/client-vue-leaflet-components'),
+          import('@mapgis/client-vue-ui-components'),
           import('ant-design-vue')
         ])
 

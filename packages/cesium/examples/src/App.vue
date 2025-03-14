@@ -2,7 +2,9 @@
 
 <template>
   <a-config-provider>
-    <theme-provider> </theme-provider>
+    <theme-provider>
+      <mapgis-web-scene />
+    </theme-provider>
   </a-config-provider>
 </template>
 

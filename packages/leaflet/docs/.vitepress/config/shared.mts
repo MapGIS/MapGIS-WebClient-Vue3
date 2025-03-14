@@ -8,6 +8,7 @@ export const shared = defineConfig({
   title: 'MapGIS Client Vue Leaflet',
   description: 'MapGIS Client Vue Leaflet by Vue3 + TS',
   base: '/mapgis-client-vue-leaflet-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-leaflet-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

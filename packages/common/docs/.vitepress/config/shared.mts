@@ -8,6 +8,7 @@ export const shared = defineConfig({
   title: 'MapGIS Client Vue Common',
   description: 'MapGIS Client Vue Common by Vue3 + TS',
   base: '/mapgis-client-vue-common-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-common-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

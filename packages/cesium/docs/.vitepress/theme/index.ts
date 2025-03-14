@@ -26,6 +26,14 @@ export default {
     app.use(Antd)
     app.use(MapGISUIComponents)
     app.use(MapGISCesiumComponents)
+
+    if (typeof window !== 'undefined') {
+      await Promise.all([
+        loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
+        loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css'),
+        loadStyle(import.meta.env.BASE_URL + 'Cesium/MapGIS/css/mapgis.css')
+      ])
+    }
   },
   Layout: defineComponent({
     setup() {
@@ -35,7 +43,7 @@ export default {
 
       onMounted(async () => {
         const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
-          import('@mapgis/client-vue-cesium-components'),
+          import('@mapgis/client-vue-ui-components'),
           import('ant-design-vue')
         ])
 
@@ -65,5 +73,24 @@ export default {
           }
         })
     }
+  })
+}
+
+function loadScript(src) {
+  return new Promise(resolve => {
+    const script = document.createElement('script')
+    script.src = src
+    script.onload = resolve
+    document.head.appendChild(script)
+  })
+}
+
+function loadStyle(href) {
+  return new Promise(resolve => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    link.onload = resolve
+    document.head.appendChild(link)
   })
 }

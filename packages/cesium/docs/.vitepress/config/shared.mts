@@ -8,6 +8,7 @@ export const shared = defineConfig({
   title: 'MapGIS Client Vue Cesium',
   description: 'MapGIS Client Vue Cesium by Vue3 + TS',
   base: '/mapgis-client-vue-cesium-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-cesium-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

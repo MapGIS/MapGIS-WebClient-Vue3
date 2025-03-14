@@ -5,7 +5,8 @@ module.exports = {
     node: true,
     jasmine: true,
     jest: true,
-    es6: true
+    es6: true,
+    es2021: true
   },
   parser: '@typescript-eslint/parser',
   extends: [
@@ -18,7 +19,8 @@ module.exports = {
   plugins: ['markdown', 'jest', '@typescript-eslint', 'import'],
   globals: {
     h: true,
-    defineProps: 'readonly'
+    defineProps: 'readonly',
+    globalThis: 'readonly'
   },
   overrides: [
     {

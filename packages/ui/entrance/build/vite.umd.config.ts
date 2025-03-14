@@ -21,7 +21,8 @@ export default defineConfig({
   plugins: [
     vue(),
     compression({
-      include: /.(cjs|css)$/i
+      include: /.(cjs|css)$/i,
+      skipIfLargerOrEqual: false
     }),
     hooks({
       rmFiles: ['./dist/umd', './dist/index.css'],
