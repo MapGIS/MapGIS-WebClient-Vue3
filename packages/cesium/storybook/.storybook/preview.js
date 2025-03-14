@@ -1,5 +1,7 @@
 /** @type { import('@storybook/vue3').Preview } */
 import { setup } from '@storybook/vue3'
+import '@mapgis/webclient-common'
+import '@mapgis/webclient-cesium-plugin'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents, { ThemeProvider } from '@mapgis/client-vue-ui'
 import MapGISCesiumComponents from '@mapgis/client-vue-cesium'

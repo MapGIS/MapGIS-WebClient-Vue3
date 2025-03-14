@@ -1,5 +1,5 @@
 <template>
-  <div :id="viewId || container" :class="[ns.b()]">
+  <div :id="viewId" :class="[ns.b()]">
     <slot v-if="initialized" />
   </div>
 </template>

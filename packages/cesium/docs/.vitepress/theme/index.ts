@@ -19,6 +19,8 @@ export default {
 
     app.component('demo-preview', AntDesignContainer)
 
+    await import('@mapgis/webclient-common')
+    await import('@mapgis/webclient-cesium-plugin')
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/client-vue-ui-components')).default
     const MapGISCesiumComponents = (await import('@mapgis/client-vue-cesium-components')).default
@@ -29,6 +31,9 @@ export default {
 
     if (typeof window !== 'undefined') {
       await Promise.all([
+        loadScript(import.meta.env.BASE_URL + 'js/util.js'),
+        loadScript(import.meta.env.BASE_URL + 'configs/servers.js'),
+        loadScript(import.meta.env.BASE_URL + 'configs/services.js'),
         loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
         loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css'),
         loadStyle(import.meta.env.BASE_URL + 'Cesium/MapGIS/css/mapgis.css')

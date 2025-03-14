@@ -8,6 +8,10 @@
 
 <preview path="../../../../components/web-scene/examples/basic.vue"></preview>
 
+## 传入地图对象
+
+<preview path="../../../../components/web-scene/examples/map.vue"></preview>
+
 :::api
 
 ## API
