@@ -1,15 +1,17 @@
 <template>
-  <mapgis-web-scene @load="handLoad"></mapgis-web-scene>
+  <mapgis-web-scene v-bind="$attrs" @load="handLoad"></mapgis-web-scene>
 </template>
 
 <script setup lang="ts">
+import { Zondy } from '@mapgis/webclient-common'
+
 function handLoad(payload) {
   const sceneView = payload.sceneView
   // 直接从sceneView上获取map对象
   const { map } = sceneView
 
   // 添加天地图
-  const tiandituImg = window.getServiceURL('tiandituImg')
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
   const baseLayer = new Zondy.Layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 

@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { Zondy } from '@mapgis/webclient-common'
 
 const map = ref()
 const mapInitialization = ref(false)
@@ -17,7 +18,7 @@ function handLoad(payload) {
   const sceneView = payload.sceneView
 
   // 添加天地图
-  const tiandituImg = window.getServiceURL('tiandituImg')
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
   const baseLayer = new Zondy.Layer.WMTSLayer({ ...tiandituImg })
   map.value.add(baseLayer)
 

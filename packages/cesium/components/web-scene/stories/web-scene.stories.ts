@@ -1,6 +1,8 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
+import Map from '../examples/map.vue'
 import basicCode from '../examples/basic.vue?raw'
+import mapCode from '../examples/map.vue?raw'
 
 const meta: Meta = {
   title: '组件/WebScene',
@@ -29,6 +31,28 @@ export const BasicStory: Story = {
     },
     template: `
     <Basic v-bind="args"></Basic>
+    `
+  })
+}
+
+export const MapStory: Story = {
+  name: '传入地图对象',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: mapCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Map },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Map v-bind="args"></Map>
     `
   })
 }
