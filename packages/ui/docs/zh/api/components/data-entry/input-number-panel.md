@@ -28,6 +28,7 @@
 | wrapperCol     | 需要为输入控件设置布局样式时，使用该属性，用法同 labelCol                                               | object               | { span: 10 \}         |      |
 | panelStyle     | 面板样式                                                                                                | object               |                       |      |
 | disabled       | 是否禁用                                                                                                | boolean              | false                 |      |
+| isLabelBold    | 标题是否加粗                                                                                            | boolean              | false                 |      |
 
 ### 事件
 

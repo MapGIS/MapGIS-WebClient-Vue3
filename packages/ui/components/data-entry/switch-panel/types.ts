@@ -25,6 +25,10 @@ export const switchPanelProps = {
     default: true
   },
   /**
+   * @description 提示
+   */
+  tooltip: String,
+  /**
    * @description 开关状态
    */
   checked: {

@@ -18,10 +18,10 @@
       <slot name="title">{{ title }}</slot>
     </span>
     <span>
-      <slot name="tip">
-        <a-tooltip v-if="tip" placement="top">
+      <slot name="tooltip">
+        <a-tooltip v-if="tooltip" placement="top">
           <template #title>
-            <span>{{ tip }}</span>
+            <span>{{ tooltip }}</span>
           </template>
           <mapgis-ui-iconfont type="mapgis-info" />
         </a-tooltip>

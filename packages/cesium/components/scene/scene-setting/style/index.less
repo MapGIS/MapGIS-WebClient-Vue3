@@ -1,0 +1,32 @@
+.mapgis-3d-scene-setting {
+  height: fit-content;
+  &.ant-tabs {
+    :deep(.ant-tabs-nav) {
+      margin: 0;
+      .ant-tabs-nav-wrap {
+        justify-content: center;
+      }
+      .ant-tabs-tab {
+        margin: 0;
+        padding: 6px;
+      }
+    }
+  }
+  &__content {
+    max-height: 560px;
+    overflow: auto;
+    padding: 4px;
+
+    :deep(.ant-row) {
+      .ant-col:nth-child(odd) .mapgis-ui-switch-panel {
+        padding-right: 8px;
+      }
+      .ant-col:nth-child(even) .mapgis-ui-switch-panel {
+        padding-left: 8px;
+      }
+    }
+  }
+  :deep(.mapgis-ui-iconfont) {
+    float: unset !important;
+  }
+}

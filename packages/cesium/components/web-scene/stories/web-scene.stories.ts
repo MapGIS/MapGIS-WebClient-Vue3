@@ -5,7 +5,7 @@ import basicCode from '../examples/basic.vue?raw'
 import mapCode from '../examples/map.vue?raw'
 
 const meta: Meta = {
-  title: '组件/WebScene',
+  title: 'WebScene 场景组件',
   tags: ['autodocs'],
   argTypes: {}
 }

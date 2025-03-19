@@ -7,9 +7,7 @@ export const useSwitchPanel = (props: SwitchPanelProps, emit: SetupContext<Switc
   const _checked = ref(props.checked)
 
   watch(
-    () => {
-      props.checked
-    },
+    () => props.checked,
     () => {
       _checked.value = props.checked
     }

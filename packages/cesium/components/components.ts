@@ -1,12 +1,14 @@
 import type { App, Plugin } from 'vue'
 
 import WebScene from './web-scene'
+import SceneSetting from './scene/scene-setting'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
-  WebScene
+  WebScene,
+  SceneSetting
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -24,7 +26,8 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
-  WebScene
+  WebScene,
+  SceneSetting
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

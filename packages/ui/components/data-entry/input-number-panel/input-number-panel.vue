@@ -3,7 +3,7 @@
     <div v-if="size == 'large'">
       <a-row>
         <a-col v-bind="labelCol" :class="ns.e('left')">
-          <div :class="ns.em('left', 'label')">
+          <div :class="[ns.em('left', 'label'), isLabelBold && ns.em('left', 'label-bold')]">
             {{ label }}
             <a-tooltip v-if="tooltip">
               <template #title>{{ tooltip }}</template>
@@ -51,7 +51,7 @@
         >
         </a-slider>
         <a-space>
-          <div :class="ns.em('left', 'label')">
+          <div :class="[ns.em('left', 'label'), isLabelBold && ns.em('left', 'label-bold')]">
             {{ label }}
             <a-tooltip v-if="tooltip">
               <template #title>{{ tooltip }}</template>
@@ -69,6 +69,7 @@
           :max="range[1]"
           :step="step"
           :disabled="disabled"
+          size="small"
         >
         </a-input-number>
       </a-col>
@@ -76,7 +77,7 @@
     <a-row v-if="size == 'medium'">
       <a-col v-bind="labelCol" :class="ns.e('left')">
         <a-space>
-          <div :class="ns.em('left', 'label')">
+          <div :class="[ns.em('left', 'label'), isLabelBold && ns.em('left', 'label-bold')]">
             {{ label }}
             <a-tooltip v-if="tooltip">
               <template #title>{{ tooltip }}</template>

@@ -61,7 +61,7 @@
     <template #front>
       <MenuOutlined />
     </template>
-    <template #tip>
+    <template #tooltip>
       <a-tooltip placement="top">
         <template #title>
           <span>提示内容</span>
@@ -81,7 +81,7 @@
   </mapgis-ui-group-tab>
   <br />
   <mapgis-ui-group-tab
-    :tip="info"
+    :tooltip="info"
     :background="background"
     :size="size"
     :hasTopMargin="hasTopMargin"

@@ -1,4 +1,4 @@
-import { ref, computed, watch, provide, onMounted } from 'vue'
+import { ref, watch, provide, onMounted, markRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
 import { Point } from '@mapgis/webclient-common'
@@ -6,18 +6,9 @@ import { SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
 
 export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmits>['emit']) => {
   const initialized = ref(false)
-  const viewer = ref(undefined)
-  const sceneView = ref(undefined)
   const selfCenter = ref<Point>(undefined)
-
-  provide(
-    'viewer',
-    computed(() => viewer)
-  )
-  provide(
-    'sceneView',
-    computed(() => sceneView)
-  )
+  let viewer
+  let sceneView
 
   watch(
     () => props.center,
@@ -27,8 +18,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
       } else {
         selfCenter.value = props.center
       }
-      if (sceneView.value) {
-        sceneView.value.setCenter(selfCenter.value)
+      if (sceneView) {
+        sceneView.setCenter(selfCenter.value)
       }
     },
     { immediate: true }
@@ -38,8 +29,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     () => props.map,
     val => {
       if (!val) return
-      if (sceneView.value) {
-        sceneView.value.setMap(val)
+      if (sceneView) {
+        sceneView.setMap(val)
       }
     }
   )
@@ -47,8 +38,26 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   watch(
     () => props.extent,
     val => {
-      if (sceneView.value) {
-        sceneView.value.setExtent(val)
+      if (sceneView) {
+        sceneView.setExtent(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.scale,
+    val => {
+      if (sceneView) {
+        sceneView.setScale(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.zoom,
+    val => {
+      if (sceneView) {
+        sceneView.setZoom(val)
       }
     }
   )
@@ -64,18 +73,29 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   })
 
   function init() {
-    sceneView.value = new SceneViewCesium({
+    sceneView = new SceneViewCesium({
       ...props,
       center: selfCenter.value,
       viewId: props.viewId
     })
-    viewer.value = sceneView.value.getInnerView()
+    viewer = sceneView.getInnerView()
+
+    // 标记为非响应式
+    markRaw(viewer)
+
+    // 挂载在window上
     window['viewer'] = viewer
+    //提供给子组件
+    provide('viewer', viewer)
+    provide('sceneView', sceneView)
+
+    // 完成初始化
     initialized.value = true
+
     // 发送已加载事件
     emit('load', {
-      viewer: viewer.value,
-      sceneView: sceneView.value
+      viewer,
+      sceneView
     })
   }
 

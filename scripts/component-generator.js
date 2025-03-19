@@ -89,14 +89,15 @@ async function generateComponent() {
 
     // 4. 生成命名变量
     const isUiComponent = answers.targetModule.toLowerCase() === 'ui'
+    const isCesiumComponent = answers.targetModule.toLowerCase() === 'cesium'
     const targetModuleDirWithSeparator = answers.targetModuleDir.trim() ? answers.targetModuleDir.trim() + '/' : ''
 
     const templateData = {
       pascalCaseName: answers.componentName,
       camelCaseName: toCamelCase(answers.componentName),
       kebabCaseName: toKebabCase(answers.componentName),
-      pascalCaseComponentIdentifier: isUiComponent ? 'Ui' : '',
-      kebabCaseComponentIdentifier: isUiComponent ? 'ui-' : '',
+      pascalCaseComponentIdentifier: isUiComponent ? 'Ui' : isCesiumComponent ? '3d' : '',
+      kebabCaseComponentIdentifier: isUiComponent ? 'ui-' : isCesiumComponent ? '3d-' : '',
       basicExampleRelativeDocPath: getBasicExampleRelativeDocPath(
         answers.targetModuleDir.trim(),
         targetModuleDirWithSeparator,

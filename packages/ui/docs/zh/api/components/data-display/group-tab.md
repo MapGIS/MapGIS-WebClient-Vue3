@@ -19,7 +19,7 @@
 | size            | 大小         | mini\|small\|default\|large | default |      |
 | title           | 标题         | string\| slot               |         |      |
 | front           | 前置标签     | slot                        |         |      |
-| tip             | 提示         | string\|slot                |         |      |
+| tooltip         | 提示         | string\|slot                |         |      |
 | handle          | 操作区       | slot                        |         |      |
 | background      | 是否有背景   | boolean                     | false   |      |
 | hasTopMargin    | 是否有上边距 | boolean                     | false   |      |

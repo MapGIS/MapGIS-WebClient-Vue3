@@ -14,6 +14,9 @@
       line-height: 32px;
       font-size: 14px;
     }
+    &--label-bold {
+      font-weight: bold;
+    }
   }
 
   &__right-range {
@@ -41,10 +44,13 @@
   &--small {
     .mapgis-ui-input-number-panel__left {
       &--label {
-        height: 32px;
-        line-height: 32px;
+        height: 30px;
+        line-height: 30px;
         font-size: 14px;
         font-weight: 400;
+      }
+      &--label-bold {
+        font-weight: bold;
       }
       &--slider {
         position: absolute;
@@ -64,15 +70,14 @@
       }
     }
     :deep(.ant-row) {
-      height: 32px;
+      height: 30px;
     }
     :deep(.ant-slider) {
-      margin: 12px 8px 8px;
+      margin: 9px;
       width: 90%;
     }
     :deep(.ant-input-number-sm) {
-      margin: 2px;
-      opacity: 1 !important;
+      margin: 3px 0 2px;
     }
   }
   &--medium {
@@ -80,6 +85,9 @@
       &--label {
         margin: 0;
         font-size: 14px;
+      }
+      &--label-bold {
+        font-weight: bold;
       }
       &--range {
         display: block;

@@ -3,6 +3,7 @@
     <mapgis-ui-group-tab
       v-if="showLabel"
       :title="label"
+      :tooltip="tooltip"
       :isTitleBold="isTitleBold"
       :hasTopMargin="hasTopMargin"
       :hasBottomMargin="hasBottomMargin"

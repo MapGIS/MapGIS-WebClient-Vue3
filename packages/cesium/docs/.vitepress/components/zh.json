@@ -1,6 +1,17 @@
 [
   {
-    "text": "WebScene",
+    "text": "WebScene 场景组件",
     "link": "web-scene"
+  },
+  {
+    "text": "场景",
+    "collapsed": false,
+    "base": "/zh/api/components/scene/",
+    "items": [
+      {
+        "text": "SceneSetting 场景设置",
+        "link": "scene-setting"
+      }
+    ]
   }
 ]

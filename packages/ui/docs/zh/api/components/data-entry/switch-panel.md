@@ -19,6 +19,7 @@
 | size             | 大小                                                                                                    | small\|default               | default       |      |
 | label            | 标题                                                                                                    | String                       |               |      |
 | showLabel        | 是否显示标题                                                                                            | boolean                      | true          |      |
+| tooltip          | 提示                                                                                                    | string                       |               |      |
 | checked(v-model) | 开关状态                                                                                                | boolean                      | false         |      |
 | hasTopMargin     | 是否有上边距                                                                                            | boolean                      | false         |      |
 | hasBottomMargin  | 是否有下边距                                                                                            | boolean                      | false         |      |

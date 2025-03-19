@@ -19,7 +19,7 @@ export const groupTabProps = {
   /**
    * @description 提示
    */
-  tip: String,
+  tooltip: String,
   /**
    * @description 是否有背景
    */

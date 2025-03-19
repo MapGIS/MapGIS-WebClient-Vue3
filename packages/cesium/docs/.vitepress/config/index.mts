@@ -43,11 +43,11 @@ export default defineConfigWithTheme({
       viteStaticCopy({
         targets: [
           {
-            src: normalizePath(path.resolve(__dirname, '../../../examples/public/**/*')),
+            src: normalizePath(path.resolve(__dirname, '../../../examples/public/*')),
             dest: normalizePath(path.resolve(__dirname, '../dist'))
           },
           {
-            src: normalizePath(path.resolve(__dirname, '../../public/**/*')),
+            src: normalizePath(path.resolve(__dirname, '../../public/*')),
             dest: normalizePath(path.resolve(__dirname, '../dist'))
           }
         ],

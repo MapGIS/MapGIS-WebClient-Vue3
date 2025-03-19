@@ -88,6 +88,13 @@ export const inputNumberPanelProps = {
   disabled: {
     type: Boolean,
     default: false
+  },
+  /**
+   * @description 标题是否加粗
+   */
+  isLabelBold: {
+    type: Boolean,
+    default: false
   }
 }
 
