@@ -162,6 +162,23 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   )
 
   watch(
+    () => state.adaptiveTransparency,
+    val => {
+      setAdaptiveTransparency(val)
+    }
+  )
+
+  watch(
+    () => state.adaptiveTransparencyParams,
+    val => {
+      setAdaptiveTransparencyParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
     () => state.underground,
     val => {
       setUnderground(val)
@@ -208,6 +225,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     state.hue = getHue()
     state.saturation = getSaturation()
     state.exposure = getExposure()
+    state.adaptiveTransparency = getAdaptiveTransparency()
+    state.adaptiveTransparencyParams = getAdaptiveTransparencyParams()
     state.underground = getUnderground()
     state.undergroundParams = getUndergroundParams()
     state.fov = getFOV()
@@ -462,17 +481,83 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     return Math.round(globalThis.Cesium.Math.toDegrees(viewer.camera.frustum.fov))
   }
 
+  function setAdaptiveTransparency(config) {
+    if (config !== undefined) {
+      // 因为地下模式和地表自适应都需要开启globalIndependentTranslucency.enabled，需要这里需要做好判断，只有都关闭的时候才关闭
+      if (config) {
+        globalIndependentTranslucency.enabled = true
+      } else {
+        if (!state.underground) {
+          globalIndependentTranslucency.enabled = false
+        }
+      }
+
+      updateAdaptiveTransparency()
+    }
+  }
+
+  function getAdaptiveTransparency() {
+    return state.adaptiveTransparency
+  }
+
+  function setAdaptiveTransparencyParams(config) {
+    if (config !== undefined) {
+      if (config.adaptiveTransparency) {
+        updateAdaptiveTransparency()
+      }
+    }
+  }
+
+  function updateAdaptiveTransparency() {
+    const { imageryLayers } = globalIndependentTranslucency
+
+    // imageryLayers数组的长度大于0时，表示开启图层透明度独立控制，使用globeFaceAlphaByDistance设置地表自适应透明的值
+    if (imageryLayers.length > 0) {
+      globalIndependentTranslucency.globeFaceAlphaByDistance = new globalThis.Cesium.NearFarScalar(
+        state.adaptiveTransparencyParams.distanceNear,
+        0,
+        state.adaptiveTransparencyParams.distanceFar,
+        1
+      )
+    }
+    // 否则，使用frontFaceAlphaByDistance设置地表自适应透明的值
+    else {
+      globalIndependentTranslucency.frontFaceAlphaByDistance = new globalThis.Cesium.NearFarScalar(
+        state.adaptiveTransparencyParams.distanceNear,
+        0,
+        state.adaptiveTransparencyParams.distanceFar,
+        1
+      )
+    }
+  }
+
+  function getAdaptiveTransparencyParams() {
+    return {
+      distanceNear: state.adaptiveTransparencyParams.distanceNear,
+      distanceFar: state.adaptiveTransparencyParams.distanceFar
+    }
+  }
+
   function setUnderground(config) {
     if (config !== undefined) {
       // 开启地下模式的时候需要关闭碰撞检测
       viewer.scene.screenSpaceCameraController.enableCollisionDetection = !config
-      globalIndependentTranslucency.enabled = config
+
+      // 因为地下模式和地表自适应都需要开启globalIndependentTranslucency.enabled，需要这里需要做好判断，只有都关闭的时候才关闭
+      if (config) {
+        globalIndependentTranslucency.enabled = true
+      } else {
+        if (!state.adaptiveTransparency) {
+          globalIndependentTranslucency.enabled = false
+        }
+      }
+
       updateUnderground()
     }
   }
 
   function getUnderground() {
-    return globalIndependentTranslucency.enabled
+    return state.underground
   }
 
   function setUndergroundParams(config) {
@@ -495,9 +580,27 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
    * @returns
    */
   function updateUnderground() {
-    // 通过frontFaceAlpha和backFaceAlpha设置球体透明度
-    globalIndependentTranslucency.frontFaceAlpha = state.undergroundParams.surfaceTransparency
-    globalIndependentTranslucency.backFaceAlpha = state.undergroundParams.surfaceTransparency
+    // 地表透明度设置必须在开启地下模式后进行
+    if (state.underground) {
+      // 开启影像图层透明度独立控制，并且影像图层数大于1
+      if (state.undergroundParams.imageryAlphaIndependent && viewer.imageryLayers._layers.length > 1) {
+        const imageryLayers = []
+
+        // i从1开始，因为第0个是Cesium初始底图
+        for (let i = 1; i < viewer.imageryLayers._layers.length; i++) {
+          imageryLayers.push(viewer.imageryLayers._layers[i])
+        }
+
+        globalIndependentTranslucency.imageryLayers = imageryLayers
+
+        // 通过globeFaceAlpha设置球体透明度
+        globalIndependentTranslucency.globeFaceAlpha = state.undergroundParams.surfaceTransparency
+      } else {
+        globalIndependentTranslucency.imageryLayers = []
+        globalIndependentTranslucency.frontFaceAlpha = state.undergroundParams.surfaceTransparency
+        globalIndependentTranslucency.backFaceAlpha = state.undergroundParams.surfaceTransparency
+      }
+    }
   }
 
   return { setSettingConfig, getSettingConfig, ...toRefs(state) }

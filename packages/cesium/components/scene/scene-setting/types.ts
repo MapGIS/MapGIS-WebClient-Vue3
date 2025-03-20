@@ -116,12 +116,12 @@ export const sceneSettingProps = {
     default: false
   },
   /**
-   * @description 地表自适应透明参数，{heightThreshold: 最小高度}
+   * @description 地表自适应透明参数，{distanceNear: 近距离, distanceFar: 远距离}
    */
   adaptiveTransparencyParams: {
     type: Object,
     default: () => {
-      return { heightThreshold: 400000 }
+      return { distanceNear: 100, distanceFar: 10000 }
     }
   },
   /**

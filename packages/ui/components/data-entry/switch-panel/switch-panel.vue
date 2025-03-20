@@ -53,7 +53,7 @@
       <div
         v-show="$slots.default && _checked"
         :class="ns.e('parameter')"
-        :style="{ maxHeight: maxHeight, overflowY: 'auto' }"
+        :style="{ height: maxHeight, maxHeight: maxHeight, overflowY: maxHeight == 'fit-content' ? 'hidden' : 'auto' }"
       >
         <slot />
       </div>

@@ -46,8 +46,7 @@
           </mapgis-ui-group-tab>
         </a-col>
       </a-row>
-      <mapgis-ui-switch-panel v-model:checked="colorCorrection" size="small" label="颜色校正" />
-      <div v-if="colorCorrection">
+      <mapgis-ui-switch-panel v-model:checked="colorCorrection" size="small" label="颜色校正">
         <mapgis-ui-input-number-panel
           v-model:value="brightness"
           size="small"
@@ -88,19 +87,27 @@
           :step="0.1"
           :rangeShow="false"
         />
-      </div>
+      </mapgis-ui-switch-panel>
     </a-tab-pane>
     <a-tab-pane key="camera" tab="相机" :class="ns.e('content')">
       <mapgis-ui-switch-panel
         v-model:checked="adaptiveTransparency"
         size="small"
         label="地表自适应透明"
-        tooltip="开启后，当相机高度低于最小高度时，地表透明度开始变化"
+        tooltip="开启后，当相机高度处于近距离和远距离之间时，地表透明度开始变化"
       >
         <mapgis-ui-input-number-panel
-          v-model:value="adaptiveTransparencyParams.heightThreshold"
+          v-model:value="adaptiveTransparencyParams.distanceNear"
           size="small"
-          label="最小高度"
+          label="近距离"
+          :range="[0, 1000000]"
+          :step="100"
+          :rangeShow="false"
+        />
+        <mapgis-ui-input-number-panel
+          v-model:value="adaptiveTransparencyParams.distanceFar"
+          size="small"
+          label="远距离"
           :range="[0, 1000000]"
           :step="100"
           :rangeShow="false"
