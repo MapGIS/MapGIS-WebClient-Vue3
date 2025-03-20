@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
 import SceneSetting from '../scene-setting.vue'
 
 describe('scene-setting.vue', () => {
-  it('should has the correct base class', () => {
-    const wrapper = mount(SceneSetting)
+  it('should has the correct base class', async () => {
+    const { wrapper, loadPromise } = globalThis.renderWrapper(SceneSetting)
 
-    expect(wrapper.classes()).toContain('mapgis-scene-setting')
+    await loadPromise
+
+    const sceneSettingWrapper = wrapper.findComponent(SceneSetting)
+    expect(sceneSettingWrapper.classes()).toContain('mapgis-3d-scene-setting')
   })
 })

@@ -25,6 +25,21 @@ export default defineConfig({
     reporters: ['default'],
     testTransformMode: {
       web: ['*.{ts,tsx}']
+    },
+    setupFiles: ['./vitest.setup.mts'],
+    server: {
+      deps: {
+        inline: ['vitest-canvas-mock']
+      }
+    },
+    environmentOptions: {
+      jsdom: {
+        resources: 'usable',
+        runScripts: 'dangerously'
+      }
+    },
+    poolOptions: {
+      threads: { singleThread: true }
     }
   }
 })

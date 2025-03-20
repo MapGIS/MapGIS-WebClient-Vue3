@@ -60,9 +60,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.earth,
     val => {
       setEarth(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -70,9 +67,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.skyAtmosphere,
     val => {
       setSkyAtmosphere(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -80,9 +74,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.shadow,
     val => {
       setShadow(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -90,9 +81,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.depthTest,
     val => {
       setDepthTest(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -100,9 +88,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.fps,
     val => {
       setFPS(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -110,9 +95,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.timeline,
     val => {
       setTimeline(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -120,9 +102,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.compass,
     val => {
       setCompass(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -130,9 +109,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.zoom,
     val => {
       setZoom(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -140,9 +116,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.viewMode,
     val => {
       setViewMode(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -150,9 +123,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.colorCorrection,
     val => {
       setColorCorrection(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -160,9 +130,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.brightness,
     val => {
       setBrightness(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -170,9 +137,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.contrast,
     val => {
       setContrast(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -180,9 +144,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.hue,
     val => {
       setHue(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -190,9 +151,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.saturation,
     val => {
       setSaturation(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -200,9 +158,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.exposure,
     val => {
       setExposure(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -210,9 +165,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.underground,
     val => {
       setUnderground(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -222,7 +174,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
       setUndergroundParams(val)
     },
     {
-      immediate: true,
       deep: true
     }
   )
@@ -231,9 +182,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.fov,
     val => {
       setFOV(val)
-    },
-    {
-      immediate: true
     }
   )
 
@@ -537,7 +485,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getUndergroundParams() {
     return {
-      surfaceTransparency: globalIndependentTranslucency.frontFaceAlpha,
+      surfaceTransparency: state.undergroundParams.surfaceTransparency,
       imageryAlphaIndependent: state.undergroundParams.imageryAlphaIndependent
     }
   }

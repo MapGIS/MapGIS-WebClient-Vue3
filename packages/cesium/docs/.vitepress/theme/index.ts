@@ -30,9 +30,10 @@ export default {
     app.use(MapGISCesiumComponents)
 
     if (typeof window !== 'undefined') {
+      // 需要提前加载该脚本，因为services.js需要用到
+      await loadScript(import.meta.env.BASE_URL + 'configs/servers.js')
       await Promise.all([
         loadScript(import.meta.env.BASE_URL + 'js/util.js'),
-        loadScript(import.meta.env.BASE_URL + 'configs/servers.js'),
         loadScript(import.meta.env.BASE_URL + 'configs/services.js'),
         loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
         loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css'),
