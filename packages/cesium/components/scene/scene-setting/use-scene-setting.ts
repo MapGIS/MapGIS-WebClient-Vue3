@@ -8,7 +8,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { viewer } = useScene()
+  const { zondy, Cesium, viewer } = useScene()
 
   const state = reactive({
     // 地球
@@ -50,11 +50,63 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     // 地下模式参数
     undergroundParams: { ...props.undergroundParams },
     // 视野角度
-    fov: props.fov
+    fov: props.fov,
+    //光照
+    lighting: props.lighting,
+    // 光照颜色
+    lightColor: props.lightColor,
+    // 光照强度
+    lightIntensity: props.lightIntensity,
+    // 光照模式
+    lightMode: props.lightMode,
+    // 太阳
+    sun: props.sun,
+    // 月亮
+    moon: props.moon,
+    // 天空盒
+    skyBox: props.skyBox,
+    // 云层
+    cloud: props.cloud,
+    // 云层参数
+    cloudParams: { ...props.cloudParams },
+    // 雨
+    rain: props.rain,
+    // 雨参数
+    rainParams: { ...props.rainParams },
+    // 雪
+    snow: props.snow,
+    // 雪参数
+    snowParams: { ...props.snowParams },
+    // 雾
+    fog: props.fog,
+    // 雾参数
+    fogParams: { ...props.fogParams },
+    // 雾化
+    fogEffect: props.fogEffect,
+    // 雾化参数
+    fogEffectParams: { ...props.fogEffectParams },
+    // 黑白照片
+    blackAndWhite: props.blackAndWhite,
+    // 夜视效果
+    nightVision: props.nightVision,
+    // 场景泛光
+    bloom: props.bloom,
+    // 泛光亮度
+    bloomBrightness: props.bloomBrightness,
+    // 泛光对比度
+    bloomContrast: props.bloomContrast
   })
 
   // 创建地表透明度对象
-  const globalIndependentTranslucency = new globalThis.zondy.cesium.GlobeIndependentTranslucency(viewer)
+  const globalIndependentTranslucency = new zondy.cesium.GlobeIndependentTranslucency(viewer)
+  // 云层对象
+  let cloudLayer = null
+  // 下雨效果
+  let rainStage = null
+  // 下雪效果
+  let snowStage = null
+  // 起雾效果
+  let fogStage = null
 
   watch(
     () => state.earth,
@@ -202,9 +254,225 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     }
   )
 
+  watch(
+    () => state.lighting,
+    val => {
+      setLighting(val)
+    }
+  )
+
+  watch(
+    () => state.lightMode,
+    val => {
+      setLightMode(val)
+    }
+  )
+
+  watch(
+    () => state.lightColor,
+    val => {
+      setLightColor(val)
+    }
+  )
+
+  watch(
+    () => state.lightIntensity,
+    val => {
+      setLightIntensity(val)
+    }
+  )
+
+  watch(
+    () => state.sun,
+    val => {
+      setSun(val)
+    }
+  )
+
+  watch(
+    () => state.moon,
+    val => {
+      setMoon(val)
+    }
+  )
+
+  watch(
+    () => state.skyBox,
+    val => {
+      setSkyBox(val)
+    }
+  )
+  watch(
+    () => state.cloud,
+    val => {
+      setCloud(val)
+    }
+  )
+
+  watch(
+    () => state.cloudParams,
+    val => {
+      setCloudParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
+    () => state.rain,
+    val => {
+      setRain(val)
+    }
+  )
+
+  watch(
+    () => state.rainParams,
+    val => {
+      setRainParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
+    () => state.snow,
+    val => {
+      setSnow(val)
+    }
+  )
+
+  watch(
+    () => state.snowParams,
+    val => {
+      setSnowParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
+    () => state.fog,
+    val => {
+      setFog(val)
+    }
+  )
+
+  watch(
+    () => state.fogParams,
+    val => {
+      setFogParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
+    () => state.fogEffect,
+    val => {
+      setFogEffect(val)
+    }
+  )
+
+  watch(
+    () => state.fogEffectParams,
+    val => {
+      setFogEffectParams(val)
+    },
+    {
+      deep: true
+    }
+  )
+
+  watch(
+    () => state.blackAndWhite,
+    val => {
+      setBlackAndWhite(val)
+    }
+  )
+
+  watch(
+    () => state.nightVision,
+    val => {
+      setNightVision(val)
+    }
+  )
+
+  watch(
+    () => state.bloom,
+    val => {
+      setBloom(val)
+    }
+  )
+
+  watch(
+    () => state.bloomBrightness,
+    val => {
+      setBloomBrightness(val)
+    }
+  )
+
+  watch(
+    () => state.bloomContrast,
+    val => {
+      setBloomContrast(val)
+    }
+  )
+
   onMounted(() => {
-    refresh()
+    init()
   })
+
+  /**
+   * 初始化
+   */
+  function init() {
+    setEarth(state.earth)
+    setSkyAtmosphere(state.skyAtmosphere)
+    setShadow(state.shadow)
+    setDepthTest(state.depthTest)
+    setFPS(state.fps)
+    setTimeline(state.timeline)
+    setCompass(state.compass)
+    setZoom(state.zoom)
+    setViewMode(state.viewMode)
+    setColorCorrection(state.colorCorrection)
+    setBrightness(state.brightness)
+    setContrast(state.contrast)
+    setHue(state.hue)
+    setSaturation(state.saturation)
+    setExposure(state.exposure)
+    setAdaptiveTransparency(state.adaptiveTransparency)
+    setAdaptiveTransparencyParams(state.adaptiveTransparencyParams)
+    setUnderground(state.underground)
+    setUndergroundParams(state.undergroundParams)
+    setFOV(state.fov)
+    setLighting(state.lighting)
+    setLightMode(state.lightMode)
+    setLightColor(state.lightColor)
+    setLightIntensity(state.lightIntensity)
+    setSun(state.sun)
+    setMoon(state.moon)
+    setSkyBox(state.skyBox)
+    setCloud(state.cloud)
+    setCloudParams(state.cloudParams)
+    setRain(state.rain)
+    setRainParams(state.rainParams)
+    setSnow(state.snow)
+    setSnowParams(state.snowParams)
+    setFog(state.fog)
+    setFogParams(state.fogParams)
+    setFogEffect(state.fogEffect)
+    setFogEffectParams(state.fogEffectParams)
+    setBlackAndWhite(state.blackAndWhite)
+    setNightVision(state.nightVision)
+    setBloom(state.bloom)
+    setBloomBrightness(state.bloomBrightness)
+    setBloomContrast(state.bloomContrast)
+  }
 
   /**
    * 刷新场景配置，动态地从viewer中获取配置，并更新到state中
@@ -230,6 +498,28 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     state.underground = getUnderground()
     state.undergroundParams = getUndergroundParams()
     state.fov = getFOV()
+    state.lighting = getLighting()
+    state.lightMode = getLightMode()
+    state.lightColor = getLightColor()
+    state.lightIntensity = getLightIntensity()
+    state.sun = getSun()
+    state.moon = getMoon()
+    state.skyBox = getSkyBox()
+    state.cloud = getCloud()
+    state.cloudParams = getCloudParams()
+    state.rain = getRain()
+    state.rainParams = getRainParams()
+    state.snow = getSnow()
+    state.snowParams = getSnowParams()
+    state.fog = getFog()
+    state.fogParams = getFogParams()
+    state.fogEffect = getFogEffect()
+    state.fogEffectParams = getFogEffectParams()
+    state.blackAndWhite = getBlackAndWhite()
+    state.nightVision = getNightVision()
+    state.bloom = getBloom()
+    state.bloomBrightness = getBloomBrightness()
+    state.bloomContrast = getBloomContrast()
   }
 
   /**
@@ -315,7 +605,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
         timelineContainer.className = 'cesium-viewer-timelineContainer'
         timelineContainer.style.cssText = 'left:0px;right:0px'
         viewerContainer.appendChild(timelineContainer)
-        const timeline = new globalThis.Cesium.Timeline(timelineContainer, viewer.clock)
+        const timeline = new Cesium.Timeline(timelineContainer, viewer.clock)
         timeline.addEventListener(
           'settime',
           e => {
@@ -382,21 +672,21 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   function setViewMode(config) {
     if (config !== undefined) {
       if (config === '2D') {
-        viewer.scene.mode = globalThis.Cesium.SceneMode.SCENE2D
+        viewer.scene.mode = Cesium.SceneMode.SCENE2D
       } else if (config === '3D') {
-        viewer.scene.mode = globalThis.Cesium.SceneMode.SCENE3D
+        viewer.scene.mode = Cesium.SceneMode.SCENE3D
       } else if (config === '2.5D') {
-        viewer.scene.mode = globalThis.Cesium.SceneMode.COLUMBUS_VIEW
+        viewer.scene.mode = Cesium.SceneMode.COLUMBUS_VIEW
       }
     }
   }
 
   function getViewMode() {
-    if (viewer.scene.mode === globalThis.Cesium.SceneMode.SCENE2D) {
+    if (viewer.scene.mode === Cesium.SceneMode.SCENE2D) {
       return '2D'
-    } else if (viewer.scene.mode === globalThis.Cesium.SceneMode.SCENE3D) {
+    } else if (viewer.scene.mode === Cesium.SceneMode.SCENE3D) {
       return '3D'
-    } else if (viewer.scene.mode === globalThis.Cesium.SceneMode.COLUMBUS_VIEW) {
+    } else if (viewer.scene.mode === Cesium.SceneMode.COLUMBUS_VIEW) {
       return '2.5D'
     }
   }
@@ -473,12 +763,12 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function setFOV(config) {
     if (config !== undefined) {
-      viewer.camera.frustum.fov = globalThis.Cesium.Math.toRadians(config)
+      viewer.camera.frustum.fov = Cesium.Math.toRadians(config)
     }
   }
 
   function getFOV() {
-    return Math.round(globalThis.Cesium.Math.toDegrees(viewer.camera.frustum.fov))
+    return Math.round(Cesium.Math.toDegrees(viewer.camera.frustum.fov))
   }
 
   function setAdaptiveTransparency(config) {
@@ -492,7 +782,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
         }
       }
 
-      updateAdaptiveTransparency()
+      _updateAdaptiveTransparency()
     }
   }
 
@@ -503,31 +793,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   function setAdaptiveTransparencyParams(config) {
     if (config !== undefined) {
       if (config.adaptiveTransparency) {
-        updateAdaptiveTransparency()
+        _updateAdaptiveTransparency()
       }
-    }
-  }
-
-  function updateAdaptiveTransparency() {
-    const { imageryLayers } = globalIndependentTranslucency
-
-    // imageryLayers数组的长度大于0时，表示开启图层透明度独立控制，使用globeFaceAlphaByDistance设置地表自适应透明的值
-    if (imageryLayers.length > 0) {
-      globalIndependentTranslucency.globeFaceAlphaByDistance = new globalThis.Cesium.NearFarScalar(
-        state.adaptiveTransparencyParams.distanceNear,
-        0,
-        state.adaptiveTransparencyParams.distanceFar,
-        1
-      )
-    }
-    // 否则，使用frontFaceAlphaByDistance设置地表自适应透明的值
-    else {
-      globalIndependentTranslucency.frontFaceAlphaByDistance = new globalThis.Cesium.NearFarScalar(
-        state.adaptiveTransparencyParams.distanceNear,
-        0,
-        state.adaptiveTransparencyParams.distanceFar,
-        1
-      )
     }
   }
 
@@ -552,7 +819,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
         }
       }
 
-      updateUnderground()
+      _updateUnderground()
     }
   }
 
@@ -563,7 +830,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   function setUndergroundParams(config) {
     if (config !== undefined) {
       if (config.surfaceTransparency) {
-        updateUnderground()
+        _updateUnderground()
       }
     }
   }
@@ -575,11 +842,291 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     }
   }
 
+  function setLighting(config) {
+    if (config !== undefined) {
+      viewer.scene.globe.enableLighting = config
+    }
+  }
+
+  function getLighting() {
+    return viewer.scene.globe.enableLighting
+  }
+
+  function setLightMode(config) {
+    if (config !== undefined) {
+      viewer.scene.globe.lightingMode = Cesium.LightingMode[config]
+    }
+  }
+
+  function getLightMode() {
+    if (viewer.scene.globe.lightingMode === Cesium.LightingMode['DAYNIGHT_SHADING']) {
+      return 'DAYNIGHT_SHADING'
+    } else {
+      return 'VERTEX_LIGHTING'
+    }
+  }
+
+  function setLightColor(config) {
+    if (config !== undefined) {
+      viewer.scene.light.color = Cesium.Color.fromCssColorString(config)
+    }
+  }
+
+  function getLightColor() {
+    return viewer.scene.light.color.toCssColorString()
+  }
+
+  function setLightIntensity(config) {
+    if (config !== undefined) {
+      viewer.scene.light.intensity = config
+    }
+  }
+
+  function getLightIntensity() {
+    return viewer.scene.light.intensity
+  }
+
+  function setSun(config) {
+    if (config !== undefined) {
+      viewer.scene.sun.show = config
+    }
+  }
+
+  function getSun() {
+    return viewer.scene.sun.show
+  }
+
+  function setMoon(config) {
+    if (config !== undefined) {
+      viewer.scene.moon.show = config
+    }
+  }
+
+  function getMoon() {
+    return viewer.scene.moon.show
+  }
+
+  function setSkyBox(config) {
+    if (config !== undefined) {
+      viewer.scene.skyBox.show = config
+    }
+  }
+
+  function getSkyBox() {
+    return viewer.scene.skyBox.show
+  }
+
+  function setCloud(config) {
+    if (config !== undefined) {
+      _updateCloud()
+    }
+  }
+
+  function getCloud() {
+    return state.cloud
+  }
+
+  function setCloudParams(config) {
+    if (config !== undefined) {
+      _updateCloud()
+    }
+  }
+
+  function getCloudParams() {
+    return {
+      speed: state.cloudParams.speed
+    }
+  }
+
+  function setRain(config) {
+    if (config !== undefined) {
+      _updateRain()
+    }
+  }
+
+  function getRain() {
+    return state.rain
+  }
+
+  function setRainParams(config) {
+    if (config !== undefined) {
+      _updateRain()
+    }
+  }
+
+  function getRainParams() {
+    return {
+      speed: state.rainParams.speed,
+      alpha: state.rainParams.alpha,
+      angle: state.rainParams.angle,
+      rainLength: state.rainParams.rainLength,
+      factor: state.rainParams.factor
+    }
+  }
+
+  function setSnow(config) {
+    if (config !== undefined) {
+      _updateSnow()
+    }
+  }
+
+  function getSnow() {
+    return state.snow
+  }
+
+  function setSnowParams(config) {
+    if (config !== undefined) {
+      _updateSnow()
+    }
+  }
+
+  function getSnowParams() {
+    return {
+      size: state.snowParams.size,
+      scale: state.snowParams.scale
+    }
+  }
+
+  function setFog(config) {
+    if (config !== undefined) {
+      _updateFog()
+    }
+  }
+
+  function getFog() {
+    return state.fog
+  }
+
+  function setFogParams(config) {
+    if (config !== undefined) {
+      _updateFog()
+    }
+  }
+
+  function getFogParams() {
+    return {
+      alpha: state.fogParams.alpha,
+      fogcolor: state.fogParams.fogcolor
+    }
+  }
+
+  function setFogEffect(config) {
+    if (config !== undefined) {
+      viewer.scene.fog.enabled = config
+    }
+  }
+
+  function getFogEffect() {
+    return viewer.scene.fog.enabled
+  }
+
+  function setFogEffectParams(config) {
+    if (config !== undefined) {
+      if (config.density) {
+        viewer.scene.fog.density = config.density
+      }
+    }
+  }
+
+  function getFogEffectParams() {
+    return {
+      density: viewer.scene.fog.density
+    }
+  }
+
+  function setBlackAndWhite(config) {
+    if (config !== undefined) {
+      if (config) {
+        _removeStageByName('czm_black_and_white')
+
+        viewer.scene.postProcessStages.add(Cesium.PostProcessStageLibrary.createBlackAndWhiteStage())
+      } else {
+        _removeStageByName('czm_black_and_white')
+      }
+    }
+  }
+
+  function getBlackAndWhite() {
+    return state.blackAndWhite
+  }
+
+  function setNightVision(config) {
+    if (config !== undefined) {
+      if (config) {
+        _removeStageByName('czm_night_vision')
+
+        viewer.scene.postProcessStages.add(Cesium.PostProcessStageLibrary.createNightVisionStage())
+      } else {
+        _removeStageByName('czm_night_vision')
+      }
+    }
+  }
+
+  function getNightVision() {
+    return state.nightVision
+  }
+
+  function setBloom(config) {
+    if (config !== undefined) {
+      viewer.scene.postProcessStages.bloom.enabled = config
+    }
+  }
+
+  function getBloom() {
+    return viewer.scene.postProcessStages.bloom.enabled
+  }
+
+  function setBloomBrightness(config) {
+    if (config !== undefined) {
+      viewer.scene.postProcessStages.bloom.uniforms.brightness = config
+    }
+  }
+
+  function getBloomBrightness() {
+    return viewer.scene.postProcessStages.bloom.uniforms.brightness
+  }
+
+  function setBloomContrast(config) {
+    if (config !== undefined) {
+      viewer.scene.postProcessStages.bloom.uniforms.contrast = config
+    }
+  }
+
+  function getBloomContrast() {
+    return viewer.scene.postProcessStages.bloom.uniforms.contrast
+  }
+
+  /**
+   * 更新自适应透明度
+   */
+  function _updateAdaptiveTransparency() {
+    const { imageryLayers } = globalIndependentTranslucency
+
+    // imageryLayers数组的长度大于0时，表示开启图层透明度独立控制，使用globeFaceAlphaByDistance设置地表自适应透明的值
+    if (imageryLayers.length > 0) {
+      globalIndependentTranslucency.globeFaceAlphaByDistance = new Cesium.NearFarScalar(
+        state.adaptiveTransparencyParams.distanceNear,
+        0,
+        state.adaptiveTransparencyParams.distanceFar,
+        1
+      )
+    }
+    // 否则，使用frontFaceAlphaByDistance设置地表自适应透明的值
+    else {
+      globalIndependentTranslucency.frontFaceAlphaByDistance = new Cesium.NearFarScalar(
+        state.adaptiveTransparencyParams.distanceNear,
+        0,
+        state.adaptiveTransparencyParams.distanceFar,
+        1
+      )
+    }
+  }
+
   /**
    * 更新地表透明度
    * @returns
    */
-  function updateUnderground() {
+  function _updateUnderground() {
     // 地表透明度设置必须在开启地下模式后进行
     if (state.underground) {
       // 开启影像图层透明度独立控制，并且影像图层数大于1
@@ -600,6 +1147,117 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
         globalIndependentTranslucency.frontFaceAlpha = state.undergroundParams.surfaceTransparency
         globalIndependentTranslucency.backFaceAlpha = state.undergroundParams.surfaceTransparency
       }
+    }
+  }
+
+  function _updateCloud() {
+    if (state.cloud === undefined || state.cloudParams.speed === undefined) {
+      return
+    }
+
+    // 先删除云层
+    if (cloudLayer) {
+      cloudLayer.removeGlobeClouds()
+      cloudLayer = null
+    }
+
+    // 如果云层开启，则添加云层
+    if (state.cloud) {
+      cloudLayer = new Cesium.GlobeEffect(viewer, {
+        cloudsDuration: state.cloudParams.speed * 1000,
+        cloudsImgSource: Cesium.buildModuleUrl('Assets/Images/clouds.png')
+      })
+      cloudLayer.addGlobeClouds()
+    }
+  }
+
+  /**
+   * 更新下雨效果
+   */
+  function _updateRain() {
+    if (state.rain === undefined || state.rainParams === undefined) {
+      return
+    }
+
+    const options = {
+      ...state.rainParams,
+      viewer
+    }
+
+    // 先删除雨
+    if (rainStage) {
+      viewer.scene.postProcessStages.remove(rainStage)
+      rainStage = null
+    }
+
+    // 如果下雨开启，则添加雨
+    if (state.rain) {
+      rainStage = zondy.cesium.PostProcessStageLibrary.createRainStage(options)
+      viewer.scene.postProcessStages.add(rainStage)
+    }
+  }
+
+  /**
+   * 更新下雪效果
+   */
+  function _updateSnow() {
+    if (state.snow === undefined || state.snowParams === undefined) {
+      return
+    }
+
+    const options = {
+      ...state.snowParams,
+      viewer
+    }
+
+    // 先删除雪
+    if (snowStage) {
+      viewer.scene.postProcessStages.remove(snowStage)
+      snowStage = null
+    }
+
+    // 如果下雪开启，则添加雪
+    if (state.snow) {
+      snowStage = zondy.cesium.PostProcessStageLibrary.createSnowStage(options)
+      viewer.scene.postProcessStages.add(snowStage)
+    }
+  }
+
+  /**
+   * 更新起雾效果
+   */
+  function _updateFog() {
+    if (state.fog === undefined || state.fogParams === undefined) {
+      return
+    }
+
+    const options = {
+      ...state.fogParams,
+      fogcolor: Cesium.Color.fromCssColorString(state.fogParams.fogcolor),
+      viewer
+    }
+
+    // 先删除雾
+    if (fogStage) {
+      viewer.scene.postProcessStages.remove(fogStage)
+      fogStage = null
+    }
+
+    // 如果起雾开启，则添加雾
+    if (state.fog) {
+      fogStage = zondy.cesium.PostProcessStageLibrary.createFogStage(options)
+      viewer.scene.postProcessStages.add(fogStage)
+    }
+  }
+
+  /**
+   * 移除对应名称的PostProcessStage
+   * @param name 名称
+   */
+  function _removeStageByName(name) {
+    const targetStage = viewer.scene.postProcessStages.getStageByName(name)
+    if (targetStage) {
+      viewer.scene.postProcessStages.remove(targetStage)
     }
   }
 

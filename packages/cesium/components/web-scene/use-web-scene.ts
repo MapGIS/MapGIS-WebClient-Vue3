@@ -86,6 +86,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     // 挂载在window上
     window['viewer'] = viewer
     //提供给子组件
+    provide('zondy', globalThis.zondy)
+    provide('Cesium', globalThis.Cesium)
     provide('viewer', viewer)
     provide('sceneView', sceneView)
 

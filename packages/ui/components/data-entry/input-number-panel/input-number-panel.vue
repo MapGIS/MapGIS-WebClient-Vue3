@@ -40,7 +40,7 @@
       </a-row>
     </div>
     <a-row v-if="size == 'small'">
-      <a-col v-bind="labelCol" :class="[slider && ns.e('left')]">
+      <a-col v-bind="labelCol" :class="[slider && ns.e('left'), tooltip && ns.em('left', 'tooltip')]">
         <a-slider
           v-if="slider"
           v-model:value="number"
@@ -52,11 +52,11 @@
         </a-slider>
         <a-space>
           <div :class="[ns.em('left', 'label'), isLabelBold && ns.em('left', 'label-bold')]">
-            {{ label }}
             <a-tooltip v-if="tooltip">
               <template #title>{{ tooltip }}</template>
               <mapgis-ui-iconfont type="mapgis-info-circle" />
             </a-tooltip>
+            {{ label }}
           </div>
           <div v-show="rangeShow" :class="ns.em('left', 'range')">{{ range[0] }} ~ {{ range[1] }}</div>
         </a-space>

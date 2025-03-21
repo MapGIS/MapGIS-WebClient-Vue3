@@ -41,6 +41,8 @@
 
 | 名称      | 描述              | 版本 |
 | --------- | ----------------- | ---- |
+| zondy     | zondy命名空间     |      |
+| Cesium    | Cesium命名空间    |      |
 | viewer    | Cesium.Viewer对象 |      |
 | sceneView | SceneView 对象    |      |
 
