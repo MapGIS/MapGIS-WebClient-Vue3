@@ -1,0 +1,395 @@
+<template>
+  <a-layout>
+    <a-layout-content class="layout-content-wrapper">
+      <div class="web-scene-wrapper">
+        <mapgis-web-scene :map="map" @load="handLoad">
+          <!-- 各种功能组件 -->
+          <keep-alive>
+            <component :is="featureComponentName" v-if="featureComponentName" v-drag class="mapgis-component-panel" />
+          </keep-alive>
+        </mapgis-web-scene>
+      </div>
+      <div class="left-sider-wrapper">
+        <div :class="['left-sider-content', collapsed && 'collapsed']">
+          <a-menu mode="inline" :inline-collapsed="collapsed" :selectable="false">
+            <a-sub-menu key="data" title="数据">
+              <template #icon>
+                <mapgis-ui-icon-identity :icon="allIcon.dataIcon" class="menu-item-icon" />
+              </template>
+              <a-sub-menu v-for="services in servicesConfig" :key="services.id" :title="services.name">
+                <a-menu-item
+                  v-for="service in services.children"
+                  :key="service.id"
+                  :title="service.name"
+                  class="menu-item-wrapper"
+                  style="height: 90px; cursor: pointer"
+                  @click="handleAddService(service)"
+                >
+                  <span class="menu-item-content">
+                    <div style="position: relative">
+                      <img :src="service.thumbnail" :class="['img', service.state ? 'item-open' : '']" />
+                      <a-popconfirm
+                        title="确定删除该数据吗?"
+                        ok-text="确认"
+                        cancel-text="取消"
+                        @confirm="handleDeleteService(service)"
+                      >
+                        <div v-show="service.state" class="item-close-wrapper" @click.stop="">
+                          <CloseOutlined class="item-close-icon" />
+                        </div>
+                      </a-popconfirm>
+                    </div>
+                    <span>{{ service.name }}</span>
+                  </span>
+                </a-menu-item>
+              </a-sub-menu>
+            </a-sub-menu>
+          </a-menu>
+          <a-menu mode="inline" :inline-collapsed="collapsed" :selectable="false">
+            <a-sub-menu v-for="components in componentsConfig" :key="components.id" :title="components.name">
+              <template #icon>
+                <mapgis-ui-icon-identity :icon="allIcon[components.icon + 'Icon']" class="menu-item-icon" />
+              </template>
+              <a-menu-item
+                v-for="component in components.children"
+                :key="component.component"
+                :title="component.name"
+                class="menu-item-wrapper"
+                style="height: 90px; cursor: pointer"
+                @click="handleOpenOrCloseComponent(component.component)"
+              >
+                <span class="menu-item-content">
+                  <img
+                    :src="component.thumbnail"
+                    :class="['img', 'has-border', component.component === featureComponentName ? 'item-open' : '']"
+                  />
+                  <span>{{ component.name }}</span>
+                </span>
+              </a-menu-item>
+            </a-sub-menu>
+          </a-menu>
+          <a-menu mode="inline" :inline-collapsed="collapsed" class="left-sider-content-margin"> </a-menu>
+        </div>
+        <div mode="inline" class="left-sider-collapsed-trigger" @click="toggleCollapsed">
+          <MenuUnfoldOutlined v-if="collapsed" />
+          <MenuFoldOutlined v-else />
+        </div>
+      </div>
+    </a-layout-content>
+  </a-layout>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { MenuFoldOutlined, MenuUnfoldOutlined, CloseOutlined } from '@ant-design/icons-vue'
+import {
+  Map,
+  M3DModelCacheLayer,
+  IGSSceneLayer,
+  IGSVectorTileLayer,
+  WMSLayer,
+  WMTSLayer,
+  TerrainCacheLayer
+} from '@mapgis/webclient-common'
+import allIcon from '../../icons'
+
+defineOptions({
+  name: 'LayoutMain'
+})
+
+let sceneView
+const map = new Map()
+// 数据服务配置
+const servicesConfig = globalThis.getServciesConfig()
+// 功能组件配置
+const componentsConfig = globalThis.COMPONENTS_CONFIG
+// 是否收缩
+const collapsed = ref(false)
+// 功能组件名称
+const featureComponentName = ref('')
+
+onMounted(() => {
+  init()
+})
+
+function handLoad(payload) {
+  sceneView = payload.sceneView
+
+  sceneView.flyTo({
+    center: [113, 30, 20000000]
+  })
+}
+
+function toggleCollapsed() {
+  collapsed.value = !collapsed.value
+}
+
+function handleOpenOrCloseComponent(componentName) {
+  if (componentName === featureComponentName.value) {
+    featureComponentName.value = ''
+    return
+  }
+  featureComponentName.value = componentName
+}
+
+function init() {
+  // 初始化数据服务
+  servicesConfig.forEach(item => {
+    if (item.children && item.children.length > 0) {
+      item.children.forEach(service => {
+        if (service.state) {
+          _addService(service)
+        }
+      })
+    }
+  })
+}
+
+function handleAddService(service) {
+  service.state = 1
+  _addService(service)
+}
+
+function handleDeleteService(service) {
+  service.state = 0
+  _deleteService(service)
+}
+
+function _addService(service) {
+  let layer = map.findLayerById(service.id)
+
+  if (!layer) {
+    const options = { ...service }
+    switch (service.type) {
+      // m3d缓存图层
+      case 'm3d-cache':
+        if (service.jump !== undefined && typeof service.jump === 'boolean') {
+          options.extensionOptions = {
+            autoReset: service.jump
+          }
+        }
+        layer = new M3DModelCacheLayer({
+          ...options
+        })
+        break
+      // 场景图层
+      case 'scene':
+        layer = new IGSSceneLayer({
+          ...options
+        })
+        break
+      // 矢量瓦片图层
+      case 'igs-vectorTile':
+        layer = new IGSVectorTileLayer({
+          ...options
+        })
+        break
+      // wms图层
+      case 'wms':
+        layer = new WMSLayer({
+          ...options
+        })
+        break
+      // wmts图层
+      case 'wmts':
+        layer = new WMTSLayer({
+          ...options
+        })
+        break
+      // 地形图层
+      case 'terrain':
+        // 删除已加载的地形
+        _clearTerrain()
+        // 添加新的地形
+        layer = new TerrainCacheLayer({
+          ...options
+        })
+        break
+      default:
+        break
+    }
+    map.add(layer)
+  }
+
+  if (service.jump !== undefined && typeof service.jump === 'object') {
+    sceneView.flyTo(service.jump)
+  }
+}
+
+function _deleteService(service) {
+  const layer = map.findLayerById(service.id)
+  if (layer) {
+    map.remove(layer)
+  }
+}
+
+// 清空地形
+function _clearTerrain() {
+  map.layers.items.forEach(layer => {
+    if (layer.type === 'terrain') {
+      map.remove(layer)
+      servicesConfig.forEach(item => {
+        if (item.children && item.children.length > 0) {
+          item.children.forEach(service => {
+            if (service.id === layer.id) {
+              service.state = 0
+            }
+          })
+        }
+      })
+    }
+  })
+}
+</script>
+
+<style lang="less" scoped>
+.layout-content-wrapper {
+  position: relative;
+  overflow: hidden;
+  height: calc(100vh - 48px);
+  .web-scene-wrapper {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    :deep(.cesium-performanceDisplay-defaultContainer) {
+      top: 64px;
+      right: 16px;
+    }
+  }
+  .left-sider-wrapper {
+    position: fixed;
+    left: 0px;
+    top: 48px;
+    bottom: 0px;
+    z-index: 1;
+    display: flex;
+    .left-sider-content {
+      height: calc(100vh - 80px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      width: 240px;
+      display: flex;
+      flex-direction: column;
+      &.collapsed {
+        width: 48px;
+      }
+      :deep(.ant-menu-root) {
+        border-inline-end: none;
+      }
+      :deep(.ant-menu-inline) {
+        border-inline-end: none;
+        &-collapsed {
+          width: 48px;
+        }
+      }
+      &-margin {
+        flex: 1;
+        background-color: var(--mapgis-color-bg-container);
+      }
+      .menu-item-icon {
+        width: 14px;
+        height: 14px;
+        :deep(.svg-icon) {
+          width: unset !important;
+          height: unset !important;
+        }
+      }
+    }
+    .left-sider-collapsed-trigger {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      width: 100%;
+      cursor: pointer;
+      background: var(--mapgis-color-bg-container);
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  .mapgis-component-panel {
+    position: absolute;
+    top: 128px;
+    right: 16px;
+    width: 240px;
+    max-height: 400px;
+    z-index: 10;
+    border-radius: 4px;
+    padding: 12px;
+    overflow: auto;
+    background-color: var(--mapgis-color-bg-container);
+  }
+}
+</style>
+
+<style lang="less">
+.ant-menu {
+  .ant-menu-item.menu-item-wrapper {
+    padding: 0px !important;
+    .menu-item-content {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      justify-self: center;
+      align-items: center;
+      .img {
+        width: 98px;
+        height: 72px;
+        border-radius: 4px;
+        &.has-border {
+          border-radius: 4px;
+          border: 1px solid var(--mapgis-color-border-secondary);
+        }
+        &.item-open {
+          border: 2px solid var(--mapgis-color-primary);
+        }
+      }
+      > span {
+        font-size: 13px;
+        line-height: 16px;
+        padding: 0px 8px;
+        width: 100%;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item-close-wrapper {
+        width: 18px;
+        height: 18px;
+        border-bottom-left-radius: 18px;
+        border-top-right-radius: 2px;
+        background: var(--mapgis-color-bg-container);
+        position: absolute;
+        top: 0;
+        right: 0;
+        line-height: 1;
+        padding: 2px 0 0 4px;
+        box-sizing: border-box;
+        transition: background-color 0.2s ease-in-out;
+        cursor: pointer;
+        font-size: 10px;
+        &:hover {
+          background-color: var(--mapgis-color-error);
+        }
+        .item-close-icon {
+          font-size: 12px;
+        }
+      }
+    }
+    &:hover {
+      background-color: transparent !important;
+      .menu-item-content {
+        .img {
+          border: 2px solid var(--mapgis-color-primary);
+        }
+      }
+    }
+  }
+}
+</style>

@@ -68,16 +68,16 @@ export const useAppStore = defineStore('app', () => {
       token: {
         colorPrimary: '#ff0080',
         colorTextBase: '#e0e0ff',
-        colorBgBase: 'rgba(16,16,32,0.95)'
+        colorBgBase: '#101020'
       }
     },
     {
       name: '科技',
       isDarkAlgorithm: true,
       token: {
-        colorPrimary: '#00FFE0',
-        colorTextBase: 'rgba(230,247,255,0.95)',
-        colorBgBase: '#000B1A'
+        colorPrimary: '#00ffe0',
+        colorTextBase: '#e6f7ff',
+        colorBgBase: '#000b1a'
       }
     }
   ])

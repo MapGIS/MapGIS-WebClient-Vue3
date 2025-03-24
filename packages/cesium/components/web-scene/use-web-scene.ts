@@ -96,6 +96,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
     // 发送已加载事件
     emit('load', {
+      zondy: globalThis.zondy,
+      Cesium: globalThis.Cesium,
       viewer,
       sceneView
     })

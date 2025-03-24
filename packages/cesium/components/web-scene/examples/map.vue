@@ -1,26 +1,19 @@
 <template>
-  <mapgis-web-scene v-if="mapInitialization" :map="map" @load="handLoad"></mapgis-web-scene>
+  <mapgis-web-scene :map="map" @load="handLoad"></mapgis-web-scene>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Zondy } from '@mapgis/webclient-common'
+import { zondy } from '@mapgis/webclient-common'
 
-const map = ref()
-const mapInitialization = ref(false)
-
-onMounted(() => {
-  map.value = new Zondy.Map()
-  mapInitialization.value = true
-})
+const map = new zondy.Map()
 
 function handLoad(payload) {
   const sceneView = payload.sceneView
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
-  const baseLayer = new Zondy.Layer.WMTSLayer({ ...tiandituImg })
-  map.value.add(baseLayer)
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
 
   sceneView.flyTo({
     center: [113, 30, 20000000]

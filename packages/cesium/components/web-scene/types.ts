@@ -1,5 +1,6 @@
 import {} from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
+import type { zondy } from '@mapgis/webclient-common'
 import { Map, Extent, Point } from '@mapgis/webclient-common'
 import type { Cesium, SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
 
@@ -77,7 +78,7 @@ export const webSceneProps = {
 }
 
 export const webSceneEmits = {
-  load: (payload: { viewer: Cesium.Viewer; sceneView: SceneViewCesium }) => payload
+  load: (payload: { zondy: zondy; Cesium: Cesium; viewer: Cesium.Viewer; sceneView: SceneViewCesium }) => payload
 }
 
 export type WebSceneProps = ExtractPropTypes<typeof webSceneProps>

@@ -35,13 +35,12 @@ html {
 .mapgis-web-scene-panel {
   position: absolute;
   top: 0;
-  max-height: 400px;
   left: 0;
+  width: 240px;
+  max-height: 400px;
   z-index: 10;
   border-radius: 4px;
-  cursor: pointer;
-  width: 240px;
-  padding: 5px;
+  padding: 12px;
   overflow: auto;
 }
 
