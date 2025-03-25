@@ -600,21 +600,27 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
         if (list.length > 0) {
           list[0].parentNode.removeChild(list[0])
         }
-        const viewerContainer = viewer.container
+
+        // 创建自定义时间轴容器
         const timelineContainer = document.createElement('div')
         timelineContainer.className = 'cesium-viewer-timelineContainer'
         timelineContainer.style.cssText = 'left:0px;right:0px'
-        viewerContainer.appendChild(timelineContainer)
+        viewer.container.appendChild(timelineContainer)
+
+        // 创建新时间轴
         const timeline = new Cesium.Timeline(timelineContainer, viewer.clock)
+
+        // 监听时间轴事件
         timeline.addEventListener(
           'settime',
           e => {
-            const clock = e.clock
-            clock.currentTime = e.timeJulian
-            clock.shouldAnimate = false
+            viewer.clock.currentTime = e.timeJulian
+            viewer.clock.shouldAnimate = false
           },
           false
         )
+
+        // 初始化时间轴范围
         timeline.zoomTo(viewer.clock.startTime, viewer.clock.stopTime)
       } else {
         const list = document.getElementsByClassName('cesium-viewer-timelineContainer')

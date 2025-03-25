@@ -4,7 +4,7 @@
     <a-button>清除</a-button>
   </mapgis-ui-setting-footer>
   <br />
-  <mapgis-ui-setting-footer>
+  <mapgis-ui-setting-footer :divider="false">
     <a-button type="primary"> 开始爆炸 </a-button>
     <a-button> 结束爆炸 </a-button>
   </mapgis-ui-setting-footer>

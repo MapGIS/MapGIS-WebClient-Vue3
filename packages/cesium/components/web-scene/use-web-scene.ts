@@ -64,7 +64,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
   onMounted(() => {
     if (props.libPath) {
-      loadCesiumLib(props.libPath).then(() => {
+      _loadCesiumLib(props.libPath).then(() => {
         init()
       })
     } else {
@@ -103,11 +103,11 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     })
   }
 
-  function loadCesiumLib(libPath) {
+  function _loadCesiumLib(libPath) {
     if (!globalThis.Cesium) {
       const loadLibs = []
 
-      const dirName = dirname(libPath)
+      const dirName = _dirname(libPath)
 
       loadLibs.push(libPath)
       loadLibs.push(`${dirName}/Widgets/widgets.css`)
@@ -117,9 +117,9 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
       loadLibs.forEach(url => {
         const cssExpr = new RegExp('\\.css')
         if (cssExpr.test(url)) {
-          scriptLoadPromises.push(loadLink(url))
+          scriptLoadPromises.push(_loadLink(url))
         } else {
-          scriptLoadPromises.push(loadScript(url))
+          scriptLoadPromises.push(_loadScript(url))
         }
       })
 
@@ -133,7 +133,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     }
   }
 
-  function loadScript(src) {
+  function _loadScript(src) {
     const $script = document.createElement('script')
     $script.async = false
     $script.src = src
@@ -145,7 +145,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     })
   }
 
-  function loadLink(src) {
+  function _loadLink(src) {
     const $link = document.createElement('link')
     $link.rel = 'stylesheet'
     $link.href = src
@@ -157,7 +157,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     })
   }
 
-  function dirname(path) {
+  function _dirname(path) {
     if (typeof path !== 'string') path = path + ''
     if (path.length === 0) return '.'
     let code = path.charCodeAt(0)

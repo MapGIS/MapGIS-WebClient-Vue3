@@ -50,7 +50,6 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/services/Scene/地质体模型/SceneServer',
         thumbnail: '/images/services/commonLayers/dizhiti.png',
         state: 0,
-        jump: true,
         scenes: [
           {
             // 设置子图层初始化参数

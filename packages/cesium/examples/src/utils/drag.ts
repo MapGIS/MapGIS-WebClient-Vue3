@@ -85,7 +85,7 @@ export default function (app) {
       )
 
       dragElem.onmousemove = function (e) {
-        if (!e.target.className.includes('mapgis-component-panel')) {
+        if (typeof e.target.className !== 'string' || !e.target.className.includes('mapgis-component-panel')) {
           dragElem.style.cursor = `default`
           return
         }
@@ -94,7 +94,7 @@ export default function (app) {
       }
 
       dragElem.onmousedown = function (e) {
-        if (!e.target.className.includes('mapgis-component-panel')) {
+        if (typeof e.target.className !== 'string' || !e.target.className.includes('mapgis-component-panel')) {
           return
         }
 

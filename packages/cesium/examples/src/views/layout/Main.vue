@@ -8,6 +8,14 @@
             <component :is="featureComponentName" v-if="featureComponentName" v-drag class="mapgis-component-panel" />
           </keep-alive>
         </mapgis-web-scene>
+        <keep-alive>
+          <component
+            :is="addDataComponent"
+            v-if="addDataComponent"
+            @cancal="addDataComponent = null"
+            @ok="handleAddCustomData"
+          />
+        </keep-alive>
       </div>
       <div class="left-sider-wrapper">
         <div :class="['left-sider-content', collapsed && 'collapsed']">
@@ -41,6 +49,34 @@
                     </div>
                     <span>{{ service.name }}</span>
                   </span>
+                </a-menu-item>
+              </a-sub-menu>
+              <a-sub-menu key="custom" title="自定义">
+                <a-menu-item
+                  v-for="service in customDataConfig"
+                  :key="service.id"
+                  :title="service.name"
+                  class="data-item-wrapper"
+                >
+                  <div class="date-item-content">
+                    <span class="date-item-content-name">{{ service.name }}</span>
+                    <a-popconfirm
+                      title="确定删除该数据吗?"
+                      ok-text="确认"
+                      cancel-text="取消"
+                      @confirm="handleDeleteCustomData(service)"
+                    >
+                      <CloseCircleOutlined class="date-item-content-delete" @click.stop="" />
+                    </a-popconfirm>
+                  </div>
+                </a-menu-item>
+                <a-menu-item title="添加数据" class="data-item-wrapper">
+                  <a-button style="width: 100%" @click="addDataComponent = addDataComponent === null ? AddData : null">
+                    <template #icon>
+                      <PlusOutlined />
+                    </template>
+                    添加数据
+                  </a-button>
                 </a-menu-item>
               </a-sub-menu>
             </a-sub-menu>
@@ -80,18 +116,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { MenuFoldOutlined, MenuUnfoldOutlined, CloseOutlined } from '@ant-design/icons-vue'
+import { ref, shallowRef, onMounted } from 'vue'
+import {
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  CloseOutlined,
+  PlusOutlined,
+  CloseCircleOutlined
+} from '@ant-design/icons-vue'
 import {
   Map,
-  M3DModelCacheLayer,
-  IGSSceneLayer,
+  IGSMapImageLayer,
+  IGSTileLayer,
   IGSVectorTileLayer,
+  IGSSceneLayer,
+  M3DModelCacheLayer,
   WMSLayer,
   WMTSLayer,
-  TerrainCacheLayer
+  TerrainCacheLayer,
+  Cesium3DTilesCacheLayer
 } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
+import AddData from '../../components/AddData/index.vue'
 
 defineOptions({
   name: 'LayoutMain'
@@ -107,6 +153,10 @@ const componentsConfig = globalThis.COMPONENTS_CONFIG
 const collapsed = ref(false)
 // 功能组件名称
 const featureComponentName = ref('')
+// 添加数据组件名称
+const addDataComponent = shallowRef(null)
+// 自定义数据配置
+const customDataConfig = ref([])
 
 onMounted(() => {
   init()
@@ -155,13 +205,51 @@ function handleDeleteService(service) {
   _deleteService(service)
 }
 
+function handleAddCustomData(data) {
+  customDataConfig.value.push(data)
+  handleAddService(data)
+  addDataComponent.value = null
+}
+
+function handleDeleteCustomData(data) {
+  const index = customDataConfig.value.findIndex(item => item.id === data.id)
+  if (index > -1) {
+    customDataConfig.value.splice(index, 1)
+  }
+  handleDeleteService(data)
+}
+
 function _addService(service) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
     const options = { ...service }
     switch (service.type) {
-      // m3d缓存图层
+      // MapGIS 地图服务
+      case 'igs-map-image':
+        layer = new IGSMapImageLayer({
+          ...options
+        })
+        break
+      // MapGIS 瓦片服务
+      case 'igs-tile':
+        layer = new IGSTileLayer({
+          ...options
+        })
+        break
+      // MapGIS 矢量瓦片服务
+      case 'igs-vectorTile':
+        layer = new IGSVectorTileLayer({
+          ...options
+        })
+        break
+      // MapGIS 场景服务
+      case 'scene':
+        layer = new IGSSceneLayer({
+          ...options
+        })
+        break
+      // MapGIS M3D服务
       case 'm3d-cache':
         if (service.jump !== undefined && typeof service.jump === 'boolean') {
           options.extensionOptions = {
@@ -172,36 +260,35 @@ function _addService(service) {
           ...options
         })
         break
-      // 场景图层
-      case 'scene':
-        layer = new IGSSceneLayer({
-          ...options
-        })
-        break
-      // 矢量瓦片图层
-      case 'igs-vectorTile':
-        layer = new IGSVectorTileLayer({
-          ...options
-        })
-        break
-      // wms图层
+      // OGC WMS
       case 'wms':
         layer = new WMSLayer({
           ...options
         })
         break
-      // wmts图层
+      // OGC WMTS
       case 'wmts':
         layer = new WMTSLayer({
           ...options
         })
         break
-      // 地形图层
+      // 地形缓存服务
       case 'terrain':
         // 删除已加载的地形
         _clearTerrain()
         // 添加新的地形
         layer = new TerrainCacheLayer({
+          ...options
+        })
+        break
+      // 3DTiles服务
+      case 'cesium3DTiles':
+        if (service.jump !== undefined && typeof service.jump === 'boolean') {
+          options.extensionOptions = {
+            autoReset: service.jump
+          }
+        }
+        layer = new Cesium3DTilesCacheLayer({
           ...options
         })
         break
@@ -389,6 +476,27 @@ function _clearTerrain() {
           border: 2px solid var(--mapgis-color-primary);
         }
       }
+    }
+  }
+  .ant-menu-item.data-item-wrapper {
+    padding: 0px 15px 0px 64px !important;
+    .date-item-content {
+      display: flex;
+      font-size: 13px;
+      &-name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      &-delete {
+        cursor: pointer;
+        &:hover {
+          color: var(--mapgis-color-error);
+        }
+      }
+    }
+    &:hover {
+      background-color: var(--mapgis-color-bg-text-hover) !important;
     }
   }
 }

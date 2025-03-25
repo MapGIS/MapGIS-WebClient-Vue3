@@ -1,5 +1,5 @@
 <template>
-  <div :class="[ns.b()]">
+  <div :class="[ns.b(), divider && ns.m('divider')]">
     <slot />
   </div>
 </template>

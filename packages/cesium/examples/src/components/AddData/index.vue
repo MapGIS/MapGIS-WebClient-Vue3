@@ -1,9 +1,156 @@
 <template>
-  <div>添加数据</div>
+  <a-form
+    ref="formRef"
+    v-drag
+    layout="vertical"
+    :model="formState"
+    :rules="rules"
+    class="mapgis-component-panel add-data-panel"
+  >
+    <a-form-item label="类型" name="type">
+      <a-select v-model:value="formState.type" style="width: 100%" @change="handleTypeChange">
+        <a-select-option v-for="item in typeList" :key="item.type" :value="item.type">
+          {{ item.label }}
+        </a-select-option>
+      </a-select>
+    </a-form-item>
+    <a-form-item name="url">
+      <template #label>
+        <span style="padding-right: 4px">地址</span>
+        <a-tooltip :title="urlPlaceholder">
+          <InfoCircleOutlined />
+        </a-tooltip>
+      </template>
+      <a-input v-model:value="formState.url" :placeholder="urlPlaceholder" @change="handleUrlChange" />
+    </a-form-item>
+    <a-form-item label="名称" name="name">
+      <a-input v-model:value="formState.name" placeholder="请输入名称" />
+    </a-form-item>
+    <mapgis-ui-setting-footer :divider="false">
+      <a-button @click="$emit('cancal')"> 取消 </a-button>
+      <a-button type="primary" @click="handleOk"> 确定 </a-button>
+    </mapgis-ui-setting-footer>
+  </a-form>
 </template>
 
 <script setup lang="ts">
-defineOptions({
-  name: 'AddData'
+import { ref, reactive } from 'vue'
+import { InfoCircleOutlined } from '@ant-design/icons-vue'
+import type { Rule } from 'ant-design-vue/es/form'
+import { validURL } from '../../utils/validate'
+
+const emit = defineEmits({ cancal: null, ok: null })
+
+const formRef = ref()
+
+const formState = reactive({
+  name: '',
+  type: '',
+  url: ''
 })
+const urlPlaceholder = ref('')
+
+const typeList = [
+  {
+    type: 'igs-map-image',
+    label: 'MapGIS 地图服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/MapServer'
+  },
+  {
+    type: 'igs-tile',
+    label: 'MapGIS 瓦片服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/TileServer'
+  },
+  {
+    type: 'igs-vectorTile',
+    label: 'MapGIS 矢量瓦片服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer'
+  },
+  {
+    type: 'scene',
+    label: 'MapGIS 场景服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/SceneServer'
+  },
+  {
+    type: 'm3d-cache',
+    label: 'MapGIS M3D服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/M3dServer'
+  },
+  {
+    type: 'wms',
+    label: 'OGC WMS',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式'
+  },
+  {
+    type: 'wmts',
+    label: 'OGC WMTS',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式'
+  },
+  {
+    type: 'terrain',
+    label: '地形缓存服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/TerrainServer或者地形缓存服务标准格式'
+  },
+  {
+    type: 'cesium3DTiles',
+    label: '3DTiles服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3DTiles服务标准格式'
+  }
+]
+
+const rules: Record<string, Rule[]> = {
+  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  url: [
+    {
+      validator: async function validateServiceUrl(_rule, value) {
+        if (!validURL(value.toLowerCase())) {
+          return Promise.reject('无效的服务地址')
+        } else {
+          return Promise.resolve()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+}
+
+formState.type = 'm3d-cache'
+handleTypeChange(formState.type)
+
+function handleTypeChange(value) {
+  const item = typeList.find(item => item.type === value)
+  urlPlaceholder.value = item.template
+}
+
+function handleUrlChange(e) {
+  // 截取url最后一个/之前的内容，并赋值给formState.name
+  const index = e.target.value.lastIndexOf('/')
+  if (index !== -1) {
+    formState.name = e.target.value.slice(index + 1)
+    return
+  }
+}
+
+async function handleOk() {
+  try {
+    await formRef.value.validateFields()
+
+    const data = { ...formState, state: 0, id: Date.now(), jump: undefined as boolean | undefined }
+
+    if (formState.type === 'm3d-cache' || formState.type === 'scene' || formState.type === 'cesium3DTiles') {
+      data.jump = true
+    }
+
+    emit('ok', data)
+
+    formState.name = ''
+    formState.url = ''
+  } catch (errorInfo) {}
+}
 </script>
+
+<style less scoped>
+.add-data-panel {
+  width: 560px !important;
+}
+</style>
