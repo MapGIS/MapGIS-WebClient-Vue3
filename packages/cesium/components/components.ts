@@ -2,13 +2,33 @@ import type { App, Plugin } from 'vue'
 
 import WebScene from './web-scene'
 import SceneSetting from './scene/scene-setting'
+import Sightline from './analysis3d/sightline'
+import Viewshed from './analysis3d/viewshed'
+import Shadow from './analysis3d/shadow'
+import Skyline from './analysis3d/skyline'
+import Profile from './analysis3d/profile'
+import TerrainSlope from './terrain-analysis/terrain-slope'
+import TerrainIsoline from './terrain-analysis/terrain-isoline'
+import TerrainInundation from './terrain-analysis/terrain-inundation'
+import TerrainEarthwork from './terrain-analysis/terrain-earthwork'
+import ParticleSystem from './special-effects/particle-system'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
   WebScene,
-  SceneSetting
+  SceneSetting,
+  Sightline,
+  Viewshed,
+  Shadow,
+  Skyline,
+  Profile,
+  TerrainSlope,
+  TerrainIsoline,
+  TerrainInundation,
+  TerrainEarthwork,
+  ParticleSystem
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -27,7 +47,17 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 
 export {
   WebScene,
-  SceneSetting
+  SceneSetting,
+  Sightline,
+  Viewshed,
+  Shadow,
+  Skyline,
+  Profile,
+  TerrainSlope,
+  TerrainIsoline,
+  TerrainInundation,
+  TerrainEarthwork,
+  ParticleSystem
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

@@ -13,5 +13,66 @@
         "link": "scene-setting"
       }
     ]
+  },
+  {
+    "text": "三维分析",
+    "collapsed": false,
+    "base": "/zh/api/components/analysis3d/",
+    "items": [
+      {
+        "text": "Sightline 通视分析",
+        "link": "sightline"
+      },
+      {
+        "text": "Viewshed 可视域分析",
+        "link": "viewshed"
+      },
+      {
+        "text": "Shadow 阴影分析",
+        "link": "shadow"
+      },
+      {
+        "text": "Skyline 天际线分析",
+        "link": "skyline"
+      },
+      {
+        "text": "Profile 剖面分析",
+        "link": "profile"
+      }
+    ]
+  },
+  {
+    "text": "地形分析",
+    "collapsed": false,
+    "base": "/zh/api/components/terrain-analysis/",
+    "items": [
+      {
+        "text": "TerrainSlope 剖度剖向分析",
+        "link": "terrain-slope"
+      },
+      {
+        "text": "TerrainIsoline 等值线分析",
+        "link": "terrain-isoline"
+      },
+      {
+        "text": "TerrainInundation 淹没分析",
+        "link": "terrain-inundation"
+      },
+      {
+        "text": "TerrainEarthwork 填挖方分析",
+        "link": "terrain-earthwork"
+      }
+    ]
+  },
+  {
+    "text": "特效",
+    "collapsed": false,
+    "base": "/zh/api/components/special-effects/",
+    "items": [
+      {
+        "text": "ParticleSystem 粒子系统",
+        "link": "particle-system"
+      }
+    ]
   }
 ]

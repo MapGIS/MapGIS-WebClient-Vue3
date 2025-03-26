@@ -1,0 +1,8 @@
+import { withInstall } from '@mapgis/client-vue-ui-utils'
+import TerrainSlope from './terrain-slope.vue'
+
+export default withInstall(TerrainSlope)
+
+export * from './types'
+export * from './use-terrain-slope'
+export type { TerrainSlopeInstance } from './instance'

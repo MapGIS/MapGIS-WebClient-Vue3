@@ -90,7 +90,7 @@ window.COMPONENTS_CONFIG = [
     children: [
       {
         component: 'Mapgis3dParticleSystem',
-        name: '粒子',
+        name: '粒子系统',
         thumbnail: '/images/components/specialEffects/particleSystem.png'
       }
     ]

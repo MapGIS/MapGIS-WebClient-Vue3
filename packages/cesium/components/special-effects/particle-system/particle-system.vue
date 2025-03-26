@@ -1,0 +1,26 @@
+<template>
+  <div :class="[ns.b()]">
+    <slot>ParticleSystem</slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { particleSystemProps, particleSystemEmits } from './types'
+import { useParticleSystem } from './use-particle-system'
+
+defineOptions({
+  name: 'Mapgis3dParticleSystem'
+})
+
+const props = defineProps(particleSystemProps)
+const emit = defineEmits(particleSystemEmits)
+
+const ns = useNamespace('3d-particle-system')
+
+const {} = useParticleSystem(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>
