@@ -87,7 +87,7 @@ export const useStatusbar = () => {
       const cameraHeight = Math.ceil(camera.positionCartographic.height).toFixed(0)
       const height = Math.max(viewer.scene.globe.getHeight(cartographic) || 0, cartographic.height).toFixed(0)
 
-      const spanText = `经度:${longitude}°，纬度:${latitude}°， 海拔高度: ${height},米，相机高度:${cameraHeight}米`
+      const spanText = `经度:${longitude}°，纬度:${latitude}°， 海拔高度: ${height}米，相机高度:${cameraHeight}米`
 
       const statusbarElement = getStatusbarElement(viewer)
 

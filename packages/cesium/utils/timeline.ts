@@ -17,6 +17,9 @@ export const useTimeline = () => {
     // 创建新时间轴
     const timeline = new Cesium.Timeline(timelineContainer, viewer.clock)
 
+    // 格式化时间轴上的时间标签
+    timeline.makeLabel = _dateTimeFormatter
+
     // 监听时间轴事件
     timeline.addEventListener(
       'settime',
@@ -48,6 +51,20 @@ export const useTimeline = () => {
 
   function isTimelineVisible() {
     return getTimelineElement(viewer) != null
+  }
+
+  // 自定义日期和时间格式化函数
+  function _dateTimeFormatter(datetime, _viewModel, ignoredate) {
+    const adjustedTime = Cesium.JulianDate.addHours(datetime, 8, new Cesium.JulianDate())
+    const gregorian = Cesium.JulianDate.toGregorianDate(adjustedTime)
+
+    // 格式化日期部分（例如：2025年3月26日）
+    const datePart = `${gregorian.year}年${gregorian.month}月${gregorian.day}日`
+
+    // 格式化时间部分（例如：14:30:45）
+    const timePart = Cesium.sprintf('%02d:%02d:%02d', gregorian.hour, gregorian.minute, gregorian.second)
+
+    return ignoredate ? timePart : `${datePart} ${timePart}`
   }
 
   function _updateTimelineStyleOnCreated(viewer) {
