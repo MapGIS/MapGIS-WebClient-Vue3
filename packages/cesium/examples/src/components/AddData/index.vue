@@ -123,11 +123,13 @@ function handleTypeChange(value) {
 }
 
 function handleUrlChange(e) {
-  // 截取url最后一个/之前的内容，并赋值给formState.name
-  const index = e.target.value.lastIndexOf('/')
-  if (index !== -1) {
-    formState.name = e.target.value.slice(index + 1)
-    return
+  // 截取倒数第二个/和最后一个/之间的内容，并赋值给formState.name，做好判断，防止/不存在的情况
+  let url = e.target.value
+  if (url.lastIndexOf('/') !== -1) {
+    url = url.substring(0, url.lastIndexOf('/'))
+    if (url.lastIndexOf('/') !== -1) {
+      formState.name = url.slice(url.lastIndexOf('/') + 1)
+    }
   }
 }
 

@@ -18,18 +18,19 @@
 
 ### 属性
 
-| 参数             | 说明                                                             | 类型         | 默认值                                        | 版本 |
-| ---------------- | ---------------------------------------------------------------- | ------------ | --------------------------------------------- | ---- |
-| libPath          | Cesium.js 路径                                                   | string       |                                               |      |
-| map              | 地图对象                                                         | map          | new Map()                                     |      |
-| viewId           | 场景视图ID                                                       | string       | cesium-${('' + Math.random()).split('.')[1]\} |      |
-| center           | 地图视图中心点                                                   | point\|array | new Point({ coordinates: [113, 30, 10000] \}) |      |
-| scale            | 地图视图比例尺                                                   | number       |                                               |      |
-| zoom             | 地图视图层级                                                     | number       |                                               |      |
-| minZoom          | 最小层级                                                         | number       |                                               |      |
-| maxZoom          | 最大层级                                                         | number       |                                               |      |
-| extent           | 场景视图初始化时，跳转的范围，如果设置了就会跳转，不设置就不跳转 | extent       |                                               |      |
-| extensionOptions | 初始化Cesium场景视图的额外参数                                   | object       | {}                                            |      |
+| 参数             | 说明                           | 类型         | 默认值                                        | 版本 |
+| ---------------- | ------------------------------ | ------------ | --------------------------------------------- | ---- |
+| libPath          | Cesium.js 路径                 | string       |                                               |      |
+| viewId           | 场景视图容器ID                 | string       | cesium-${('' + Math.random()).split('.')[1]\} |      |
+| map              | 地图对象                       | map          | new Map()                                     |      |
+| center           | 地图视图中心点                 | point\|array | new Point({ coordinates: [113, 30, 10000] \}) |      |
+| scale            | 地图视图比例尺                 | number       |                                               |      |
+| zoom             | 地图视图层级                   | number       |                                               |      |
+| minZoom          | 场景视图最小层级               | number       |                                               |      |
+| maxZoom          | 场景视图最大层级               | number       |                                               |      |
+| extent           | 场景视图范围                   | extent       |                                               |      |
+| statusbar        | 是否初始显示状态栏             | boolean      | false                                         |      |
+| extensionOptions | 初始化Cesium场景视图的额外参数 | object       | {}                                            |      |
 
 ### 事件
 

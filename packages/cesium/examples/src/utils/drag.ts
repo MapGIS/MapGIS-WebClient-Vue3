@@ -4,7 +4,6 @@ export default function (app) {
   app.directive('drag', {
     beforeMount(a) {
       let isStart = false // 是否已经开始拖拽
-      let distance = {} // 拖动的距离
       let l, t, x, y // 当前被拖动的距离
       let w // 当前屏幕宽度
       let h // 当前屏幕的高度 // 移动端
@@ -69,15 +68,10 @@ export default function (app) {
 
       dragElem.addEventListener(
         'touchend',
-        function (e) {
+        function (_e) {
           isStart = false
           document.ontouchmove = null
           document.ontouchmove = null
-          distance = {
-            type: 'move',
-            clientX: x - e.changedTouches[0].clientX, // 拖动的 x 距离
-            clientY: y - e.changedTouches[0].clientY // 拖动的 y 距离
-          }
         },
         {
           passive: false
@@ -141,7 +135,7 @@ export default function (app) {
           }
         }, 5)
 
-        document.onmouseup = function (e) {
+        document.onmouseup = function (_e) {
           document.onmousedown = null
           document.onmousemove = null
           isStart = false

@@ -1,7 +1,7 @@
 import { reactive, watch, onMounted, toRefs, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneSettingProps, SceneSettingEmits } from './types'
-import { useScene } from '@mapgis/client-vue-cesium-utils'
+import { useScene, useStatusbar, useTimeline } from '@mapgis/client-vue-cesium-utils'
 
 export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<SceneSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -9,6 +9,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
+  const { createStatusbar, destoryStatusbar, isStatusbarVisible } = useStatusbar()
+  const { createTimeline, destoryTimeline, isTimelineVisible } = useTimeline()
 
   const state = reactive({
     // 地球
@@ -27,6 +29,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     compass: props.compass,
     // 缩放
     zoom: props.zoom,
+    // 状态栏
+    statusbar: props.statusbar,
     // 视图模式
     viewMode: props.viewMode,
     // 颜色校正
@@ -161,6 +165,13 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     () => state.zoom,
     val => {
       setZoom(val)
+    }
+  )
+
+  watch(
+    () => state.statusbar,
+    val => {
+      setStatusbar(val)
     }
   )
 
@@ -438,6 +449,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     setTimeline(state.timeline)
     setCompass(state.compass)
     setZoom(state.zoom)
+    setStatusbar(state.statusbar)
     setViewMode(state.viewMode)
     setColorCorrection(state.colorCorrection)
     setBrightness(state.brightness)
@@ -486,6 +498,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     state.timeline = getTimeline()
     state.compass = getCompass()
     state.zoom = getZoom()
+    state.statusbar = getStatusbar()
     state.viewMode = getViewMode()
     state.colorCorrection = getColorCorrection()
     state.brightness = getBrightness()
@@ -596,43 +609,15 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   function setTimeline(config) {
     if (config !== undefined) {
       if (config) {
-        const list = document.getElementsByClassName('cesium-viewer-timelineContainer')
-        if (list.length > 0) {
-          list[0].parentNode.removeChild(list[0])
-        }
-
-        // 创建自定义时间轴容器
-        const timelineContainer = document.createElement('div')
-        timelineContainer.className = 'cesium-viewer-timelineContainer'
-        timelineContainer.style.cssText = 'left:0px;right:0px'
-        viewer.container.appendChild(timelineContainer)
-
-        // 创建新时间轴
-        const timeline = new Cesium.Timeline(timelineContainer, viewer.clock)
-
-        // 监听时间轴事件
-        timeline.addEventListener(
-          'settime',
-          e => {
-            viewer.clock.currentTime = e.timeJulian
-            viewer.clock.shouldAnimate = false
-          },
-          false
-        )
-
-        // 初始化时间轴范围
-        timeline.zoomTo(viewer.clock.startTime, viewer.clock.stopTime)
+        createTimeline()
       } else {
-        const list = document.getElementsByClassName('cesium-viewer-timelineContainer')
-        if (list.length > 0) {
-          list[0].parentNode.removeChild(list[0])
-        }
+        destoryTimeline()
       }
     }
   }
 
   function getTimeline() {
-    return document.getElementsByClassName('cesium-viewer-timelineContainer').length > 0
+    return isTimelineVisible()
   }
 
   function setCompass(config) {
@@ -643,8 +628,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
       if (config === true || state.zoom === true) {
         const options = { enableCompass: config, enableZoomControls: state.zoom || false }
         viewer.createNavigationTool(options)
-
-        console.log(viewer.cesiumNavigation)
       }
     }
   }
@@ -673,6 +656,22 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
       return viewer.CesiumNavigation.options.enableZoomControls
     }
     return false
+  }
+
+  function setStatusbar(config) {
+    if (config !== undefined) {
+      if (config) {
+        if (!isStatusbarVisible(viewer)) {
+          createStatusbar(Cesium, viewer, false)
+        }
+      } else {
+        destoryStatusbar(viewer)
+      }
+    }
+  }
+
+  function getStatusbar() {
+    return isStatusbarVisible(viewer)
   }
 
   function setViewMode(config) {

@@ -59,6 +59,13 @@ export const sceneSettingProps = {
     default: false
   },
   /**
+   * @description 是否显示状态栏
+   */
+  statusbar: {
+    type: Boolean,
+    default: true
+  },
+  /**
    * @description 设置场景视图模式
    */
   viewMode: {

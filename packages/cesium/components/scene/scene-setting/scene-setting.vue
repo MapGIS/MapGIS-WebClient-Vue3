@@ -33,6 +33,7 @@
           <mapgis-ui-switch-panel v-model:checked="zoom" size="small" label="缩放" />
         </a-col>
       </a-row>
+      <mapgis-ui-switch-panel v-model:checked="statusbar" size="small" label="状态栏" />
       <a-row>
         <a-col :span="24">
           <mapgis-ui-group-tab title="视图模式">
@@ -342,6 +343,7 @@ const {
   timeline,
   compass,
   zoom,
+  statusbar,
   viewMode,
   colorCorrection,
   brightness,

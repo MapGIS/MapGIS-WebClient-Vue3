@@ -21,7 +21,7 @@ export const webSceneProps = {
     }
   },
   /**
-   * @description 场景视图地图对象
+   * @description 地图对象
    */
   map: {
     type: Map,
@@ -63,10 +63,17 @@ export const webSceneProps = {
     type: Number
   },
   /**
-   * @description 场景视图初始化时，跳转的范围，如果设置了就会跳转，不设置就不跳转
+   * @description 场景视图范围
    */
   extent: {
     type: Extent
+  },
+  /**
+   * @description 是否初始显示状态栏
+   */
+  statusbar: {
+    type: Boolean,
+    default: false
   },
   /**
    * @description 初始化Cesium场景视图的额外参数

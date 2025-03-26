@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene :map="map" @load="handLoad"></mapgis-web-scene>
+  <mapgis-web-scene :statusbar="true" :map="map" @load="handLoad"></mapgis-web-scene>
 </template>
 
 <script setup lang="ts">

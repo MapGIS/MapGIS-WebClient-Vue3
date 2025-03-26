@@ -3,8 +3,11 @@ import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
 import { Point } from '@mapgis/webclient-common'
 import { SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
+import { useStatusbar } from '@mapgis/client-vue-cesium-utils'
 
 export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmits>['emit']) => {
+  const { createStatusbar } = useStatusbar()
+
   const initialized = ref(false)
   const selfCenter = ref<Point>(undefined)
   let viewer
@@ -90,6 +93,11 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     provide('Cesium', globalThis.Cesium)
     provide('viewer', viewer)
     provide('sceneView', sceneView)
+
+    // 初始化状态栏
+    if (props.statusbar) {
+      createStatusbar(globalThis.Cesium, viewer)
+    }
 
     // 完成初始化
     initialized.value = true

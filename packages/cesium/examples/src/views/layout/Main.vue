@@ -2,7 +2,7 @@
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
       <div class="web-scene-wrapper">
-        <mapgis-web-scene :map="map" @load="handLoad">
+        <mapgis-web-scene :statusbar="true" :map="map" @load="handLoad">
           <!-- 各种功能组件 -->
           <keep-alive>
             <component :is="featureComponentName" v-if="featureComponentName" v-drag class="mapgis-component-panel" />
