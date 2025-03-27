@@ -33,7 +33,7 @@ call pnpm docs:build
 cd ../storybook
 call yarn storybook:build
 
-robocopy "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\" /E /MIR /IT
+robocopy "%EXAMPLES_RELEASE_DIR%" "%SERVER_DIR%\examples" /E /MIR /IT
 
 robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-client-vue-common-docs" /E /MIR /IT
 
