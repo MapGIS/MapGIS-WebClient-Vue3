@@ -1,6 +1,6 @@
 @echo off
 echo.
-echo [ï¿½ï¿½Ï¢] ï¿½ï¿½ï¿½ï¿½
+echo [ÐÅÏ¢] ²¿Êð
 echo.
 
 cd /d %~dp0
@@ -8,12 +8,13 @@ cd /d %~dp0
 setlocal
 
 set SERVER_IP=%1
+set SERVER_IP=%SERVER_IP:"=%
 
 if "%SERVER_IP%" == "" (
-  echo "Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"
+  echo "Î´´«Èë²ÎÊý£¡"
   exit /B 0 
 ) else ( 
-  echo "ï¿½ï¿½ï¿½ï¿½Ä²ï¿½ï¿½ï¿½Îªï¿½ï¿½%SERVER_IP%"
+  echo "´«ÈëµÄ²ÎÊýÎª£º%SERVER_IP%"
 )
 
 set CURRENT_DIR=%cd%
@@ -32,10 +33,10 @@ call pnpm docs:build
 cd ../storybook
 call yarn storybook:build
 
-xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\"
+robocopy "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\" /E /MIR /IT
 
-xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-client-vue-mapboxgl-docs\"
+robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-client-vue-mapboxgl-docs" /E /MIR /IT
 
-xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook\"
+robocopy "%STORYBOOK_RELEASE_DIR%" "%SERVER_DIR%\storybook" /E /MIR /IT
 
 endlocal

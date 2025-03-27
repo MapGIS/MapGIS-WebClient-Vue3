@@ -8,6 +8,7 @@ cd /d %~dp0
 setlocal
 
 set SERVER_IP=%1
+set SERVER_IP=%SERVER_IP:"=%
 
 if "%SERVER_IP%" == "" (
   echo "未传入参数！"
@@ -32,10 +33,10 @@ call pnpm docs:build
 cd ../storybook
 call yarn storybook:build
 
-xcopy /y /e "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\"
+robocopy "%EXAMPLES_RELEASE_DIR%\" "%SERVER_DIR%\examples\" /E /MIR /IT
 
-xcopy /y /e "%DOCS_RELEASE_DIR%\" "%SERVER_DIR%\mapgis-client-vue-ui-docs\"
+robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-client-vue-ui-docs" /E /MIR /IT
 
-xcopy /y /e "%STORYBOOK_RELEASE_DIR%\" "%SERVER_DIR%\storybook\"
+robocopy "%STORYBOOK_RELEASE_DIR%" "%SERVER_DIR%\storybook" /E /MIR /IT
 
 endlocal

@@ -28,5 +28,6 @@ pnpm-debug.log*
 
 /**/entrance/build/*.mjs
 /**/components/*.mjs
+/**/examples/*.mjs
 
 /**/public/Cesium
