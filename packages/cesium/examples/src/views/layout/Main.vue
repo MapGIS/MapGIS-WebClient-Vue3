@@ -5,7 +5,13 @@
         <mapgis-web-scene :statusbar="true" :map="map" @load="handLoad">
           <!-- 各种功能组件 -->
           <keep-alive>
-            <component :is="featureComponentName" v-if="featureComponentName" v-drag class="mapgis-component-panel" />
+            <component
+              :is="featureComponentName"
+              v-if="featureComponentName"
+              :key="featureComponentName"
+              v-drag
+              class="mapgis-component-panel"
+            />
           </keep-alive>
         </mapgis-web-scene>
         <keep-alive>
