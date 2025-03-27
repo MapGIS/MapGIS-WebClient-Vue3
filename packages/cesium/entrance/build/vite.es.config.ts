@@ -58,7 +58,14 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['vue', 'ant-design-vue', '@ant-design/icons-vue'],
+      external: [
+        'vue',
+        'ant-design-vue',
+        '@ant-design/icons-vue',
+        '@mapgis/client-vue-ui',
+        '@mapgis/webclient-common',
+        '@mapgis/webclient-cesium-plugin'
+      ],
       output: {
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'

@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { Zondy } from '@mapgis/webclient-common'
+import { zondy } from '@mapgis/webclient-common'
 
 function handLoad(payload) {
   const sceneView = payload.sceneView
@@ -12,7 +12,7 @@ function handLoad(payload) {
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
-  const baseLayer = new Zondy.Layer.WMTSLayer({ ...tiandituImg })
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
   sceneView.flyTo({

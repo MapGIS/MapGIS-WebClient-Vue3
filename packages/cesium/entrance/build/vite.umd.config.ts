@@ -38,7 +38,14 @@ export default defineConfig({
       formats: ['umd']
     },
     rollupOptions: {
-      external: ['vue', 'ant-design-vue', '@ant-design/icons-vue'],
+      external: [
+        'vue',
+        'ant-design-vue',
+        '@ant-design/icons-vue',
+        '@mapgis/client-vue-ui',
+        '@mapgis/webclient-common',
+        '@mapgis/webclient-cesium-plugin'
+      ],
       output: {
         exports: 'named',
         globals: {
