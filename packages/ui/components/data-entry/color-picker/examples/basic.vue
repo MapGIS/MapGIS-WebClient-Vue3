@@ -1,69 +1,54 @@
 <template>
-  <div class="control-panel">
-    <div class="control-panel-item">
-      <div class="control-panel-item-label">大小:</div>
-      <div class="control-panel-item-content">
-        <a-radio-group v-model:value="size" button-style="solid">
-          <a-radio-button value="small"> small </a-radio-button>
-          <a-radio-button value="default"> default </a-radio-button>
-          <a-radio-button value="large"> large </a-radio-button>
-        </a-radio-group>
-      </div>
-    </div>
-    <div class="control-panel-item">
-      <div class="control-panel-item-label">是否显示颜色文本:</div>
-      <div class="control-panel-item-content">
-        <a-switch v-model:checked="showColorText" />
-      </div>
-    </div>
-    <div class="control-panel-item">
-      <div class="control-panel-item-label">是否禁用透明度:</div>
-      <div class="control-panel-item-content">
-        <a-switch v-model:checked="disableAlpha" />
-      </div>
-    </div>
-    <div class="control-panel-item">
-      <div class="control-panel-item-label">是否禁用确认框:</div>
-      <div class="control-panel-item-content">
-        <a-switch v-model:checked="disableConfirm" />
-      </div>
-    </div>
-  </div>
-  <a-divider />
-  <mapgis-ui-color-pick-panel
-    v-model:color="colorRgba"
-    :size="size"
-    label="颜色"
-    :showColorText="showColorText"
-    :disableAlpha="disableAlpha"
-    :disableConfirm="disableConfirm"
-    :labelCol="10"
-    :wrapperCol="14"
-  />
-  <mapgis-ui-color-pick-panel
-    :size="size"
-    label="颜色"
-    :color="colorRgb"
-    :showColorText="showColorText"
-    :disableAlpha="disableAlpha"
-    :disableConfirm="disableConfirm"
-    :labelCol="24"
-    :wrapperCol="24"
-    @change="handleChange"
-  />
+  <h4>RGBA</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex" :disableAlpha="false"></mapgis-ui-color-picker>
+  <br />
+  <mapgis-ui-color-picker v-model:color="colorRgba" :disableAlpha="false"></mapgis-ui-color-picker>
+  <br />
+  <h4>RGB</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex2" :disableAlpha="true" :showColorText="false">
+  </mapgis-ui-color-picker>
+  <br />
+  <mapgis-ui-color-picker v-model:color="colorRgb" :showBorder="false" :disableAlpha="true"></mapgis-ui-color-picker>
+  <br />
+  <h4>前置标签</h4>
+  <mapgis-ui-color-picker
+    :disableAlpha="false"
+    :showColorText="false"
+    :color="visibleColor"
+    @change="val => (visibleColor = `rgba(${val.rgba.r}, ${val.rgba.g}, ${val.rgba.b}, ${val.rgba.a})`)"
+  >
+    <template #addonBefore>
+      <a-tooltip title="可视">
+        <mapgis-ui-iconfont type="mapgis-kejian" />
+      </a-tooltip>
+    </template>
+  </mapgis-ui-color-picker>
+  <br />
+  <h4>大小</h4>
+  <mapgis-ui-color-picker v-model:color="colorRgb" size="small" :disableAlpha="true"> </mapgis-ui-color-picker>
+  <br />
+  <mapgis-ui-color-picker v-model:color="colorRgb" size="default" :disableAlpha="true"> </mapgis-ui-color-picker>
+  <br />
+  <mapgis-ui-color-picker v-model:color="colorRgb" size="large" :disableAlpha="true"> </mapgis-ui-color-picker>
+  <br />
+  <h4>RGBA确认框</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex" :disableAlpha="false" :disableConfirm="false">
+  </mapgis-ui-color-picker>
+  <br />
+  <mapgis-ui-color-picker v-model:color="colorRgba" :disableAlpha="false" :disableConfirm="false">
+  </mapgis-ui-color-picker>
+  <br />
+  <h4>RGB确认框</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex2" :disableAlpha="true" :showColorText="false" :disableConfirm="false">
+  </mapgis-ui-color-picker>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const size = ref('default')
-const colorRgba = ref('rgba(255,255,255,1)')
-const colorRgb = ref('rgb(255,255,255)')
-const showColorText = ref(true)
-const disableAlpha = ref(true)
-const disableConfirm = ref(true)
-
-function handleChange(color) {
-  colorRgb.value = `rgb(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b})`
-}
+const colorHex = ref('#ff000080')
+const colorRgba = ref('rgba(255, 0, 0, 0.5)')
+const colorHex2 = ref('#ff0000')
+const colorRgb = ref('rgba(255, 0, 0)')
+const visibleColor = ref('#00ff00')
 </script>

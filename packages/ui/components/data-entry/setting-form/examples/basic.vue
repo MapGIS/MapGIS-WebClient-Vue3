@@ -69,10 +69,10 @@
     :labelAlign="labelAlign"
     :wrapperAlign="wrapperAlign"
   >
-    <a-form-item label="圆心" style="text-align: center">
+    <a-form-item label="位置" style="text-align: center">
       <a-row :gutter="8">
         <a-col :span="12">
-          <a-input-number v-model:value="circleCenter.longitude" allow-clear>
+          <a-input-number v-model:value="lonlat.longitude" allow-clear>
             <template #addonBefore>
               <a-tooltip :title="inputDefaultVal1">
                 <mapgis-ui-iconfont type="mapgis-xzhouyidong" />
@@ -81,7 +81,7 @@
           </a-input-number>
         </a-col>
         <a-col :span="12">
-          <a-input-number v-model:value="circleCenter.latitude" allow-clear>
+          <a-input-number v-model:value="lonlat.latitude" allow-clear>
             <template #addonBefore>
               <a-tooltip :title="inputDefaultVal2">
                 <mapgis-ui-iconfont type="mapgis-yzhouyidong" />
@@ -92,7 +92,13 @@
       </a-row>
     </a-form-item>
     <a-form-item label="半径">
-      <a-input-number v-model:value="radius" :min="0" addon-after="米" />
+      <a-input-number v-model:value="radius" :min="1" addon-after="米" />
+    </a-form-item>
+    <a-form-item label="角度">
+      <a-input-number v-model:value="angle" :min="0" :max="360" :step="1" />
+    </a-form-item>
+    <a-form-item label="宽度">
+      <a-input v-model:value="width" />
     </a-form-item>
   </mapgis-ui-setting-form>
   <mapgis-ui-setting-footer>
@@ -113,12 +119,13 @@ const labelAlign = ref('left')
 const wrapperAlign = ref('right')
 const inputDefaultVal1 = ref('经度')
 const inputDefaultVal2 = ref('纬度')
-const circleCenter = ref({
+const lonlat = ref({
   longitude: '',
   latitude: ''
 })
-const radius = ref(0)
-
+const radius = ref(10)
+const angle = ref(30)
+const width = ref(2)
 function handleStartHeightAnalysis() {}
 function handleDeleteAnalysis() {}
 </script>

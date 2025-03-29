@@ -1,6 +1,36 @@
 <template>
   <div :class="[ns.b()]">
-    <slot>Sightline</slot>
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default">
+      <a-form-item label="观察者位置">
+        <a-input v-model:value="observerLocation" placeholder="经度，纬度，高程" disabled />
+      </a-form-item>
+      <a-form-item label="附加高度">
+        <a-input-number v-model:value="additionalHeight" addon-after="米" :min="0" :step="0.1" />
+      </a-form-item>
+      <a-form-item label="线宽度">
+        <a-input-number v-model:value="lineWidth" :min="1" :max="10" :step="1" />
+      </a-form-item>
+      <a-form-item label="可视颜色">
+        <mapgis-ui-color-picker v-model:color="visibleColor" :disableAlpha="false" :showColorText="false" />
+      </a-form-item>
+      <a-form-item label="不可视颜色">
+        <mapgis-ui-color-picker v-model:color="invisibleColor" :disableAlpha="false" :showColorText="false" />
+      </a-form-item>
+      <a-form-item label="提示线颜色">
+        <mapgis-ui-color-picker v-model:color="hintLineColor" :disableAlpha="false" :showColorText="false" />
+      </a-form-item>
+      <a-form-item label="提示面颜色">
+        <mapgis-ui-color-picker v-model:color="hintSurfaceColor" :disableAlpha="false" :showColorText="false" />
+      </a-form-item>
+    </mapgis-ui-setting-form>
+    <a-flex :class="ns.e('footer')" justify="space-between" align="center">
+      <a-button type="primary" :class="ns.em('footer', 'half')" @click="analysis">通视分析</a-button>
+      <a-button type="primary" :class="ns.em('footer', 'half')" @click="omnidirectionalAnalysis">环形通视分析</a-button>
+    </a-flex>
+    <a-flex :class="ns.e('footer')">
+      <a-button :class="ns.em('footer', 'full')" @click="clear">清除</a-button>
+    </a-flex>
+    <mapgis-ui-mask parentDivClass="mapgis-web-scene" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -18,7 +48,26 @@ const emit = defineEmits(sightlineEmits)
 
 const ns = useNamespace('3d-sightline')
 
-const {} = useSightline(props, emit)
+const {
+  observerLocation,
+  additionalHeight,
+  lineWidth,
+  visibleColor,
+  invisibleColor,
+  hintLineColor,
+  hintSurfaceColor,
+  maskShow,
+  maskText,
+  analysis,
+  omnidirectionalAnalysis,
+  clear
+} = useSightline(props, emit)
+
+defineExpose({
+  analysis,
+  omnidirectionalAnalysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

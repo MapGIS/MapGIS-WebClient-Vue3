@@ -1,7 +1,8 @@
 .mapgis-ui-setting-form {
   white-space: normal;
   :deep(.ant-form-item-control-input),
-  :deep(.ant-input-number-group-wrapper) {
+  :deep(.ant-input-number-group-wrapper),
+  :deep(.ant-input-number) {
     width: 100%;
   }
   &--mini {
@@ -36,26 +37,33 @@
       font-size: 12px;
       margin: 8px 0;
     }
+    :deep(.ant-input) {
+      height: 32px;
+    }
   }
   &.ant-form-horizontal {
     :deep(.ant-form-item) {
-      .ant-form-item-label {
+      &-label {
         line-height: normal;
         white-space: normal;
         word-break: break-all;
       }
-      .ant-form-item-control {
+      &-control {
+        line-height: normal;
         flex-direction: row;
-        .ant-form-item-control-input {
-          line-height: 32px;
+        &-input {
+          line-height: normal;
+          &-content {
+            line-height: normal;
+          }
         }
       }
     }
     &.mapgis-ui-setting-form--wrapper-align-left {
       :deep(.ant-form-item) {
-        .ant-form-item-control {
+        &-control {
           justify-content: flex-start !important;
-          .ant-form-item-control-input {
+          &-input {
             text-align: start;
           }
         }
@@ -63,9 +71,9 @@
     }
     &.mapgis-ui-setting-form--wrapper-align-right {
       :deep(.ant-form-item) {
-        .ant-form-item-control {
+        &-control {
           justify-content: flex-end !important;
-          .ant-form-item-control-input {
+          &-input {
             text-align: end;
           }
         }
@@ -73,8 +81,8 @@
     }
     &.mapgis-ui-setting-form--fixed-wrapper {
       :deep(.ant-form-item) {
-        .ant-form-item-control {
-          .ant-form-item-control-input {
+        &-control {
+          &-input {
             width: inherit;
           }
         }
@@ -91,6 +99,22 @@
       &.ant-slider-with-marks {
         margin-top: 8px;
         margin-bottom: 4px;
+      }
+    }
+  }
+  &.ant-form-inline {
+    :deep(.ant-form-item) {
+      &-label {
+        line-height: normal;
+      }
+      &-control {
+        line-height: normal;
+        &-input {
+          line-height: normal;
+          &-content {
+            line-height: normal;
+          }
+        }
       }
     }
   }

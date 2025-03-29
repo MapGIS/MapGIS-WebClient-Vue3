@@ -409,7 +409,7 @@ function _clearTerrain() {
     position: absolute;
     top: 128px;
     right: 16px;
-    width: 240px;
+    width: 264px;
     max-height: 400px;
     z-index: 10;
     border-radius: 4px;

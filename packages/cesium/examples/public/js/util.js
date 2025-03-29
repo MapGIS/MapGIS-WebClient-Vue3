@@ -23,7 +23,11 @@ window.getServiceURL = function (id) {
   }
 
   if (!service.url.startsWith('http') && !service.url.startsWith('https')) {
-    service.url = window.SERVERS_CONFIG.IGSERVER_BASE_URL + service.url
+    if (service.sourceType === 'file') {
+      service.url = window.SERVERS_CONFIG.FILE_SERVER_BASE_URL + service.url
+    } else {
+      service.url = window.SERVERS_CONFIG.IGSERVER_BASE_URL + service.url
+    }
   }
 
   return service
