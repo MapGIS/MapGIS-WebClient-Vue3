@@ -1,6 +1,6 @@
 <template>
   <mapgis-web-scene @load="handLoad">
-    <mapgis-3d-sightline class="mapgis-web-scene-panel"></mapgis-3d-sightline>
+    <mapgis-3d-sightline class="mapgis-component-panel"></mapgis-3d-sightline>
   </mapgis-web-scene>
 </template>
 

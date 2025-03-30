@@ -44,9 +44,36 @@ export default {
       })
 
       const { darkAlgorithm, defaultAlgorithm } = antdTheme
-      const themeConfig = computed(() => ({
-        algorithm: isDark.value ? darkAlgorithm : defaultAlgorithm
-      }))
+      const themeConfig = computed(() =>
+        isDark.value
+          ? {
+              algorithm: darkAlgorithm,
+              token: {
+                colorPrimary: '#1677ff',
+                colorTextBase: '#fff',
+                colorBgBase: '#1f1f1fa0',
+                colorBgLayout: '#1f1f1fa0',
+                colorBgContainer: '#333333a0',
+                colorBgElevated: '#3e3e3ea0',
+                colorBgSpotlight: '#616161a0',
+                controlOutline: 'tansparent',
+                controlTmpOutline: 'tansparent',
+                colorErrorOutline: 'tansparent'
+              }
+            }
+          : {
+              algorithm: defaultAlgorithm,
+              token: {
+                colorPrimary: '#1677ff',
+                colorTextBase: '#000',
+                colorBgBase: '#ffffffa0',
+                colorBgLayout: '#f5f5f5a0',
+                colorBgContainer: '#ffffffa0',
+                colorBgElevated: '#ffffffa0',
+                colorBgSpotlight: '#000000a0'
+              }
+            }
+      )
 
       return () =>
         h(DefaultTheme.Layout, null, {
@@ -57,7 +84,7 @@ export default {
               AntConfigProviderContent.value,
               {
                 theme: {
-                  algorithm: themeConfig.value.algorithm
+                  ...themeConfig.value
                 }
               },
               () => h(ThemeProviderContent.value)
