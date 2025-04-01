@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch, watchEffect } from 'vue'
+import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SightlineProps, SightlineEmits } from './types'
 import {
@@ -143,7 +143,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
         )
       }
     })
-    onRightClick(e => {
+    onRightClick(() => {
       // 清除所有事件
       clearAllEvents()
       // 销毁提示对象

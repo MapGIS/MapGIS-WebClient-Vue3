@@ -1,3 +1,5 @@
+export * from './theme-provider'
+
 export * from './aaa'
 export * from './bbb'
 export * from './ccc/lll'

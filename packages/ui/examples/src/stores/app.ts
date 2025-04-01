@@ -48,9 +48,9 @@ export const useAppStore = defineStore('app', () => {
         colorPrimary: '#1677ff',
         colorTextBase: '#fff',
         colorBgBase: '#1f1f1f',
-        controlOutline: 'tansparent',
-        controlTmpOutline: 'tansparent',
-        colorErrorOutline: 'tansparent'
+        controlOutline: 'transparent',
+        controlTmpOutline: 'transparent',
+        colorErrorOutline: 'transparent'
       }
     },
     {

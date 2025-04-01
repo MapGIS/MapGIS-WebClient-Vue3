@@ -10,7 +10,7 @@ import { registerTokenToCSSVar } from '@mapgis/client-vue-ui-utils'
 const { token } = theme.useToken()
 
 defineOptions({
-  name: 'ThemeProvider'
+  name: 'MapgisThemeProvider'
 })
 
 watchEffect(() => {

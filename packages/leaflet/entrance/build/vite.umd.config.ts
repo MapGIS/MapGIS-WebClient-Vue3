@@ -42,7 +42,8 @@ export default defineConfig({
       output: {
         exports: 'named',
         globals: {
-          vue: 'Vue'
+          vue: 'Vue',
+          'ant-design-vue': 'antd'
         },
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'

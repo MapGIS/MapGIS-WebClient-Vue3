@@ -2,7 +2,7 @@
 
 <template>
   <a-config-provider>
-    <theme-provider> </theme-provider>
+    <mapgis-theme-provider> </mapgis-theme-provider>
   </a-config-provider>
 </template>
 

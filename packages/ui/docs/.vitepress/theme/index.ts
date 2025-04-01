@@ -54,9 +54,9 @@ export default {
                 colorBgContainer: '#333333a0',
                 colorBgElevated: '#3e3e3ea0',
                 colorBgSpotlight: '#616161a0',
-                controlOutline: 'tansparent',
-                controlTmpOutline: 'tansparent',
-                colorErrorOutline: 'tansparent'
+                controlOutline: 'transparent',
+                controlTmpOutline: 'transparent',
+                colorErrorOutline: 'transparent'
               }
             }
           : {

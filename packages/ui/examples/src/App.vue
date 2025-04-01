@@ -7,8 +7,8 @@ const appStore = useAppStore()
 
 <template>
   <a-config-provider :theme="appStore.theme">
-    <theme-provider>
+    <mapgis-theme-provider>
       <Layout></Layout>
-    </theme-provider>
+    </mapgis-theme-provider>
   </a-config-provider>
 </template>
