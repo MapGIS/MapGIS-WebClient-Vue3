@@ -1,6 +1,6 @@
 <template>
   <div :class="[ns.b()]">
-    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default">
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item label="观察者位置">
         <a-input v-model:value="observerLocation" placeholder="经度，纬度，高程" disabled />
       </a-form-item>

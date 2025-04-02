@@ -1,5 +1,6 @@
 import { useScene } from './scene'
 import { useElement } from './element'
+import { sprintf } from 'sprintf-js'
 
 export const useTimeline = () => {
   // 获取场景相关信息
@@ -62,7 +63,7 @@ export const useTimeline = () => {
     const datePart = `${gregorian.year}年${gregorian.month}月${gregorian.day}日`
 
     // 格式化时间部分（例如：14:30:45）
-    const timePart = Cesium.sprintf('%02d:%02d:%02d', gregorian.hour, gregorian.minute, gregorian.second)
+    const timePart = sprintf('%02d:%02d:%02d', gregorian.hour, gregorian.minute, gregorian.second)
 
     return ignoredate ? timePart : `${datePart} ${timePart}`
   }

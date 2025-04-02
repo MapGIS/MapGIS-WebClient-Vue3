@@ -15,8 +15,8 @@ interface RegisterOptions {
   throttle?: number
 }
 
-export function useMouseEvent(viewer, element?: HTMLElement) {
-  const { Cesium } = useScene()
+export function useMouseEvent(element?: HTMLElement) {
+  const { Cesium, viewer } = useScene()
 
   const state = reactive({
     handler: null,

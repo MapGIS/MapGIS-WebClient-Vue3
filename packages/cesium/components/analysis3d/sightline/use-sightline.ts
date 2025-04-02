@@ -1,12 +1,7 @@
 import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SightlineProps, SightlineEmits } from './types'
-import {
-  useScene,
-  useMouseEvent,
-  isDepthTestAgainstTerrainEnabled,
-  setDepthTestAgainstTerrainEnabled
-} from '@mapgis/client-vue-cesium-utils'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-utils'
 
 /**
  * 1. 点击分析按钮时，注册事件，点击鼠标右键，清除事件
@@ -24,7 +19,8 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
-  const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent(viewer)
+  const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
+  const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据
   const state = reactive({
@@ -47,10 +43,6 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   let isFirstLeftClick = true
   // 观察者位置（笛卡尔坐标，传递给通视分析对象）
   let viewPosition = null
-  // 之前的深度检测的状态
-  let previousDepthTest = false
-  // 是否存在深度检测状态的备份
-  let existDepthTestBackup = false
   // 通视分析提示
   let tooltip = null
   // 环形通视分析绘制工具
@@ -98,17 +90,22 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   })
 
   function analysis() {
-    // 备份并设置深度检测状态
-    _enabledDepthTest()
+    // 备份和更新场景状态
+    _backupAndUpdateSceneState()
 
     // 如果存在观察者位置，直接创建通视分析对象
     if (viewPosition) {
+      // 更新UI上的观察者位置
+      _updateObserverLocation(viewPosition)
+      // 创建通视分析对象
       currentSightlineAnalysis = _createSightlineAnalysis(viewPosition)
       sightlineAnalysisArray.push(currentSightlineAnalysis)
     }
 
     // 创建提示对象
-    tooltip = new zondy.cesium.Tooltip(viewer.container, {})
+    if (tooltip === null) {
+      tooltip = new zondy.cesium.Tooltip(viewer.container, {})
+    }
 
     // 注册系列事件
     onClick(e => {
@@ -121,8 +118,9 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
             // 保存观察者位置
             viewPosition = cartesian
             // 更新UI上的观察者位置
-            _updateObserverLocation(cartesian)
+            _updateObserverLocation(viewPosition)
           }
+          // 创建通视分析对象
           currentSightlineAnalysis = _createSightlineAnalysis(viewPosition)
           sightlineAnalysisArray.push(currentSightlineAnalysis)
         } else {
@@ -137,10 +135,12 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
       if (currentSightlineAnalysis && cartesian) {
         // 设置目标点
         currentSightlineAnalysis.targetPosition = cartesian
-        tooltip.showAt(
-          e.position,
-          '点击左键确认观察者位置，再次点击左键确认目标位置，移动鼠标后再次点击左键确认新的目标位置，点击右键结束分析'
-        )
+        if (tooltip) {
+          tooltip.showAt(
+            e.position,
+            '点击左键确认观察者位置，再次点击左键确认目标位置，移动鼠标后再次点击左键确认新的目标位置，点击右键结束分析'
+          )
+        }
       }
     })
     onRightClick(() => {
@@ -158,8 +158,8 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
 
   function omnidirectionalAnalysis() {
     if (omnidirectionalDrawTool == null) {
-      // 备份并设置深度检测状态
-      _enabledDepthTest()
+      // 备份和更新场景状态
+      _backupAndUpdateSceneState()
 
       omnidirectionalDrawTool = new zondy.cesium.DrawElement(viewer)
       const cesiumColor = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
@@ -192,8 +192,9 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
           })
           // 置空
           omnidirectionalDrawTool = null
-          // 还原深度检测状态
-          _restoreDepthTest()
+          currentSightlineAnalysis = null
+          // 还原场景状态
+          _restoreSceneState()
         }
       })
     }
@@ -202,8 +203,8 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   function clear() {
     // 清除所有事件
     clearAllEvents()
-    // 还原深度检测状态
-    _restoreDepthTest()
+    // 还原场景状态
+    _restoreSceneState()
     // 清除所有通视分析对象
     _destoryAllSightlineAnalyses()
     // 销毁提示对象
@@ -225,7 +226,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
    * @returns 通视分析对象
    */
   function _createSightlineAnalysis(viewPosition) {
-    // 初始化通视分析类
+    // 初始化通视分析对象
     const sightlineAnalysis = new zondy.cesium.VisiblityAnalysis({ scene: viewer.scene })
     sightlineAnalysis.exHeight = state.additionalHeight
     sightlineAnalysis.width = state.lineWidth
@@ -267,20 +268,21 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     state.observerLocation = `${lngStr},${latStr},${heightStr}`
   }
 
-  function _enabledDepthTest() {
-    // 如果没有备份过则备份
-    if (!existDepthTestBackup) {
-      // 备份深度检测状态
-      previousDepthTest = isDepthTestAgainstTerrainEnabled(viewer)
-      // 开启深度检测
-      setDepthTestAgainstTerrainEnabled(viewer, true)
-      existDepthTestBackup = true
-    }
+  /**
+   * 备份和更新场景状态
+   */
+  function _backupAndUpdateSceneState() {
+    // 备份并设置深度检测状态
+    backupDepthTest()
+    updateDepthTest(true)
   }
 
-  function _restoreDepthTest() {
-    setDepthTestAgainstTerrainEnabled(viewer, previousDepthTest)
-    existDepthTestBackup = false
+  /**
+   * 还原场景状态
+   */
+  function _restoreSceneState() {
+    // 还原深度检测状态
+    restoreDepthTest()
   }
 
   return { ...toRefs(state), analysis, omnidirectionalAnalysis, clear }
