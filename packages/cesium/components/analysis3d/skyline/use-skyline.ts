@@ -1,4 +1,4 @@
-import { ref, reactive, toRefs, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SkylineProps, SkylineEmits } from './types'
 import { useScene, useSceneState, useElement, getCameraPosition } from '@mapgis/client-vue-cesium-utils'
