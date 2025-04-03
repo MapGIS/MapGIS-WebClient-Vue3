@@ -57,3 +57,64 @@ export function isLogarithmicDepthBufferSupported() {
 export function setLogarithmicDepthBufferEnabled(viewer, enabled) {
   viewer.scene.logarithmicDepthBuffer = enabled
 }
+
+/**
+ * 获取三维场景画布高宽
+ * @returns {w:number; h: number}
+ */
+export function getWebGlobeCanvasSize(viewer) {
+  const { canvas } = viewer
+  return {
+    w: canvas.clientWidth,
+    h: canvas.clientHeight
+  }
+}
+
+/**
+ * 获取椭球坐标
+ * @returns height
+ */
+export function getPickEllipsoid(Cesium, viewer) {
+  const { w, h } = getWebGlobeCanvasSize(viewer)
+  return viewer.camera.pickEllipsoid(new Cesium.Cartesian2(w / 2, h / 2))
+}
+
+/**
+ * 获取地理坐标
+ * @returns 地理坐标
+ */
+export function getCartographic(Cesium, viewer) {
+  const pickEllipsoid = getPickEllipsoid(Cesium, viewer)
+  return pickEllipsoid ? Cesium.Ellipsoid.WGS84.cartesianToCartographic(pickEllipsoid) : null
+}
+
+/**
+ * 获取相机高度
+ * @returns height
+ */
+export function getCameraHeight(viewer) {
+  return viewer ? viewer.scene.globe.ellipsoid.cartesianToCartographic(viewer.camera.position).height : 0
+}
+
+/**
+ * 获取相机的位置
+ * @returns {null | {lng: number, lat: number, height: *}}
+ */
+export function getCameraPosition(Cesium, viewer) {
+  const lnglat = getCartographic(Cesium, viewer)
+
+  if (lnglat) {
+    const { longitude, latitude } = lnglat
+    const pi = Math.PI
+    const lng = (longitude * 180) / pi
+    const lat = (latitude * 180) / pi
+    const height = getCameraHeight(viewer)
+    return {
+      lng,
+      lat,
+      height
+    }
+  }
+
+  return null
+}

@@ -166,7 +166,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
           // 更新UI上的观察者位置
           _updateObserverLocation(cartesian)
           // 创建可视域分析对象
-          currentViewshedAnalysis = _createViewshedAnalysis(_elevateCartesian(cartesian, state.additionalHeight))
+          currentViewshedAnalysis = _createAnalysis(_elevateCartesian(cartesian, state.additionalHeight))
           viewshedAnalysisArray.push(currentViewshedAnalysis)
 
           // 设置交互标志
@@ -210,8 +210,8 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
     clearAllEvents()
     // 还原场景状态
     _restoreSceneState()
-    // 清除可视域分析对象
-    _destoryViewshedAnalysis()
+    // 清除分析对象
+    _destoryAnalysis()
     // 销毁提示对象
     if (tooltip) {
       tooltip.destroy()
@@ -229,12 +229,12 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
   }
 
   /**
-   * 创建通视分析对象
+   * 创建分析对象
    * @param viewPosition  观察者位置（未抬高的位置，由通视分析内部根据附加高度自行抬高）
-   * @returns 通视分析对象
+   * @returns 分析对象
    */
-  function _createViewshedAnalysis(viewPosition) {
-    // 初始化可视域分析对象
+  function _createAnalysis(viewPosition) {
+    // 初始化分析对象
     const viewshedAnalysis = new Cesium.ViewshedAnalysis()
     viewer.scene.visualAnalysisManager.add(viewshedAnalysis)
 
@@ -253,9 +253,9 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
   }
 
   /**
-   * 销毁可视域分析对象
+   * 销毁分析对象
    */
-  function _destoryViewshedAnalysis() {
+  function _destoryAnalysis() {
     viewshedAnalysisArray.forEach(viewshedAnalysis => {
       viewer.scene.visualAnalysisManager.remove(viewshedAnalysis)
     })

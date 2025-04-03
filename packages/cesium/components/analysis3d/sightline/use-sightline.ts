@@ -98,7 +98,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
       // 更新UI上的观察者位置
       _updateObserverLocation(viewPosition)
       // 创建通视分析对象
-      currentSightlineAnalysis = _createSightlineAnalysis(viewPosition)
+      currentSightlineAnalysis = _createAnalysis(viewPosition)
       sightlineAnalysisArray.push(currentSightlineAnalysis)
     }
 
@@ -121,11 +121,11 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
             _updateObserverLocation(viewPosition)
           }
           // 创建通视分析对象
-          currentSightlineAnalysis = _createSightlineAnalysis(viewPosition)
+          currentSightlineAnalysis = _createAnalysis(viewPosition)
           sightlineAnalysisArray.push(currentSightlineAnalysis)
         } else {
           // 不是第一次的时候，开启下一个通视分析对象
-          currentSightlineAnalysis = _createSightlineAnalysis(viewPosition)
+          currentSightlineAnalysis = _createAnalysis(viewPosition)
           sightlineAnalysisArray.push(currentSightlineAnalysis)
         }
       }
@@ -175,7 +175,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
           _updateObserverLocation(result.center)
 
           // 创建环形通视分析对象
-          currentSightlineAnalysis = _createSightlineAnalysis(result.center)
+          currentSightlineAnalysis = _createAnalysis(result.center)
           sightlineAnalysisArray.push(currentSightlineAnalysis)
 
           // 开始分析
@@ -205,8 +205,8 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     clearAllEvents()
     // 还原场景状态
     _restoreSceneState()
-    // 清除所有通视分析对象
-    _destoryAllSightlineAnalyses()
+    // 清除分析对象
+    _destoryAnalysis()
     // 销毁提示对象
     if (tooltip) {
       tooltip.destroy()
@@ -221,12 +221,12 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   }
 
   /**
-   * 创建通视分析对象
+   * 创建分析对象
    * @param viewPosition  观察者位置（未抬高的位置，由通视分析内部根据附加高度自行抬高）
-   * @returns 通视分析对象
+   * @returns 分析对象
    */
-  function _createSightlineAnalysis(viewPosition) {
-    // 初始化通视分析对象
+  function _createAnalysis(viewPosition) {
+    // 初始化分析对象
     const sightlineAnalysis = new zondy.cesium.VisiblityAnalysis({ scene: viewer.scene })
     sightlineAnalysis.exHeight = state.additionalHeight
     sightlineAnalysis.width = state.lineWidth
@@ -240,9 +240,9 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   }
 
   /**
-   * 销毁所有通视分析对象
+   * 销毁分析对象
    */
-  function _destoryAllSightlineAnalyses() {
+  function _destoryAnalysis() {
     sightlineAnalysisArray.forEach(sightlineAnalysis => {
       sightlineAnalysis.destroy()
     })

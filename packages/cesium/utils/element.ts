@@ -20,5 +20,31 @@ export const useElement = () => {
     return getViewerElement(viewer, statusbarClassName)
   }
 
-  return { timelineClassName, statusbarClassName, getViewerElement, getTimelineElement, getStatusbarElement }
+  function createViewerElement(viewer, tagName, className, style) {
+    const element = document.createElement(tagName)
+    element.className = className
+    if (style) {
+      element.style.cssText = style
+    }
+    viewer.container.appendChild(element)
+    return element
+  }
+
+  function destoryElement(viewer, className) {
+    const { container } = viewer
+    const element = getViewerElement(viewer, className)
+    if (element) {
+      container.removeChild(element)
+    }
+  }
+
+  return {
+    timelineClassName,
+    statusbarClassName,
+    getViewerElement,
+    getTimelineElement,
+    getStatusbarElement,
+    createViewerElement,
+    destoryElement
+  }
 }

@@ -149,6 +149,7 @@
     "@mapgis/webclient-mapboxgl-plugin": "^17.5.0",
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.13",
+    "echarts": "^5.4.0",
     "lodash-es": "^4.17.21",
     "lodash-unified": "^1.0.2",
     "pinia": "^3.0.1",
