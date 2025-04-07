@@ -88,7 +88,7 @@
         </a-space>
       </a-col>
       <a-col v-bind="wrapperCol">
-        <a-row v-if="slider" :gutter="[16]" type="flex" align="middle">
+        <a-row v-if="slider" type="flex" align="middle">
           <a-col :span="12">
             <a-slider v-model:value="number" :min="range[0]" :max="range[1]" :step="step" />
           </a-col>

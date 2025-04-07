@@ -1,7 +1,7 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
-import { useScene, useSceneState } from '@mapgis/client-vue-cesium-utils'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-utils'
 import dayjs from 'dayjs'
 
 export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['emit']) => {
@@ -10,7 +10,11 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
-  const {} = useSceneState()
+  const { onClick, clearAllEvents } = useMouseEvent()
+  const { backupSoftShadows, updateSoftShadows, restoreSoftShadows } = useSceneState()
+
+  const dateFormat = 'YYYY-MM-DD'
+  const timeFormat = 'HH:mm:ss'
 
   // 状态数据
   const state = reactive({
@@ -20,16 +24,56 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     spacing: props.spacing,
     pointSize: props.pointSize,
     colorScheme: props.colorScheme,
-    currentDate: '',
-    startTime: '6:00:00',
-    endTime: '18:00:00'
+    date: dayjs(dayjs().format('YYYY-MM-DD'), dateFormat),
+    startEndTime: [dayjs('6:00:00', timeFormat), dayjs('18:00:00', timeFormat)]
   })
-
-  // 获取当前日期并格式化为 YYYY-MM-DD
-  state.currentDate = dayjs().format('YYYY-MM-DD')
 
   // 当前的阴影分析对象
   let currentShadowRateAnalysis = null
+  // 绘制工具
+  let drawTool = null
+
+  watch(
+    () => state.date,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
+
+  watch(
+    () => state.startEndTime,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
+
+  watch(
+    () => state.bottomHeight,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
+
+  watch(
+    () => state.extrudeHeight,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
+
+  watch(
+    () => state.spacing,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
+
+  watch(
+    () => state.timeFlowSpeed,
+    () => {
+      _updateAnalysisParams()
+    }
+  )
 
   onMounted(() => {
     currentShadowRateAnalysis = _createAnalysis()
@@ -44,14 +88,52 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   function analysis() {
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
+
+    if (drawTool == null) {
+      drawTool = new zondy.cesium.DrawElement(viewer)
+      const cesiumColor = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
+      drawTool.setGroundPrimitiveType('BOTH')
+      drawTool.startDrawingPolygon({
+        color: cesiumColor,
+        // 绘制完成回调函数
+        callback: async results => {
+          drawTool.stopDrawing()
+
+          const positions = results.positions
+          const minHeight = await _getMinHeightByPoints(positions)
+
+          // 存在地形并且地形最低点大于底部高程时，以地形最低点为底部高程
+          if (minHeight && (minHeight as number) > state.bottomHeight) {
+            state.bottomHeight = minHeight as number
+          }
+
+          currentShadowRateAnalysis.pointsArray = positions
+
+          // 更新分析对象参数
+          _updateAnalysisParams()
+
+          // 置空
+          drawTool = null
+        }
+      })
+    }
+  }
+
+  function sunlightEffect() {
+    if (currentShadowRateAnalysis) {
+      currentShadowRateAnalysis.sunLightEffect()
+    }
   }
 
   function clear() {
+    // 清除所有事件
+    clearAllEvents()
     // 还原场景状态
     _restoreSceneState()
     // 清除分析内容
     if (currentShadowRateAnalysis) {
       currentShadowRateAnalysis.clear()
+      currentShadowRateAnalysis.pointsArray = []
     }
   }
 
@@ -60,16 +142,18 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
    * @returns 分析对象
    */
   function _createAnalysis() {
-    const startTimeDate = new Date(`${state.currentDate} ${state.startTime}`)
-    const endTimeDate = new Date(`${state.currentDate} ${state.endTime}`)
+    const startTimeDate = new Date(`${state.date.format(dateFormat)} ${state.startEndTime[0].format(timeFormat)}`)
+    const endTimeDate = new Date(`${state.date.format(dateFormat)} ${state.startEndTime[1].format(timeFormat)}`)
 
     const shadowRateAnalysis = new zondy.cesium.ShadowRateAnalysis(viewer, {
       startTime: Cesium.JulianDate.fromDate(startTimeDate),
       endTime: Cesium.JulianDate.fromDate(endTimeDate),
       spacing: state.spacing,
       pointSize: state.pointSize,
-      minHeight: 10,
-      maxHeight: 50
+      minHeight: state.bottomHeight,
+      maxHeight: state.bottomHeight + state.extrudeHeight,
+      colorScheme: state.colorScheme,
+      multiplier: state.timeFlowSpeed
     })
 
     return shadowRateAnalysis
@@ -84,15 +168,96 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     }
   }
 
+  function _updateAnalysisParams() {
+    if (currentShadowRateAnalysis === null) {
+      return
+    }
+
+    const startTimeDate = new Date(`${state.date.format(dateFormat)} ${state.startEndTime[0].format(timeFormat)}`)
+    const endTimeDate = new Date(`${state.date.format(dateFormat)} ${state.startEndTime[1].format(timeFormat)}`)
+
+    currentShadowRateAnalysis.startTime = Cesium.JulianDate.fromDate(startTimeDate)
+    currentShadowRateAnalysis.endTime = Cesium.JulianDate.fromDate(endTimeDate)
+    currentShadowRateAnalysis.spacing = state.spacing
+    currentShadowRateAnalysis.pointSize = state.pointSize
+    currentShadowRateAnalysis.minHeight = state.bottomHeight
+    currentShadowRateAnalysis.maxHeight = state.bottomHeight + state.extrudeHeight
+    currentShadowRateAnalysis.colorScheme = state.colorScheme
+    currentShadowRateAnalysis.multiplier = state.timeFlowSpeed
+
+    if (currentShadowRateAnalysis.pointsArray.length !== 0) {
+      currentShadowRateAnalysis.shadowRate()
+
+      // 开启阴影率拾取
+      onClick(e => {
+        const pickedFeature = viewer.scene.pick(e.position)
+        if (pickedFeature && pickedFeature.primitive && pickedFeature.primitive.id) {
+          const info = pickedFeature.primitive.id
+          const timeInSun = info.timeInSun
+          const timeInShadow = info.timeInShadow
+          const shadowRatio = info.shadowRatio.toFixed(7)
+
+          // 获取点的经纬度坐标
+          const cartesian = viewer.scene.globe.pick(viewer.camera.getPickRay(e.endPosition), viewer.scene)
+          const cartographic = Cesium.Cartographic.fromCartesian(cartesian)
+          const lng = Cesium.Math.toDegrees(cartographic.longitude)
+          const lat = Cesium.Math.toDegrees(cartographic.latitude)
+          const height = cartographic.height
+        }
+      })
+    }
+  }
+
+  /**
+   * 通过采样获取地形最低点，近似结果，精度不高
+   */
+  function _getMinHeightByPoints(cartesians) {
+    const positions = []
+    cartesians.forEach(cartesian => {
+      positions.push(viewer.scene.globe.ellipsoid.cartesianToCartographic(cartesian))
+    })
+    const terrain = viewer.terrainProvider
+    return new Promise(resolve => {
+      try {
+        if (terrain instanceof Cesium.EllipsoidTerrainProvider) {
+          resolve(false)
+          return
+        }
+        const promise = Cesium.sampleTerrainMostDetailed(terrain, positions)
+        promise.then(updatedPositions => {
+          const resultCartesians = []
+          updatedPositions.forEach(position => {
+            if (position) {
+              resultCartesians.push(position.height)
+            }
+          })
+          const res = Math.min(...resultCartesians)
+          resolve(res)
+        })
+      } catch (error) {
+        resolve(error)
+      }
+    })
+  }
+
   /**
    * 备份和更新场景状态
    */
-  function _backupAndUpdateSceneState() {}
+  function _backupAndUpdateSceneState() {
+    // 备份并设置软阴影状态
+    backupSoftShadows()
+
+    // 启用软阴影
+    updateSoftShadows(true)
+  }
 
   /**
    * 还原场景状态
    */
-  function _restoreSceneState() {}
+  function _restoreSceneState() {
+    // 还原软阴影状态
+    restoreSoftShadows()
+  }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, sunlightEffect, clear }
 }

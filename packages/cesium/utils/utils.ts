@@ -59,6 +59,22 @@ export function setLogarithmicDepthBufferEnabled(viewer, enabled) {
 }
 
 /**
+ * 判断当前是否开启了软阴影
+ * @returns true:开启,false:关闭
+ */
+export function isSoftShadowsEnabled(viewer) {
+  return viewer.shadowMap.softShadows
+}
+
+/**
+ * 设置是否开启软阴影
+ * @param {*} enabled true:开启，false:关闭
+ */
+export function setSoftShadowsEnabled(viewer, enabled) {
+  viewer.shadowMap.softShadows = enabled
+}
+
+/**
  * 获取三维场景画布高宽
  * @returns {w:number; h: number}
  */

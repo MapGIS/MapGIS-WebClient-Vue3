@@ -167,7 +167,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
       omnidirectionalDrawTool.startDrawingCircle({
         color: cesiumColor,
         callback(result) {
-          //绘制圆结束，进入回调，得到中心点与半径，调用通视分析的环形分析接口得到结果
+          // 绘制圆结束，进入回调，得到中心点与半径，调用通视分析的环形分析接口得到结果
           omnidirectionalDrawTool.setGroundPrimitiveType('NONE')
           omnidirectionalDrawTool.stopDrawing()
 

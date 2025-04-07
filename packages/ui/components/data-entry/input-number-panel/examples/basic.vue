@@ -31,7 +31,7 @@
   </div>
   <a-divider />
   <mapgis-ui-input-number-panel
-    v-model="value"
+    v-model:value="value"
     :size="size"
     label="标题"
     :tooltip="tooltip"
@@ -42,7 +42,6 @@
     :disabled="disabled"
     :labelCol="labelCol"
     :wrapperCol="wrapperCol"
-    @change="handleChange"
   />
 </template>
 
@@ -51,7 +50,7 @@ import { ref } from 'vue'
 
 const size = ref('large')
 const tooltip = ref('提示内容')
-const value = ref(0.3)
+const value = ref(0)
 const range = ref([-0.6, 0.2])
 const rangeShow = ref(true)
 const step = ref(0.05)
@@ -59,6 +58,4 @@ const slider = ref(true)
 const labelCol = ref({ span: 10 })
 const wrapperCol = ref({ span: 14 })
 const disabled = ref(false)
-
-function handleChange() {}
 </script>

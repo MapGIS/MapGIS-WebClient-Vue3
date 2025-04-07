@@ -35,7 +35,7 @@ export const shadowProps = {
    */
   pointSize: {
     type: Number,
-    default: 5
+    default: 10
   },
   /**
    * @description 颜色方案
