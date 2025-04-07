@@ -30,8 +30,8 @@
     "build-es": "vite build --config build/vite.es.config.ts"
   },
   "peerDependencies": {
-    "vue": "^3.2.0",
     "ant-design-vue": "^4.2.6",
-    "echarts": "^5.4.0"
+    "echarts": "^5.4.0",
+    "vue": "^3.2.0"
   }
 }

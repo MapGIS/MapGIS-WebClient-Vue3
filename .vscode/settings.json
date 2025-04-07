@@ -40,5 +40,6 @@
   "[handlebars]": {
     "editor.formatOnSave": false,
     "editor.formatOnType": false
-  }
+  },
+  "vitest.disableWorkspaceWarning": true
 }
