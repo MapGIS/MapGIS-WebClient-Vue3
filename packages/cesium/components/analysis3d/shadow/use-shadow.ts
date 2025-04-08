@@ -1,8 +1,9 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
-import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-utils'
+import { useScene, useMouseEvent, useSceneState, Popup } from '@mapgis/client-vue-cesium-utils'
 import dayjs from 'dayjs'
+import ShadowPopup from './shadow-popup.vue'
 
 export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -32,6 +33,8 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   let currentShadowRateAnalysis = null
   // 绘制工具
   let drawTool = null
+  // 弹窗
+  let popup = null
 
   watch(
     () => state.date,
@@ -135,6 +138,11 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
       currentShadowRateAnalysis.clear()
       currentShadowRateAnalysis.pointsArray = []
     }
+    // 销毁弹窗
+    if (popup) {
+      popup.destory()
+      popup = null
+    }
   }
 
   /**
@@ -191,18 +199,40 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
       // 开启阴影率拾取
       onClick(e => {
         const pickedFeature = viewer.scene.pick(e.position)
-        if (pickedFeature && pickedFeature.primitive && pickedFeature.primitive.id) {
+        if (
+          pickedFeature &&
+          pickedFeature.primitive &&
+          pickedFeature.primitive.id &&
+          pickedFeature.primitive.id.timeInSun
+        ) {
           const info = pickedFeature.primitive.id
-          const timeInSun = info.timeInSun
-          const timeInShadow = info.timeInShadow
-          const shadowRatio = info.shadowRatio.toFixed(7)
+          const timeInSun = Number(info.timeInSun)
+          const timeInShadow = Number(info.timeInShadow)
+          const shadowRatio = info.shadowRatio
 
           // 获取点的经纬度坐标
-          const cartesian = viewer.scene.globe.pick(viewer.camera.getPickRay(e.endPosition), viewer.scene)
-          const cartographic = Cesium.Cartographic.fromCartesian(cartesian)
-          const lng = Cesium.Math.toDegrees(cartographic.longitude)
-          const lat = Cesium.Math.toDegrees(cartographic.latitude)
-          const height = cartographic.height
+          const cartesian = pickedFeature.primitive.position
+          if (cartesian) {
+            const cartographic = Cesium.Cartographic.fromCartesian(cartesian)
+            const longitude = Cesium.Math.toDegrees(cartographic.longitude)
+            const latitude = Cesium.Math.toDegrees(cartographic.latitude)
+            const height = cartographic.height
+
+            const position = { longitude, latitude, height }
+
+            // 先销毁之前的
+            if (popup) {
+              popup.destory()
+            }
+
+            // 再创建新的
+            popup = new Popup(Cesium, viewer, position, {
+              anchor: 'top-center',
+              offset: [0, -10],
+              content: ShadowPopup,
+              props: { timeInSun, timeInShadow, shadowRatio, longitude, latitude, height }
+            })
+          }
         }
       })
     }
