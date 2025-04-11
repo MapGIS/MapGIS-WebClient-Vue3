@@ -1,0 +1,26 @@
+<template>
+  <div :class="[ns.b()]">
+    <slot>ModelHeightLimited</slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { modelHeightLimitedProps, modelHeightLimitedEmits } from './types'
+import { useModelHeightLimited } from './use-model-height-limited'
+
+defineOptions({
+  name: 'Mapgis3dModelHeightLimited'
+})
+
+const props = defineProps(modelHeightLimitedProps)
+const emit = defineEmits(modelHeightLimitedEmits)
+
+const ns = useNamespace('3d-model-height-limited')
+
+const {} = useModelHeightLimited(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>

@@ -11,6 +11,26 @@
       {
         "text": "SceneSetting 场景设置",
         "link": "scene-setting"
+      },
+      {
+        "text": "SceneRotate 场景旋转",
+        "link": "scene-rotate"
+      },
+      {
+        "text": "SceneProjector 场景投放",
+        "link": "scene-projector"
+      },
+      {
+        "text": "ScenePathRoaming 路线漫游",
+        "link": "scene-path-roaming"
+      },
+      {
+        "text": "SceneFreeRoaming 自由漫游",
+        "link": "scene-free-roaming"
+      },
+      {
+        "text": "SceneViewpointManager 视点管理",
+        "link": "scene-viewpoint-manager"
       }
     ]
   },
@@ -38,6 +58,14 @@
       {
         "text": "ElevationProfile 高程剖面分析",
         "link": "elevation-profile"
+      },
+      {
+        "text": "Excavation 开挖分析",
+        "link": "excavation"
+      },
+      {
+        "text": "Flatten 压平分析",
+        "link": "flatten"
       }
     ]
   },
@@ -61,6 +89,25 @@
       {
         "text": "TerrainEarthwork 填挖方分析",
         "link": "terrain-earthwork"
+      }
+    ]
+  },
+  {
+    "text": "模型分析",
+    "collapsed": false,
+    "base": "/zh/api/components/model-analysis/",
+    "items": [
+      {
+        "text": "ModelHeightLimited 限高分析",
+        "link": "model-height-limited"
+      },
+      {
+        "text": "ModelCutting 剖切分析",
+        "link": "model-cutting"
+      },
+      {
+        "text": "ModelSection 剖面分析",
+        "link": "model-section"
       }
     ]
   },

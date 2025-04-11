@@ -1,0 +1,26 @@
+<template>
+  <div :class="[ns.b()]">
+    <slot>SceneFreeRoaming</slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { sceneFreeRoamingProps, sceneFreeRoamingEmits } from './types'
+import { useSceneFreeRoaming } from './use-scene-free-roaming'
+
+defineOptions({
+  name: 'Mapgis3dSceneFreeRoaming'
+})
+
+const props = defineProps(sceneFreeRoamingProps)
+const emit = defineEmits(sceneFreeRoamingEmits)
+
+const ns = useNamespace('3d-scene-free-roaming')
+
+const {} = useSceneFreeRoaming(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>

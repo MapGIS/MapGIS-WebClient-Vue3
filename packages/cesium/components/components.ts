@@ -12,6 +12,16 @@ import TerrainIsoline from './terrain-analysis/terrain-isoline'
 import TerrainInundation from './terrain-analysis/terrain-inundation'
 import TerrainEarthwork from './terrain-analysis/terrain-earthwork'
 import ParticleSystem from './special-effects/particle-system'
+import SceneRotate from './scene/scene-rotate'
+import SceneProjector from './scene/scene-projector'
+import ScenePathRoaming from './scene/scene-path-roaming'
+import SceneFreeRoaming from './scene/scene-free-roaming'
+import SceneViewpointManager from './scene/scene-viewpoint-manager'
+import Excavation from './analysis3d/excavation'
+import Flatten from './analysis3d/flatten'
+import ModelHeightLimited from './model-analysis/model-height-limited'
+import ModelCutting from './model-analysis/model-cutting'
+import ModelSection from './model-analysis/model-section'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -28,7 +38,17 @@ const components: Plugin[] = [
   TerrainIsoline,
   TerrainInundation,
   TerrainEarthwork,
-  ParticleSystem
+  ParticleSystem,
+  SceneRotate,
+  SceneProjector,
+  ScenePathRoaming,
+  SceneFreeRoaming,
+  SceneViewpointManager,
+  Excavation,
+  Flatten,
+  ModelHeightLimited,
+  ModelCutting,
+  ModelSection
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -57,7 +77,17 @@ export {
   TerrainIsoline,
   TerrainInundation,
   TerrainEarthwork,
-  ParticleSystem
+  ParticleSystem,
+  SceneRotate,
+  SceneProjector,
+  ScenePathRoaming,
+  SceneFreeRoaming,
+  SceneViewpointManager,
+  Excavation,
+  Flatten,
+  ModelHeightLimited,
+  ModelCutting,
+  ModelSection
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

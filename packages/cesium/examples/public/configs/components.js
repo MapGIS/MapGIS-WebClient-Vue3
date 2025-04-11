@@ -21,6 +21,31 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dSceneSetting',
         name: '场景设置',
         thumbnail: '/images/components/scene/sceneSetting.png'
+      },
+      {
+        component: 'Mapgis3dSceneRotate',
+        name: '场景旋转',
+        thumbnail: '/images/components/scene/sceneRotate.png'
+      },
+      {
+        component: 'Mapgis3dSceneProjector',
+        name: '场景投放',
+        thumbnail: '/images/components/scene/sceneProjector.png'
+      },
+      {
+        component: 'Mapgis3dScenePathRoaming',
+        name: '路线漫游',
+        thumbnail: '/images/components/scene/scenePathRoaming.png'
+      },
+      {
+        component: 'Mapgis3dSceneFreeRoaming',
+        name: '自由漫游',
+        thumbnail: '/images/components/scene/scenePathRoaming.png'
+      },
+      {
+        component: 'Mapgis3dSceneViewpointManager',
+        name: '视点管理',
+        thumbnail: '/images/components/scene/sceneViewpointManager.png'
       }
     ]
   },
@@ -53,6 +78,16 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dElevationProfile',
         name: '高程剖面分析',
         thumbnail: '/images/components/analysis3d/elevation-profile.png'
+      },
+      {
+        component: 'Mapgis3dExcavation',
+        name: '开挖分析',
+        thumbnail: '/images/components/analysis3d/excavation.png'
+      },
+      {
+        component: 'Mapgis3dFlatten',
+        name: '压平分析',
+        thumbnail: '/images/components/analysis3d/flatten.png'
       }
     ]
   },
@@ -80,6 +115,28 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dTerrainEarthwork',
         name: '填挖方分析',
         thumbnail: '/images/components/terrainAnalysis/terrainEarthwork.png'
+      }
+    ]
+  },
+  {
+    id: 'modelAnalysis',
+    name: '模型分析',
+    icon: 'modelAnalysis',
+    children: [
+      {
+        component: 'Mapgis3dModelHeightLimited',
+        name: '限高分析',
+        thumbnail: '/images/components/modelAnalysis/heightLimited.png'
+      },
+      {
+        component: 'Mapgis3dModelCutting',
+        name: '剖切分析',
+        thumbnail: '/images/components/modelAnalysis/cutting.png'
+      },
+      {
+        component: 'Mapgis3dModelSection',
+        name: '剖面分析',
+        thumbnail: '/images/components/modelAnalysis/cutting.png'
       }
     ]
   },

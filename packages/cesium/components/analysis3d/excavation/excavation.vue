@@ -1,0 +1,26 @@
+<template>
+  <div :class="[ns.b()]">
+    <slot>Excavation</slot>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { excavationProps, excavationEmits } from './types'
+import { useExcavation } from './use-excavation'
+
+defineOptions({
+  name: 'Mapgis3dExcavation'
+})
+
+const props = defineProps(excavationProps)
+const emit = defineEmits(excavationEmits)
+
+const ns = useNamespace('3d-excavation')
+
+const {} = useExcavation(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>
