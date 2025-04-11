@@ -18,7 +18,13 @@ const emit = defineEmits(terrainInundationEmits)
 
 const ns = useNamespace('3d-terrain-inundation')
 
-const {} = useTerrainInundation(props, emit)
+const { analysis, clear, refresh } = useTerrainInundation(props, emit)
+
+defineExpose({
+  analysis,
+  clear,
+  refresh
+})
 </script>
 
 <style lang="less" scoped>

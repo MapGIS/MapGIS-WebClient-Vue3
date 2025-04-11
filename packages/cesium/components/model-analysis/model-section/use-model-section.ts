@@ -1,4 +1,4 @@
-import {} from 'vue'
+import { reactive, toRefs, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelSectionProps, ModelSectionEmits } from './types'
 
@@ -8,5 +8,18 @@ export const useModelSection = (props: ModelSectionProps, emit: SetupContext<Mod
   void props
   void emit
 
-  return {}
+  // 状态数据
+  const state = reactive({})
+
+  onUnmounted(() => {
+    clear()
+  })
+
+  function updateLayers() {}
+
+  function analysis() {}
+
+  function clear() {}
+
+  return { ...toRefs(state), updateLayers, analysis, clear }
 }

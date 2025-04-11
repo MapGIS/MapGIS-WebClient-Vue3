@@ -18,7 +18,13 @@ const emit = defineEmits(modelSectionEmits)
 
 const ns = useNamespace('3d-model-section')
 
-const {} = useModelSection(props, emit)
+const { updateLayers, analysis, clear } = useModelSection(props, emit)
+
+defineExpose({
+  updateLayers,
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

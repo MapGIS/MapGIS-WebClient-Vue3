@@ -16,7 +16,7 @@
 
 | 参数             | 说明               | 类型   | 默认值       | 版本 |
 | ---------------- | ------------------ | ------ | ------------ | ---- |
-| chartContainerId | 天际线2D图表容器ID | string |              |      |
+| chartContainerId | 天际线2D图表容器ID | string | ''           |      |
 | lineWidth        | 天际线宽度         | number | 2            |      |
 | skylineColor     | 天际线颜色         | string | rgb(255,0,0) |      |
 

@@ -18,7 +18,11 @@ const emit = defineEmits(sceneFreeRoamingEmits)
 
 const ns = useNamespace('3d-scene-free-roaming')
 
-const {} = useSceneFreeRoaming(props, emit)
+const { clear } = useSceneFreeRoaming(props, emit)
+
+defineExpose({
+  clear
+})
 </script>
 
 <style lang="less" scoped>

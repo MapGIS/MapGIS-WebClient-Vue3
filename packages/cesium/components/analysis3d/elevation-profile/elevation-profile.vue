@@ -18,7 +18,12 @@ const emit = defineEmits(elevationProfileEmits)
 
 const ns = useNamespace('3d-elevation-profile')
 
-const {} = useElevationProfile(props, emit)
+const { analysis, clear } = useElevationProfile(props, emit)
+
+defineExpose({
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

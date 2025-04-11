@@ -18,7 +18,13 @@ const emit = defineEmits(modelCuttingEmits)
 
 const ns = useNamespace('3d-model-cutting')
 
-const {} = useModelCutting(props, emit)
+const { updateLayers, analysis, clear } = useModelCutting(props, emit)
+
+defineExpose({
+  updateLayers,
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

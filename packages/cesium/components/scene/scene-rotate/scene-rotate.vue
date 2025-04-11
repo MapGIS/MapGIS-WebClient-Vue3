@@ -18,7 +18,11 @@ const emit = defineEmits(sceneRotateEmits)
 
 const ns = useNamespace('3d-scene-rotate')
 
-const {} = useSceneRotate(props, emit)
+const { clear } = useSceneRotate(props, emit)
+
+defineExpose({
+  clear
+})
 </script>
 
 <style lang="less" scoped>

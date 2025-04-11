@@ -1,7 +1,36 @@
 import {} from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
-export const excavationProps = {}
+export const excavationProps = {
+  /**
+   * @description 开挖深度
+   */
+  excavateDepth: {
+    type: Number,
+    default: () => 500
+  },
+  /**
+   * @description 地形底面填充的纹理选项
+   */
+  terrainGroundFillImages: {
+    type: Array,
+    default: () => []
+  },
+  /**
+   * @description 地形侧边填充的纹理选项
+   */
+  terrainWallFillImages: {
+    type: Array,
+    default: () => []
+  },
+  /**
+   * @description 模型封边的纹理
+   */
+  modelFillImage: {
+    type: String,
+    default: ''
+  }
+}
 
 export const excavationEmits = {}
 

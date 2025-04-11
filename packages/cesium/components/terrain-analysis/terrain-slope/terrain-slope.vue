@@ -18,7 +18,12 @@ const emit = defineEmits(terrainSlopeEmits)
 
 const ns = useNamespace('3d-terrain-slope')
 
-const {} = useTerrainSlope(props, emit)
+const { analysis, clear } = useTerrainSlope(props, emit)
+
+defineExpose({
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

@@ -18,7 +18,12 @@ const emit = defineEmits(terrainIsolineEmits)
 
 const ns = useNamespace('3d-terrain-isoline')
 
-const {} = useTerrainIsoline(props, emit)
+const { analysis, clear } = useTerrainIsoline(props, emit)
+
+defineExpose({
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

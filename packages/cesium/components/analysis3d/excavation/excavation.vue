@@ -18,7 +18,12 @@ const emit = defineEmits(excavationEmits)
 
 const ns = useNamespace('3d-excavation')
 
-const {} = useExcavation(props, emit)
+const { analysis, clear } = useExcavation(props, emit)
+
+defineExpose({
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

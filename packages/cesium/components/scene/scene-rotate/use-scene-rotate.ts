@@ -1,4 +1,4 @@
-import {} from 'vue'
+import { reactive, toRefs, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneRotateProps, SceneRotateEmits } from './types'
 
@@ -8,5 +8,14 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
   void props
   void emit
 
-  return {}
+  // 状态数据
+  const state = reactive({})
+
+  onUnmounted(() => {
+    clear()
+  })
+
+  function clear() {}
+
+  return { ...toRefs(state), clear }
 }

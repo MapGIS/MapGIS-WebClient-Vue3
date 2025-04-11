@@ -18,7 +18,13 @@ const emit = defineEmits(sceneProjectorEmits)
 
 const ns = useNamespace('3d-scene-projector')
 
-const {} = useSceneProjector(props, emit)
+const { getProjectors, getCurrentSelectedLayerId, clear } = useSceneProjector(props, emit)
+
+defineExpose({
+  getProjectors,
+  getCurrentSelectedLayerId,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

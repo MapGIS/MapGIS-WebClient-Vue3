@@ -18,7 +18,12 @@ const emit = defineEmits(flattenEmits)
 
 const ns = useNamespace('3d-flatten')
 
-const {} = useFlatten(props, emit)
+const { analysis, clear } = useFlatten(props, emit)
+
+defineExpose({
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

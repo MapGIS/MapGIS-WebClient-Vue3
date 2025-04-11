@@ -18,7 +18,12 @@ const emit = defineEmits(particleSystemEmits)
 
 const ns = useNamespace('3d-particle-system')
 
-const {} = useParticleSystem(props, emit)
+const { getParticles, clear } = useParticleSystem(props, emit)
+
+defineExpose({
+  getParticles,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

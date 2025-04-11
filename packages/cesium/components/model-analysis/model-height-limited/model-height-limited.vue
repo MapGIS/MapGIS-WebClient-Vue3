@@ -18,7 +18,13 @@ const emit = defineEmits(modelHeightLimitedEmits)
 
 const ns = useNamespace('3d-model-height-limited')
 
-const {} = useModelHeightLimited(props, emit)
+const { updateLayers, analysis, clear } = useModelHeightLimited(props, emit)
+
+defineExpose({
+  updateLayers,
+  analysis,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

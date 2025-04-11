@@ -18,7 +18,12 @@ const emit = defineEmits(scenePathRoamingEmits)
 
 const ns = useNamespace('3d-scene-path-roaming')
 
-const {} = useScenePathRoaming(props, emit)
+const { getPaths, clear } = useScenePathRoaming(props, emit)
+
+defineExpose({
+  getPaths,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

@@ -1,5 +1,6 @@
 <template>
   <div :class="[ns.b()]">
+    <slot name="toolbar"></slot>
     <slot>SceneViewpointManager</slot>
   </div>
 </template>
@@ -18,7 +19,12 @@ const emit = defineEmits(sceneViewpointManagerEmits)
 
 const ns = useNamespace('3d-scene-viewpoint-manager')
 
-const {} = useSceneViewpointManager(props, emit)
+const { getViewpoints, clear } = useSceneViewpointManager(props, emit)
+
+defineExpose({
+  getViewpoints,
+  clear
+})
 </script>
 
 <style lang="less" scoped>
