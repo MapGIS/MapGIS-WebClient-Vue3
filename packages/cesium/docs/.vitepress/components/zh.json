@@ -36,8 +36,8 @@
         "link": "skyline"
       },
       {
-        "text": "Profile 剖面分析",
-        "link": "profile"
+        "text": "ElevationProfile 高程剖面分析",
+        "link": "elevation-profile"
       }
     ]
   },

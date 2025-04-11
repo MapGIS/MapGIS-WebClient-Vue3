@@ -50,9 +50,9 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/analysis3d/skyline.png'
       },
       {
-        component: 'Mapgis3dProfile',
-        name: '剖面分析',
-        thumbnail: '/images/components/analysis3d/profile.png'
+        component: 'Mapgis3dElevationProfile',
+        name: '高程剖面分析',
+        thumbnail: '/images/components/analysis3d/elevation-profile.png'
       }
     ]
   },

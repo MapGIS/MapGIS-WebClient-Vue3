@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '三维分析/Profile 剖面分析',
+  title: '三维分析/ElevationProfile 高程剖面分析',
   tags: ['autodocs'],
   argTypes: {}
 }

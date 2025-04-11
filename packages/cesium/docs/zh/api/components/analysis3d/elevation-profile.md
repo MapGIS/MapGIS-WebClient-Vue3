@@ -1,12 +1,12 @@
-# Profile 剖面分析
+# ElevationProfile 高程剖面分析
 
 介绍。
 
-> `<mapgis-3d-profile></mapgis-3d-profile>`
+> `<mapgis-3d-elevation-profile></mapgis-3d-elevation-profile>`
 
 ## 基本用法
 
-<preview path="../../../../../components/analysis3d/profile/examples/basic.vue"></preview>
+<preview path="../../../../../components/analysis3d/elevation-profile/examples/basic.vue"></preview>
 
 :::api
 
