@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { colorCheckboxProps, colorCheckboxEmits } from './types'
 import { useColorCheckbox } from './use-color-checkbox'
 

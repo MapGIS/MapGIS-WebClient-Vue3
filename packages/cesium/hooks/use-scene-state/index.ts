@@ -1,4 +1,4 @@
-import { useScene } from './scene'
+import { useScene } from '../use-scene'
 import {
   isDepthTestAgainstTerrainEnabled,
   setDepthTestAgainstTerrainEnabled,
@@ -9,7 +9,7 @@ import {
   setFarToNearRatio,
   isSoftShadowsEnabled,
   setSoftShadowsEnabled
-} from './utils'
+} from '@mapgis/client-vue-cesium-utils'
 
 export const useSceneState = () => {
   const { viewer } = useScene()

@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { shadowProps, shadowEmits } from './types'
 import { useShadow } from './use-shadow'
 

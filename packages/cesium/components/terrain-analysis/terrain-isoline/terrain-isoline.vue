@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { terrainIsolineProps, terrainIsolineEmits } from './types'
 import { useTerrainIsoline } from './use-terrain-isoline'
 

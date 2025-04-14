@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { toolbarCommandProps, toolbarCommandEmits } from './types'
 import { useToolbarCommand } from './use-toolbar-command'
 

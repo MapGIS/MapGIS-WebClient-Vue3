@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { pppProps, pppEmits } from './types'
 import { usePpp } from './use-ppp'
 

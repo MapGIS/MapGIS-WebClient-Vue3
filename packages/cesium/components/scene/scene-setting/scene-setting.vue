@@ -319,7 +319,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { sceneSettingProps, sceneSettingEmits } from './types'
 import { useSceneSetting } from './use-scene-setting'
 

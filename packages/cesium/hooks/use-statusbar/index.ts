@@ -1,6 +1,6 @@
 import { provide, inject } from 'vue'
 import { throttle } from 'lodash-es'
-import { useElement } from './element'
+import { useElement } from '../use-element'
 
 export const useStatusbar = () => {
   // 获取场景视图元素相关信息

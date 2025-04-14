@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { exportFileModalProps, exportFileModalEmits } from './types'
 import { useExportFileModal } from './use-export-file-modal'
 

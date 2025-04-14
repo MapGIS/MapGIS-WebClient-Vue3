@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { colorPickPanelProps, colorPickPanelEmits } from './types'
 import { useColorPickPanel } from './use-color-pick-panel'
 

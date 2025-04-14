@@ -1,6 +1,6 @@
 import { onUnmounted, reactive } from 'vue'
 import { throttle } from 'lodash-es'
-import { useScene } from './scene'
+import { useScene } from '../use-scene'
 
 type EventCallback = (movement) => void
 type EventRecord = {

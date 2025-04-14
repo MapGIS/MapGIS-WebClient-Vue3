@@ -1,7 +1,6 @@
 <template>
   <div class="mask-wrapper">
-    <mapgis-ui-mask parentDivClass="mask-wrapper" :loading="maskShow" :text="maskText"">
-    </mapgis-ui-mask>
+    <mapgis-ui-mask parentDivClass="mask-wrapper" :loading="maskShow" :text="maskText"> </mapgis-ui-mask>
     <a-button type="primary" @click="handleClick">分析</a-button>
   </div>
 </template>

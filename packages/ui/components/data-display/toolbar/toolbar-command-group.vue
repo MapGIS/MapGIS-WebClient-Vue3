@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { toolbarCommandGroupProps, toolbarCommandGroupEmits } from './types'
 import { useToolbarCommandGroup } from './use-toolbar-command-group'
 

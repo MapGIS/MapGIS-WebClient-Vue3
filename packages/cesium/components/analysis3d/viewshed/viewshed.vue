@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { viewshedProps, viewshedEmits } from './types'
 import { useViewshed } from './use-viewshed'
 

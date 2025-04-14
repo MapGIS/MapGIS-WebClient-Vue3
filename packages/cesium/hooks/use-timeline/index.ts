@@ -1,5 +1,5 @@
-import { useScene } from './scene'
-import { useElement } from './element'
+import { useScene } from '../use-scene'
+import { useElement } from '../use-element'
 import { sprintf } from 'sprintf-js'
 
 export const useTimeline = () => {

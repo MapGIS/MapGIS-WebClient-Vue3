@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { switchPanelProps, switchPanelEmits } from './types'
 import { useSwitchPanel } from './use-switch-panel'
 

@@ -110,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-utils'
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
 import { inputNumberPanelProps, inputNumberPanelEmits } from './types'
 import { useInputNumberPanel } from './use-input-number-panel'
 
