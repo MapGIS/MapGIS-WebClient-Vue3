@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <div :class="ns.e('header')">
-      <span :class="ns.em('header', 'close')" @click="closePopup()">x</span>
+      <iconfont type="mapgis-close" :class="ns.em('header', 'close')" @click="closePopup()"></iconfont>
     </div>
     <div :class="ns.e('content')">
       <div>{{ `光照时间：${timeInSun}分钟` }}</div>
@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { Iconfont } from '@mapgis/client-vue-ui-components'
 
 defineProps({
   timeInSun: {
@@ -56,7 +57,7 @@ const ns = useNamespace('3d-shadow-popup')
     width: 100%;
     &--close {
       float: right;
-      font-size: 20px;
+      font-size: 16px;
       &:hover {
         cursor: pointer;
         color: var(--mapgis-color-primary);
