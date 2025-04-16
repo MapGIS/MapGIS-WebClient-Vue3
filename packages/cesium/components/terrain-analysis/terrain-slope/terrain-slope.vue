@@ -1,6 +1,46 @@
 <template>
   <div :class="[ns.b()]">
-    <slot>TerrainSlope</slot>
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
+      <a-form-item label="显示模式">
+        <a-select v-model:value="mode">
+          <a-select-option :value="0">坡度面</a-select-option>
+          <a-select-option :value="1">坡向箭头</a-select-option>
+          <a-select-option :value="2">坡度面和坡向箭头</a-select-option>
+        </a-select>
+      </a-form-item>
+      <template v-if="mode === 0 || mode === 2">
+        <a-form-item :wrapperCol="{ span: 24 }">
+          <div style="text-align: left; padding-bottom: 4px">坡度色表</div>
+          <mapgis-ui-colors-setting
+            v-model:items="slopeColors"
+            configLabel="颜色"
+            valueLabel="坡向范围"
+            :minRangeItemCount="2"
+          />
+        </a-form-item>
+        <a-form-item label="坡度色渐变">
+          <a-switch v-model:checked="gradual" size="small"> </a-switch>
+        </a-form-item>
+      </template>
+      <template v-if="mode === 1 || mode === 2">
+        <a-form-item label="箭头密度">
+          <mapgis-ui-input-number-panel
+            v-model:value="slopeArrowRepeat"
+            size="medium"
+            :range="[1, 100]"
+            :rangeShow="false"
+            :step="1"
+            :slider="true"
+            :labelCol="{ span: 0 }"
+            :wrapperCol="{ span: 24 }"
+          />
+        </a-form-item>
+      </template>
+    </mapgis-ui-setting-form>
+    <mapgis-ui-setting-footer :divider="false">
+      <a-button type="primary" @click="analysis">分析</a-button>
+      <a-button @click="clear">清除</a-button>
+    </mapgis-ui-setting-footer>
   </div>
 </template>
 
@@ -18,7 +58,7 @@ const emit = defineEmits(terrainSlopeEmits)
 
 const ns = useNamespace('3d-terrain-slope')
 
-const { analysis, clear } = useTerrainSlope(props, emit)
+const { mode, slopeColors, gradual, slopeArrowRepeat, analysis, clear } = useTerrainSlope(props, emit)
 
 defineExpose({
   analysis,

@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '地形分析/TerrainSlope 地形坡度分析',
+  title: '地形分析/TerrainSlope 坡度坡向分析',
   tags: ['autodocs'],
   argTypes: {}
 }

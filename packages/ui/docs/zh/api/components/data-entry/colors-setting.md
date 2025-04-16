@@ -14,13 +14,14 @@
 
 ### 属性
 
-| 参数           | 说明                                                                                                | 类型    | 默认值 | 版本 |
-| -------------- | --------------------------------------------------------------------------------------------------- | ------- | ------ | ---- |
-| value(v-model) | 颜色分类列表，形如：[{min, max, config}] \| [{unique, config}] \| ['config1', 'config2', 'config3'] | array   |        |      |
-| valueLabel     | 值项标签，即{min, max}或{unique}对应的名称                                                          | string  |        |      |
-| configLabel    | 配置项标签，即{config}或item字符串元素对应的名称                                                    | string  |        |      |
-| uniqueValue    | 是否是唯一值                                                                                        | boolean | false  |      |
-| showValue      | 是否显示值                                                                                          | boolean | true   |      |
+| 参数              | 说明                                                                                                | 类型    | 默认值 | 版本 |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ------- | ------ | ---- |
+| value(v-model)    | 颜色分类列表，形如：[{min, max, config}] \| [{unique, config}] \| ['config1', 'config2', 'config3'] | array   |        |      |
+| valueLabel        | 值项标签，即{min, max}或{unique}对应的名称                                                          | string  |        |      |
+| configLabel       | 配置项标签，即{config}或item字符串元素对应的名称                                                    | string  |        |      |
+| uniqueValue       | 是否是唯一值                                                                                        | boolean | false  |      |
+| showValue         | 是否显示值                                                                                          | boolean | true   |      |
+| minRangeItemCount | 当是范围值时的最小分类数                                                                            | number  | 1      |      |
 
 ### 事件
 

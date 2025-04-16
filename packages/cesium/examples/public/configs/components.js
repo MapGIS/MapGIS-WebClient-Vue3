@@ -40,7 +40,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dSceneFreeRoaming',
         name: '自由漫游',
-        thumbnail: '/images/components/scene/scenePathRoaming.png'
+        thumbnail: '/images/components/scene/sceneFreeRoaming.png'
       },
       {
         component: 'Mapgis3dSceneViewpointManager',
@@ -136,7 +136,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dModelSection',
         name: '剖面分析',
-        thumbnail: '/images/components/modelAnalysis/cutting.png'
+        thumbnail: '/images/components/modelAnalysis/section.png'
       }
     ]
   },

@@ -1,5 +1,6 @@
-import {} from '@mapgis/client-vue-ui-utils'
+import { definePropType } from '@mapgis/client-vue-ui-utils'
 import type { ExtractPropTypes } from 'vue'
+import type { ClassificationItem } from '@mapgis/client-vue-ui-components'
 
 export const terrainSlopeProps = {
   /**
@@ -13,7 +14,7 @@ export const terrainSlopeProps = {
    * @description 坡度色表，提供0-90度的不同坡度范围的颜色，形如：[{min, max, config}]
    */
   slopeColors: {
-    type: Array,
+    type: definePropType<ClassificationItem[]>(Array),
     default: []
   },
   /**

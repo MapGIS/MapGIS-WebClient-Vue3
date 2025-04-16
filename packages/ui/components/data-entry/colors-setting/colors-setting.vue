@@ -6,6 +6,7 @@
     :valueLabel="valueLabel"
     :uniqueValue="uniqueValue"
     :showValue="showValue"
+    :minRangeItemCount="minRangeItemCount"
     @update:items="emit('update:items', $event)"
     @change="emit('change', $event)"
   >

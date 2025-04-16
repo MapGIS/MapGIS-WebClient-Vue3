@@ -138,8 +138,8 @@ export const useClassificationSetting = (
   function remove(index) {
     const length = tableData.value.length
 
-    // 只有一行时，不允许移除
-    if (length === 1) {
+    // 当为最小分类数，不允许移除
+    if (length === props.minRangeItemCount) {
       return
     }
 
@@ -155,7 +155,7 @@ export const useClassificationSetting = (
       tableData.value[index + 1].min = tableData.value[index].min
       tableData.value[index - 1].max = tableData.value[index + 1].min
     } else {
-      tableData.value[index - 1].max = tableData.value[index].min
+      tableData.value[index - 1].max = tableData.value[index].max
     }
     tableData.value.splice(index, 1)
   }
@@ -166,10 +166,15 @@ export const useClassificationSetting = (
   function add(index) {
     const { min, max } = tableData.value[index]
     const num = Math.ceil((max + min) / 2)
+    // 如果最大值和最小值一样，则不添加
+    if (num === max) {
+      return
+    }
+
     tableData.value[index].max = num
     const node = {
       key: uniqueId(),
-      config: defaultConfig,
+      config: defaultConfig.value,
       min: num,
       max
     }

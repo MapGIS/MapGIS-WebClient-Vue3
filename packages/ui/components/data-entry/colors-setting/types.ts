@@ -36,6 +36,13 @@ export const colorsSettingProps = {
   showValue: {
     type: Boolean,
     default: true
+  },
+  /**
+   * @description 当是范围值时的最小分类数
+   */
+  minRangeItemCount: {
+    type: Number,
+    default: 1
   }
 }
 

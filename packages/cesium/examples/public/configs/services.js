@@ -140,6 +140,36 @@ window.SERVICES_CONFIG = [
           }
         },
         requestVertexNormals: true
+      },
+      {
+        id: 'taiwanTerrain',
+        name: '台湾地形',
+        type: 'scene',
+        url: '/igs/rest/services/Scene/TwTerrain/SceneServer',
+        thumbnail: '/images/services/terrainLayers/taiwanTerrain.png',
+        state: 0,
+        jump: {
+          center: [121.0076, 23.3814, 9000.0],
+          orientation: {
+            pitch: -0.6109
+          }
+        },
+        scenes: [
+          {
+            // 设置子图层初始化参数
+            sublayers: [
+              {
+                // 子图层id
+                id: '0',
+                // 子图层初始化参数
+                extensionOptions: {
+                  // 设置专题图渲染器
+                  requestVertexNormals: true
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   }
