@@ -23,6 +23,9 @@ const config = {
     const { mergeConfig } = await import('vite')
 
     return mergeConfig(config, {
+      define: {
+        MAPGIS_BASE_URL: JSON.stringify('/')
+      },
       plugins: [vue()],
       build: {
         chunkSizeWarningLimit: 4096,

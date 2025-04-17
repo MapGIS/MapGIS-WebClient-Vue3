@@ -119,7 +119,6 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
       loadLibs.push(libPath)
       loadLibs.push(`${dirName}/Widgets/widgets.css`)
-      loadLibs.push(`${dirName}/MapGIS/css/mapgis.css`)
 
       const scriptLoadPromises = []
       loadLibs.forEach(url => {

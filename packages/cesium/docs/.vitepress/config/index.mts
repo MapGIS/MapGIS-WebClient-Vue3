@@ -24,6 +24,9 @@ export default defineConfigWithTheme({
     }
   },
   vite: {
+    define: {
+      MAPGIS_BASE_URL: JSON.stringify(shared.base || '/')
+    },
     plugins: [
       {
         name: 'multi-static-dirs',

@@ -36,8 +36,7 @@ export default {
         loadScript(import.meta.env.BASE_URL + 'js/util.js'),
         loadScript(import.meta.env.BASE_URL + 'configs/services.js'),
         loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
-        loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css'),
-        loadStyle(import.meta.env.BASE_URL + 'Cesium/MapGIS/css/mapgis.css')
+        loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css')
       ])
     }
   },

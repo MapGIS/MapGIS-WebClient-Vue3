@@ -31,3 +31,4 @@ pnpm-debug.log*
 /**/examples/*.mjs
 
 /**/public/Cesium
+/**/public/webclient-cesium-plugin-resource
