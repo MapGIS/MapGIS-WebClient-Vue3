@@ -1,4 +1,12 @@
 .mapgis-3d-terrain-isoline {
-  // 占位样式，实际开发请删除
-  font-size: inherit;
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    :deep(.mapgis-ui-colors-setting) {
+      .ant-table-body {
+        overflow-y: unset !important;
+      }
+    }
+  }
 }

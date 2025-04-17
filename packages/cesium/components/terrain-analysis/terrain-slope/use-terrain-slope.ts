@@ -102,7 +102,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
       drawTool.startDrawingPolygon({
         color: cesiumColor,
         // 绘制完成回调函数
-        callback: async results => {
+        callback: results => {
           drawTool.stopDrawing()
 
           if (currentSlopeAnalysis === null) {

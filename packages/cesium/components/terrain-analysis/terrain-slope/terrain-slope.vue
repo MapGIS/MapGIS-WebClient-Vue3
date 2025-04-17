@@ -38,7 +38,12 @@
       </template>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" @click="analysis">分析</a-button>
+      <a-tooltip placement="top">
+        <template #title>
+          <span>坡度坡向分析需要带法线地形</span>
+        </template>
+        <a-button type="primary" @click="analysis">分析</a-button>
+      </a-tooltip>
       <a-button @click="clear">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
