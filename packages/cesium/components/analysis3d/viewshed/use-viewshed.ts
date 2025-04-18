@@ -217,8 +217,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
       tooltip.destroy()
       tooltip = null
     }
-    // 重新初始化当前分析对象、交互标志
-    currentViewshedAnalysis = null
+    // 重新初始化交互标志
     isInteracting = false
     // 清空UI上的观察者位置
     state.observerLocation = null
@@ -260,6 +259,9 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
       viewer.scene.visualAnalysisManager.remove(viewshedAnalysis)
     })
     viewshedAnalysisArray = []
+
+    // 重新初始化当前分析对象
+    currentViewshedAnalysis = null
   }
 
   /**

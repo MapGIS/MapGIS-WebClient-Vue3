@@ -131,10 +131,8 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
   }
 
   function clear() {
-    // 清除坡度坡向分析对象
+    // 清除等值线分析对象
     _destoryAnalysis()
-    // 重新初始化当前分析对象
-    currentIsolineAnalysis = null
   }
 
   /**
@@ -188,6 +186,9 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
   function _destoryAnalysis() {
     if (currentIsolineAnalysis) {
       currentIsolineAnalysis.destroy()
+
+      // 重新初始化当前分析对象
+      currentIsolineAnalysis = null
     }
   }
 

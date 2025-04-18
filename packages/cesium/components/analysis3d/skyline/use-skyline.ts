@@ -113,8 +113,6 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     _destoryAnalysis()
     // 隐藏天际线2D图表
     _update2dChartVisible(false)
-    // 重新初始化当前分析对象
-    currentSkylineAnalysis = null
     // 清空UI上的观察者位置
     state.observerLocation = null
   }
@@ -145,6 +143,9 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   function _destoryAnalysis() {
     if (currentSkylineAnalysis) {
       viewer.scene.visualAnalysisManager.remove(currentSkylineAnalysis)
+
+      // 重新初始化当前分析对象
+      currentSkylineAnalysis = null
     }
   }
 

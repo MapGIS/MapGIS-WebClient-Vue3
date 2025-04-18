@@ -126,8 +126,6 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
   function clear() {
     // 清除坡度坡向分析对象
     _destoryAnalysis()
-    // 重新初始化当前分析对象
-    currentSlopeAnalysis = null
     // 销毁弹窗
     if (popup) {
       popup.destory()
@@ -180,6 +178,9 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
     if (currentSlopeAnalysis) {
       currentSlopeAnalysis.removeQueryInfo()
       currentSlopeAnalysis.destroy()
+
+      // 重新初始化当前分析对象
+      currentSlopeAnalysis = null
     }
   }
 

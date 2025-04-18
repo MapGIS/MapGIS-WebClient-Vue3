@@ -174,6 +174,8 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   function _destoryAnalysis() {
     if (currentShadowRateAnalysis) {
       currentShadowRateAnalysis.destroy()
+
+      currentShadowRateAnalysis = null
     }
   }
 

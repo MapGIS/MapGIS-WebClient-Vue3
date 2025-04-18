@@ -3,7 +3,7 @@ import type { ExtractPropTypes } from 'vue'
 
 export const terrainEarthworkProps = {
   /**
-   * @description 采样的数据类型，0.0：地形；1.0：模型；2.0：通用，当采样类型选择模型或场景时，采样速度会变慢
+   * @description 采样的数据类型，0.0：地形；1.0：模型；2.0：场景，当采样类型选择模型或场景时，采样速度会变慢
    */
   dataType: {
     type: Number,
