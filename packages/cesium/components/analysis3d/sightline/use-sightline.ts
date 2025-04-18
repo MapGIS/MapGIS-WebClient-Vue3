@@ -212,6 +212,11 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
       tooltip.destroy()
       tooltip = null
     }
+    // 停止绘制对象
+    if (omnidirectionalDrawTool) {
+      omnidirectionalDrawTool.stopDrawing()
+      omnidirectionalDrawTool = null
+    }
     // 重新初始化当前分析对象、鼠标标志、观察者位置
     currentSightlineAnalysis = null
     isFirstLeftClick = true

@@ -144,6 +144,11 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
       popup.destory()
       popup = null
     }
+    // 停止绘制对象
+    if (drawTool) {
+      drawTool.stopDrawing()
+      drawTool = null
+    }
   }
 
   /**

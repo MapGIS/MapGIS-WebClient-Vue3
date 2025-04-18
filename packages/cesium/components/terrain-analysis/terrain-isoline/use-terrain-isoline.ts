@@ -133,6 +133,11 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
   function clear() {
     // 清除等值线分析对象
     _destoryAnalysis()
+    // 停止绘制对象
+    if (drawTool) {
+      drawTool.stopDrawing()
+      drawTool = null
+    }
   }
 
   /**
@@ -141,9 +146,9 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
    */
   function _createAnalysis() {
     // 创建分析对象
-    const slopeAnalysis = new zondy.cesium.TerrainAnalyse(viewer)
+    const isolineAnalysis = new zondy.cesium.TerrainAnalyse(viewer)
 
-    return slopeAnalysis
+    return isolineAnalysis
   }
 
   function _updateAnalysisParams() {

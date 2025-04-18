@@ -1,4 +1,21 @@
 .mapgis-3d-terrain-inundation {
-  // 占位样式，实际开发请删除
-  font-size: inherit;
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__progress {
+    padding: 12px 0;
+    &--slider {
+      margin: 0px 16px 0 0px;
+      flex: 1;
+    }
+    &--action {
+      font-size: 16px;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
 }

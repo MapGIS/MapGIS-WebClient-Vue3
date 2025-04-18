@@ -88,6 +88,11 @@ export const useTerrainEarthwork = (
     // 还原场景状态
     _restoreSceneState()
     _clearAnalysis()
+    // 停止绘制对象
+    if (drawTool) {
+      drawTool.stopDrawing()
+      drawTool = null
+    }
   }
 
   function refresh() {
@@ -176,14 +181,14 @@ export const useTerrainEarthwork = (
    */
   function _createAnalysis() {
     // 创建分析对象
-    const slopeAnalysis = new zondy.cesium.CutFillAnalysis(viewer, {
+    const earthworkAnalysis = new zondy.cesium.CutFillAnalysis(viewer, {
       // 数据类型, 0.0：地形，1.0：模型，2.0：场景
       dataType: props.dataType,
       // 分析结果回调函数
       callBack: _earthworkCallback
     })
 
-    return slopeAnalysis
+    return earthworkAnalysis
   }
 
   function _updateAnalysisParams() {

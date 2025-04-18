@@ -72,9 +72,15 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
       skyline2dChart = echarts.init(document.getElementById(state.chartContainerId))
     } else {
       // 没有传入容器ID，需要手动创建
-      skyline2dChart = echarts.init(
-        createViewerElement(viewer, 'div', skyline2dChartContainerClassName, 'display:none')
-      )
+      // 调整元素的高宽比与视图的高宽比一致
+      const chartDomElement = createViewerElement(viewer, 'div', skyline2dChartContainerClassName, 'display:none')
+      const elementHeight = viewer.canvas.height / 4
+      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight
+      chartDomElement.style.height = `${elementHeight}px`
+      chartDomElement.style.width = `${elementWidth}px`
+      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
+
+      skyline2dChart = echarts.init(chartDomElement)
     }
 
     window.onresize = function () {
