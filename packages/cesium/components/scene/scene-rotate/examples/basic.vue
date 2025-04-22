@@ -1,5 +1,24 @@
 <template>
-  <mapgis-3d-scene-rotate></mapgis-3d-scene-rotate>
+  <mapgis-web-scene @load="handLoad">
+    <mapgis-3d-scene-rotate class="mapgis-component-panel"></mapgis-3d-scene-rotate>
+  </mapgis-web-scene>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { zondy } from '@mapgis/webclient-common'
+
+function handLoad(payload) {
+  const sceneView = payload.sceneView
+  // 直接从sceneView上获取map对象
+  const { map } = sceneView
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
+
+  sceneView.flyTo({
+    center: [113, 30, 20000000]
+  })
+}
+</script>
