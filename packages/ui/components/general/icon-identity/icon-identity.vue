@@ -1,6 +1,9 @@
 <template>
   <div :class="[ns.b()]">
-    <template v-if="isSvg">
+    <template v-if="isMapgisIconfont">
+      <mapgis-ui-iconfont :type="icon" :style="{ fontSize: `${height}px` }"></mapgis-ui-iconfont>
+    </template>
+    <template v-else-if="isSvg">
       <i class="svg-icon" :style="{ width: width + 'px', height: height + 'px' }" v-html="icon"> </i>
     </template>
     <img
@@ -27,7 +30,7 @@ const emit = defineEmits(iconIdentityEmits)
 
 const ns = useNamespace('ui-icon-identity')
 
-const { isSvg, isBase64 } = useIconIdentity(props, emit)
+const { isMapgisIconfont, isSvg, isBase64 } = useIconIdentity(props, emit)
 </script>
 
 <style lang="less" scoped>

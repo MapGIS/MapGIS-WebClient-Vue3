@@ -1,0 +1,23 @@
+.mapgis-ui-tab-panel {
+  height: 56px;
+  background: var(--mapgis-color-bg-layout);
+  padding: 16px 10px;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+
+  &__item {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: var(--mapgis-color-bg-container);
+    border-radius: 3px;
+    color: var(--mapgis-color-text);
+    &--active {
+      background: linear-gradient(0deg, var(--mapgis-color-primary-border), var(--mapgis-color-primary));
+    }
+  }
+}

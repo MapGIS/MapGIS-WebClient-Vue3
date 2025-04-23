@@ -98,7 +98,10 @@ export const inputNumberPanelProps = {
   }
 }
 
-export const inputNumberPanelEmits = { 'update:value': value => isNumber(value) }
+export const inputNumberPanelEmits = {
+  'update:value': value => isNumber(value),
+  change: value => isNumber(value)
+}
 
 export type InputNumberPanelProps = ExtractPropTypes<typeof inputNumberPanelProps>
 export type InputNumberPanelEmits = typeof inputNumberPanelEmits

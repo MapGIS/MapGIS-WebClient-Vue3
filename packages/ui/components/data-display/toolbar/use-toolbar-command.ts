@@ -9,7 +9,8 @@ export const useToolbarCommand = (props: ToolbarCommandProps, emit: SetupContext
 
   const isIconIdentity = computed(() => {
     return props.icon
-      ? props.icon.startsWith('<svg') ||
+      ? props.icon.startsWith('mapgis-') ||
+          props.icon.startsWith('<svg') ||
           props.icon.startsWith('data:image') ||
           props.icon.startsWith('/') ||
           props.icon.startsWith('http://') ||
@@ -17,9 +18,5 @@ export const useToolbarCommand = (props: ToolbarCommandProps, emit: SetupContext
       : false
   })
 
-  const isMapgisIconfont = computed(() => {
-    return props.icon ? props.icon.startsWith('mapgis-') : false
-  })
-
-  return { isIconIdentity, isMapgisIconfont }
+  return { isIconIdentity }
 }

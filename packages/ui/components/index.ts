@@ -28,6 +28,8 @@ export * from './data-entry/export-file-modal'
 export * from './data-entry/img-checkbox'
 export * from './data-entry/input-number-panel'
 export * from './data-entry/setting-form'
+export * from './data-entry/switch-panel'
+export * from './data-entry/tab-panel'
 
 // data display
 export * from './data-display/collapse-button'

@@ -3,7 +3,7 @@ import type { ExtractPropTypes } from 'vue'
 
 export const iconIdentityProps = {
   /**
-   * @description 图标内容。支持以"<svg"开头的 SVG 图标、支持以"data:image"开头的 Base64 编码的图标、支持 URL 形式的图标
+   * @description 图标内容。支持以"mapgis-"开头的 MapGIS字体图标、支持以"<svg"开头的 SVG 图标、支持以"data:image"开头的 Base64 编码的图标、支持 URL 形式的图标
    */
   icon: { type: String, required: true },
   /**

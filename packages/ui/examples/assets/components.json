@@ -18,12 +18,12 @@
         "name": "通用",
         "components": [
           {
-            "id": "IconIdentity",
-            "name": "特征图标"
-          },
-          {
             "id": "Iconfont",
             "name": "字体图标"
+          },
+          {
+            "id": "IconIdentity",
+            "name": "特征图标"
           }
         ]
       },
@@ -88,6 +88,10 @@
           {
             "id": "SwitchPanel",
             "name": "开关面板"
+          },
+          {
+            "id": "TabPanel",
+            "name": "选项面板"
           }
         ]
       },

@@ -1,4 +1,114 @@
 .mapgis-3d-particle-system {
-  // 占位样式，实际开发请删除
-  font-size: inherit;
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &--home {
+    color: var(--mapgis-color-text);
+    &:hover {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+      :deep(.mapgis-ui-group-tab__title) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__item {
+    &--visible {
+      color: var(--mapgis-color-primary);
+    }
+    > .mapgis-ui-icon-identity {
+      cursor: pointer;
+    }
+    &--icon {
+      display: none;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &:hover {
+      .mapgis-3d-particle-system__item--icon {
+        display: block;
+      }
+    }
+    &--name {
+      flex: 1;
+      padding: 0 8px;
+    }
+  }
+  &__operation {
+    padding-left: 12px;
+  }
+  &__select {
+    display: none;
+    &--visible {
+      display: flex;
+      padding-left: 12px;
+    }
+  }
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mapgis-color-border-secondary);
+    :deep(.ant-btn) {
+      padding: 2px 10px;
+    }
+  }
+  &__empty {
+    :deep(.ant-list-pagination) {
+      display: none;
+    }
+    &--image {
+      span {
+        color: var(--mapgis-color-text-secondary);
+      }
+    }
+  }
+
+  :deep(.mapgis-ui-group-tab__handle) {
+    .ant-checkbox + span {
+      padding-inline-end: 0;
+    }
+  }
+  :deep(.ant-list) {
+    .ant-list-items {
+      max-height: 50vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    li + li {
+      margin-top: 0;
+    }
+    .ant-list-header {
+      padding: 0;
+    }
+    .ant-list-item {
+      padding: 2px 0;
+    }
+    .ant-list-pagination {
+      margin-block-start: 8px;
+      .ant-pagination {
+        &.ant-pagination-mini {
+          .ant-pagination-item,
+          .ant-pagination-prev,
+          .ant-pagination-next {
+            min-width: 18px;
+          }
+        }
+        .ant-pagination-item a {
+          padding: 0 4px;
+        }
+        .ant-pagination-total-text {
+          margin-inline-end: 4px;
+        }
+      }
+      ul {
+        margin: 0;
+      }
+    }
+  }
 }

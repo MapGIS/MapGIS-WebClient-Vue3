@@ -17,6 +17,7 @@ export const useInputNumberPanel = (
 
   watch(number, newVal => {
     emit('update:value', newVal)
+    emit('change', newVal)
   })
 
   return { number }

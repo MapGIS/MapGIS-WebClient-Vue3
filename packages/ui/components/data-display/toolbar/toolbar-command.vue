@@ -13,18 +13,6 @@
     >
       <mapgis-ui-icon-identity :icon="icon" />
     </div>
-    <mapgis-ui-iconfont
-      v-else-if="isMapgisIconfont"
-      :class="[
-        ns.b(),
-        active && ns.e('active'),
-        disabled && ns.m('disabled'),
-        hoverBordered && ns.m('hover-bordered'),
-        size && ns.m(`${size}`)
-      ]"
-      :type="icon"
-      @click="emit('click', $event)"
-    />
     <span
       v-else
       :class="[
@@ -55,7 +43,7 @@ const emit = defineEmits(toolbarCommandEmits)
 
 const ns = useNamespace('ui-toolbar-command')
 
-const { isIconIdentity, isMapgisIconfont } = useToolbarCommand(props, emit)
+const { isIconIdentity } = useToolbarCommand(props, emit)
 </script>
 
 <style lang="less" scoped>

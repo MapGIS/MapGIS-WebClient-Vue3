@@ -31,6 +31,7 @@ import ImgCheckbox from './data-entry/img-checkbox'
 import InputNumberPanel from './data-entry/input-number-panel'
 import SettingForm from './data-entry/setting-form'
 import SwitchPanel from './data-entry/switch-panel'
+import TabPanel from './data-entry/tab-panel'
 
 // data display
 import CollapseButton from './data-display/collapse-button'
@@ -73,6 +74,7 @@ const components: Plugin[] = [
   InputNumberPanel,
   SettingForm,
   SwitchPanel,
+  TabPanel,
   // data display
   CollapseButton,
   CommandCard,
@@ -125,6 +127,7 @@ export {
   InputNumberPanel,
   SettingForm,
   SwitchPanel,
+  TabPanel,
   // data display
   CollapseButton,
   CommandCard,

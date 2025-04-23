@@ -130,6 +130,10 @@
       {
         "text": "SwitchPanel 开关面板",
         "link": "switch-panel"
+      },
+      {
+        "text": "TabPanel 选项面板",
+        "link": "tab-panel"
       }
     ]
   },

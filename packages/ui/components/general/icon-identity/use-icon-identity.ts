@@ -7,6 +7,10 @@ export const useIconIdentity = (props: IconIdentityProps, emit: SetupContext<Ico
   // If the 'emit' variable starts being actually used in the future, please remove this line.
   void emit
 
+  const isMapgisIconfont = computed(() => {
+    return props.icon ? props.icon.startsWith('mapgis-') : false
+  })
+
   const isSvg = computed(() => {
     if (props.icon && props.icon.indexOf('<svg') >= 0) {
       return true
@@ -23,5 +27,5 @@ export const useIconIdentity = (props: IconIdentityProps, emit: SetupContext<Ico
     return false
   })
 
-  return { isSvg, isBase64 }
+  return { isMapgisIconfont, isSvg, isBase64 }
 }
