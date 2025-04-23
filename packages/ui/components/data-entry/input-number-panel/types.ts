@@ -95,6 +95,18 @@ export const inputNumberPanelProps = {
   isLabelBold: {
     type: Boolean,
     default: false
+  },
+  /**
+   * @description 带标签的 input，设置后置标签
+   */
+  addonAfter: {
+    type: String
+  },
+  /**
+   * @description 带标签的 input，设置前置标签
+   */
+  addonBefore: {
+    type: String
   }
 }
 

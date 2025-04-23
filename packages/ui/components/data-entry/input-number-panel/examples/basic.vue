@@ -42,11 +42,31 @@
     :disabled="disabled"
     :labelCol="labelCol"
     :wrapperCol="wrapperCol"
-  />
+    addonAfter="个"
+  >
+    <template #addonBefore>
+      <SettingOutlined />
+    </template>
+  </mapgis-ui-input-number-panel>
+  <mapgis-ui-input-number-panel
+    v-model:value="value"
+    :size="size"
+    label="标题"
+    :tooltip="tooltip"
+    :range="range"
+    :rangeShow="rangeShow"
+    :step="step"
+    :slider="slider"
+    :disabled="disabled"
+    :labelCol="labelCol"
+    :wrapperCol="wrapperCol"
+  >
+  </mapgis-ui-input-number-panel>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { SettingOutlined } from '@ant-design/icons-vue'
 
 const size = ref('large')
 const tooltip = ref('提示内容')

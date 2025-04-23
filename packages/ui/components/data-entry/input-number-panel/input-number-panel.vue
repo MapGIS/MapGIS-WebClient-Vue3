@@ -34,7 +34,15 @@
             :max="range[1]"
             :step="step"
             :disabled="disabled"
+            :addonAfter="addonAfter"
+            :addonBefore="addonBefore"
           >
+            <template #addonAfter v-if="$slots.addonAfter">
+              <slot name="addonAfter">{{ addonAfter }} </slot>
+            </template>
+            <template #addonBefore v-if="$slots.addonBefore">
+              <slot name="addonBefore">{{ addonBefore }} </slot>
+            </template>
           </a-input-number>
         </a-col>
       </a-row>
@@ -70,7 +78,15 @@
           :step="step"
           :disabled="disabled"
           size="small"
+          :addonAfter="addonAfter"
+          :addonBefore="addonBefore"
         >
+          <template #addonAfter v-if="$slots.addonAfter">
+            <slot name="addonAfter">{{ addonAfter }} </slot>
+          </template>
+          <template #addonBefore v-if="$slots.addonBefore">
+            <slot name="addonBefore">{{ addonBefore }} </slot>
+          </template>
         </a-input-number>
       </a-col>
     </a-row>
@@ -93,7 +109,22 @@
             <a-slider v-model:value="number" :min="range[0]" :max="range[1]" :step="step" />
           </a-col>
           <a-col :span="12">
-            <a-input-number v-model:value="number" :min="range[0]" :max="range[1]" :step="step" :disabled="disabled" />
+            <a-input-number
+              v-model:value="number"
+              :min="range[0]"
+              :max="range[1]"
+              :step="step"
+              :disabled="disabled"
+              :addonAfter="addonAfter"
+              :addonBefore="addonBefore"
+            >
+              <template #addonAfter v-if="$slots.addonAfter">
+                <slot name="addonAfter">{{ addonAfter }} </slot>
+              </template>
+              <template #addonBefore v-if="$slots.addonBefore">
+                <slot name="addonBefore">{{ addonBefore }} </slot>
+              </template>
+            </a-input-number>
           </a-col>
         </a-row>
         <a-input-number
@@ -103,7 +134,16 @@
           :max="range[1]"
           :step="step"
           :disabled="disabled"
-        />
+          :addonAfter="addonAfter"
+          :addonBefore="addonBefore"
+        >
+          <template #addonAfter v-if="$slots.addonAfter">
+            <slot name="addonAfter">{{ addonAfter }} </slot>
+          </template>
+          <template #addonBefore v-if="$slots.addonBefore">
+            <slot name="addonBefore">{{ addonBefore }} </slot>
+          </template>
+        </a-input-number>
       </a-col>
     </a-row>
   </div>

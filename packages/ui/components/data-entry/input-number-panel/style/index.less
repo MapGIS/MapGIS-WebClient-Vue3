@@ -84,8 +84,16 @@
     :deep(.ant-input-number-sm) {
       margin: 3px 0 2px;
     }
+    :deep(.ant-input-number-group-wrapper-sm) {
+      margin: 3px 0 2px;
+      width: 100%;
+      .ant-input-number-sm {
+        margin: 0;
+      }
+    }
   }
   &--medium {
+    padding: 0 0 3px;
     .mapgis-ui-input-number-panel__left {
       &--label {
         margin: 0;
