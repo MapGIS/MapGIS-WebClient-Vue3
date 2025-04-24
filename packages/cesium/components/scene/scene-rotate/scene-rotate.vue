@@ -1,12 +1,6 @@
 <template>
   <div :class="[ns.b()]">
-    <mapgis-ui-setting-form
-      layout="horizontal"
-      itemLayout="grid"
-      size="default"
-      :labelCol="{ span: 9 }"
-      :class="ns.e('form')"
-    >
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item label="旋转模式">
         <a-select v-model:value="rotateMode">
           <a-select-option :value="1">全球旋转</a-select-option>
@@ -14,7 +8,7 @@
         </a-select>
       </a-form-item>
       <div v-show="rotateMode === 1">
-        <a-form-item label="纬度(°)">
+        <a-form-item label="纬度">
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
@@ -22,6 +16,7 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="latitude"
+            addonAfter="°"
           />
         </a-form-item>
         <a-form-item label="高度(米)">
@@ -35,7 +30,7 @@
             v-model:value="height"
           />
         </a-form-item>
-        <a-form-item label="旋转周期(秒)">
+        <a-form-item label="旋转周期">
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
@@ -43,11 +38,12 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="rotatePeriod"
+            addonAfter="秒"
           />
         </a-form-item>
       </div>
       <div v-show="rotateMode === 2">
-        <a-form-item label="环绕周期(秒)">
+        <a-form-item label="环绕周期">
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
@@ -55,6 +51,7 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="rotatePeriod"
+            addonAfter="秒"
           />
         </a-form-item>
         <a-form-item label="鼠标拾取中心点坐标" :labelCol="{ span: 14 }">

@@ -9,8 +9,7 @@ import { zondy } from '@mapgis/webclient-common'
 
 function handLoad(payload) {
   const sceneView = payload.sceneView
-  // 直接从sceneView上获取map对象
-  const { map } = sceneView
+  const map = payload.map
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')

@@ -63,6 +63,11 @@
       display: none;
     }
     &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
+      }
       span {
         color: var(--mapgis-color-text-secondary);
       }

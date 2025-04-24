@@ -1,4 +1,4 @@
-import { ref, watch, provide, onMounted, markRaw } from 'vue'
+import { ref, watch, provide, onMounted, markRaw, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
 import { Point } from '@mapgis/webclient-common'
@@ -33,7 +33,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     val => {
       if (!val) return
       if (sceneView) {
-        sceneView.setMap(val)
+        sceneView.setMap(toRaw(val))
       }
     }
   )
@@ -78,6 +78,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   function init() {
     sceneView = new SceneViewCesium({
       ...props,
+      map: toRaw(props.map),
       center: selfCenter.value,
       viewId: props.viewId
     })
@@ -93,6 +94,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     provide('Cesium', globalThis.Cesium)
     provide('viewer', viewer)
     provide('sceneView', sceneView)
+    provide('map', sceneView.map)
 
     // 初始化状态栏
     if (props.statusbar) {
@@ -107,7 +109,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
       zondy: globalThis.zondy,
       Cesium: globalThis.Cesium,
       viewer,
-      sceneView
+      sceneView,
+      map: sceneView.map
     })
   }
 

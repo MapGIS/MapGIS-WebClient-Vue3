@@ -34,9 +34,9 @@
 
 ### 事件
 
-| 事件名称 | 说明                     | 回调参数                                                                | 版本 |
-| -------- | ------------------------ | ----------------------------------------------------------------------- | ---- |
-| load     | 场景视图组件加载完毕事件 | { zondy: zondy, Cesium: Cesium, viewer: Viewer, sceneView: SceneView \} |      |
+| 事件名称 | 说明                     | 回调参数                                                                          | 版本 |
+| -------- | ------------------------ | --------------------------------------------------------------------------------- | ---- |
+| load     | 场景视图组件加载完毕事件 | { zondy: zondy, Cesium: Cesium, viewer: Viewer, sceneView: SceneView, map: Map \} |      |
 
 ### provide
 
@@ -46,5 +46,6 @@
 | Cesium    | Cesium命名空间    |      |
 | viewer    | Cesium.Viewer对象 |      |
 | sceneView | SceneView 对象    |      |
+| map       | Map 对象          |      |
 
 :::

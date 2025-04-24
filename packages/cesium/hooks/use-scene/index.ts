@@ -5,6 +5,7 @@ export const useScene = () => {
   const Cesium = inject('Cesium', null)
   const viewer = inject('viewer', null)
   const sceneView = inject('sceneView', null)
+  const map = inject('map', null)
 
-  return { zondy, Cesium, viewer, sceneView }
+  return { zondy, Cesium, viewer, sceneView, map }
 }
