@@ -410,7 +410,7 @@ function _clearTerrain() {
     top: 128px;
     right: 16px;
     width: 280px;
-    max-height: 450px;
+    max-height: calc(100% - 158px);
     z-index: 10;
     border-radius: 4px;
     padding: 12px;

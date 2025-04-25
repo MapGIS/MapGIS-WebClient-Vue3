@@ -102,7 +102,8 @@ async function generateComponent() {
         answers.targetModuleDir.trim(),
         targetModuleDirWithSeparator,
         toKebabCase(answers.componentName)
-      )
+      ),
+      targetModule: answers.targetModule
     }
 
     // 5. 创建最终目录
