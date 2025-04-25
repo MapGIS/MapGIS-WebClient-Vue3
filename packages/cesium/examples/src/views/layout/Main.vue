@@ -229,7 +229,7 @@ function _addService(service) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
-    const options = { ...service }
+    const options = { ...service, title: service.name }
     switch (service.type) {
       // MapGIS 地图服务
       case 'igs-map-image':

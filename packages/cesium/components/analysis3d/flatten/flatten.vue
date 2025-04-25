@@ -1,6 +1,70 @@
 <template>
   <div :class="[ns.b()]">
-    <slot>Flatten</slot>
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 3px">M3D模型</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>该功能目前不支持M3D 2.0</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-select
+          v-model:value="selectLayerIds"
+          mode="multiple"
+          :show-search="false"
+          :max-tag-count="4"
+          :max-tag-text-length="8"
+          allowClear
+        >
+          <a-select-option v-for="layer in flattenLayers" :key="layer.id" :value="layer.id">
+            {{ layer.title }}
+          </a-select-option>
+        </a-select>
+      </a-form-item>
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 4px">压平到</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>压平到指定高度，绝对海拔高度</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-input-number v-model:value="flattenHeight" :step="1" addon-after="米" />
+      </a-form-item>
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 4px">地形压平</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>开启后会对地形进行压平</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-switch v-model:checked="isFlattenTerrain" size="small" />
+      </a-form-item>
+      <a-form-item :labelCol="{ span: 10 }">
+        <template #label>
+          <span style="padding-right: 4px">全要素压平</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>开启后会对选择模型范围内所有要素进行压平，否则只对顶点进行压平</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-switch v-model:checked="flattenWithId" size="small" />
+      </a-form-item>
+    </mapgis-ui-setting-form>
+    <mapgis-ui-setting-footer :divider="false">
+      <a-button type="primary" @click="analysis">分析</a-button>
+      <a-button @click="clear">清除</a-button>
+    </mapgis-ui-setting-footer>
   </div>
 </template>
 
@@ -18,7 +82,10 @@ const emit = defineEmits(flattenEmits)
 
 const ns = useNamespace('3d-flatten')
 
-const { analysis, clear } = useFlatten(props, emit)
+const { flattenHeight, flattenWithId, flattenLayers, selectLayerIds, isFlattenTerrain, analysis, clear } = useFlatten(
+  props,
+  emit
+)
 
 defineExpose({
   analysis,
