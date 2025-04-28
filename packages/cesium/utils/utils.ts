@@ -134,3 +134,15 @@ export function getCameraPosition(Cesium, viewer) {
 
   return null
 }
+
+/**
+ * 将经纬度坐标数组转为笛卡尔坐标数组
+ * @return { [number, number, number][] }
+ */
+export function getCartesian3FromDegrees(Cesium, coordinates: [number, number, number][]) {
+  const cartesian3Array = coordinates.map(([lon, lat, height]) => {
+    const cartesian = Cesium.Cartesian3.fromDegrees(lon, lat, height)
+    return cartesian
+  })
+  return cartesian3Array
+}

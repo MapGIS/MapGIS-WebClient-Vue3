@@ -143,7 +143,7 @@
     "@mapgis/client-vue-ui-components": "workspace:*",
     "@mapgis/client-vue-ui-hooks": "workspace:*",
     "@mapgis/client-vue-ui-utils": "workspace:*",
-    "@mapgis/webclient-cesium-plugin": "^17.5.0",
+    "@mapgis/webclient-cesium-plugin": "^17.5.11",
     "@mapgis/webclient-common": "^17.5.0",
     "@mapgis/webclient-leaflet-plugin": "^17.5.0",
     "@mapgis/webclient-mapboxgl-plugin": "^17.5.0",
