@@ -39,6 +39,7 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
     snapSketchGeometry = false,
     elevationMode
   } = options || {}
+
   /**
    *  高程模式
    */
@@ -67,10 +68,6 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
    */
   let geometry: Geometry
   /**
-   * 绘制完成后的笛卡尔坐标
-   */
-  let cartesian3
-  /**
    * resolve函数
    */
   let drawResolve: ((data) => void) | null = null
@@ -91,12 +88,14 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
   function initSketchEditor() {
     graphicsLayer = new GraphicsLayer()
     map.add(graphicsLayer)
+
     const option = {
       view: geoView,
       layer: graphicsLayer,
       snapOption,
       elevationInfo: {}
     }
+
     switch (engine) {
       case 'leaflet':
         sketchEditor = new zondy.leaflet.tool.sketch.SketchEditor(option)
@@ -196,7 +195,6 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
   }
 
   return {
-    cartesian3,
     addPoint,
     addPolyline,
     addPolygon,

@@ -80,6 +80,7 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
 
   function createRotatePointTool() {
     const { latitude, isLoop, height, moveToStop } = state
+
     rotatePointTool = new zondy.cesium.AnimationTool(viewer, {
       // 类型指定为point
       toolType: 'point',
@@ -105,7 +106,7 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
       // 场景旋转动画完成事件
       complete: () => {},
       // 绕点旋转时，每一帧的回调函数，暂停同时暂停返回结果
-      onPositionCallback: (result: any) => {}
+      onPositionCallback: (_result: any) => {}
     })
   }
 

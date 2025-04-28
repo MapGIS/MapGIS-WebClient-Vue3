@@ -3,6 +3,7 @@ import type { Layer } from '@mapgis/client-vue-common-utils'
 
 export const useLayers = (geoView: any) => {
   const { map } = geoView
+
   /**
    *  map中的所有图层
    */

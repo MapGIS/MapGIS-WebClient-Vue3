@@ -15,7 +15,7 @@
           v-model:value="selectLayerIds"
           mode="multiple"
           :show-search="false"
-          :max-tag-count="4"
+          :max-tag-count="1"
           :max-tag-text-length="8"
           allowClear
         >
@@ -38,6 +38,23 @@
       </a-form-item>
       <a-form-item>
         <template #label>
+          <span style="padding-right: 4px">压平方式</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>
+                该选项只对模型有效，整体压平会对选择范围内的模型进行整体压平，顶点压平只会对模型顶点进行压平
+              </span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-select v-model:value="flattenMode">
+          <a-select-option value="global">整体压平</a-select-option>
+          <a-select-option value="vertex">顶点压平</a-select-option>
+        </a-select>
+      </a-form-item>
+      <a-form-item>
+        <template #label>
           <span style="padding-right: 4px">地形压平</span>
           <a-tooltip placement="topLeft">
             <template #title>
@@ -46,19 +63,7 @@
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
         </template>
-        <a-switch v-model:checked="isFlattenTerrain" size="small" />
-      </a-form-item>
-      <a-form-item :labelCol="{ span: 10 }">
-        <template #label>
-          <span style="padding-right: 4px">全要素压平</span>
-          <a-tooltip placement="topLeft">
-            <template #title>
-              <span>开启后会对选择模型范围内所有要素进行压平，否则只对顶点进行压平</span>
-            </template>
-            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
-          </a-tooltip>
-        </template>
-        <a-switch v-model:checked="flattenWithId" size="small" />
+        <a-switch v-model:checked="isFlattenTerrain" size="small" @change="handleTerrainFlattenChange" />
       </a-form-item>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
@@ -82,10 +87,16 @@ const emit = defineEmits(flattenEmits)
 
 const ns = useNamespace('3d-flatten')
 
-const { flattenHeight, flattenWithId, flattenLayers, selectLayerIds, isFlattenTerrain, analysis, clear } = useFlatten(
-  props,
-  emit
-)
+const {
+  flattenHeight,
+  flattenMode,
+  selectLayerIds,
+  isFlattenTerrain,
+  flattenLayers,
+  handleTerrainFlattenChange,
+  analysis,
+  clear
+} = useFlatten(props, emit)
 
 defineExpose({
   analysis,

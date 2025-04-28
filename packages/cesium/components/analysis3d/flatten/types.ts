@@ -10,11 +10,12 @@ export const flattenProps = {
     default: 0
   },
   /**
-   * @description 是否根据模型ID压平
+   * @description 压平方式，global: 整体压平，vertex: 顶点压平
    */
-  flattenWithId: {
-    type: Boolean,
-    default: true
+  flattenMode: {
+    type: String,
+    default: 'global',
+    validator: v => ['global', 'vertex'].includes(v)
   }
 }
 
