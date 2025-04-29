@@ -10,7 +10,7 @@ globalThis.renderWrapper = (component, options) => {
   })
 
   const wrapper = mount(WebScene, {
-    props: { libPath: 'http://192.168.82.91:8086/static/libs/cdn/cesium-10.7.2.10/Cesium.js' },
+    props: { libPath: 'http://10.10.130.72:8086/static/libs/cdn/cesium-10.7.2.10/Cesium.js' },
     slots: { default: component },
     on: {
       load: () => {

@@ -27,3 +27,17 @@
 .sb-show-main {
   font-size: 14px;
 }
+
+.sb-show-main.sb-main-padded {
+  padding: 0;
+}
+
+.sb-story {
+  > div {
+    height: 500px;
+  }
+}
+
+#storybook-root {
+  height: 100%;
+}

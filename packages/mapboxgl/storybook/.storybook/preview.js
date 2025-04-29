@@ -1,6 +1,8 @@
 /** @type { import('@storybook/vue3').Preview } */
 import { computed, watch } from 'vue'
 import { setup } from '@storybook/vue3'
+import '@mapgis/webclient-common'
+import '@mapgis/webclient-mapboxgl-plugin'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/client-vue-ui'
 import MapGISMapboxGLComponents from '@mapgis/client-vue-mapboxgl'

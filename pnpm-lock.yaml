@@ -77,18 +77,21 @@ importers:
       '@mapgis/client-vue-ui-utils':
         specifier: workspace:*
         version: link:packages/ui/utils
+      '@mapgis/mapbox-gl':
+        specifier: ^17.5.0
+        version: 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-cesium-plugin':
         specifier: ^17.5.11
         version: 17.5.12
       '@mapgis/webclient-common':
-        specifier: ^17.5.0
-        version: 17.5.10
+        specifier: ^17.5.13
+        version: 17.5.13
       '@mapgis/webclient-leaflet-plugin':
         specifier: ^17.5.0
-        version: 17.5.10(mapbox-gl@1.13.3)
+        version: 17.5.10(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-mapboxgl-plugin':
-        specifier: ^17.5.0
-        version: 17.5.10(mapbox-gl@1.13.3)
+        specifier: ^17.5.13
+        version: 17.5.13(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       ant-design-vue:
         specifier: ^4.2.6
         version: 4.2.6(vue@3.5.10(typescript@5.1.6))
@@ -1331,8 +1334,8 @@ packages:
   '@mapgis/leaflet@17.4.0':
     resolution: {integrity: sha512-0tXOVYB9QN4GWK0u3S4KyaaqaxGpB6eW10kuyAtrraD6j6Rs5epwMgD9DBVrsdSd/uZziUVbHe/0HriwzAq6nw==}
 
-  '@mapgis/mapbox-gl@17.4.0':
-    resolution: {integrity: sha512-JgTim88nYNcm7+XW40U/uPihiNdp2gXe+FeA9mkd6OsMw7OlJJxka/71B8fRze01B6eIPM7ywvWG1g+3xRSLMw==}
+  '@mapgis/mapbox-gl@17.5.0':
+    resolution: {integrity: sha512-0gIuqilYAZP9pOVl9+oAOZ6eCp2AKIh3Bu/1XH3+/Zd7gnd41cxIRPSQCpat2W/HZ15mqipvRbFHk3IofiFHOw==}
     engines: {node: '>=6.4.0'}
 
   '@mapgis/supercluster@17.4.0':
@@ -1341,8 +1344,8 @@ packages:
   '@mapgis/webclient-cesium-plugin@17.5.12':
     resolution: {integrity: sha512-PVFLpJWyulVkuw4sr5c36Xuq6Dm/xcveFQwGpI6VitqpRD/cQ4j1z9WLidWXIL1pc8SMWBaa9AS5Yzj4wEA7uw==}
 
-  '@mapgis/webclient-common@17.5.10':
-    resolution: {integrity: sha512-tKIw+/JpLKIgjzMT/ndD1xeDG+nHclSNeNpn7ZQpWc1N//Zt/Uk07tAu0wlYNiEwRAC+q+NbQsXoF5C81PTT9g==}
+  '@mapgis/webclient-common@17.5.13':
+    resolution: {integrity: sha512-aG+kDpLSCwezEPy7cr+y9NjKdpHJ5XReFgQfgVUe+BqFFhj/oDOa0stSYqleL/MsQ6YenkZ9b4VYQ84zUNz4Cw==}
 
   '@mapgis/webclient-graphic-render@17.4.0':
     resolution: {integrity: sha512-4Gf4H0yKQgtA3oA5pMEbk8kBrcMjpzVIn9xxU5i+Mwl28p2hLFPmbNxsxt1a9OSfRVwlf3+cTiI3yBFpnEppig==}
@@ -1350,8 +1353,8 @@ packages:
   '@mapgis/webclient-leaflet-plugin@17.5.10':
     resolution: {integrity: sha512-bVMwFkYjKpk+I0Oq9vo8VqMMISZgNOuHT3hmZyBK21CWopm0w9bWGgkdlAN3iti09hOzpgThlSiGVRHm+fRsNg==}
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.10':
-    resolution: {integrity: sha512-b18+IcKFFE1an68YNNSzadNuBQgPlqX/0QUKCtmZxg74YJyhzUSNWtgjczAnZLOuNvsKRUTTgZiyZmV8t/L33w==}
+  '@mapgis/webclient-mapboxgl-plugin@17.5.13':
+    resolution: {integrity: sha512-+nNInuZ0yd7/UJFXIOJvmh7ClFgdbLkTm1GRSVaDez0M7I5I27G+F1aAVgaL7/wn6uFV2YdtQyxWoWS0aoBDZQ==}
 
   '@mdx-js/react@3.0.1':
     resolution: {integrity: sha512-9ZrPIU4MGf6et1m1ov3zKf+q9+deetI51zprKB1D/z3NOb+rUxxtEl3mCjW5wTGh6VhRdwPueh1oRzi6ezkA8A==}
@@ -4701,6 +4704,12 @@ packages:
   mark.js@8.11.1:
     resolution: {integrity: sha512-1I+1qpDt4idfgLQG+BNWmrqku+7/2bi5nLf4YwF8y8zXvmfiTBY3PV3ZibfrjBueCByROpuBjLLFCajqkgYoLQ==}
 
+  markdown-it-anchor@9.2.0:
+    resolution: {integrity: sha512-sa2ErMQ6kKOA4l31gLGYliFQrMKkqSO0ZJgGhDHKijPf0pNFM9vghjAh3gn26pS4JDRs7Iwa9S36gxm3vgZTzg==}
+    peerDependencies:
+      '@types/markdown-it': '*'
+      markdown-it: '*'
+
   markdown-it-container@3.0.0:
     resolution: {integrity: sha512-y6oKTq4BB9OQuY/KLfk/O3ysFhB3IMYoIWhGJEidXt1NQFocFK2sA2t0NYZAMyMShAGL6x5OPIbrmXPIqaN9rw==}
 
@@ -7226,7 +7235,7 @@ snapshots:
 
   '@mapgis/leaflet@17.4.0': {}
 
-  '@mapgis/mapbox-gl@17.4.0(mapbox-gl@1.13.3)':
+  '@mapgis/mapbox-gl@17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapbox/geojson-rewind': 0.5.2
       '@mapbox/geojson-types': 1.0.2
@@ -7244,6 +7253,8 @@ snapshots:
       earcut: 2.2.4
       gl-matrix: 3.4.3
       grid-index: 1.1.0
+      markdown-it: 14.1.0
+      markdown-it-anchor: 9.2.0(@types/markdown-it@13.0.9)(markdown-it@14.1.0)
       minimist: 1.2.8
       murmurhash-js: 1.0.0
       pako: 2.1.0
@@ -7255,6 +7266,7 @@ snapshots:
       tinyqueue: 2.0.3
       vt-pbf: 3.1.3
     transitivePeerDependencies:
+      - '@types/markdown-it'
       - mapbox-gl
 
   '@mapgis/supercluster@17.4.0':
@@ -7264,11 +7276,11 @@ snapshots:
   '@mapgis/webclient-cesium-plugin@17.5.12':
     dependencies:
       '@mapbox/mapbox-gl-style-spec': 13.15.0
-      '@mapgis/webclient-common': 17.5.10
+      '@mapgis/webclient-common': 17.5.13
       ol: 5.3.3
       webfont-matcher: 1.1.0
 
-  '@mapgis/webclient-common@17.5.10':
+  '@mapgis/webclient-common@17.5.13':
     dependencies:
       '@turf/turf': 6.5.0
       expr-eval: 2.0.2
@@ -7277,24 +7289,26 @@ snapshots:
 
   '@mapgis/webclient-graphic-render@17.4.0': {}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.10(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-leaflet-plugin@17.5.10(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/leaflet': 17.4.0
       '@mapgis/leaflet-easyprint': 17.4.0
-      '@mapgis/mapbox-gl': 17.4.0(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.10
+      '@mapgis/mapbox-gl': 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+      '@mapgis/webclient-common': 17.5.13
       '@mapgis/webclient-graphic-render': 17.4.0
       dom-to-image: 2.6.0
       file-saver: 1.3.8
       svg-pathdata: 6.0.3
     transitivePeerDependencies:
+      - '@types/markdown-it'
       - mapbox-gl
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.10(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-mapboxgl-plugin@17.5.13(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
-      '@mapgis/mapbox-gl': 17.4.0(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.10
+      '@mapgis/mapbox-gl': 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+      '@mapgis/webclient-common': 17.5.13
     transitivePeerDependencies:
+      - '@types/markdown-it'
       - mapbox-gl
 
   '@mdx-js/react@3.0.1(@types/react@18.3.11)(react@18.3.1)':
@@ -11823,6 +11837,11 @@ snapshots:
       vt-pbf: 3.1.3
 
   mark.js@8.11.1: {}
+
+  markdown-it-anchor@9.2.0(@types/markdown-it@13.0.9)(markdown-it@14.1.0):
+    dependencies:
+      '@types/markdown-it': 13.0.9
+      markdown-it: 14.1.0
 
   markdown-it-container@3.0.0: {}
 

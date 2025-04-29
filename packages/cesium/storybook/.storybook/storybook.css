@@ -54,7 +54,9 @@ html {
 }
 
 .sb-story {
-  height: 500px;
+  > div {
+    height: 500px;
+  }
 }
 
 #storybook-root {

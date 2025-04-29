@@ -1,0 +1,64 @@
+/**
+ * 存放服务数据配置常量，数组结构，可以配置多个分组的服务数据
+ *
+ * id: xxx                          // 唯一ID
+ * name: xxx                        // 服务数据分组名称
+ * icon: xxx                        // 图标，图标以svg的方式加载
+ * children: {                      // 服务数据列表
+ *   id: xxx                        // 唯一ID
+ *   name: xxx                      // 服务数据名称
+ *   type: xxx                      // 服务数据类型，与WebClient Common库中的LayerType保持一致
+ *   url: xxx                       // 服务URL，可以http或https开头，不开头的时候，需要根据sourceType拼接上window.SERVERS_CONFIG中对应的服务地址
+ *   sourceType: xxx                // 服务数据来源类型，取值igs、file等，默认是igs，表示IGServer服务，当为file时，表示文件服务
+ *   thumbnail: xxx                 // 缩略图，指向public目录下的图片，4:3尺寸，96*72
+ *   state: 0                       // 服务加载的状态，0表示未加载，1表示已加载，可初始设置为1表示默认加载
+ *   tokenKey: xxx                  // 服务访问令牌key
+ *   tokenValue: xxx                // 服务访问令牌值
+ *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为false，需要加载时或再次点击时跳转需要设置为true|跳转位置
+ * }
+ *
+ */
+window.SERVICES_CONFIG = [
+  {
+    id: 'commonLayers',
+    name: '通用',
+    icon: 'commonLayers',
+    children: [
+      {
+        id: 'hubei4326WMS',
+        name: '湖北省4326WMS',
+        type: 'wms',
+        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        state: 0,
+        jump: true
+      },
+      {
+        id: 'hubei4326VectorTile',
+        name: '湖北省4326矢量瓦片',
+        type: 'igs-vectorTile',
+        url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
+        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        state: 0,
+        jump: true
+      }
+    ]
+  },
+  {
+    id: 'baseLayers',
+    name: '底图',
+    icon: 'baseLayers',
+    children: [
+      {
+        id: 'tiandituImg',
+        name: '天地图影像',
+        type: 'wmts',
+        url: 'http://t6.tianditu.gov.cn/img_c/wmts',
+        thumbnail: '/images/services/baseLayers/tiandituImg.png',
+        state: 1,
+        tokenKey: 'tk',
+        tokenValue: window.SERVERS_CONFIG.TIANDITU_TOKEN
+      }
+    ]
+  }
+]

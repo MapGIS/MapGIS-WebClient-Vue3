@@ -139,6 +139,7 @@ window.SERVICES_CONFIG = [
             roll: 0
           }
         },
+        // 请求法向量
         requestVertexNormals: true
       },
       {
@@ -163,7 +164,7 @@ window.SERVICES_CONFIG = [
                 id: '0',
                 // 子图层初始化参数
                 extensionOptions: {
-                  // 设置专题图渲染器
+                  // 请求法向量
                   requestVertexNormals: true
                 }
               }

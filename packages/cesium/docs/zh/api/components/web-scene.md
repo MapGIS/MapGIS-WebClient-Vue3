@@ -23,9 +23,9 @@
 | libPath          | Cesium.js 路径                 | string       |                                               |      |
 | viewId           | 场景视图容器ID                 | string       | cesium-${('' + Math.random()).split('.')[1]\} |      |
 | map              | 地图对象                       | map          | new Map()                                     |      |
-| center           | 地图视图中心点                 | point\|array | new Point({ coordinates: [113, 30, 10000] \}) |      |
-| scale            | 地图视图比例尺                 | number       |                                               |      |
-| zoom             | 地图视图层级                   | number       |                                               |      |
+| center           | 场景视图中心点                 | point\|array | new Point({ coordinates: [113, 30, 10000] \}) |      |
+| scale            | 场景视图比例尺                 | number       |                                               |      |
+| zoom             | 场景视图层级                   | number       |                                               |      |
 | minZoom          | 场景视图最小层级               | number       |                                               |      |
 | maxZoom          | 场景视图最大层级               | number       |                                               |      |
 | extent           | 场景视图范围                   | extent       |                                               |      |

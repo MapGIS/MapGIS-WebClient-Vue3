@@ -1,0 +1,26 @@
+<template>
+  <div :id="viewId" :class="[ns.b()]">
+    <slot v-if="initialized" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { webMapProps, webMapEmits } from './types'
+import { useWebMap } from './use-web-map'
+
+defineOptions({
+  name: 'MapgisWebMap'
+})
+
+const props = defineProps(webMapProps)
+const emit = defineEmits(webMapEmits)
+
+const ns = useNamespace('web-map')
+
+const { initialized } = useWebMap(props, emit)
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>

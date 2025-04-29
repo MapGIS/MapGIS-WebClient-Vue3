@@ -52,7 +52,7 @@ export default defineConfig({
         globals: {
           vue: 'Vue',
           'ant-design-vue': 'antd',
-          echarts: 'echarts '
+          echarts: 'echarts'
         },
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'

@@ -1,0 +1,97 @@
+import { ref, watch, provide, onMounted, toRaw } from 'vue'
+import type { SetupContext } from 'vue'
+import type { WebMapProps, WebMapEmits } from './types'
+import { Point } from '@mapgis/webclient-common'
+import { MapViewMapboxgl } from '@mapgis/webclient-mapboxgl-plugin'
+import mapboxgl from '@mapgis/mapbox-gl'
+import '@mapgis/mapbox-gl/dist/mapbox-gl.css'
+
+export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['emit']) => {
+  const initialized = ref(false)
+  const selfCenter = ref<Point>(undefined)
+  let mapView
+
+  watch(
+    () => props.center,
+    () => {
+      if (props.center instanceof Array) {
+        selfCenter.value = new Point({ coordinates: props.center })
+      } else {
+        selfCenter.value = props.center
+      }
+      if (mapView) {
+        mapView.setCenter(selfCenter.value)
+      }
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => props.map,
+    val => {
+      if (!val) return
+      if (mapView) {
+        mapView.setMap(toRaw(val))
+      }
+    }
+  )
+
+  watch(
+    () => props.extent,
+    val => {
+      if (mapView) {
+        mapView.setExtent(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.scale,
+    val => {
+      if (mapView) {
+        mapView.setScale(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.zoom,
+    val => {
+      if (mapView) {
+        mapView.setZoom(val)
+      }
+    }
+  )
+
+  onMounted(() => {
+    init()
+  })
+
+  function init() {
+    mapView = new MapViewMapboxgl({
+      ...props,
+      map: toRaw(props.map),
+      center: selfCenter.value,
+      viewId: props.viewId
+    })
+
+    //提供给子组件
+    provide('zondy', globalThis.zondy)
+    provide('mapboxgl', mapboxgl)
+    provide('mapView', mapView)
+    provide('map', mapView.map)
+
+    // 完成初始化
+    initialized.value = true
+
+    // 发送已加载事件
+    emit('load', {
+      zondy: globalThis.zondy,
+      mapboxgl: globalThis.mapboxgl,
+      mapView,
+      map: mapView.map
+    })
+  }
+
+  return { initialized }
+}

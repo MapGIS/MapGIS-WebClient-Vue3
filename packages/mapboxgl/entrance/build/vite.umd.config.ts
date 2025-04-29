@@ -38,12 +38,22 @@ export default defineConfig({
       formats: ['umd']
     },
     rollupOptions: {
-      external: ['vue', 'ant-design-vue', '@ant-design/icons-vue'],
+      external: [
+        'vue',
+        'ant-design-vue',
+        '@ant-design/icons-vue',
+        'echarts',
+        '@mapgis/client-vue-ui',
+        '@mapgis/webclient-common',
+        '@mapgis/mapbox-gl',
+        '@mapgis/webclient-mapboxgl-plugin'
+      ],
       output: {
         exports: 'named',
         globals: {
           vue: 'Vue',
-          'ant-design-vue': 'antd'
+          'ant-design-vue': 'antd',
+          echarts: 'echarts'
         },
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'
