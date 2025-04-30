@@ -1,4 +1,4 @@
-import {} from '@mapgis/client-vue-ui-utils'
+import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const sceneSettingProps = {

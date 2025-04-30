@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { terrainSlopeProps, terrainSlopeEmits } from './types'
 import { useTerrainSlope } from './use-terrain-slope'
 

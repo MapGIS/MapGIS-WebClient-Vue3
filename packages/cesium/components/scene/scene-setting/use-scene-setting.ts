@@ -1,7 +1,7 @@
 import { reactive, watch, onMounted, toRefs, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneSettingProps, SceneSettingEmits } from './types'
-import { useScene, useStatusbar, useTimeline } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useStatusbar, useTimeline } from '@mapgis/webclient-vue3-cesium-hooks'
 
 export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<SceneSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).

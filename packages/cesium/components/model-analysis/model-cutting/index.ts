@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/client-vue-ui-utils'
+import { withInstall } from '@mapgis/webclient-vue3-ui-utils'
 import ModelCutting from './model-cutting.vue'
 
 export default withInstall(ModelCutting, 'cesium')

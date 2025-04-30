@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-leaflet-hooks",
+  "name": "@mapgis/webclient-vue3-leaflet-hooks",
   "private": true,
   "main": "index.ts",
   "peerDependencies": {

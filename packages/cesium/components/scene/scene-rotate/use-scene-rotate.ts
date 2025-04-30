@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneRotateProps, SceneRotateEmits } from './types'
-import { useScene, useMouseEvent } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
 
 export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<SceneRotateEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).

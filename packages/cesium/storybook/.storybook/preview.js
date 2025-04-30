@@ -4,13 +4,13 @@ import { setup } from '@storybook/vue3'
 import '@mapgis/webclient-common'
 import '@mapgis/webclient-cesium-plugin'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
-import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/client-vue-ui'
-import MapGISCesiumComponents from '@mapgis/client-vue-cesium'
+import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
-import '@mapgis/client-vue-ui/dist/index.css'
-import '@mapgis/client-vue-cesium/dist/index.css'
+import '@mapgis/webclient-vue3-ui/dist/index.css'
+import '@mapgis/webclient-vue3-cesium/dist/index.css'
 
 // 安装组件库
 setup(app => {

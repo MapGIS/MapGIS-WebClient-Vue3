@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/client-vue-ui-utils'
+import { withInstall } from '@mapgis/webclient-vue3-ui-utils'
 import SceneFreeRoaming from './scene-free-roaming.vue'
 
 export default withInstall(SceneFreeRoaming, 'cesium')

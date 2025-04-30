@@ -5,7 +5,7 @@ addons.setConfig({
   showPanel: false,
   theme: create({
     base: 'dark',
-    brandTitle: 'MapGIS Client Vue Cesium',
+    brandTitle: 'MapGIS WebClient Vue3 Cesium',
     brandUrl: 'https://github.com/MapGIS/WebClient-Vue.git'
   })
 })

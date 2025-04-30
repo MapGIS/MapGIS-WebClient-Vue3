@@ -6,13 +6,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-ui
+npm install @mapgis/webclient-vue3-ui
 
 # yarn
-yarn add @mapgis/client-vue-ui
+yarn add @mapgis/webclient-vue3-ui
 
 # pnpm
-$ pnpm add @mapgis/client-vue-ui
+$ pnpm add @mapgis/webclient-vue3-ui
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

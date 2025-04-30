@@ -9,12 +9,12 @@
         <a-layout-header class="layout-header-wrapper">
           <div class="logo-wrapper">
             <img class="logo" src="/logo.png" />
-            <span class="title">MapGIS Client-Vue-MapboxGL</span>
+            <span class="title">MapGIS WebClient-Vue3-MapboxGL</span>
           </div>
           <div class="right-content">
             <a-space size="0">
               <div class="item">
-                <a href="/mapgis-client-vue-mapboxgl-docs" target="_blank">文档</a>
+                <a href="/mapgis-webclient-vue3-mapboxgl-docs" target="_blank">文档</a>
               </div>
               <div class="item">
                 <a href="/storybook" target="_blank">Storybook</a>

@@ -4,13 +4,13 @@ import { setup } from '@storybook/vue3'
 import '@mapgis/webclient-common'
 import '@mapgis/webclient-mapboxgl-plugin'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
-import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/client-vue-ui'
-import MapGISMapboxGLComponents from '@mapgis/client-vue-mapboxgl'
+import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
+import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
-import '@mapgis/client-vue-ui/dist/index.css'
-import '@mapgis/client-vue-mapboxgl/dist/index.css'
+import '@mapgis/webclient-vue3-ui/dist/index.css'
+import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
 
 // 安装组件库
 setup(app => {

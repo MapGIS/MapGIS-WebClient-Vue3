@@ -1,10 +1,10 @@
 import { reactive, toRefs, onUnmounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FlattenProps, FlattenEmits } from './types'
-import { useScene } from '@mapgis/client-vue-cesium-hooks'
-import type { Layer } from '@mapgis/client-vue-common-utils'
-import { getCartesian3FromDegrees } from '@mapgis/client-vue-cesium-utils'
-import { useSketchEditor, useLayers } from '@mapgis/client-vue-common-hooks'
+import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import { getCartesian3FromDegrees } from '@mapgis/webclient-vue3-cesium-utils'
+import { useSketchEditor, useLayers } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).

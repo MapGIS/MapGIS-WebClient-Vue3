@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: MapGIS Client Vue MapboxGL
-  tagline: MapGIS Client Vue MapboxGL by Vue3 + TS
+  name: MapGIS WebClient Vue3 MapboxGL
+  tagline: MapGIS WebClient Vue3 MapboxGL by Vue3 + TS
   image:
     src: /logo.png
   actions:

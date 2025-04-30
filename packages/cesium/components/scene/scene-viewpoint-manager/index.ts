@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/client-vue-ui-utils'
+import { withInstall } from '@mapgis/webclient-vue3-ui-utils'
 import SceneViewpointManager from './scene-viewpoint-manager.vue'
 
 export default withInstall(SceneViewpointManager, 'cesium')

@@ -9,7 +9,7 @@ import {
   setFarToNearRatio,
   isSoftShadowsEnabled,
   setSoftShadowsEnabled
-} from '@mapgis/client-vue-cesium-utils'
+} from '@mapgis/webclient-vue3-cesium-utils'
 
 export const useSceneState = () => {
   const { viewer } = useScene()

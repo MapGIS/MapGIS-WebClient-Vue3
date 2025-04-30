@@ -1,4 +1,4 @@
-# MapGIS Client Vue Cesium
+# MapGIS WebClient Vue3 Cesium
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-cesium
+npm install @mapgis/webclient-vue3-cesium
 
 # yarn
-yarn add @mapgis/client-vue-cesium
+yarn add @mapgis/webclient-vue3-cesium
 
 # pnpm
-$ pnpm add @mapgis/client-vue-cesium
+$ pnpm add @mapgis/webclient-vue3-cesium
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/client-vue-cesium
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISCesiumComponents from '@mapgis/client-vue-cesium'
-import '@mapgis/client-vue-cesium/dist/index.css'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium'
+import '@mapgis/webclient-vue3-cesium/dist/index.css'
 
 createApp(App).use(MapGISCesiumComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-cesium'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-cesium'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISCesiumComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-cesium'
+import { Aaa } from '@mapgis/webclient-vue3-cesium'
 export default {
   components: { Aaa }
 }

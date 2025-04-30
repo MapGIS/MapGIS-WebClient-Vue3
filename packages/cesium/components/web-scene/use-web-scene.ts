@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
 import { Point } from '@mapgis/webclient-common'
 import { SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
-import { useStatusbar } from '@mapgis/client-vue-cesium-hooks'
+import { useStatusbar } from '@mapgis/webclient-vue3-cesium-hooks'
 
 export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmits>['emit']) => {
   const { createStatusbar } = useStatusbar()

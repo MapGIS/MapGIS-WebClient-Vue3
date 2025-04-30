@@ -1,8 +1,8 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
-import MapGISUIComponents from '@mapgis/client-vue-ui-components'
-import MapGISCesiumComponents from '@mapgis/client-vue-cesium-components'
+import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium-components'
 
 import App from './App.vue'
 

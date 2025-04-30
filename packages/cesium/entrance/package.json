@@ -1,7 +1,7 @@
 {
-  "name": "@mapgis/client-vue-cesium",
+  "name": "@mapgis/webclient-vue3-cesium",
   "version": "0.0.1",
-  "description": "MapGIS Client Vue Cesium by Vue3 + TS",
+  "description": "MapGIS WebClient Vue3 Cesium by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
   "module": "./dist/es/index.js",

@@ -1,4 +1,4 @@
-# MapGIS Client Vue Leaflet
+# MapGIS WebClient Vue3 Leaflet
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-leaflet
+npm install @mapgis/webclient-vue3-leaflet
 
 # yarn
-yarn add @mapgis/client-vue-leaflet
+yarn add @mapgis/webclient-vue3-leaflet
 
 # pnpm
-$ pnpm add @mapgis/client-vue-leaflet
+$ pnpm add @mapgis/webclient-vue3-leaflet
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/client-vue-leaflet
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISLeafletComponents from '@mapgis/client-vue-leaflet'
-import '@mapgis/client-vue-leaflet/dist/index.css'
+import MapGISLeafletComponents from '@mapgis/webclient-vue3-leaflet'
+import '@mapgis/webclient-vue3-leaflet/dist/index.css'
 
 createApp(App).use(MapGISLeafletComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-leaflet'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-leaflet'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISLeafletComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-leaflet'
+import { Aaa } from '@mapgis/webclient-vue3-leaflet'
 export default {
   components: { Aaa }
 }

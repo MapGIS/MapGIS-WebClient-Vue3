@@ -1,4 +1,4 @@
-# MapGIS Client Vue MapboxGL
+# MapGIS WebClient Vue3 MapboxGL
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-mapboxgl
+npm install @mapgis/webclient-vue3-mapboxgl
 
 # yarn
-yarn add @mapgis/client-vue-mapboxgl
+yarn add @mapgis/webclient-vue3-mapboxgl
 
 # pnpm
-$ pnpm add @mapgis/client-vue-mapboxgl
+$ pnpm add @mapgis/webclient-vue3-mapboxgl
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/client-vue-mapboxgl
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISMapboxGLComponents from '@mapgis/client-vue-mapboxgl'
-import '@mapgis/client-vue-mapboxgl/dist/index.css'
+import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl'
+import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
 
 createApp(App).use(MapGISMapboxGLComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-mapboxgl'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-mapboxgl'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISMapboxGLComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-mapboxgl'
+import { Aaa } from '@mapgis/webclient-vue3-mapboxgl'
 export default {
   components: { Aaa }
 }

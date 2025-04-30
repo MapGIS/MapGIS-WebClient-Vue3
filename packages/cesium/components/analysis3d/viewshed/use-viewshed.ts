@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ViewshedProps, ViewshedEmits } from './types'
-import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 
 /**
  * 1. 支持多可视域分析，提示可视率

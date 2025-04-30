@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-leaflet-components",
+  "name": "@mapgis/webclient-vue3-leaflet-components",
   "private": true,
   "main": "index.ts",
   "scripts": {

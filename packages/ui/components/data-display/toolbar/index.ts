@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/client-vue-ui-utils'
+import { withInstall } from '@mapgis/webclient-vue3-ui-utils'
 import Toolbar from './toolbar.vue'
 import ToolbarTitle from './toolbar-title.vue'
 import ToolbarSpace from './toolbar-space.vue'

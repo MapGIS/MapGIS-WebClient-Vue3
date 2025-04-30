@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: MapGIS Client Vue Leaflet
-  tagline: MapGIS Client Vue Leaflet by Vue3 + TS
+  name: MapGIS WebClient Vue3 Leaflet
+  tagline: MapGIS WebClient Vue3 Leaflet by Vue3 + TS
   image:
     src: /logo.png
   actions:

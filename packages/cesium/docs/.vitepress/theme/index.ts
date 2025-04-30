@@ -22,8 +22,8 @@ export default {
     await import('@mapgis/webclient-common')
     await import('@mapgis/webclient-cesium-plugin')
     const Antd = (await import('ant-design-vue')).default
-    const MapGISUIComponents = (await import('@mapgis/client-vue-ui-components')).default
-    const MapGISCesiumComponents = (await import('@mapgis/client-vue-cesium-components')).default
+    const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
+    const MapGISCesiumComponents = (await import('@mapgis/webclient-vue3-cesium-components')).default
 
     app.use(Antd)
     app.use(MapGISUIComponents)
@@ -48,7 +48,7 @@ export default {
 
       onMounted(async () => {
         const [{ ThemeProvider }, { ConfigProvider }] = await Promise.all([
-          import('@mapgis/client-vue-ui-components'),
+          import('@mapgis/webclient-vue3-ui-components'),
           import('ant-design-vue')
         ])
 

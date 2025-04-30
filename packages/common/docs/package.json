@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-common-docs",
+  "name": "@mapgis/webclient-vue3-common-docs",
   "private": true,
   "scripts": {
     "docs:dev": "vitepress dev",

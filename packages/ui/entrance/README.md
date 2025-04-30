@@ -1,4 +1,4 @@
-# MapGIS Client Vue UI
+# MapGIS WebClient Vue3 UI
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-ui
+npm install @mapgis/webclient-vue3-ui
 
 # yarn
-yarn add @mapgis/client-vue-ui
+yarn add @mapgis/webclient-vue3-ui
 
 # pnpm
-$ pnpm add @mapgis/client-vue-ui
+$ pnpm add @mapgis/webclient-vue3-ui
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/client-vue-ui
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISUIComponents from '@mapgis/client-vue-ui'
-import '@mapgis/client-vue-ui/dist/index.css'
+import MapGISUIComponents from '@mapgis/webclient-vue3-ui'
+import '@mapgis/webclient-vue3-ui/dist/index.css'
 
 createApp(App).use(MapGISUIComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-ui'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-ui'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISUIComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-ui'
+import { Aaa } from '@mapgis/webclient-vue3-ui'
 export default {
   components: { Aaa }
 }

@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { scenePathRoamingProps, scenePathRoamingEmits } from './types'
 import { useScenePathRoaming } from './use-scene-path-roaming'
 

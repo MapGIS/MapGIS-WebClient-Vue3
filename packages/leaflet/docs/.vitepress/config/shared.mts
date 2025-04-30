@@ -5,10 +5,10 @@ import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
-  title: 'MapGIS Client Vue Leaflet',
-  description: 'MapGIS Client Vue Leaflet by Vue3 + TS',
-  base: '/mapgis-client-vue-leaflet-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-leaflet-docs/favicon.ico' }]],
+  title: 'MapGIS WebClient Vue3 Leaflet',
+  description: 'MapGIS WebClient Vue3 Leaflet by Vue3 + TS',
+  base: '/mapgis-webclient-vue3-leaflet-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-leaflet-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

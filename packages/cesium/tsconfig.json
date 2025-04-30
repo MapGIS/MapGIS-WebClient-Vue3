@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@mapgis/client-vue-cesium-components": [
+      "@mapgis/webclient-vue3-cesium-components": [
         "./cesium/components"
       ]
     }

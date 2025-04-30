@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { sightlineProps, sightlineEmits } from './types'
 import { useSightline } from './use-sightline'
 

@@ -1,4 +1,4 @@
-import { isString, isObject } from '@mapgis/client-vue-ui-utils'
+import { isString, isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const colorPickPanelProps = {

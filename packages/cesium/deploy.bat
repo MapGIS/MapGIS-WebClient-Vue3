@@ -22,7 +22,7 @@ set CURRENT_DIR=%cd%
 set EXAMPLES_RELEASE_DIR=%CURRENT_DIR%/examples/dist
 set DOCS_RELEASE_DIR=%CURRENT_DIR%/docs/.vitepress/dist
 set STORYBOOK_RELEASE_DIR=%CURRENT_DIR%/storybook/storybook-static
-set SERVER_DIR=\\%SERVER_IP%\MapGIS-Client-Vue3-Cesium
+set SERVER_DIR=\\%SERVER_IP%\MapGIS-WebClient-Vue3-Cesium
 
 cd examples
 call pnpm build
@@ -35,7 +35,7 @@ call yarn storybook:build
 
 robocopy "%EXAMPLES_RELEASE_DIR%" "%SERVER_DIR%\examples" /E /MIR /IT
 
-robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-client-vue-cesium-docs" /E /MIR /IT
+robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-webclient-vue3-cesium-docs" /E /MIR /IT
 
 robocopy "%STORYBOOK_RELEASE_DIR%" "%SERVER_DIR%\storybook" /E /MIR /IT
 

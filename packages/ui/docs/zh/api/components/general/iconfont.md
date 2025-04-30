@@ -1,6 +1,6 @@
 # Iconfont 字体图标
 
-内置了一套基于 iconfont 的 MapGIS Client 字体图标，用户可以轻松地使用。
+内置了一套基于 iconfont 的 MapGIS WebClient 字体图标，用户可以轻松地使用。
 
 > `<mapgis-ui-iconfont></mapgis-ui-iconfont>`
 

@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-cesium-examples",
+  "name": "@mapgis/webclient-vue3-cesium-examples",
   "private": true,
   "scripts": {
     "serve": "pnpm dev",

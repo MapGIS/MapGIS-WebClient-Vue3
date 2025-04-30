@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-cesium-utils",
+  "name": "@mapgis/webclient-vue3-cesium-utils",
   "private": true,
   "main": "index.ts",
   "peerDependencies": {

@@ -2,12 +2,12 @@
   <a-layout-header class="layout-header-wrapper">
     <div class="logo-wrapper">
       <img class="logo" src="/logo.png" />
-      <span class="title">MapGIS Client-Vue-UI</span>
+      <span class="title">MapGIS WebClient-Vue3-UI</span>
     </div>
     <div class="right-content">
       <a-space size="0">
         <div class="item">
-          <a href="/mapgis-client-vue-ui-docs" target="_blank">文档</a>
+          <a href="/mapgis-webclient-vue3-ui-docs" target="_blank">文档</a>
         </div>
         <div class="item">
           <a href="/storybook" target="_blank">Storybook</a>

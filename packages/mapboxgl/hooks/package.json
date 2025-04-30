@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-mapboxgl-hooks",
+  "name": "@mapgis/webclient-vue3-mapboxgl-hooks",
   "private": true,
   "main": "index.ts",
   "peerDependencies": {

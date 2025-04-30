@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: MapGIS Client Vue Cesium
-  tagline: MapGIS Client Vue Cesium by Vue3 + TS
+  name: MapGIS WebClient Vue3 Cesium
+  tagline: MapGIS WebClient Vue3 Cesium by Vue3 + TS
   image:
     src: /logo.png
   actions:

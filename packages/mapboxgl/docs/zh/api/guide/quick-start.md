@@ -4,12 +4,12 @@
 
 ## 使用之前
 
-在开始使用 mapgis-client-vue-mapboxgl 之前，请先确保开发者已经了解并掌握 vue3 开发的基本操作，重点包含以下内容。
+在开始使用 mapgis-webclient-vue3-mapboxgl 之前，请先确保开发者已经了解并掌握 vue3 开发的基本操作，重点包含以下内容。
 
 - [Vue 组件](https://cn.vuejs.org/guide/essentials/component-basics.html)
 - [单文件组件](https://cn.vuejs.org/guide/scaling-up/sfc.html)
 
-mapgis-client-vue-mapboxgl 中涵盖以下 vue 的技术点，建议先掌握其使用方法。
+mapgis-webclient-vue3-mapboxgl 中涵盖以下 vue 的技术点，建议先掌握其使用方法。
 
 - prop 传递数据
 - slot 内容分发
@@ -24,15 +24,15 @@ mapgis-client-vue-mapboxgl 中涵盖以下 vue 的技术点，建议先掌握其
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISMapboxGLComponents from '@mapgis/client-vue-mapboxgl'
-import '@mapgis/client-vue-mapboxgl/dist/index.css'
+import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl'
+import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
 
 createApp(App).use(MapGISMapboxGLComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-mapboxgl'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-mapboxgl'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -40,7 +40,7 @@ createApp(App).use(MapGISMapboxGLComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-mapboxgl'
+import { Aaa } from '@mapgis/webclient-vue3-mapboxgl'
 export default {
   components: { Aaa }
 }

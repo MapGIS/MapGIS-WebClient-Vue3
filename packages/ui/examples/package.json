@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-ui-examples",
+  "name": "@mapgis/webclient-vue3-ui-examples",
   "private": true,
   "scripts": {
     "serve": "pnpm dev",

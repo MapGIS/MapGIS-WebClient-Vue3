@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SightlineProps, SightlineEmits } from './types'
-import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 
 /**
  * 1. 点击分析按钮时，注册事件，点击鼠标右键，清除事件

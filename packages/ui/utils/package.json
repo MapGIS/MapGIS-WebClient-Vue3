@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-ui-utils",
+  "name": "@mapgis/webclient-vue3-ui-utils",
   "private": true,
   "main": "index.ts",
   "peerDependencies": {

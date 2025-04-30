@@ -6,7 +6,7 @@
 
 <br/>
 
-## 如何使用 MapGIS Client Vue UI for Vue3？
+## 如何使用 MapGIS WebClient Vue3 UI for Vue3？
 
 请阅读文档 [开始使用](/zh/api/guide/introduction.html)，有任何疑问，欢迎在 github 上给我们提交 [issue](https://github.com/MapGIS/WebClient-Vue/issues/new)。
 

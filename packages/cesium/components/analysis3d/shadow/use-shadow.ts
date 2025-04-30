@@ -1,8 +1,8 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
-import { Popup } from '@mapgis/client-vue-cesium-utils'
-import { useScene, useMouseEvent, useSceneState } from '@mapgis/client-vue-cesium-hooks'
+import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import dayjs from 'dayjs'
 import ShadowPopup from './shadow-popup.vue'
 

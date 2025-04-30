@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-leaflet-storybook",
+  "name": "@mapgis/webclient-vue3-leaflet-storybook",
   "private": true,
   "scripts": {
     "storybook": "storybook dev -p 6006",

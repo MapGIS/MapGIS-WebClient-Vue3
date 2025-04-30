@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted, shallowRef } from 'vue'
-import type { Layer } from '@mapgis/client-vue-common-utils'
+import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useLayers = (geoView: any) => {
   const { map } = geoView

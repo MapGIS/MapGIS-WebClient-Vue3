@@ -1,9 +1,9 @@
 import { reactive, toRefs, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
-import { Popup } from '@mapgis/client-vue-cesium-utils'
-import { useScene } from '@mapgis/client-vue-cesium-hooks'
-import type { ClassificationItem } from '@mapgis/client-vue-ui-components'
+import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
+import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import type { ClassificationItem } from '@mapgis/webclient-vue3-ui-components'
 import TerrainSlopePopup from './terrain-slope-popup.vue'
 
 export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<TerrainSlopeEmits>['emit']) => {

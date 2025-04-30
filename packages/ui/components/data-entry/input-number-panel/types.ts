@@ -1,4 +1,4 @@
-import { isNumber } from '@mapgis/client-vue-ui-utils'
+import { isNumber } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const inputNumberPanelProps = {

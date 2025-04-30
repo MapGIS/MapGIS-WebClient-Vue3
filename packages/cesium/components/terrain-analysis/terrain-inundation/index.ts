@@ -1,4 +1,4 @@
-import { withInstall } from '@mapgis/client-vue-ui-utils'
+import { withInstall } from '@mapgis/webclient-vue3-ui-utils'
 import TerrainInundation from './terrain-inundation.vue'
 
 export default withInstall(TerrainInundation, 'cesium')

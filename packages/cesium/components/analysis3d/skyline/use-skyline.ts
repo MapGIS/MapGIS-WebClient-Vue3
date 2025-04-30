@@ -1,8 +1,8 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SkylineProps, SkylineEmits } from './types'
-import { getCameraPosition } from '@mapgis/client-vue-cesium-utils'
-import { useScene, useSceneState, useElement } from '@mapgis/client-vue-cesium-hooks'
+import { getCameraPosition } from '@mapgis/webclient-vue3-cesium-utils'
+import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 import * as echarts from 'echarts'
 import skyline2dChartOptions from './skyline-2d-chart-options'
 

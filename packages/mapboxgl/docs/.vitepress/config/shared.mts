@@ -5,10 +5,10 @@ import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
-  title: 'MapGIS Client Vue MapboxGL',
-  description: 'MapGIS Client Vue MapboxGL by Vue3 + TS',
-  base: '/mapgis-client-vue-mapboxgl-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-mapboxgl-docs/favicon.ico' }]],
+  title: 'MapGIS WebClient Vue3 MapboxGL',
+  description: 'MapGIS WebClient Vue3 MapboxGL by Vue3 + TS',
+  base: '/mapgis-webclient-vue3-mapboxgl-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-mapboxgl-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

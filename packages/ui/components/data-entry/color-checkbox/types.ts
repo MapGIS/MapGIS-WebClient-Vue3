@@ -1,4 +1,4 @@
-import { isString, isNumber, isBoolean } from '@mapgis/client-vue-ui-utils'
+import { isString, isNumber, isBoolean } from '@mapgis/webclient-vue3-ui-utils'
 import { isArray } from 'lodash-es'
 import type { ExtractPropTypes } from 'vue'
 

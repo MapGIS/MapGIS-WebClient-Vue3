@@ -63,7 +63,7 @@ export default defineConfig({
         'ant-design-vue',
         '@ant-design/icons-vue',
         'echarts',
-        '@mapgis/client-vue-ui',
+        '@mapgis/webclient-vue3-ui',
         '@mapgis/webclient-common',
         '@mapgis/mapbox-gl',
         '@mapgis/webclient-mapboxgl-plugin'

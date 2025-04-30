@@ -1,8 +1,8 @@
-import MapGISCesiumComponents from '@mapgis/client-vue-cesium-components'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium-components'
 
 import { version } from './package.json'
 
-export * from '@mapgis/client-vue-cesium-components'
+export * from '@mapgis/webclient-vue3-cesium-components'
 
 export default {
   ...MapGISCesiumComponents,

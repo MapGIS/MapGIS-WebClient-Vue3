@@ -1,4 +1,4 @@
-# MapGIS Client Vue Common
+# MapGIS WebClient Vue3 Common
 
 ## 特性
 
@@ -9,13 +9,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-common
+npm install @mapgis/webclient-vue3-common
 
 # yarn
-yarn add @mapgis/client-vue-common
+yarn add @mapgis/webclient-vue3-common
 
 # pnpm
-$ pnpm add @mapgis/client-vue-common
+$ pnpm add @mapgis/webclient-vue3-common
 ```
 
 ## 用法
@@ -27,15 +27,15 @@ $ pnpm add @mapgis/client-vue-common
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
-import MapGISCommonComponents from '@mapgis/client-vue-common'
-import '@mapgis/client-vue-common/dist/index.css'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
+import '@mapgis/webclient-vue3-common/dist/index.css'
 
 createApp(App).use(MapGISCommonComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/client-vue-common'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-common'; 就会有按需加载的效果
 
 ```vue
 <template>
@@ -43,7 +43,7 @@ createApp(App).use(MapGISCommonComponents).mount('#app')
 </template>
 
 <script>
-import { Aaa } from '@mapgis/client-vue-common'
+import { Aaa } from '@mapgis/webclient-vue3-common'
 export default {
   components: { Aaa }
 }

@@ -1,7 +1,7 @@
 {
-  "name": "@mapgis/client-vue-common",
+  "name": "@mapgis/webclient-vue3-common",
   "version": "0.0.1",
-  "description": "MapGIS Client Vue Common by Vue3 + TS",
+  "description": "MapGIS WebClient Vue3 Common by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
   "module": "./dist/es/index.js",

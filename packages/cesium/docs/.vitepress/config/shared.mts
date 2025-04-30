@@ -5,10 +5,10 @@ import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
-  title: 'MapGIS Client Vue Cesium',
-  description: 'MapGIS Client Vue Cesium by Vue3 + TS',
-  base: '/mapgis-client-vue-cesium-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-cesium-docs/favicon.ico' }]],
+  title: 'MapGIS WebClient Vue3 Cesium',
+  description: 'MapGIS WebClient Vue3 Cesium by Vue3 + TS',
+  base: '/mapgis-webclient-vue3-cesium-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-cesium-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

@@ -5,10 +5,10 @@ import container from 'markdown-it-container'
 
 // https://vitepress.dev/reference/site-config
 export const shared = defineConfig({
-  title: 'MapGIS Client Vue Common',
-  description: 'MapGIS Client Vue Common by Vue3 + TS',
-  base: '/mapgis-client-vue-common-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-client-vue-common-docs/favicon.ico' }]],
+  title: 'MapGIS WebClient Vue3 Common',
+  description: 'MapGIS WebClient Vue3 Common by Vue3 + TS',
+  base: '/mapgis-webclient-vue3-common-docs/',
+  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-common-docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

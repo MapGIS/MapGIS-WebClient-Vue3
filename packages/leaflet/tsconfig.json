@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@mapgis/client-vue-leaflet-components": [
+      "@mapgis/webclient-vue3-leaflet-components": [
         "./leaflet/components"
       ]
     }

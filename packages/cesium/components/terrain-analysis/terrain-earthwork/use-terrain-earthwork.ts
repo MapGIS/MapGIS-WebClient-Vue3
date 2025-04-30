@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainEarthworkProps, TerrainEarthworkEmits } from './types'
-import { useScene, useSceneState } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 
 export const useTerrainEarthwork = (
   props: TerrainEarthworkProps,

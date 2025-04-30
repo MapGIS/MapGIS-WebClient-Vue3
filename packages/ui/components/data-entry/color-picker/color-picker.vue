@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { Sketch } from '@ckpack/vue-color'
-import { useNamespace } from '@mapgis/client-vue-ui-hooks'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { colorPickerProps, colorPickerEmits } from './types'
 import { useColorPicker } from './use-color-picker'
 

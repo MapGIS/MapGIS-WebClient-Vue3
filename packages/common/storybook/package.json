@@ -1,5 +1,5 @@
 {
-  "name": "@mapgis/client-vue-common-storybook",
+  "name": "@mapgis/webclient-vue3-common-storybook",
   "private": true,
   "scripts": {
     "storybook": "storybook dev -p 6006",

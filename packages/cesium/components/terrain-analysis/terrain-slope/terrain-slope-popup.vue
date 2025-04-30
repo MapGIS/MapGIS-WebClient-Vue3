@@ -11,8 +11,8 @@
 </template>
 
 <script setup lang="ts">
-import { useNamespace } from '@mapgis/client-vue-ui-hooks'
-import { Iconfont } from '@mapgis/client-vue-ui-components'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
+import { Iconfont } from '@mapgis/webclient-vue3-ui-components'
 
 defineProps({
   slopeAngle: {

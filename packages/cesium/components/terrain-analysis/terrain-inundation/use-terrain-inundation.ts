@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, computed, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainInundationProps, TerrainInundationEmits } from './types'
-import { useScene, useSceneState } from '@mapgis/client-vue-cesium-hooks'
+import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import tinycolor from 'tinycolor2'
 
 export const useTerrainInundation = (

@@ -6,13 +6,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-mapboxgl
+npm install @mapgis/webclient-vue3-mapboxgl
 
 # yarn
-yarn add @mapgis/client-vue-mapboxgl
+yarn add @mapgis/webclient-vue3-mapboxgl
 
 # pnpm
-$ pnpm add @mapgis/client-vue-mapboxgl
+$ pnpm add @mapgis/webclient-vue3-mapboxgl
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

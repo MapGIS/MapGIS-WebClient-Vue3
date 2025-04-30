@@ -6,13 +6,13 @@
 
 ```
 # npm
-npm install @mapgis/client-vue-cesium
+npm install @mapgis/webclient-vue3-cesium
 
 # yarn
-yarn add @mapgis/client-vue-cesium
+yarn add @mapgis/webclient-vue3-cesium
 
 # pnpm
-$ pnpm add @mapgis/client-vue-cesium
+$ pnpm add @mapgis/webclient-vue3-cesium
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。
