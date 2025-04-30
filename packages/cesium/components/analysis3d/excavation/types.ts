@@ -1,6 +1,8 @@
-import {} from '@mapgis/webclient-vue3-ui-utils'
-import type { ExtractPropTypes } from 'vue'
-
+import type { ExtractPropTypes, PropType } from 'vue'
+interface ExcavateImg {
+  label: string
+  value: string
+}
 export const excavationProps = {
   /**
    * @description 开挖深度
@@ -13,22 +15,22 @@ export const excavationProps = {
    * @description 地形底面填充的纹理选项
    */
   terrainGroundFillImages: {
-    type: Array,
+    type: Array as PropType<ExcavateImg[]>,
     default: () => []
   },
   /**
    * @description 地形侧边填充的纹理选项
    */
   terrainWallFillImages: {
-    type: Array,
+    type: Array as PropType<ExcavateImg[]>,
     default: () => []
   },
   /**
    * @description 模型封边的纹理
    */
-  modelFillImage: {
-    type: String,
-    default: ''
+  modelFillImages: {
+    type: Array as PropType<ExcavateImg[]>,
+    default: () => []
   }
 }
 

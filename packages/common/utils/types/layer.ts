@@ -6,5 +6,8 @@ export interface Layer {
   url: string
   title: string
   type: string
+  visible: boolean
+  sublayers?: any
+  activeScene?: any
   [key: string]: any
 }
