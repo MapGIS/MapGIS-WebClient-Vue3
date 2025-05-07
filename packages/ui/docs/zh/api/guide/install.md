@@ -6,13 +6,16 @@
 
 ```
 # npm
+npm install ant-design-vue@^4.2.6
 npm install @mapgis/webclient-vue3-ui
 
 # yarn
+yarn add ant-design-vue@^4.2.6
 yarn add @mapgis/webclient-vue3-ui
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-ui
+pnpm add ant-design-vue@^4.2.6
+pnpm add @mapgis/webclient-vue3-ui
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

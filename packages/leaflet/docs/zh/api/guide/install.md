@@ -12,7 +12,7 @@ npm install @mapgis/webclient-vue3-leaflet
 yarn add @mapgis/webclient-vue3-leaflet
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-leaflet
+pnpm add @mapgis/webclient-vue3-leaflet
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

@@ -24,27 +24,31 @@ mapgis-webclient-vue3-ui 中涵盖以下 vue 的技术点，建议先掌握其�
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
+
+import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui'
+
+import 'ant-design-vue/dist/reset.css'
 import '@mapgis/webclient-vue3-ui/dist/index.css'
 
-createApp(App).use(MapGISUIComponents).mount('#app')
+createApp(App).use(Antd).use(MapGISUIComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-ui'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { Iconfont } from '@mapgis/webclient-vue3-ui'; 就会有按需加载的效果
 
 ```vue
 <template>
-  <aaa></aaa>
+  <a-config-provider>
+    <ThemeProvider>
+      <Iconfont type="mapgis-home" />
+    </ThemeProvider>
+  </a-config-provider>
 </template>
 
-<script>
-import { Aaa } from '@mapgis/webclient-vue3-ui'
-export default {
-  components: { Aaa }
-}
+<script setup lang="ts">
+import { ThemeProvider, Iconfont } from '@mapgis/webclient-vue3-ui'
+import '@mapgis/webclient-vue3-ui/dist/theme/iconfont.css'
 </script>
 ```
-
-## 入门示例

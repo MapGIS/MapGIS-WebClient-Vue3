@@ -15,7 +15,7 @@ npm install @mapgis/webclient-vue3-leaflet
 yarn add @mapgis/webclient-vue3-leaflet
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-leaflet
+pnpm add @mapgis/webclient-vue3-leaflet
 ```
 
 ## 用法

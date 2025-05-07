@@ -15,7 +15,7 @@ npm install @mapgis/webclient-vue3-common
 yarn add @mapgis/webclient-vue3-common
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-common
+pnpm add @mapgis/webclient-vue3-common
 ```
 
 ## 用法

@@ -43,9 +43,9 @@ export default defineConfig({
         'ant-design-vue',
         '@ant-design/icons-vue',
         'echarts',
-        '@mapgis/webclient-vue3-ui',
         '@mapgis/webclient-common',
-        '@mapgis/webclient-cesium-plugin'
+        '@mapgis/webclient-cesium-plugin',
+        '@mapgis/webclient-vue3-ui'
       ],
       output: {
         exports: 'named',

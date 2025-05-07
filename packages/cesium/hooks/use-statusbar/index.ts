@@ -74,7 +74,17 @@ export const useStatusbar = () => {
   }
 
   function _updatePosition(Cesium, viewer, screenPos) {
-    const cartesian = viewer.getCartesian3Position(screenPos)
+    let cartesian
+    if ('getCartesian3Position' in viewer) {
+      cartesian = viewer.getCartesian3Position(screenPos)
+    } else {
+      cartesian = viewer.scene.pickPosition(screenPos)
+      if (!cartesian) {
+        // 通过默认的椭球体拾取经纬度坐标，高度不可参考
+        cartesian = viewer.scene.camera.pickEllipsoid(screenPos)
+      }
+    }
+
     const ellipsoid = viewer.scene.globe.ellipsoid
     const { camera } = viewer
     if (cartesian) {

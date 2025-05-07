@@ -12,7 +12,7 @@ npm install @mapgis/webclient-vue3-common
 yarn add @mapgis/webclient-vue3-common
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-common
+pnpm add @mapgis/webclient-vue3-common
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。

@@ -6,13 +6,31 @@
 
 ```
 # npm
+npm install ant-design-vue@^4.2.6
+npm install @mapgis/mapbox-gl
+npm install @mapgis/webclient-common
+npm install @mapgis/webclient-mapboxgl-plugin
+npm install @mapgis/webclient-vue3-ui
+npm install @mapgis/webclient-vue3-common
 npm install @mapgis/webclient-vue3-mapboxgl
 
 # yarn
+yarn add ant-design-vue@^4.2.6
+yarn add @mapgis/mapbox-gl
+yarn add @mapgis/webclient-common
+yarn add @mapgis/webclient-mapboxgl-plugin
+yarn add @mapgis/webclient-vue3-ui
+yarn add @mapgis/webclient-vue3-common
 yarn add @mapgis/webclient-vue3-mapboxgl
 
 # pnpm
-$ pnpm add @mapgis/webclient-vue3-mapboxgl
+pnpm add ant-design-vue@^4.2.6
+pnpm add @mapgis/mapbox-gl
+pnpm add @mapgis/webclient-common
+pnpm add @mapgis/webclient-mapboxgl-plugin
+pnpm add @mapgis/webclient-vue3-ui
+pnpm add @mapgis/webclient-vue3-common
+pnpm add @mapgis/webclient-vue3-mapboxgl
 ```
 
 如果您已经安装完毕，请继续阅读[快速上手章节](/zh/api/guide/quick-start.md)。
