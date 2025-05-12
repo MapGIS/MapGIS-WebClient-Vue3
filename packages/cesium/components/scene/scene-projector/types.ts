@@ -1,12 +1,47 @@
 import {} from '@mapgis/webclient-vue3-ui-utils'
-import type { ExtractPropTypes } from 'vue'
+import type { ExtractPropTypes, PropType } from 'vue'
+
+export interface ProjectorLayerList {
+  id: string
+  name: string
+  projectorList: ProjectorList[]
+}
+
+export interface ProjectorList {
+  id: string
+  name: string
+  isProjected: boolean
+  projectorType: string
+  videoSource: {
+    protocol: string
+    videoUrl: string
+  }
+  renderType: number
+  cameraPosition: {
+    x: number
+    y: number
+    z: number
+  }
+  orientation: {
+    heading: number
+    pitch: number
+    roll: number
+  }
+  horizontAngle: number
+  verticalAngle: number
+  pass: number
+  hintLineVisible: boolean
+  areaCoords: Array<any>
+  heightReference: number
+  offsetHeight: number
+}
 
 export const sceneProjectorProps = {
   /**
    * @description 投放列表，以图层分类
    */
   projectors: {
-    type: Array,
+    type: Array as PropType<ProjectorLayerList[]>,
     default: () => []
   },
   /**
@@ -14,7 +49,7 @@ export const sceneProjectorProps = {
    */
   defaultSelectedLayerId: {
     type: String,
-    default: ''
+    default: undefined
   },
   /**
    * @description 最大视频投放数量
