@@ -11,16 +11,16 @@ const props = {
   projectors: [
     {
       id: 'c4ef91fb-9013-4228-9a6e-d9b9f83e641e',
-      name: '测试',
+      name: 'Layer',
       projectorList: [
         {
           id: '51a3346c-5023-47f4-81f5-26323ca043db',
-          name: 'newProjector1',
-          isProjected: false,
+          name: 'Projector1',
+          isProjected: true,
           projectorType: 'video',
           videoSource: {
             protocol: 'mp4',
-            videoUrl: `${window.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
+            videoUrl: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
           },
           renderType: 0,
           cameraPosition: {
@@ -36,19 +36,19 @@ const props = {
           horizontAngle: 20,
           verticalAngle: 20,
           pass: 11,
-          hintLineVisible: true,
+          showLine: true,
           areaCoords: [],
           heightReference: 2,
           offsetHeight: 5
         },
         {
           id: '00a6d583-7846-4bd4-93af-02f4dbd59179',
-          name: 'newProjector2',
-          isProjected: false,
+          name: 'Projector2',
+          isProjected: true,
           projectorType: 'video',
           videoSource: {
             protocol: 'mp4',
-            videoUrl: `${window.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
+            videoUrl: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
           },
           renderType: 0,
           cameraPosition: {
@@ -64,19 +64,19 @@ const props = {
           horizontAngle: 20,
           verticalAngle: 20,
           pass: 11,
-          hintLineVisible: true,
+          showLine: true,
           areaCoords: [],
           heightReference: 2,
           offsetHeight: 5
         },
         {
           id: '553a2aa0-b5a1-45fd-98be-d550610e8624',
-          name: 'newProjector3',
-          isProjected: false,
+          name: 'Projector3',
+          isProjected: true,
           projectorType: 'video',
           videoSource: {
             protocol: 'mp4',
-            videoUrl: `${window.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
+            videoUrl: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
           },
           renderType: 1,
           cameraPosition: {
@@ -92,7 +92,7 @@ const props = {
           horizontAngle: 20,
           verticalAngle: 20,
           pass: 11,
-          hintLineVisible: true,
+          showLine: true,
           areaCoords: [
             {
               x: -2273198.673750592,
@@ -111,12 +111,12 @@ const props = {
         },
         {
           id: 'b0b6fd12-5148-4d32-aa82-75d9134ff196',
-          name: 'newProjector4',
-          isProjected: false,
+          name: 'Projector4',
+          isProjected: true,
           projectorType: 'video',
           videoSource: {
             protocol: 'mp4',
-            videoUrl: `${window.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
+            videoUrl: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/NoneSpatialData/video/scenePro.mp4`
           },
           renderType: 1,
           cameraPosition: {
@@ -132,7 +132,7 @@ const props = {
           horizontAngle: 20,
           verticalAngle: 20,
           pass: 11,
-          hintLineVisible: true,
+          showLine: true,
           areaCoords: [
             {
               x: -2273171.785953127,
@@ -173,14 +173,12 @@ const props = {
     }
   ],
   defaultSelectedLayerId: 'c4ef91fb-9013-4228-9a6e-d9b9f83e641e',
-  modelUrl: `${window.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/3DData/Model/glb/Cesium_Camera.glb`,
-  modelScale: 0.5
+  modelUrl: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/3DData/Model/glb/camera.glb`,
+  modelScale: 2
 }
 
 function handLoad(payload) {
-  const sceneView = payload.sceneView
-  // 直接从sceneView上获取map对象
-  const { map } = sceneView
+  const map = payload.map
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')

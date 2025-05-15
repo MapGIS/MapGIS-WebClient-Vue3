@@ -2,56 +2,55 @@ import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick } from 'vu
 import type { SetupContext } from 'vue'
 import type { SceneProjectorProps, SceneProjectorEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
-import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
 import videojs from 'video.js'
 import 'video.js/dist/video-js.css'
+import { cloneDeep } from 'lodash-es'
 
-export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext<SceneProjectorEmits>['emit']) => {
+export const useSceneProjector = (
+  props: SceneProjectorProps,
+  emit: SetupContext<SceneProjectorEmits>['emit'],
+  newLayerNameInputRef
+) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
   const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
-  const {
-    backupDepthTest,
-    updateDepthTest,
-    backupLogarithmicDepthBuffer,
-    updateLogarithmicDepthBuffer,
-    backupFarToNearRatio,
-    updateFarToNearRatio,
-    restoreDepthTest,
-    restoreLogarithmicDepthBuffer,
-    restoreFarToNearRatio
-  } = useSceneState()
 
   // 状态数据
   const state = reactive({
+    // 投放列表，以图层分类
     projectors: props.projectors,
+    // 默认选择的图层ID
     currentSelectedLayerId: props.defaultSelectedLayerId,
-    maxProjectors: props.maxProjectors,
+    // 最大场景投放数量
+    maxProjectedNum: props.maxProjectedNum,
+    // 是否禁止输入图片地址
     disabledImageUrlInput: props.disabledImageUrlInput,
+    // 相机模型地址
     modelUrl: props.modelUrl,
-    modelScale: props.modelScale,
+    // 相机模型偏移量
     modelOffset: props.modelOffset,
+    // 相机模型缩放比例
+    modelScale: props.modelScale,
     // 当前模式：List、Edit、Add
     mode: '',
-    // 添加的投放图层对象
-    addProjectorLayerData: null,
-    // 当前编辑图层的id
+    // 添加图层的名称
+    newLayerName: '',
+    // 编辑图层的ID
     editLayerId: undefined,
-    // 当前编辑图层的name
-    layerEditName: undefined,
-    // 图层选择框是否打开标识
-    showSelectOptions: false,
+    // 编辑图层名称
+    editLayerName: '',
     // 是否开启批量操作
     batchOperation: false,
-    // 当前勾选投放图层内的投放视频
+    // 当前投放图层内选择的投放列表
     currentSelectedProjectors: [],
+    // 当前投放
+    currentProjector: null,
     // 批量操作是否全部勾选
     allSelect: false,
-    // 当前编辑的投放视频
-    currentProjectorData: null,
     // 预览区域设置参数
     previewContainer: {
       // dom id
@@ -59,50 +58,43 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
       width: '100%',
       height: 200
     },
-    // 当前投放数量
-    putProjectorNum: 0,
-    // 是否隐藏select组件的下拉列表
-    hideSelectOptions: false
+    // 当前已投放数量
+    currentProjectedNum: 0
   })
-
-  // 当前是否为添加图层状态
-  let isAddLayer = false
 
   // 拾取添加提示
   let tooltip = null
 
-  // 视频投放实例化对象存储对象
-  const sceneProjectorInstanceMap = {}
-
-  // 视频投放相机模型对象存储对象
-  const sceneProjectorCameraModelMap = {}
-
-  // 视频投放根据投放id进行video标签创建的存储对象
-  const projectorVideoDomMap = {}
-
-  // graphics存储对象
-  const graphicsMap = {}
-
-  // 当前视频投放对象
-  let sceneProjectorInstance = null
-
-  let sceneProjectorCameraModel = null
-
-  let graphicsLayer = null
-
   // 绘制工具
   let drawTool = null
 
-  // 投放视频默认参数
+  // 场景投放对象映射
+  let sceneProjectorObjectMap = {}
+
+  // 场景投放相机模型映射
+  let sceneProjectorCameraModelMap = {}
+
+  // 场景投放根据投放id创建的video标签映射
+  let projectorVideoDomMap = {}
+
+  // 基于绘制投放面的覆盖物图层
+  let graphicsLayer = null
+
+  // graphics映射
+  let graphicsMap = {}
+
+  // 当前场景投放对象
+  let currentSceneProjectorObject = null
+
+  // 当前场景投放相机模型
+  let currentSceneProjectorCameraModel = null
+
+  // 场景投放默认参数（不包含id和name）
   const defaultProjectorParameters = {
-    // 视频投放唯一id
-    id: uuid(),
-    // 视频投放名称
-    name: 'newProjector',
-    // 视频投放描述
+    // 场景投放描述
     description: undefined,
-    // 视频是否投放
-    isProjected: false,
+    // 是否投放
+    isProjected: true,
     // 投放类型 视频/图片
     projectorType: 'video',
     // 图片地址
@@ -135,13 +127,14 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     // 渲染通道
     pass: Cesium.Pass.ANALYSIS,
     // 视锥体是否显示
-    hintLineVisible: true,
+    showLine: true,
     // 绘制投放区域方式下存储的绘制点位坐标
     areaCoords: [],
+    // 投放区域方式下绘制的投放区域类型，rectangle：矩形；polygon：多边形
     areaType: undefined,
-    // 是否贴场景选择
+    // 是否贴场景选择，0：使用边界点的高度,仅在绘制区域选择为多边形时生效；1：忽略边界点的高度,使用指定的高度；2：贴场景
     heightReference: 2,
-    // 离地高度 在heightReference值为1时使用
+    // 离地高度 在heightReference值为1时使用（忽略边界点的高度,使用指定的高度）
     offsetHeight: 5
   }
 
@@ -149,13 +142,13 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
   const pagination = {
     onChange: (page: number) => {
       pagination.current = page
-      _resetOperations()
+      _resetAllOperations()
     },
     showTotal: total => `共${total}条`,
     onShowSizeChange: (current, pageSize) => {
       pagination.current = current
       pagination.pageSize = pageSize
-      _resetOperations()
+      _resetAllOperations()
     },
     buildOptionText: currentPageSize => {
       return `${currentPageSize.value}`
@@ -168,9 +161,6 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     showLessItems: true
   }
 
-  const showAddLayerModal = computed(() => {
-    return state.addProjectorLayerData
-  })
   const currentSelectedLayerProjectorList = computed(() => {
     const target = state.projectors.find(item => item.id === state.currentSelectedLayerId)
     return target ? target.projectorList : []
@@ -198,296 +188,270 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     }
   })
 
-  const showPreviewDataEmptyImage = computed(() => {
-    const { currentProjectorData } = state
-    return currentProjectorData?.projectorType === 'video'
-      ? !currentProjectorData?.videoSource?.videoUrl
-      : !currentProjectorData?.image
-  })
-
-  const showMaximumConfirm = computed(() => {
-    return function (projector) {
-      const { putProjectorNum, maxProjectors } = state
-      return putProjectorNum >= maxProjectors && !projector.isProjected
-    }
-  })
-
-  const showMaximumConfirmContent = computed(() => {
-    const { putProjectorNum, maxProjectors } = state
-    const putNum = maxProjectors - putProjectorNum > 0 ? maxProjectors - putProjectorNum : 0
-    const content = `最大投放数为${maxProjectors}，已投放${putProjectorNum},还可投放${putNum}`
-    return content
-  })
-
   // 判断视频路径是否完整，如果不完整不创建video对象
   const isFullVideoUrl = computed(() => {
     const {
-      currentProjectorData: { videoSource }
+      currentProjector: { videoSource }
     } = state
     return videoSource?.videoUrl?.endsWith(`.${videoSource.protocol}`)
   })
 
+  // 判断视频地址或图片地址是否有效
+  const isProjectorMediaResourceValid = computed(() => {
+    if (state.currentProjector.projectorType === 'video' && !isFullVideoUrl.value) {
+      return false
+    } else if (state.currentProjector.projectorType === 'image' && !state.currentProjector.image) {
+      return false
+    }
+
+    return true
+  })
+
+  // 所有处于投放状态的投放列表
+  const allProjectedProjectors = computed(() => {
+    // 找到需要取消投放的列表
+    const projectedList = []
+    state.projectors.forEach(layer => {
+      layer.projectorList.forEach(projector => {
+        if (projector.isProjected) {
+          projectedList.push(projector)
+        }
+      })
+    })
+
+    return projectedList
+  })
+
+  const showPreviewDataEmptyImage = computed(() => {
+    const { currentProjector } = state
+
+    return currentProjector?.projectorType === 'video'
+      ? !currentProjector?.videoSource?.videoUrl
+      : !currentProjector?.image
+  })
+
+  const singleShowMaximumConfirm = computed(() => {
+    return function (projector) {
+      const { currentProjectedNum, maxProjectedNum } = state
+
+      return currentProjectedNum >= maxProjectedNum && !projector.isProjected
+    }
+  })
+
+  const multiShowMaximumConfirm = computed(() => {
+    const { currentProjectedNum, maxProjectedNum, currentSelectedProjectors } = state
+    const needProjectors = currentSelectedProjectors.filter(projector => !projector.isProjected)
+
+    if (needProjectors.length === 0) {
+      return false
+    }
+
+    return currentProjectedNum + needProjectors.length > maxProjectedNum
+  })
+
+  const addShowMaximumConfirm = computed(() => {
+    const { currentProjectedNum, maxProjectedNum } = state
+
+    return currentProjectedNum >= maxProjectedNum && isAddMode
+  })
+
+  const showMaximumConfirmContent = computed(() => {
+    const { currentProjectedNum, maxProjectedNum } = state
+    const projectorNum = maxProjectedNum - currentProjectedNum > 0 ? maxProjectedNum - currentProjectedNum : 0
+    const content = `最大处于投放状态的数量为${maxProjectedNum}<br/>已投放${currentProjectedNum}，还可投放${projectorNum}`
+
+    return content
+  })
+
   onMounted(() => {
-    _backupAndUpdateSceneState()
-    // 初始化投放视频，刚开启视频投放组件时，如果传入的视频投放列表存在投放状态的视频，则开启该视频的投放
-    initPutProjectors()
+    // 初始化场景投放，如果存在选择图层ID，并且该图层ID对应的投放列表中存在投放状态的投放，则开启投放
+    _initProjectorObjects()
   })
 
   onUnmounted(() => {
     clear()
   })
 
-  function initPutProjectors() {
-    const { projectors } = state
-    // 找到需要进行投放的列表
-    let initProjectedList = []
-    projectors.forEach(item => {
-      const targetProjectList = item.projectorList.filter(projector => projector.isProjected)
-      initProjectedList = initProjectedList.concat(targetProjectList)
-    })
-    for (let i = 0; i <= initProjectedList.length - 1; i++) {
-      _initPutProjector(initProjectedList[i])
-    }
-  }
-
-  function _initPutProjector(projector) {
-    state.currentProjectorData = projector
-    state.putProjectorNum++
-    // 创建场景投放对象
-    createSceneProjectorInstance()
-    // 创建观察点相机对象
-    if (state.currentProjectorData.renderType === 0) {
-      createCameraModelInstance()
-    }
-    state.currentProjectorData = null
-  }
-
-  function _destroyPutProjectors() {
-    const { projectors } = state
-    // 找到需要取消投放的列表
-    const projectedList = []
-    projectors.forEach(item => {
-      item.projectorList.forEach(projector => {
-        if (projector.isProjected) {
-          projectedList.push(projector.id)
-        }
-      })
-    })
-    _deleteSceneProjector(projectedList)
-  }
-
+  /**
+   * 获取场景投放列表
+   *
+   * @returns 投放列表
+   */
   function getProjectors() {
     return state.projectors
   }
 
+  /**
+   * 获取当前选中的图层ID
+   *
+   * @returns 当前选中的图层ID
+   */
   function getCurrentSelectedLayerId() {
     return state.currentSelectedLayerId
   }
 
-  function editLayer(id: string) {
-    const target = state.projectors.find(item => item.id === id)
-    state.layerEditName = target.name
-    state.editLayerId = id
-  }
+  /**
+   * 添加图层
+   *
+   * @param e 事件对象
+   */
+  function addLayer(e) {
+    // 阻止默认事件
+    e.preventDefault()
 
-  function deleteLayer(id: string) {
-    state.projectors = state.projectors.filter(item => item.id !== id)
+    // 默认的图层对象
+    const layer = {
+      id: uuid(),
+      name: state.newLayerName || `投放图层${state.projectors.length + 1}`,
+      projectorList: []
+    }
+
+    // 将该图层放入到整个投放图层列表中
+    state.projectors.push(layer)
+
+    // 默认选择新添加的图层
+    state.currentSelectedLayerId = layer.id
+
+    // 添加完毕后重置新增图层的名称，并确保其获取焦点，可以连续输入
+    state.newLayerName = ''
+    setTimeout(() => {
+      newLayerNameInputRef.value?.focus()
+    }, 0)
   }
 
   /**
-   * 控制选择图层下拉选择框显示/隐藏事件
+   * 根据ID编辑图层，这里只编辑图层名称
+   *
+   * @param id 图层ID
    */
-  function showSelectOptionsChange() {
-    const { editLayerId } = state
-    state.hideSelectOptions = false
-    // 当处于编辑状态时 不关闭下拉列表
-    if (!editLayerId && !isAddLayer) {
-      state.showSelectOptions = !state.showSelectOptions
+  function editLayer(id) {
+    // 设置当前编辑图层的ID，便于UI展示
+    state.editLayerId = id
+
+    // 设置当前编辑图层的名称，便于UI展示
+    const findLayer = state.projectors.find(layer => layer.id === id)
+    state.editLayerName = findLayer.name
+  }
+
+  /**
+   * 根据ID删除图层
+   *
+   * @param id 图层ID
+   */
+  function deleteLayer(id) {
+    // 先删除该图层的场景投放
+    const findLayer = state.projectors.find(layer => layer.id === id)
+    if (findLayer && findLayer.projectorList) {
+      findLayer.projectorList.forEach(projector => {
+        _destoryProjectorObject(projector)
+      })
+    }
+
+    // 删除该图层
+    state.projectors = state.projectors.filter(layer => layer.id !== id)
+
+    // 如果删除的正好是选择的图层，那么需要选择重置为undefined
+    if (state.currentSelectedLayerId === id) {
+      state.currentSelectedLayerId = undefined
     }
   }
 
-  function onSelectOptionsChange() {
-    if (!isAddLayer) {
-      state.showSelectOptions = !state.showSelectOptions
-    }
-  }
-
-  function onEditLayerOk(e: any) {
+  /**
+   * 确定编辑图层
+   *
+   * @param e 事件对象
+   */
+  function handleEditLayerOk(e) {
+    // 阻止事件冒泡
     e.stopPropagation()
-    const { layerEditName, editLayerId } = state
+
+    // 拿到当前编辑图层的ID和名称
+    const { editLayerName, editLayerId } = state
+
     // layerEditName的值为空时不关闭编辑界面
-    if (layerEditName !== undefined) {
-      // 如果当前处于新增图层，则将isAddLayer状态重置
-      if (isAddLayer) {
-        // 将新增的图层放到末位
-        state.addProjectorLayerData.name = layerEditName
-        state.projectors.push(state.addProjectorLayerData)
-        state.addProjectorLayerData = null
-        state.showSelectOptions = false
-        state.hideSelectOptions = true
-        isAddLayer = !isAddLayer
-      } else {
-        const target = state.projectors.find(item => item.id === editLayerId)
-        target.name = layerEditName
-      }
-      onEditLayerCancel(e)
+    if (editLayerName !== undefined && editLayerName.trim().length > 0) {
+      const findLayer = state.projectors.find(layer => layer.id === editLayerId)
+      // 设置编辑图层的名称
+      findLayer.name = editLayerName
+
+      // 重置编辑图层信息
+      state.editLayerId = undefined
+      state.editLayerName = undefined
     }
   }
 
-  function onEditLayerCancel(e: any, closeDropdown = false) {
+  /**
+   * 取消编辑图层
+   *
+   * @param e 事件对象
+   */
+  function handleEditLayerCancel(e) {
+    // 阻止事件冒泡
     e.stopPropagation()
-    // 如果是新增图层进行取消
-    if (isAddLayer) {
-      state.addProjectorLayerData = null
-      isAddLayer = !isAddLayer
-    }
-    if (closeDropdown) {
-      state.showSelectOptions = false
-      state.hideSelectOptions = true
-    }
+
+    // 重置编辑图层信息
     state.editLayerId = undefined
-    state.layerEditName = undefined
+    state.editLayerName = undefined
   }
 
-  function addLayer() {
-    // 处于投放编辑状态时不进行添加投放图层操作
-    if (parametersVisible.value) {
-      return
-    }
-
-    // 当前新增图层未结束时不进行新增操作
-    if (!isAddLayer) {
-      state.addProjectorLayerData = {
-        id: uuid(),
-        name: undefined,
-        projectorList: []
-      }
-      // 打开select组件下拉列表
-      state.showSelectOptions = true
-      // 取消下拉列表的隐藏
-      state.hideSelectOptions = false
-      isAddLayer = !isAddLayer
-    }
+  /**
+   * 点击投放图标，进行投放切换
+   *
+   * @param projector 投放
+   */
+  function handleProjectorIconClick(projector) {
+    _updateProjectorProjected(projector, !projector.isProjected)
   }
 
-  function _closeSelectOptions() {
-    state.showSelectOptions = false
-    isAddLayer = false
-  }
-
-  function handleBatchOperationChange() {
-    _resetOperations()
-  }
-
-  function handleAllSelectChange(event) {
-    if (event.target.checked) {
-      // 全部选择
-      state.currentSelectedProjectors = []
-      state.currentSelectedProjectors.push(
-        ...currentSelectedLayerProjectorList.value.slice(
-          (pagination.current - 1) * pagination.pageSize,
-          pagination.current * pagination.pageSize
-        )
-      )
-    } else {
-      // 全部取消选择
-      state.currentSelectedProjectors = []
-    }
-  }
-
-  function _resetOperations(unRestcheckIds = []) {
-    state.allSelect = false
-
-    // 不取消批量操作的情况下，只移除当前投放列表的勾选，若其他投放列表有勾选的情况下不清除其他列表的勾选
-    state.currentSelectedProjectors = state.currentSelectedProjectors.filter(item => unRestcheckIds.includes(item.id))
-  }
-
-  function handleProjectorOperationClick({ key }) {
-    const { currentSelectedProjectors } = state
-    // 获取当前批量操作的投放列表
-    const allSelectProjectorIds = currentSelectedProjectors.map(item => item.id)
-    let currentSelectedProjectorArr = currentSelectedLayerProjectorList.value.filter(item =>
-      allSelectProjectorIds.includes(item.id)
-    )
-    switch (key) {
-      case 'visible':
-        // 获取当前需要投放的投放列表
-        currentSelectedProjectorArr = currentSelectedProjectorArr.filter(item => !item.isProjected)
-        break
-      case 'invisible':
-        // 获取当前取消投放的投放列表
-        currentSelectedProjectorArr = currentSelectedProjectorArr.filter(item => item.isProjected)
-        break
-      default:
-        break
-    }
-    for (let i = 0; i <= currentSelectedProjectorArr.length - 1; i++) {
-      onPutProjector(currentSelectedProjectorArr[i])
-    }
-  }
-
-  function handleBatchProjectorDeleteClick() {
-    const { projectors, currentSelectedLayerId } = state
-    // 防止出现删除最后一页后，页码不自动更新的情况，需要手动计算current的数据是否还有效
-    // 如果当前页没有数据，则回退到前一页
-    if (
-      currentSelectedLayerProjectorList.value.length !== 0 &&
-      (pagination.current - 1) * pagination.pageSize >= currentSelectedLayerProjectorList.value.length
-    ) {
-      pagination.current -= 1
-    }
-
-    // 所有投放图层勾选的投放数据id
-    const allSelectProjectorIds = state.currentSelectedProjectors.map(item => item.id)
-    // 当前投放图层勾选的投放数据id
-    const currentLayerSelectProjectorIds = []
-    // 根据当前选择的投放图层id查找对应的投放图层
-    const targetProjectLayer = projectors.find(item => item.id === currentSelectedLayerId)
-    targetProjectLayer.projectorList = targetProjectLayer.projectorList.filter(item => {
-      if (allSelectProjectorIds.includes(item.id)) {
-        currentLayerSelectProjectorIds.push(item.id)
-        return false
-      }
-      return true
-    })
-    // 清除处于投放状态的数据
-    _deleteSceneProjector(currentLayerSelectProjectorIds)
-    const unRestcheckIds = allSelectProjectorIds.filter(item => !currentLayerSelectProjectorIds.includes(item))
-    _resetOperations(unRestcheckIds)
-  }
-
-  function onPutProjector(projector) {
-    projector.isProjected = !projector.isProjected
-    state.currentProjectorData = projector
-    if (!projector.isProjected) {
-      state.putProjectorNum--
-      handleReturnProjectorList(false)
-    } else {
-      state.putProjectorNum++
-      // 创建场景投放对象
-      createSceneProjectorInstance()
-      // 创建观察点相机对象
-      if (state.currentProjectorData.renderType === 0) {
-        createCameraModelInstance()
-      }
-    }
-  }
-
+  /**
+   * 设置投放
+   *
+   * @param projector 投放
+   */
   function handleProjectorSettingClick(projector) {
-    addProjectorData('Edit', projector)
+    state.mode = 'Edit'
+    state.currentProjector = cloneDeep(projector)
+
+    const {
+      isProjected,
+      id,
+      projectorType,
+      videoSource: { protocol, videoUrl }
+    } = state.currentProjector
+
+    // 编辑时如果是资源路径是视频，将对应的dom节点放到对应的dom中
+    if (projectorType === 'video') {
+      const targetVideo = projectorVideoDomMap[id]
+      const videoDom = targetVideo?.videoDom ? targetVideo?.videoDom : _createVideoElement(protocol, videoUrl, id)
+      // 此时编辑页面还没有渲染完，无法找到dom对象，需要nextTick处理
+      nextTick().then(() => _appendDomToProjectorVideoContainer(videoDom))
+    }
+
+    // 如果处于投放状态不再创建，直接从对应的存储对象中获取
+    if (isProjected) {
+      // graphic对象不用处理，重新绘制时进行更新
+      currentSceneProjectorObject = sceneProjectorObjectMap[id]
+      currentSceneProjectorCameraModel = sceneProjectorCameraModelMap[id + '_camera']
+    }
   }
 
+  /**
+   * 删除投放
+   *
+   * @param projector 投放
+   */
   function handleProjectorDeleteClick(projector) {
-    const { projectors, currentSelectedLayerId } = state
-    // 查找当前投放图层
-    const targetProjectLayer = projectors.find(item => item.id === currentSelectedLayerId)
-    const { projectorList } = targetProjectLayer
-    targetProjectLayer.projectorList = projectorList.filter(item => item.id !== projector.id)
-    _deleteSceneProjector([projector.id])
+    _deleteProjector(projector)
   }
 
+  /**
+   * 点击定位图标进行定位飞行
+   *
+   * @param projector 投放
+   */
   function handleProjectorLocationClick(projector) {
     const { renderType, cameraPosition, orientation, areaCoords } = projector
+
     if (renderType === 0) {
       // 摄像头参数投放方式
       const destination = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
@@ -509,263 +473,447 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     }
   }
 
+  /**
+   * 投放选择变化
+   *
+   * @param projector 投放
+   * @param event 事件
+   */
   function handleProjectorSelectChange(projector, event) {
     const findIndex = state.currentSelectedProjectors.findIndex(item => item.id === projector.id)
 
     if (event.target.checked) {
+      // 选择，则添加到选择列表中
       if (findIndex === -1) {
         state.currentSelectedProjectors.push(projector)
       }
     } else {
+      // 不选择，则从选择列表中移除
       if (findIndex !== -1) {
         state.currentSelectedProjectors.splice(findIndex, 1)
       }
     }
   }
 
-  function addProjectorData(mode = 'Add', projectorParameters = defaultProjectorParameters) {
-    const {
-      isProjected,
-      id,
-      projectorType,
-      videoSource: { protocol, videoUrl }
-    } = projectorParameters
-    // 处于配置页面时关闭投放图层的下拉列表
-    _closeSelectOptions()
-    state.mode = mode
-    if (mode === 'Add') {
-      // 对于默认参数defaultProjectorParameters，id初始化时已固定，新增时进行修改
-      projectorParameters.id = uuid()
-    } else {
-      // 编辑时如果是资源路径是视频，将对于的dom节点放到对应的dom中
-      if (projectorType === 'video') {
-        const targetVideo = projectorVideoDomMap[id]
-        const videoDom = targetVideo?.videoDom ? targetVideo?.videoDom : _createVideoElement(protocol, videoUrl, id)
-        // 此时编辑页面还没有渲染完，无法找到dom对象，需要nextTick处理
-        nextTick().then(() => _appendDomToProjectorVideoContainer(videoDom))
-      }
-    }
-    state.currentProjectorData = JSON.parse(JSON.stringify(projectorParameters))
-    // 如果处于投放状态不再创建，直接从对应的存储对象中获取
-    if (isProjected) {
-      // graphic对象不用处理，重新绘制时进行更新
-      sceneProjectorInstance = sceneProjectorInstanceMap[id]
-      sceneProjectorCameraModel = sceneProjectorCameraModelMap[id + '_camera']
-    } else {
-      // 创建场景投放对象
-      createSceneProjectorInstance()
-      // 创建观察点相机对象
-      if (state.currentProjectorData.renderType === 0) {
-        createCameraModelInstance()
-      }
-    }
+  /**
+   * 是否批量操作变化
+   */
+  function handleBatchOperationChange() {
+    _resetAllOperations()
   }
 
-  function handleReturnProjectorList(isBack = true) {
-    const {
-      currentProjectorData: { id, isProjected, renderType }
-    } = state
-
-    // 不处于投放状态则移除投放
-    if (!isProjected) {
-      _deleteSceneProjector([id])
+  /**
+   * 全选
+   *
+   * @param event 事件
+   */
+  function handleAllSelectChange(event) {
+    // 防止出现删除最后一页后，页码不自动更新的情况，需要手动计算current的数据是否还有效
+    // 如果当前页没有数据，则回退到前一页
+    if (
+      currentSelectedLayerProjectorList.value.length !== 0 &&
+      (pagination.current - 1) * pagination.pageSize >= currentSelectedLayerProjectorList.value.length
+    ) {
+      pagination.current -= 1
     }
 
-    // 处于编辑状态的投放直接退出时移除投放重新创建修改之前的投放
-    if (isBack && isEditMode.value) {
-      _deleteSceneProjector([id])
-      const targetProjectorData = currentSelectedLayerProjectorList.value.find(item => item.id === id)
-      state.currentProjectorData = targetProjectorData
-
-      if (renderType === 0) {
-        // 创建观察点相机对象
-        createCameraModelInstance()
-      }
-      // graphicLayer清除graphic对象再创建相同id的graphic对象同步执行有问题
-      nextTick().then(() => {
-        createSceneProjectorInstance()
-        state.currentProjectorData = null
-        state.mode = 'List'
-      })
+    if (event.target.checked) {
+      // 全部选择
+      state.currentSelectedProjectors = []
+      state.currentSelectedProjectors.push(
+        ...currentSelectedLayerProjectorList.value.slice(
+          (pagination.current - 1) * pagination.pageSize,
+          pagination.current * pagination.pageSize
+        )
+      )
     } else {
-      state.currentProjectorData = null
-      state.mode = 'List'
+      // 全部取消选择
+      state.currentSelectedProjectors = []
     }
   }
 
   /**
-   * 移除投放
-   * @param ids 取消投放的投放id数组
+   * 批量删除选择的投放
    */
-  function _deleteSceneProjector(ids = []) {
-    ids.forEach(id => {
-      // 投放对象
-      const sceneProjector = sceneProjectorInstanceMap[id]
-      if (sceneProjector) {
-        viewer.scene.primitives.remove(sceneProjector)
-        sceneProjectorInstance = null
-        delete sceneProjectorInstanceMap[id]
-      }
+  function handleBatchProjectorDeleteClick() {
+    // 遍历删除
+    state.currentSelectedProjectors.forEach(projector => {
+      _deleteProjector(projector)
+    })
+    // 重置
+    _resetAllOperations()
+  }
 
-      // 相机对象
-      const cameraModelId = id + '_camera'
-      const cameraModel = sceneProjectorCameraModelMap[cameraModelId]
-      if (cameraModel) {
-        viewer.scene.primitives.remove(cameraModel)
-        sceneProjectorCameraModel = null
-        delete sceneProjectorCameraModelMap[cameraModelId]
-      }
+  /**
+   * 更多操作点击
+   */
+  function handleMoreOperationClick({ key }) {
+    if (key === 'projected') {
+      // 选择的全部投放
+      state.currentSelectedProjectors.forEach(item => {
+        _updateProjectorProjected(item, true)
+      })
+    } else if (key === 'nonprojected') {
+      // 选择的全部不投放
+      state.currentSelectedProjectors.forEach(item => {
+        _updateProjectorProjected(item, false)
+      })
+    }
+  }
 
-      // video对象
-      if (projectorVideoDomMap[id]) {
-        const { hlsPlayer } = projectorVideoDomMap[id]
-        hlsPlayer && hlsPlayer.dispose()
-        delete projectorVideoDomMap[id]
+  /**
+   * 添加投放
+   */
+  function addProjector() {
+    // 当前为添加模式
+    state.mode = 'Add'
+    state.currentProjector = {
+      id: uuid(),
+      name: `投放${currentSelectedLayerProjectorList.value.length + 1}`,
+      ...cloneDeep(defaultProjectorParameters)
+    }
+
+    // 创建场景投放对象
+    currentSceneProjectorObject = _createSceneProjectorObject(state.currentProjector)
+
+    // 当是《输入摄像头参数》时，需要创建观察点相机对象
+    if (state.currentProjector.renderType === 0) {
+      currentSceneProjectorCameraModel = null
+      _createCameraModelObject(state.currentProjector).then(cameraModel => {
+        currentSceneProjectorCameraModel = cameraModel
+      })
+    }
+  }
+
+  /**
+   * 返回投放列表
+   */
+  function handleReturnProjectorList() {
+    // 停止绘制状态
+    _stopDrawElement()
+
+    // 设置当前的模式为投放列表
+    state.mode = 'List'
+
+    // 返回时需要考虑如果是Add，则直接删除，如果是Edit，则替换
+    if (isAddMode.value) {
+      // 直接删除
+      _destoryProjectorObject(state.currentProjector)
+    } else {
+      // 对于处于投放状态的投放
+      if (state.currentProjector.isProjected) {
+        // 获取编辑前的原始投放数据，先删除再替换
+        const findProjector = currentSelectedLayerProjectorList.value.find(
+          item => item.id === state.currentProjector.id
+        )
+        if (findProjector) {
+          // 先删后替换
+          _destoryProjectorObject(findProjector)
+          _createProjectorObject(findProjector)
+        }
       }
-      // graphic对象
-      if (graphicsLayer) {
-        graphicsLayer.removeGraphicByID(id)
+    }
+  }
+
+  /**
+   * 投放方式变化后
+   *
+   * @param type 投放方式
+   */
+  function handleRenderTypeChange(type) {
+    const projectorId = state.currentProjector.id
+    const isVideoType = type === 'video'
+
+    if (currentSceneProjectorCameraModel) {
+      currentSceneProjectorCameraModel.show = isVideoType
+    }
+    if (currentSceneProjectorObject) {
+      currentSceneProjectorObject.show = isVideoType
+    }
+
+    const graphic = graphicsMap[projectorId]
+    if (graphic) {
+      graphic.show = !isVideoType
+    }
+  }
+
+  /**
+   * 确定添加投放
+   */
+  function handleAddProjectorOk(isProjected = true) {
+    const { currentProjector } = state
+
+    if (!isProjectorMediaResourceValid.value) {
+      return
+    }
+
+    if (isAddMode.value) {
+      // 添加数据直接进行添加
+      currentSelectedLayerProjectorList.value.push(currentProjector)
+      // 如果设置为不投放状态，则需要销毁
+      if (!isProjected) {
+        currentProjector.isProjected = false
+        _destoryProjectorObject(currentProjector)
+      } else {
+        state.currentProjectedNum++
       }
+    } else {
+      // 编辑数据进行替换
+      const index = currentSelectedLayerProjectorList.value.findIndex(item => item.id === currentProjector.id)
+      currentSelectedLayerProjectorList.value.splice(index, 1, currentProjector)
+    }
+
+    // 停止绘制状态
+    _stopDrawElement()
+
+    // 设置当前的模式为投放列表
+    state.mode = 'List'
+  }
+
+  /**
+   * 拾取摄像头参数
+   *
+   * @param action 摄像头参数类型
+   */
+  function handlePickCameraParams(action: string) {
+    // 创建提示对象
+    if (tooltip === null) {
+      tooltip = new zondy.cesium.Tooltip(viewer.container, {})
+    }
+
+    // 注册系列事件
+    onClick(e => {
+      const cartesian = viewer.scene.pickPosition(e.position)
+
+      if (cartesian) {
+        const { currentProjector } = state
+        // 拾取摄像头位置
+        if (action === 'cameraPosition') {
+          // 将笛卡尔坐标转换为地理坐标
+          const cartographic = viewer.scene.globe.ellipsoid.cartesianToCartographic(cartesian)
+          const lng = Cesium.Math.toDegrees(cartographic.longitude)
+          const lat = Cesium.Math.toDegrees(cartographic.latitude)
+          const height = parseFloat(cartographic.height.toFixed(3))
+          currentProjector.cameraPosition.x = lng
+          currentProjector.cameraPosition.y = lat
+          currentProjector.cameraPosition.z = height
+        } else if (action === 'orientation') {
+          // 拾取摄像头朝向
+          const { cameraPosition, orientation } = currentProjector
+          const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
+          const { heading, pitch } = _getOrientationParameter(viewPosition, cartesian)
+          orientation.heading = heading
+          orientation.pitch = pitch
+        }
+      }
+    })
+    onMouseMove(e => {
+      const cartesian = viewer.scene.pickPosition(e.position)
+      if (cartesian) {
+        if (tooltip) {
+          if (action === 'cameraPosition') {
+            tooltip.showAt(e.position, '点击左键确认位置，点击右键结束')
+          } else if (action === 'orientation') {
+            tooltip.showAt(e.position, '移动鼠标确认位置，点击右键结束')
+          }
+        }
+        if (action === 'orientation') {
+          // 拾取摄像头朝向
+          const {
+            currentProjector: { cameraPosition, orientation }
+          } = state
+          const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
+          const { heading, pitch } = _getOrientationParameter(viewPosition, cartesian)
+          orientation.heading = heading
+          orientation.pitch = pitch
+        }
+      }
+    })
+    onRightClick(() => {
+      // 停止绘制状态
+      _stopDrawElement()
     })
   }
 
-  function handleRenderTypeChange(val) {
+  /**
+   * 文件上传beforeImageUpload
+   * @param file 文件对象
+   */
+  function onBeforeImageUpload(file) {
+    const reader = new FileReader()
+    reader.readAsDataURL(file)
+    reader.onload = () => {
+      state.currentProjector.image = reader.result
+      // 更新投放资源
+      handleProjectorParameterChange('source', reader.result)
+    }
+    return false
+  }
+
+  /**
+   * 具名插槽imageUpload提供的默认方法，用于更新当前编辑/新增的投放设置中的图片路径
+   *
+   * @param image 图片上传后的访问路径/base64
+   */
+  function onUpdateImageUrl(image) {
+    state.currentProjector.image = image
+    handleProjectorParameterChange('source', image)
+  }
+
+  /**
+   * 视频地址变化
+   */
+  function handleVideoUrlChange() {
+    // 当视频地址为全路径时才进行视频的创建和更新
+    if (isFullVideoUrl.value) {
+      let targetVideoDom: HTMLVideoElement
+      const {
+        currentProjector: { videoSource, id },
+        previewContainer: { videoContainerId }
+      } = state
+
+      targetVideoDom = projectorVideoDomMap[id]?.videoDom
+
+      // 如果存在直接清除并移除dom元素重新创建
+      if (targetVideoDom) {
+        delete projectorVideoDomMap[id]
+        const projectorVideoContainer = document.getElementById(videoContainerId)
+        projectorVideoContainer.removeChild(targetVideoDom)
+      }
+
+      targetVideoDom = _createVideoElement(videoSource.protocol, videoSource.videoUrl, id)
+      _appendDomToProjectorVideoContainer(targetVideoDom)
+      handleProjectorParameterChange('source', videoSource.videoUrl)
+    }
+  }
+
+  /**
+   * 视频协议变化
+   *
+   * @param val 协议类型
+   */
+  function handleVideoProtocolChange(val: string) {
     const {
-      currentProjectorData: { id }
+      currentProjector: { id }
     } = state
-    if (val === 'video') {
-      if (sceneProjectorCameraModel) {
-        sceneProjectorCameraModel.show = true
-      }
-      if (sceneProjectorInstance) {
-        sceneProjectorInstance.show = true
-      }
-      const graphic = graphicsMap[id]
-      if (graphic) {
-        graphic.show = false
-      }
-    } else {
-      if (sceneProjectorCameraModel) {
-        sceneProjectorCameraModel.show = false
-      }
-      if (sceneProjectorInstance) {
-        sceneProjectorInstance.show = false
-      }
-      const graphic = graphicsMap[id]
-      if (graphic) {
-        graphic.show = true
-      }
+    // 对于已创建的videoDom 直接更新type属性
+    const targetVideoDom = projectorVideoDomMap[id]
+    if (targetVideoDom) {
+      const playerType = _getVideoPlayerType(val)
+      targetVideoDom.type = playerType
     }
   }
 
-  function addProjector() {
-    const { projectors, currentSelectedLayerId, currentProjectorData } = state
-    const targetProjectorList = projectors.find(item => item.id === currentSelectedLayerId)
-    // 添加数据直接进行添加，编辑数据进行替换
-    if (isAddMode.value) {
-      targetProjectorList.projectorList.push(currentProjectorData)
-    } else {
-      const targetIndex = targetProjectorList.projectorList.findIndex(item => item.id === currentProjectorData.id)
-      targetProjectorList.projectorList.splice(targetIndex, 1, currentProjectorData)
-    }
-    handleReturnProjectorList(false)
-  }
-
-  function createSceneProjectorInstance() {
-    const { currentProjectorData } = state
-    // renderType为0时使用SceneProjectorEx创建投放实例 为1使用graphicsLayer创建投放实例
+  /**
+   * 投放摄像头位置变化
+   */
+  function handleCameraPositionChange() {
     const {
-      id,
-      projectorType,
-      renderType,
-      pass,
-      image,
-      videoSource,
-      cameraPosition,
-      orientation,
-      horizontAngle,
-      verticalAngle,
-      hintLineVisible,
-      areaCoords
-    } = currentProjectorData
-    if (renderType === 0) {
-      const { videoUrl } = videoSource
-      const { x, y, z } = cameraPosition
-      const { heading, pitch, roll } = orientation
-
-      const viewPosition = Cesium.Cartographic.toCartesian(Cesium.Cartographic.fromDegrees(x, y, z))
-      const initParams = {
-        scene: viewer.scene,
-        pass,
-        source: projectorType === 'video' ? videoUrl : image,
-        viewPosition,
-        heading: Cesium.Math.toRadians(heading),
-        pitch: Cesium.Math.toRadians(pitch),
-        roll: Cesium.Math.toRadians(roll),
-        horizontAngle: Cesium.Math.toRadians(horizontAngle),
-        verticalAngle: Cesium.Math.toRadians(verticalAngle),
-        hintLineVisible
+      currentProjector: {
+        cameraPosition: { x, y, z }
       }
-      sceneProjectorInstance = new Cesium.SceneProjectorEx(initParams)
-      sceneProjectorInstance.id = id
-      sceneProjectorInstanceMap[id] = sceneProjectorInstance
-      // 添加场景投放
-      viewer.scene.primitives.add(sceneProjectorInstance)
-    } else {
-      // 如果无绘制的坐标则不创建graphic对象，在绘制结束后再创建
-      if (areaCoords && areaCoords.length > 0) {
-        _createGraphic(currentProjectorData)
+    } = state
+    const viewPosition = Cesium.Cartographic.toCartesian(Cesium.Cartographic.fromDegrees(x, y, z))
+    handleProjectorParameterChange('viewPosition', viewPosition)
+    _updateCameraModel()
+  }
+
+  /**
+   * 投放参数变化
+   *
+   * @param key 参数名
+   * @param value 参数值
+   * @param isToRadians 是否转弧度（主要针对视角参数）
+   */
+  function handleProjectorParameterChange(key, value, isToRadians = false) {
+    if (currentSceneProjectorObject) {
+      currentSceneProjectorObject[key] = isToRadians ? Cesium.Math.toRadians(value) : value
+      isToRadians && _updateCameraModel()
+    }
+  }
+
+  /**
+   * 绘制投放区域
+   *
+   * @param type 绘制类型
+   */
+  function handleDrawElement(type: string) {
+    // 绘制之前先移除graphic
+    const {
+      currentProjector: { id }
+    } = state
+
+    if (graphicsLayer) {
+      graphicsLayer.removeGraphicByID(id)
+    }
+
+    if (drawTool == null) {
+      drawTool = new zondy.cesium.DrawElement(viewer)
+      const cesiumColor = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
+      drawTool.setGroundPrimitiveType('BOTH')
+      switch (type) {
+        case 'rectangle':
+          drawTool.startDrawingExtent({
+            color: cesiumColor,
+            callback: (result: object) => _drawElementCallback(result, type)
+          })
+          break
+        case 'polygon':
+          drawTool.startDrawingPolygon({
+            color: cesiumColor,
+            callback: (result: object) => _drawElementCallback(result, type)
+          })
+          break
+        default:
+          break
       }
     }
   }
 
-  async function createCameraModelInstance() {
-    const { modelUrl, modelOffset, modelScale, currentProjectorData } = state
-    const { id, cameraPosition, orientation } = currentProjectorData
-
-    const cameraModelId = id + '_camera'
-    if (sceneProjectorCameraModelMap[cameraModelId]) {
-      sceneProjectorCameraModel = sceneProjectorCameraModelMap[cameraModelId]
-    } else {
-      const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
-      let modelMatrix = getModelMatrix(viewPosition, orientation, modelOffset)
-      let options = {
-        id: cameraModelId,
-        url: modelUrl,
-        modelMatrix,
-        scale: modelScale
-      }
-      let modelPrimitive = await Cesium.Model.fromGltfAsync(options)
-
-      const { _boundingSphere } = modelPrimitive
-      const { heading, pitch } = orientation
-      const targetPosition = zondy.cesium.AlgorithmLib.pickFromRay(viewer.scene, viewPosition, {
-        heading,
-        pitch,
-        distance: 150
-      })
-      const cameraModelPosition = getCameraModelPosition(targetPosition, viewPosition, _boundingSphere.radius)
-      modelMatrix = getModelMatrix(cameraModelPosition, orientation, modelOffset)
-      options = {
-        id: cameraModelId,
-        url: modelUrl,
-        modelMatrix,
-        scale: modelScale
-      }
-
-      modelPrimitive = await Cesium.Model.fromGltfAsync(options)
-      sceneProjectorCameraModel = viewer.scene.primitives.add(modelPrimitive)
-      sceneProjectorCameraModelMap[cameraModelId] = sceneProjectorCameraModel
+  /**
+   * 高度设置和高度值变化后，更新Grphic
+   */
+  function handleProjectorHeightChange() {
+    if (state.currentProjector.isProjected) {
+      // 先销毁，再创建
+      _destoryProjectorObject(state.currentProjector)
+      _createProjectorObject(state.currentProjector)
     }
   }
 
-  function updateCameraModelInstance() {
-    if (!sceneProjectorCameraModel) {
+  function clear() {
+    // 真正的清除，完全的清除，包括停止添加和删除所有的投放
+    // 销毁处于投放中的对象
+    _clearProjectorObjects()
+    // 投放列表
+    state.projectors = []
+    // 场景投放对象映射
+    sceneProjectorObjectMap = {}
+    // 场景投放相机模型对象映射
+    sceneProjectorCameraModelMap = {}
+    // 场景投放根据投放id创建的video标签映射
+    projectorVideoDomMap = {}
+    // graphics映射
+    graphicsMap = {}
+
+    // 当前选择清空
+    state.currentProjector = null
+    state.currentSelectedProjectors = null
+
+    // 停止绘制状态
+    _stopDrawElement()
+  }
+
+  /**
+   * 更新摄像头模型对象
+   */
+  function _updateCameraModel() {
+    if (!currentSceneProjectorCameraModel) {
       return
     }
-    const { modelOffset, currentProjectorData } = state
-    const { cameraPosition, orientation } = currentProjectorData
-    const { _boundingSphere } = sceneProjectorCameraModel
+    const { modelOffset, currentProjector } = state
+    const { cameraPosition, orientation } = currentProjector
+    const { _boundingSphere } = currentSceneProjectorCameraModel
     const { heading, pitch } = orientation
     const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
     const targetPosition = zondy.cesium.AlgorithmLib.pickFromRay(viewer.scene, viewPosition, {
@@ -773,18 +921,19 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
       pitch,
       distance: 150
     })
-    const cameraModelPosition = getCameraModelPosition(targetPosition, viewPosition, _boundingSphere.radius)
-    const modelMatrix = getModelMatrix(cameraModelPosition, orientation, modelOffset)
-    sceneProjectorCameraModel.modelMatrix = modelMatrix
+    const cameraModelPosition = _getCameraModelPosition(targetPosition, viewPosition, _boundingSphere.radius)
+    const modelMatrix = _getModelMatrix(cameraModelPosition, orientation, modelOffset)
+    currentSceneProjectorCameraModel.modelMatrix = modelMatrix
   }
 
   /**
-   * @description 获取朝向参数
+   * 获取朝向参数
+   *
    * @param viewPosition 相机位置
    * @param 目标点位置
    * @returns result
    */
-  function getOrientationParameter(viewPosition: object, targetPosition: object) {
+  function _getOrientationParameter(viewPosition: object, targetPosition: object) {
     // 计算heading初始值
     const viewCartographic = Cesium.Cartographic.fromCartesian(viewPosition)
     const longitude = Cesium.Math.toDegrees(viewCartographic.longitude)
@@ -821,37 +970,38 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
   }
 
   /**
-   * @description 获取相机模型矩阵
+   * 获取相机模型矩阵
+   *
    * @param {object} cartesian3Position 位置
    * @param {object} orientation 偏转角
    * @param {object} modelOffset 偏移量
    * @returns modelMatrix
    */
-  function getModelMatrix(cartesian3Position, orientation, modelOffset) {
+  function _getModelMatrix(cartesian3Position, orientation, modelOffset) {
     const { headingOffset, pitchOffset, rollOffset } = modelOffset
-    // 弧度的航向分量。
+    // 弧度的航向分量
     const heading = Cesium.Math.toRadians(orientation.heading + headingOffset)
-    // 弧度的螺距分量。
+    // 弧度的螺距分量
     const pitch = Cesium.Math.toRadians(orientation.pitch + pitchOffset)
     // 滚动分量（以弧度为单位）
     const roll = Cesium.Math.toRadians(orientation.roll + rollOffset)
-    // HeadingPitchRoll旋转表示为航向，俯仰和滚动。围绕Z轴。节距是绕负y轴的旋转。滚动是关于正x轴。
+    // HeadingPitchRoll旋转表示为航向，俯仰和滚动。围绕Z轴。节距是绕负y轴的旋转。滚动是关于正x轴
     const hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll)
     const modelMatrix = Cesium.Transforms.headingPitchRollToFixedFrame(cartesian3Position, hpr)
     return modelMatrix
   }
 
   /**
-   * 获取相机模型位置，为确保视频投放(不被相机模型遮挡，需将相机模型往观察点和视点反方向移动)
+   * 获取相机模型位置，为确保场景投放(不被相机模型遮挡，需将相机模型往观察点和视点反方向移动)
    * @param targetPosition
    * @param viewPosition
    * @param distance
    * @returns
    */
-  function getCameraModelPosition(targetPosition, viewPosition, distance) {
+  function _getCameraModelPosition(targetPosition, viewPosition, distance) {
     // 根据相机的观察点和视点计算两点的方向，
     // 取反，将相机往计算的反方向移动包围球半径的距离，
-    // 确保相机模型不在相机的观察点和视点之间，以防遮挡视频投放(防止视频部分投放在相机模型上)
+    // 确保相机模型不在相机的观察点和视点之间，以防遮挡场景投放(防止视频部分投放在相机模型上)
     let direction = new Cesium.Cartesian3()
     let dist = new Cesium.Cartesian3()
     let position = new Cesium.Cartesian3()
@@ -862,100 +1012,11 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     return position
   }
 
-  function pickCameraParams(action: string) {
-    // 创建提示对象
-    if (tooltip === null) {
-      tooltip = new zondy.cesium.Tooltip(viewer.container, {})
-    }
-
-    // 注册系列事件
-    onClick(e => {
-      const cartesian = viewer.scene.pickPosition(e.position)
-
-      if (cartesian) {
-        const { currentProjectorData } = state
-        // 拾取摄像头位置
-        if (action === 'cameraPosition') {
-          // 将笛卡尔坐标转换为地理坐标
-          const cartographic = viewer.scene.globe.ellipsoid.cartesianToCartographic(cartesian)
-          const lng = Cesium.Math.toDegrees(cartographic.longitude)
-          const lat = Cesium.Math.toDegrees(cartographic.latitude)
-          const height = parseFloat(cartographic.height.toFixed(3))
-          currentProjectorData.cameraPosition.x = lng
-          currentProjectorData.cameraPosition.y = lat
-          currentProjectorData.cameraPosition.z = height
-        } else if (action === 'orientation') {
-          // 拾取摄像头朝向
-          const { cameraPosition, orientation } = currentProjectorData
-          const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
-          const { heading, pitch } = getOrientationParameter(viewPosition, cartesian)
-          orientation.heading = heading
-          orientation.pitch = pitch
-        }
-      }
-    })
-    onMouseMove(e => {
-      const cartesian = viewer.scene.pickPosition(e.position)
-      if (cartesian) {
-        if (tooltip) {
-          if (action === 'cameraPosition') {
-            tooltip.showAt(e.position, '点击左键确认位置，点击右键结束')
-          } else if (action === 'orientation') {
-            tooltip.showAt(e.position, '移动鼠标确认位置，点击右键结束')
-          }
-        }
-        if (action === 'orientation') {
-          // 拾取摄像头朝向
-          const {
-            currentProjectorData: { cameraPosition, orientation }
-          } = state
-          const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
-          const { heading, pitch } = getOrientationParameter(viewPosition, cartesian)
-          orientation.heading = heading
-          orientation.pitch = pitch
-        }
-      }
-    })
-    onRightClick(() => {
-      // 停止
-      // 清除所有事件
-      clearAllEvents()
-      // 销毁提示对象
-      if (tooltip) {
-        tooltip.destroy()
-        tooltip = null
-      }
-    })
-  }
-
   /**
-   * 文件上传beforeImageUpload
-   * @param file 文件对象
-   */
-  function beforeImageUpload(file) {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => {
-      state.currentProjectorData.image = reader.result
-      // 更新投放资源
-      projectorParamasChange(reader.result, 'source')
-    }
-    return false
-  }
-
-  /**
-   * 具名插槽imageUpload提供的默认方法，用于更新当前编辑/新增的投放设置中的图片路径
-   * @param image 图片上传后的访问路径/base64
-   */
-  function updateImageUrl(image) {
-    state.currentProjectorData.image = image
-    projectorParamasChange(image, 'source')
-  }
-
-  /**
-   *  根据当前协议类型获取网络协议类型
+   * 根据当前协议类型获取网络协议类型
+   *
    * @param protocol 协议类型
-   * @returns
+   * @returns 网络协议类型
    */
   function _getVideoPlayerType(protocol: string) {
     let type: string
@@ -981,18 +1042,21 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
 
   /**
    * 创建html视频元素
+   *
    * @param {*} protocol 协议类型
    * @param {*} videoUrl 视频地址/视频二进制数据
-   * @returns
+   * @returns 视频元素
    */
   function _createVideoElement(protocol: string, videoUrl: any, id: string) {
     if (projectorVideoDomMap[id]) {
       const { videoDom } = projectorVideoDomMap[id]
       return videoDom
     }
+
     const {
       previewContainer: { width, height }
     } = state
+
     const playerType = _getVideoPlayerType(protocol)
     const videoContainer = document.createElement('div')
     videoContainer.innerHTML = `<video id="projector-video-${id}" class="video-js vjs-default-skin" controls preload="auto" width="${width}" height="${height}" crossOrigin="anonymous">
@@ -1017,6 +1081,7 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
       fluid: true // 当true时，Video.js player将拥有流体大小。换句话说，它将按比例缩放以适应其容器。
     }
     const hlsPlayer = videojs(videoDom, options)
+
     hlsPlayer.src({
       type: playerType,
       src: videoUrl
@@ -1024,33 +1089,13 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     hlsPlayer.load(videoUrl)
     hlsPlayer.play()
     hlsPlayer.loop()
+
     projectorVideoDomMap[id] = {
       videoDom,
       hlsPlayer
     }
-    return videoDom
-  }
 
-  function videoUrlOnChange() {
-    // 当视频地址为全路径时才进行视频的创建和更新
-    if (isFullVideoUrl.value) {
-      let targetVideoDom: HTMLVideoElement
-      const {
-        currentProjectorData: { videoSource, id },
-        previewContainer: { videoContainerId }
-      } = state
-      targetVideoDom = projectorVideoDomMap[id]?.videoDom
-      // 如果存在直接清除并移除dom元素重新创建
-      if (targetVideoDom) {
-        delete projectorVideoDomMap[id]
-        const projectorVideoContainer = document.getElementById(videoContainerId)
-        projectorVideoContainer.removeChild(targetVideoDom)
-      }
-      targetVideoDom = _createVideoElement(videoSource.protocol, videoSource.videoUrl, id)
-      _appendDomToProjectorVideoContainer(targetVideoDom)
-      // projectorParamasChange(targetVideoDom, 'source')
-      projectorParamasChange(videoSource.videoUrl, 'source')
-    }
+    return videoDom
   }
 
   function _appendDomToProjectorVideoContainer(targetVideoDom: HTMLVideoElement) {
@@ -1062,69 +1107,6 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     targetVideoDom.height = height
     targetVideoDom.controls = true
     projectorVideoContainer.appendChild(targetVideoDom)
-  }
-
-  function videoProtocolOnChange(val: string) {
-    const {
-      currentProjectorData: { id }
-    } = state
-    // 对于已创建的videoDom 直接更新type属性
-    const targetVideoDom = projectorVideoDomMap[id]
-    if (targetVideoDom) {
-      const playerType = _getVideoPlayerType(val)
-      targetVideoDom.type = playerType
-    }
-  }
-
-  function onCameraPositionChange() {
-    const {
-      currentProjectorData: {
-        cameraPosition: { x, y, z }
-      }
-    } = state
-    const viewPosition = Cesium.Cartographic.toCartesian(Cesium.Cartographic.fromDegrees(x, y, z))
-    projectorParamasChange(viewPosition, 'viewPosition')
-    updateCameraModelInstance()
-  }
-
-  function projectorParamasChange(value, key, isToRadians = false) {
-    if (sceneProjectorInstance) {
-      sceneProjectorInstance[key] = isToRadians ? Cesium.Math.toRadians(value) : value
-      isToRadians && updateCameraModelInstance()
-    }
-  }
-
-  function drawElement(type: string) {
-    // 绘制之前先移除graphic
-    const {
-      currentProjectorData: { id }
-    } = state
-
-    if (graphicsLayer) {
-      graphicsLayer.removeGraphicByID(id)
-    }
-
-    if (drawTool == null) {
-      drawTool = new zondy.cesium.DrawElement(viewer)
-      const cesiumColor = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
-      drawTool.setGroundPrimitiveType('BOTH')
-      switch (type) {
-        case 'rectangle':
-          drawTool.startDrawingExtent({
-            color: cesiumColor,
-            callback: (result: object) => _drawElementCallback(result, type)
-          })
-          break
-        case 'polygon':
-          drawTool.startDrawingPolygon({
-            color: cesiumColor,
-            callback: (result: object) => _drawElementCallback(result, type)
-          })
-          break
-        default:
-          break
-      }
-    }
   }
 
   function _drawElementCallback(result, type) {
@@ -1157,17 +1139,152 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
       default:
         break
     }
-    state.currentProjectorData.areaCoords = areaCoords
-    state.currentProjectorData.areaType = type
-    _createGraphic(state.currentProjectorData)
+    state.currentProjector.areaCoords = areaCoords
+    state.currentProjector.areaType = type
+    _createGraphic(state.currentProjector)
     drawTool.destroy()
     drawTool = null
   }
 
-  function _createGraphic(data: any) {
-    const { id, projectorType, image, videoSource, areaType, areaCoords, heightReference, offsetHeight } = data
+  function _initProjectorObjects() {
+    allProjectedProjectors.value.forEach(projector => {
+      _createProjectorObject(projector)
+      state.currentProjectedNum++
+    })
+  }
+
+  function _clearProjectorObjects() {
+    allProjectedProjectors.value.forEach(projector => {
+      _destoryProjectorObject(projector)
+    })
+    state.currentProjectedNum = 0
+  }
+
+  /**
+   * 创建场景投放对象
+   *
+   * @param projector 投放
+   */
+  function _createProjectorObject(projector) {
+    // 创建场景投放对象
+    _createSceneProjectorObject(projector)
+
+    // 当是《输入摄像头参数》时，需要创建观察点相机对象
+    if (projector.renderType === 0) {
+      _createCameraModelObject(projector)
+    }
+  }
+
+  /**
+   * 创建投放对象
+   *
+   * @param projector 投放
+   */
+  function _createSceneProjectorObject(projector) {
+    // renderType为0时使用SceneProjectorEx创建投放对象
+    //           为1时使用graphicsLayer创建投放对象
+    const {
+      id,
+      projectorType,
+      renderType,
+      pass,
+      image,
+      videoSource,
+      cameraPosition,
+      orientation,
+      horizontAngle,
+      verticalAngle,
+      showLine,
+      areaCoords
+    } = projector
+
+    if (renderType === 0) {
+      // 输入摄像头参数
+      const { videoUrl } = videoSource
+      const { x, y, z } = cameraPosition
+      const { heading, pitch, roll } = orientation
+
+      const viewPosition = Cesium.Cartographic.toCartesian(Cesium.Cartographic.fromDegrees(x, y, z))
+      const initParams = {
+        scene: viewer.scene,
+        pass,
+        source: projectorType === 'video' ? videoUrl : image,
+        viewPosition,
+        heading: Cesium.Math.toRadians(heading),
+        pitch: Cesium.Math.toRadians(pitch),
+        roll: Cesium.Math.toRadians(roll),
+        horizontAngle: Cesium.Math.toRadians(horizontAngle),
+        verticalAngle: Cesium.Math.toRadians(verticalAngle),
+        showLine
+      }
+      const projectorObject = new Cesium.SceneProjectorEx(initParams)
+      sceneProjectorObjectMap[id] = projectorObject
+      // 添加场景投放
+      viewer.scene.primitives.add(projectorObject)
+
+      return projectorObject
+    } else {
+      // 绘制投放面
+      // 如果无绘制的坐标则不创建graphic对象，在绘制结束后再创建
+      if (areaCoords && areaCoords.length > 0) {
+        _createGraphic(projector)
+      }
+    }
+
+    return null
+  }
+
+  async function _createCameraModelObject(projector) {
+    const { modelUrl, modelOffset, modelScale } = state
+    const { id, cameraPosition, orientation } = projector
+
+    if (modelUrl !== undefined && modelUrl.trim().length > 0) {
+      const cameraModelId = id + '_camera'
+      if (sceneProjectorCameraModelMap[cameraModelId]) {
+        currentSceneProjectorCameraModel = sceneProjectorCameraModelMap[cameraModelId]
+      } else {
+        const viewPosition = Cesium.Cartesian3.fromDegrees(cameraPosition.x, cameraPosition.y, cameraPosition.z)
+        let modelMatrix = _getModelMatrix(viewPosition, orientation, modelOffset)
+        let options = {
+          id: cameraModelId,
+          url: modelUrl,
+          modelMatrix,
+          scale: modelScale
+        }
+        let modelPrimitive = await Cesium.Model.fromGltfAsync(options)
+
+        const { _boundingSphere } = modelPrimitive
+        const { heading, pitch } = orientation
+        const targetPosition = zondy.cesium.AlgorithmLib.pickFromRay(viewer.scene, viewPosition, {
+          heading,
+          pitch,
+          distance: 150
+        })
+        const cameraModelPosition = _getCameraModelPosition(targetPosition, viewPosition, _boundingSphere.radius)
+        modelMatrix = _getModelMatrix(cameraModelPosition, orientation, modelOffset)
+        options = {
+          id: cameraModelId,
+          url: modelUrl,
+          modelMatrix,
+          scale: modelScale
+        }
+
+        modelPrimitive = await Cesium.Model.fromGltfAsync(options)
+        currentSceneProjectorCameraModel = viewer.scene.primitives.add(modelPrimitive)
+        sceneProjectorCameraModelMap[cameraModelId] = currentSceneProjectorCameraModel
+
+        return currentSceneProjectorCameraModel
+      }
+    }
+
+    return null
+  }
+
+  function _createGraphic(projector) {
+    const { id, projectorType, image, videoSource, areaType, areaCoords, heightReference, offsetHeight } = projector
     const { protocol, videoUrl } = videoSource
     let element = undefined
+
     if (projectorType === 'image') {
       element = image
     } else if (projectorType === 'video') {
@@ -1202,36 +1319,96 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
   }
 
   /**
-   * 备份和更新场景状态
+   * 销毁投放对象
    */
-  function _backupAndUpdateSceneState() {
-    backupDepthTest()
-    updateDepthTest(true)
+  function _destoryProjectorObject({ id }) {
+    // 投放对象
+    const sceneProjector = sceneProjectorObjectMap[id]
+    if (sceneProjector) {
+      viewer.scene.primitives.remove(sceneProjector)
+      delete sceneProjectorObjectMap[id]
+    }
 
-    backupLogarithmicDepthBuffer()
-    updateLogarithmicDepthBuffer(true)
+    // 相机对象
+    const cameraModelId = id + '_camera'
+    const cameraModel = sceneProjectorCameraModelMap[cameraModelId]
+    if (cameraModel) {
+      viewer.scene.primitives.remove(cameraModel)
+      delete sceneProjectorCameraModelMap[cameraModelId]
+    }
 
-    backupFarToNearRatio()
-    updateFarToNearRatio(1000000)
+    // video对象
+    if (projectorVideoDomMap[id]) {
+      const { hlsPlayer } = projectorVideoDomMap[id]
+
+      hlsPlayer && hlsPlayer.dispose()
+      delete projectorVideoDomMap[id]
+    }
+
+    // graphic对象
+    if (graphicsLayer) {
+      graphicsLayer.removeGraphicByID(id)
+    }
   }
 
   /**
-   * 还原场景状态
+   * 更新投放性
+   *
+   * @param projector 场景投放
+   * @param isProjected 是否投放
    */
-  function _restoreSceneState() {
-    restoreDepthTest()
-    restoreLogarithmicDepthBuffer()
-    restoreFarToNearRatio()
+  function _updateProjectorProjected(projector, isProjected) {
+    if (projector.isProjected === isProjected) {
+      return
+    }
+
+    projector.isProjected = isProjected
+    if (projector.isProjected) {
+      // 投放，则添加
+      _createProjectorObject(projector)
+      state.currentProjectedNum++
+    } else {
+      // 不投放，则删除
+      _destoryProjectorObject(projector)
+      state.currentProjectedNum--
+    }
   }
 
-  function clear() {
-    _restoreSceneState()
-    // 销毁处于投放中的视频
-    _destroyPutProjectors()
+  /**
+   * 重置所有操作
+   */
+  function _resetAllOperations() {
+    state.allSelect = false
+    state.currentSelectedProjectors = []
+  }
+
+  /**
+   * 删除当前图层内的投放
+   *
+   * @param projector 投放
+   */
+  function _deleteProjector(projector) {
+    const index = currentSelectedLayerProjectorList.value.findIndex(item => item.id === projector.id)
+    if (index !== -1) {
+      currentSelectedLayerProjectorList.value.splice(index, 1)
+      // 删除场景投放对象
+      _destoryProjectorObject(projector)
+    }
+  }
+
+  function _stopDrawElement() {
+    // 清除所有事件
+    clearAllEvents()
+    // 销毁提示对象
+    if (tooltip) {
+      tooltip.destroy()
+      tooltip = null
+    }
   }
 
   return {
     ...toRefs(state),
+    emptyImage,
     currentSelectedLayerProjectorList,
     parametersVisible,
     isSelectedProjectorValid,
@@ -1239,42 +1416,42 @@ export const useSceneProjector = (props: SceneProjectorProps, emit: SetupContext
     isAddMode,
     isEditMode,
     isFullVideoUrl,
+    isProjectorMediaResourceValid,
     showPreviewDataEmptyImage,
     pagination,
-    showMaximumConfirm,
+    singleShowMaximumConfirm,
+    multiShowMaximumConfirm,
+    addShowMaximumConfirm,
     showMaximumConfirmContent,
-    showAddLayerModal,
-    emptyImage,
-    getProjectors,
-    getCurrentSelectedLayerId,
+    addLayer,
     editLayer,
     deleteLayer,
-    showSelectOptionsChange,
-    onSelectOptionsChange,
-    onEditLayerOk,
-    onEditLayerCancel,
-    addLayer,
-    handleBatchOperationChange,
-    handleAllSelectChange,
-    handleProjectorOperationClick,
-    handleBatchProjectorDeleteClick,
-    onPutProjector,
+    handleEditLayerOk,
+    handleEditLayerCancel,
+    handleProjectorIconClick,
     handleProjectorSettingClick,
     handleProjectorDeleteClick,
     handleProjectorLocationClick,
     handleProjectorSelectChange,
-    addProjectorData,
+    handleBatchOperationChange,
+    handleAllSelectChange,
+    handleBatchProjectorDeleteClick,
+    handleMoreOperationClick,
+    addProjector,
     handleReturnProjectorList,
     handleRenderTypeChange,
-    addProjector,
-    pickCameraParams,
-    beforeImageUpload,
-    updateImageUrl,
-    videoUrlOnChange,
-    videoProtocolOnChange,
-    projectorParamasChange,
-    onCameraPositionChange,
-    drawElement,
+    handleAddProjectorOk,
+    handlePickCameraParams,
+    onBeforeImageUpload,
+    onUpdateImageUrl,
+    handleVideoUrlChange,
+    handleVideoProtocolChange,
+    handleProjectorParameterChange,
+    handleCameraPositionChange,
+    handleDrawElement,
+    handleProjectorHeightChange,
+    getProjectors,
+    getCurrentSelectedLayerId,
     clear
   }
 }

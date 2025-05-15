@@ -1,15 +1,50 @@
 .mapgis-3d-scene-projector {
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &--home {
+    color: var(--mapgis-color-text);
+    &:hover {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+      :deep(.mapgis-ui-group-tab__title) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__layer {
+    &--name {
+      flex: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    &:hover {
+      .mapgis-3d-scene-projector__operation {
+        &--edit {
+          display: block;
+        }
+        &--delete {
+          display: block;
+        }
+      }
+    }
+  }
   &__operation {
     color: var(--mapgis-color-text);
     &--edit {
+      display: none;
       cursor: pointer;
       &:hover {
         color: var(--mapgis-color-primary);
       }
     }
     &--delete {
+      display: none;
       cursor: pointer;
-      padding-left: 8px;
+      padding-left: 12px;
       &:hover {
         color: var(--mapgis-color-primary);
       }
@@ -18,21 +53,17 @@
       cursor: pointer;
       align-content: center;
       text-align: center;
-      font-size: 24px;
+      font-size: 18px;
+      padding-left: 8px;
       &:hover {
         color: var(--mapgis-color-primary);
       }
     }
     &--add-disabled {
-      cursor: pointer;
-      align-content: center;
-      text-align: center;
-      font-size: 24px;
-      &:hover {
-        cursor: not-allowed;
-      }
+      display: none;
     }
     &--pick {
+      font-size: 16px;
       cursor: pointer;
       &:hover {
         color: var(--mapgis-color-primary);
@@ -44,26 +75,17 @@
         color: var(--mapgis-color-primary);
       }
     }
-    &--draw-rectangle {
-      font-size: 24px;
-      cursor: pointer;
-      padding-right: 8px;
-      &:hover {
-        color: var(--mapgis-color-primary);
-      }
-    }
-    &--draw-polygon {
-      font-size: 24px;
+    &--draw {
+      font-size: 16px;
       cursor: pointer;
       &:hover {
         color: var(--mapgis-color-primary);
       }
+      &.mapgis-3d-scene-projector__operation--disabled {
+        cursor: not-allowed;
+        color: var(--mapgis-color-text-disabled);
+      }
     }
-  }
-
-  &__layer-add-icon {
-    align-content: center;
-    text-align: center;
   }
   &__item {
     &--visible {
@@ -73,7 +95,6 @@
       cursor: pointer;
     }
     &--icon {
-      padding-right: 12px;
       display: none;
       &:hover {
         color: var(--mapgis-color-primary);
@@ -89,25 +110,14 @@
       padding: 0 8px;
     }
   }
+  &__operation {
+    padding-left: 12px;
+  }
   &__select {
     display: none;
     &--visible {
       display: flex;
-    }
-  }
-  &__form {
-    max-height: 70vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-  &--home {
-    color: var(--mapgis-color-text);
-    &:hover {
-      cursor: pointer;
-      color: var(--mapgis-color-primary);
-      :deep(.mapgis-ui-group-tab__title) {
-        color: var(--mapgis-color-primary);
-      }
+      padding-left: 12px;
     }
   }
   &__footer {
@@ -121,18 +131,27 @@
       padding: 2px 10px;
     }
   }
-
   &__empty {
     :deep(.ant-list-pagination) {
       display: none;
     }
     &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
+      }
       span {
         color: var(--mapgis-color-text-secondary);
       }
     }
   }
 
+  :deep(.mapgis-ui-group-tab__handle) {
+    .ant-checkbox + span {
+      padding-inline-end: 0;
+    }
+  }
   :deep(.ant-list) {
     .ant-list-items {
       max-height: 50vh;

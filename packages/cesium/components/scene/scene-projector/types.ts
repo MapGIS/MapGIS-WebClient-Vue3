@@ -30,7 +30,7 @@ export interface ProjectorList {
   horizontAngle: number
   verticalAngle: number
   pass: number
-  hintLineVisible: boolean
+  showLine: boolean
   areaCoords: Array<any>
   heightReference: number
   offsetHeight: number
@@ -52,9 +52,9 @@ export const sceneProjectorProps = {
     default: undefined
   },
   /**
-   * @description 最大视频投放数量
+   * @description 最大处于投放状态的投放数量，超出后会提示
    */
-  maxProjectors: {
+  maxProjectedNum: {
     type: Number,
     default: 10
   },

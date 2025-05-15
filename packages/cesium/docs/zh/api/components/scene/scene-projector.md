@@ -8,22 +8,26 @@
 
 <preview path="../../../../../components/scene/scene-projector/examples/basic.vue"></preview>
 
+## 传入投放列表
+
+<preview path="../../../../../components/scene/scene-projector/examples/projected.vue"></preview>
+
 :::api
 
 ## API
 
 ### 属性
 
-| 参数                   | 说明                 | 类型    | 默认值                                                 | 版本 |
-| ---------------------- | -------------------- | ------- | ------------------------------------------------------ | ---- |
-| projectors             | 投放列表，以图层分类 | array   | []                                                     |      |
-| defaultSelectedLayerId | 默认选择的图层ID     | string  | ''                                                     |      |
-| maxProjectors          | 最大视频投放数量     | number  | 10                                                     |      |
-| disabledImageUrlInput  | 是否禁止输入图片地址 | boolean | false                                                  |      |
-| modelUrl               | 相机模型地址         | string  | ''                                                     |      |
-| modelOffset            | 相机模型偏移量       | object  | { headingOffset: -90, pitchOffset: 0, rollOffset: 0 \} |      |
-| modelScale             | 相机模型缩放比例     | number  | 1                                                      |      |
-| imageUpload            | 图片上传具名插槽     | slot    |                                                        |      |
+| 参数                   | 说明                                     | 类型    | 默认值                                                 | 版本 |
+| ---------------------- | ---------------------------------------- | ------- | ------------------------------------------------------ | ---- |
+| projectors             | 投放列表，以图层分类                     | array   | []                                                     |      |
+| defaultSelectedLayerId | 默认选择的图层ID                         | string  | ''                                                     |      |
+| maxProjectedNum        | 最大处于投放状态的投放数量，超出后会提示 | number  | 10                                                     |      |
+| disabledImageUrlInput  | 是否禁止输入图片地址                     | boolean | false                                                  |      |
+| modelUrl               | 相机模型地址                             | string  | ''                                                     |      |
+| modelOffset            | 相机模型偏移量                           | object  | { headingOffset: -90, pitchOffset: 0, rollOffset: 0 \} |      |
+| modelScale             | 相机模型缩放比例                         | number  | 1                                                      |      |
+| imageUpload            | 图片上传具名插槽                         | slot    |                                                        |      |
 
 ### 方法
 

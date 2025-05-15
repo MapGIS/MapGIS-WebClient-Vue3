@@ -519,6 +519,10 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
   }
 
   function _updateParticleVisible(particle, visible) {
+    if (particle.visible == visible) {
+      return
+    }
+
     particle.visible = visible
     if (particle.visible) {
       // 可见，则添加
