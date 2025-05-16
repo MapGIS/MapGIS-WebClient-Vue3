@@ -13,7 +13,13 @@ defineOptions({
 const props = defineProps(maskProps)
 const emit = defineEmits(maskEmits)
 
-const {} = useMask(props, emit)
+const { addMask, removeMask, updateMaskText } = useMask(props, emit)
+
+defineExpose({
+  addMask,
+  removeMask,
+  updateMaskText
+})
 </script>
 
 <style lang="less">

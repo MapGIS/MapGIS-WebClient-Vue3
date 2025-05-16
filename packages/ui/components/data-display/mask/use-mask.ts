@@ -67,5 +67,9 @@ export const useMask = (props: MaskProps, emit: SetupContext<MaskEmits>['emit'])
     }
   }
 
-  return {}
+  function updateMaskText(text) {
+    document.querySelector('.mapgis-ui-mask__content').innerHTML = text
+  }
+
+  return { addMask, removeMask, updateMaskText }
 }
