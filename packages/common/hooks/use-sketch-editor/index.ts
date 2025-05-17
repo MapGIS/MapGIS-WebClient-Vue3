@@ -18,6 +18,7 @@ interface SpatialReference {
 interface Geometry {
   coordinates: number[][][]
   spatialReference: SpatialReference
+  [key: string]: any
 }
 interface SketchOption {
   isSnapVertexCoincident?: Boolean
@@ -131,7 +132,7 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
 
   // 停止绘制
   function stopDraw() {
-    sketchEditor.stop()
+    sketchEditor?.stop()
   }
 
   /**
