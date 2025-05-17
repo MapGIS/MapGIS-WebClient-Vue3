@@ -1,8 +1,11 @@
+import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
-interface ExcavateImg {
+
+export interface ExcavateImg {
   label: string
   value: string
 }
+
 export const excavationProps = {
   /**
    * @description 开挖深度

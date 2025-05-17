@@ -14,12 +14,12 @@
 
 ### 属性
 
-| 参数                    | 说明                   | 类型   | 默认值 | 版本 |
-| ----------------------- | ---------------------- | ------ | ------ | ---- |
-| excavateDepth           | 开挖深度               | number | 500    |      |
-| terrainGroundFillImages | 地形底面填充的纹理选项 | array  | [ ]    |      |
-| terrainWallFillImages   | 地形侧边填充的纹理选项 | array  | [ ]    |      |
-| modelFillImage          | 模型封边的纹理         | string | ''     |      |
+| 参数                    | 说明                                         | 类型   | 默认值 | 版本 |
+| ----------------------- | -------------------------------------------- | ------ | ------ | ---- |
+| excavateDepth           | 开挖深度                                     | number | 500    |      |
+| terrainGroundFillImages | 地形底面填充的纹理选项，形如[{label, value}] | array  | [ ]    |      |
+| terrainWallFillImages   | 地形剖面填充的纹理选项，形如[{label, value}] | array  | [ ]    |      |
+| modelFillImages         | 模型封边的纹理选项，形如[{label, value}]     | array  | [ ]    |      |
 
 ### 方法
 

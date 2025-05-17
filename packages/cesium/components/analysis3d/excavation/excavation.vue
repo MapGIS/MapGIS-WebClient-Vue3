@@ -9,10 +9,10 @@
     >
       <a-form-item>
         <template #label>
-          <span style="padding-right: 4px">目标图层</span>
+          <span style="padding-right: 4px">模型图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>开挖后希望观察的图层, 即不会被开挖的图层</span>
+              <span>选择参与开挖分析的模型图层，可通过切换选择模式，选择挖开图层或保留图层</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
@@ -22,13 +22,19 @@
           tree-checkable
           :height="300"
           :tree-data="excavateLayers"
-          :max-tag-count="2"
+          :max-tag-count="1"
           :max-tag-text-length="6"
           :fieldNames="fieldNames"
           :dropdownMatchSelectWidth="false"
           tree-node-filter-prop="title"
         >
         </a-tree-select>
+      </a-form-item>
+      <a-form-item label="选择模式">
+        <a-select v-model:value="layerSelectMode">
+          <a-select-option :value="1">挖开选择图层</a-select-option>
+          <a-select-option :value="2">保留选择图层</a-select-option>
+        </a-select>
       </a-form-item>
       <a-form-item label="开挖深度">
         <mapgis-ui-input-number-panel
@@ -40,34 +46,42 @@
           :slider="true"
           :labelCol="{ span: 0 }"
           :wrapperCol="{ span: 24 }"
+          addon-after="米"
         />
       </a-form-item>
-      <a-form-item label="生成剖面">
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 4px">开挖精度</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>开挖采样间隔，值越小，精度越高</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <mapgis-ui-input-number-panel
+          v-model:value="samplePrecision"
+          size="medium"
+          :range="[1, 100]"
+          :rangeShow="false"
+          :step="1"
+          :slider="true"
+          :labelCol="{ span: 0 }"
+          :wrapperCol="{ span: 24 }"
+          addon-after="米"
+        />
+      </a-form-item>
+      <a-form-item label="模型封边">
         <a-switch v-model:checked="useModelFill" size="small" />
       </a-form-item>
-      <template v-if="useModelFill">
-        <a-divider style="margin: 10px 0px" />
-        <a-form-item label="剖面设置"> </a-form-item>
-        <a-form-item label="剖面采样精度">
-          <mapgis-ui-input-number-panel
-            v-model:value="samplePrecision"
-            size="medium"
-            :range="[1, 100]"
-            :rangeShow="false"
-            :step="1"
-            :slider="true"
-            :labelCol="{ span: 0 }"
-            :wrapperCol="{ span: 24 }"
-            addon-after="米"
-          />
-        </a-form-item>
-        <a-form-item label="模型剖面纹理">
-          <a-select v-model:value="selectModelWall">
-            <a-select-option v-for="(option, index) in modelFillImages" :key="index" :value="option.value">
-              {{ option.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
+      <mapgis-ui-switch-panel
+        label="纹理设置"
+        layout="horizontal"
+        :labelCol="{ span: 9 }"
+        :wrapperCol="{ span: 16 }"
+        tooltip="支持设置地形和模型的封边纹理"
+        size="small"
+      >
         <a-form-item label="地形底面纹理">
           <a-select v-model:value="selectTerrainGround">
             <a-select-option v-for="(option, index) in terrainGroundFillImages" :key="index" :value="option.value">
@@ -82,7 +96,14 @@
             </a-select-option>
           </a-select>
         </a-form-item>
-      </template>
+        <a-form-item label="模型剖面纹理">
+          <a-select v-model:value="selectModelWall">
+            <a-select-option v-for="(option, index) in modelFillImages" :key="index" :value="option.value">
+              {{ option.label }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
+      </mapgis-ui-switch-panel>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" @click="analysis">分析</a-button>
@@ -107,20 +128,21 @@ const emit = defineEmits(excavationEmits)
 const ns = useNamespace('3d-excavation')
 
 const {
-  excavateLayers,
+  checkedLayerIds,
+  layerSelectMode,
+  excavateDepth,
+  samplePrecision,
+  useModelFill,
   terrainWallFillImages,
   terrainGroundFillImages,
   modelFillImages,
   selectTerrainGround,
   selectTerrainWall,
   selectModelWall,
-  excavateDepth,
-  samplePrecision,
-  useModelFill,
-  checkedLayerIds,
-  fieldNames,
   maskText,
   maskShow,
+  fieldNames,
+  excavateLayers,
   analysis,
   clear
 } = useExcavation(props, emit)
