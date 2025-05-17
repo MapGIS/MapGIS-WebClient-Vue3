@@ -20,4 +20,12 @@
 | loading        | 加载状态           | boolean | false      |      |
 | text           | 加载文本           | string  | Loading... |      |
 
+### 方法
+
+| 名称                 | 描述         | 版本 |
+| -------------------- | ------------ | ---- |
+| addMask              | 添加遮罩效果 |      |
+| updateMaskText(text) | 更新遮罩文字 |      |
+| removeMask           | 移除遮罩效果 |      |
+
 :::

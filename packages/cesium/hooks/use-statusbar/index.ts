@@ -109,12 +109,11 @@ export const useStatusbar = () => {
 
   // 在创建后更新状态栏的样式，确保他们能够不重叠的显示在地图视图上
   function _updateStatusbarStyleOnCreated(viewer) {
-    const statusbarElement = getStatusbarElement(viewer)
     const timelineElement = getTimelineElement(viewer)
 
-    // 判断时间轴是否存在，如果存在则需要调整状态栏的位置
+    // 判断时间轴是否存在，如果存在则需要调整时间轴的位置，确保状态栏一直在下面
     if (timelineElement) {
-      statusbarElement.style.bottom = '27px'
+      timelineElement.style.bottom = '30px'
     }
   }
 

@@ -30,6 +30,4 @@
 | colon            | 是否显示冒号                                                                                            | boolean                      | false         |      |
 | height           | 表单高度                                                                                                | string                       | fit-content   |      |
 
-### 事件
-
 :::
