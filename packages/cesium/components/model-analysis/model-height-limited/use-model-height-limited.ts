@@ -1,11 +1,10 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, watch } from 'vue'
 import type { SetupContext } from 'vue'
-import { AreaEnum } from './types'
+import { HeightLimitedAreaEnum } from './types'
 import type { ModelHeightLimitedProps, ModelHeightLimitedEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 import { Circle, Point } from '@mapgis/webclient-common'
-import { message } from 'ant-design-vue'
 
 export const useModelHeightLimited = (
   props: ModelHeightLimitedProps,
@@ -25,14 +24,16 @@ export const useModelHeightLimited = (
   const state = reactive({
     // 限高高度
     height: props.height,
-    // 控高颜色
+    // 限高颜色
     limitedColor: props.limitedColor,
-    // 控高辅助面颜色
+    // 限高辅助面颜色
     polygonColor: props.polygonColor,
-    // 控高面是否显示
-    outline: props.outline,
+    // 限高辅助面是否显示
+    polygonVisible: props.polygonVisible,
     // 分析方式（绘制或者输入坐标）
-    areaType: AreaEnum.Draw,
+    areaType: HeightLimitedAreaEnum.Draw,
+    // 激活的绘制工具
+    activeDrawTool: null,
     // 输入坐标圆
     circleData: {
       longitude: '',
@@ -41,160 +42,191 @@ export const useModelHeightLimited = (
     }
   })
 
-  // 绘制的坐标数组
-  let lnglats = [] as Array<[number, number]>
-  // 分析工具
-  let heightLimitedAnalysis = null
+  // 当前的模型限高分析对象
+  let currentHeightLimitedAnalysis = null
+  // 限高区域坐标数组
+  let positions = [] as Array<[number, number]>
 
+  // 绘制类型
   const drawTypes = [
     {
       icon: 'mapgis-huizhijuxing',
-      type: 'primary',
-      tip: '绘制矩形',
-      click: _drawRectangle
+      label: '绘制矩形',
+      type: 'rectangle'
     },
     {
       icon: 'mapgis-draw-polygon',
-      type: 'primary',
-      tip: '绘制多边形',
-      click: _drawPolygon
+      label: '绘制多边形',
+      type: 'polygon'
     },
     {
       icon: 'mapgis-huizhiyuan1',
-      type: 'primary',
-      tip: '绘制圆',
-      click: _drawCircle
+      label: '绘制圆',
+      type: 'circle'
     }
   ]
 
-  watch(() => [state.limitedColor, state.polygonColor, state.outline], _handleHeightAnalysis)
+  // 初始激活的绘制工具
+  state.activeDrawTool = drawTypes[0]
+
+  /**
+   * 分析按钮是否可用
+   */
+  const isAnalysisEnabled = computed(() => {
+    switch (state.areaType) {
+      case HeightLimitedAreaEnum.Draw:
+        if (state.activeDrawTool) {
+          return true
+        }
+        break
+      case HeightLimitedAreaEnum.Input:
+        if (state.circleData.longitude && state.circleData.latitude && state.circleData.radius) {
+          return true
+        }
+        break
+    }
+
+    return false
+  })
+
+  watch(() => [state.limitedColor, state.polygonColor, state.polygonVisible], _updateAnalysisParams)
 
   onUnmounted(() => {
     clear()
   })
 
-  function analysis() {
-    switch (state.areaType) {
-      case AreaEnum.Draw:
-        if (lnglats?.length) {
-          _handleHeightAnalysis()
-        } else {
-          message.warning('请先绘制控高区域')
-        }
-        break
-      case AreaEnum.Input:
-        _inputCircle()
-        break
+  async function analysis() {
+    // 由于限高分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
+    clear()
+
+    if (state.areaType === HeightLimitedAreaEnum.Draw) {
+      switch (state.activeDrawTool.type) {
+        case 'rectangle':
+          const rectangle = await asyncDrawWrapper(addRectangle)
+          const { xmin, xmax, ymin, ymax } = rectangle
+          positions = [
+            [xmin, ymin],
+            [xmin, ymax],
+            [xmax, ymax],
+            [xmax, ymin]
+          ]
+          break
+        case 'polygon':
+          const polygon = await asyncDrawWrapper(addPolygon)
+          positions = polygon.coordinates[0] as Array<[number, number]>
+          break
+        case 'circle':
+          const circle = await asyncDrawWrapper(addCircle)
+          positions = circle.toPolygon()?.coordinates[0]
+          break
+      }
+
+      removeAllDraw()
+    } else if (state.areaType === HeightLimitedAreaEnum.Input) {
+      const point = new Point({
+        coordinates: [state.circleData.longitude, state.circleData.latitude]
+      })
+      const circle = new Circle({
+        center: point,
+        radius: state.circleData.radius
+      })
+      positions = circle.toPolygon()?.coordinates[0]
+    }
+
+    // 创建分析对象
+    currentHeightLimitedAnalysis = _createAnalysis()
+
+    // 执行限高分析
+    if (currentHeightLimitedAnalysis) {
+      currentHeightLimitedAnalysis.add()
     }
   }
 
   function clear() {
-    lnglats = []
-    heightLimitedAnalysis?.remove()
-    heightLimitedAnalysis = null
+    // 清除限高分析对象
+    _destoryAnalysis()
+    // 停止绘制
+    stopDraw()
+    // 重置限高区域坐标数组
+    positions = []
   }
 
   /**
-   * 改变高度
+   * 高度变化
    */
-  function changeHeight(height: number) {
-    if (heightLimitedAnalysis) {
-      heightLimitedAnalysis.height = height
+  function handleHeightChange(height: number) {
+    if (currentHeightLimitedAnalysis) {
+      currentHeightLimitedAnalysis.height = height
     }
   }
 
   /**
-   * 绘制矩形
+   * 绘制工具点击
+   *
+   * @param tool 绘制工具
    */
-  async function _drawRectangle() {
-    const geometry = await asyncDrawWrapper(addRectangle)
-    const { xmin, xmax, ymin, ymax } = geometry
-    lnglats = [
-      [xmin, ymin],
-      [xmin, ymax],
-      [xmax, ymax],
-      [xmax, ymin]
-    ]
-
-    removeAllDraw()
-    _handleHeightAnalysis()
-    stopDraw()
+  function handleDrawToolClick(tool) {
+    state.activeDrawTool = tool
   }
 
   /**
-   * 绘制多边形
+   * 创建分析对象
+   *
+   * @returns 分析对象
    */
-  async function _drawPolygon() {
-    const geometry = await asyncDrawWrapper(addPolygon)
-    lnglats = geometry.coordinates[0] as Array<[number, number]>
-
-    removeAllDraw()
-    _handleHeightAnalysis()
-    stopDraw()
-  }
-
-  /**
-   * 绘制圆
-   */
-  async function _drawCircle() {
-    const circle = await asyncDrawWrapper(addCircle)
-    const polygon = circle.toPolygon()
-    lnglats = polygon?.coordinates[0]
-
-    removeAllDraw()
-    _handleHeightAnalysis()
-    stopDraw()
-  }
-
-  /**
-   * 输入圆坐标
-   */
-  function _inputCircle() {
-    if (!state.circleData.longitude || !state.circleData.latitude) {
-      return message.warning('请输入圆心坐标')
-    }
-    if (!state.circleData.radius) {
-      return message.warning('请输入半径')
-    }
-    const point = new Point({
-      coordinates: [state.circleData.longitude, state.circleData.latitude]
-    })
-    const circle = new Circle({
-      center: point,
-      radius: state.circleData.radius
-    })
-    const polygon = circle.toPolygon()
-    lnglats = polygon?.coordinates[0]
-
-    removeAllDraw()
-    _handleHeightAnalysis()
-    stopDraw()
-  }
-
-  /**
-   * 控高分析函数
-   */
-  function _handleHeightAnalysis() {
-    if (!lnglats?.length) {
+  function _createAnalysis() {
+    if (!positions?.length) {
       return
     }
-    heightLimitedAnalysis?.remove()
 
-    const posArray = lnglats.map(([lon, lat]) => new Cesium.Cartesian3(lon, lat, 0))
+    const posArray = positions.map(([lon, lat]) => new Cesium.Cartesian3(lon, lat, 0))
     const limitedColor = Cesium.Color.fromCssColorString(state.limitedColor)
-    const polygonOpacity = state.outline ? 0.5 : 0
-    const polygonColor = Cesium.Color.fromCssColorString(state.polygonColor).withAlpha(polygonOpacity)
+    const polygonColor = state.polygonVisible
+      ? Cesium.Color.fromCssColorString(state.polygonColor)
+      : Cesium.Color.fromCssColorString(state.polygonColor).withAlpha(0)
 
-    heightLimitedAnalysis = new zondy.cesium.HeightLimited(viewer, {
+    // 初始化限高分析对象
+    const heightLimitedAnalysis = new zondy.cesium.HeightLimited(viewer, {
       height: state.height,
       limitedColor,
-      blendTransparency: 0.5,
+      blendTransparency: 1.0,
       posArray,
       polygonColor,
       useOutLine: false
     })
-    heightLimitedAnalysis.add()
+
+    return heightLimitedAnalysis
   }
 
-  return { ...toRefs(state), drawTypes, changeHeight, analysis, clear }
+  /**
+   *  分析参数变化后更新分析结果
+   */
+  function _updateAnalysisParams() {
+    // 由于限高分析对象的部分参数无法即时响应（除了高度），所有只能先销毁再创建再执行，前提时要求存在限高区域
+    if (positions) {
+      // 清除限高分析对象
+      _destoryAnalysis()
+
+      // 创建分析对象
+      currentHeightLimitedAnalysis = _createAnalysis()
+
+      // 执行限高分析
+      if (currentHeightLimitedAnalysis) {
+        currentHeightLimitedAnalysis.add()
+      }
+    }
+  }
+
+  /**
+   * 销毁分析对象
+   */
+  function _destoryAnalysis() {
+    if (currentHeightLimitedAnalysis) {
+      // 移除限高分析
+      currentHeightLimitedAnalysis.remove()
+      currentHeightLimitedAnalysis = null
+    }
+  }
+
+  return { ...toRefs(state), drawTypes, isAnalysisEnabled, handleDrawToolClick, handleHeightChange, analysis, clear }
 }

@@ -4,7 +4,7 @@
       v-if="isIconIdentity"
       :class="[
         ns.b(),
-        active && ns.e('active'),
+        active && ns.m('active'),
         disabled && ns.m('disabled'),
         hoverBordered && ns.m('hover-bordered'),
         size && ns.m(`${size}`)
@@ -17,7 +17,7 @@
       v-else
       :class="[
         ns.b(),
-        active && ns.e('active'),
+        active && ns.m('active'),
         disabled && ns.m('disabled'),
         hoverBordered && ns.m('hover-bordered'),
         size && ns.m(`${size}`)

@@ -1,7 +1,9 @@
+import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
-export enum AreaEnum {
-  Draw,
-  Input
+
+export enum HeightLimitedAreaEnum {
+  Draw = 'draw',
+  Input = 'input'
 }
 
 export const modelHeightLimitedProps = {
@@ -27,9 +29,9 @@ export const modelHeightLimitedProps = {
     default: 'rgba(255,255,255,0.5)'
   },
   /**
-   * @description 是否显示限高区域辅助面边线
+   * @description 是否显示限高区域辅助面
    */
-  outline: {
+  polygonVisible: {
     type: Boolean,
     default: false
   }
