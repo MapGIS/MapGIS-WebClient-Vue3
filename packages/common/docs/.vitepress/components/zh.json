@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "text": "Layer",
+    "collapsed": false,
+    "base": "/zh/api/components/layer/",
+    "items": [
+      {
+        "text": "LayerSelect",
+        "link": "layer-select"
+      }
+    ]
+  }
+]

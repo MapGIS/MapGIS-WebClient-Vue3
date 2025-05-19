@@ -1,4 +1,8 @@
-import { reactive, toRefs, onUnmounted } from 'vue'
+import { ref, reactive, toRefs, computed, onUnmounted, watch } from 'vue'
+import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
+import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
+import { CuttingTypeEnum } from './types'
 import type { SetupContext } from 'vue'
 import type { ModelCuttingProps, ModelCuttingEmits } from './types'
 
@@ -8,18 +12,492 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
   void props
   void emit
 
+  const { sceneView, zondy, Cesium, viewer } = useScene()
+  const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
+  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(sceneView, 'cesium')
+
   // 状态数据
-  const state = reactive({})
+  const state = reactive({
+    // 选中的图层id列表
+    checkedLayerIds: [],
+    // 剖切方式
+    cuttingType: CuttingTypeEnum.Axis,
+    // 坐标轴
+    axis: 'X',
+    // 最小剖切距离
+    min: -1000,
+    // 最大剖切距离
+    max: 1000,
+    // 动画时间
+    animateTime: 10,
+    // 剖切距离
+    distance: 0,
+    // 是否显示剖切面
+    showCuttingPlane: true,
+    // 是否逆向
+    isReverse: false,
+    // 辅助面颜色
+    cuttingColor: 'rgba(200,200,200,0.5)',
+    minHeight: 0,
+    maxHeight: 0,
+    minCutting: 0,
+    maxCutting: 0
+  })
+
+  const layerSelectRef = ref(null)
+
+  // 分析工具
+  let modelCuttingAnalysis = null
+  // 要进行开挖的图层
+  let analysisInnerLayers = []
+  // 最大包围盒
+  let mergeLayersBoundingSphere
+  // 剖切选项
+  const cuttingTypeOptions = [
+    { value: CuttingTypeEnum.Axis, label: '坐标轴' },
+    { value: CuttingTypeEnum.PolyLine, label: '绘制剖切面' },
+    { value: CuttingTypeEnum.Polygon, label: '绘制裁剪区' }
+  ]
+  // 辅助面的高度缩放比
+  let scaleHeight = 2.5
+  // 辅助面的宽度缩放比
+  let scaleWidth = 2.5
+  // 动画requestAnimation
+  let animationRaf
+
+  // 剖切方向
+  const direction = computed(() => {
+    const cuttingDirection = state.isReverse ? 1 : -1
+
+    switch (state.axis) {
+      case 'X':
+        return new Cesium.Cartesian3(cuttingDirection, 0.0, 0.0)
+      case 'Y':
+        return new Cesium.Cartesian3(0.0, cuttingDirection, 0.0)
+      case 'Z':
+        return new Cesium.Cartesian3(0.0, 0.0, cuttingDirection)
+      default:
+        return new Cesium.Cartesian3(cuttingDirection, 0.0, 0.0)
+    }
+  })
+
+  // 分析按钮是否禁用
+  const isAnalysisDisabled = computed(() => !state.checkedLayerIds.length)
+
+  /**
+   * 坐标轴改变
+   */
+  watch(
+    () => state.axis,
+    () => {
+      _getMaxMinDistance()
+      _startModelCutting()
+    }
+  )
+
+  /**
+   * 选择的图层改变
+   */
+  watch(
+    () => state.checkedLayerIds,
+    () => {
+      clear()
+      _getMaxMinDistance()
+    }
+  )
+
+  /**
+   * 剖切方向改变
+   */
+  watch(() => state.isReverse, _startModelCutting)
+
+  /**
+   * 剖切距离改变
+   */
+  watch(() => state.distance, _changePlaneDistance)
+
+  watch(() => state.showCuttingPlane, _changePlaneVisible)
+
+  watch(() => state.cuttingColor, _changePlaneColor)
 
   onUnmounted(() => {
     clear()
   })
 
-  function updateLayers() {}
+  /**
+   * 更新分析图层列表
+   */
+  function updateLayers() {
+    layerSelectRef.value?.updateLayers()
+  }
 
-  function analysis() {}
+  /**
+   * 动态分析
+   */
+  function dynamicAnalysis() {
+    const totalTime = state.animateTime * 1000
+    // 每帧的时间16.7ms
+    const frameTime = 16.7
+    const step = ((state.max - state.min) / totalTime) * frameTime
 
-  function clear() {}
+    const _startAnimation = () => {
+      state.distance += step
+      if (state.distance >= state.max) {
+        state.distance = state.min
+      }
+      animationRaf = requestAnimationFrame(_startAnimation)
+    }
 
-  return { ...toRefs(state), updateLayers, analysis, clear }
+    analysis()
+    _startAnimation()
+  }
+
+  function analysis() {
+    clear()
+    _backupAndUpdateSceneState()
+
+    modelCuttingAnalysis = _createAnalysis()
+    _startModelCutting()
+  }
+
+  function clear() {
+    _stopAnimation()
+    modelCuttingAnalysis?.removeAll()
+    modelCuttingAnalysis = null
+    _restoreSceneState()
+  }
+
+  /**
+   * 备份和更新场景状态
+   */
+  function _backupAndUpdateSceneState() {
+    // 备份并设置深度检测状态
+    backupDepthTest()
+    updateDepthTest(true)
+  }
+
+  /**
+   * 还原场景状态
+   */
+  function _restoreSceneState() {
+    // 还原深度检测状态
+    restoreDepthTest()
+  }
+
+  /**
+   * 停止动态剖切的动画效果
+   */
+  function _stopAnimation() {
+    if (animationRaf) {
+      cancelAnimationFrame(animationRaf)
+    }
+  }
+
+  /**
+   * 执行剖切
+   */
+  function _startModelCutting() {
+    if (!modelCuttingAnalysis) return
+    switch (state.cuttingType) {
+      case CuttingTypeEnum.Axis:
+        _cuttingAxis()
+        break
+      case CuttingTypeEnum.PolyLine:
+        _cuttingPolyLine()
+        break
+      case CuttingTypeEnum.Polygon:
+        _cuttingPolygon()
+        break
+      default:
+        break
+    }
+  }
+
+  /**
+   * 绘制裁剪体剖切
+   */
+  async function _cuttingPolygon() {
+    const geometry = await asyncDrawWrapper(addPolygon)
+
+    removeAllDraw()
+    const { coordinates } = geometry
+    if (!coordinates[0]?.length) {
+      return
+    }
+
+    const pnts = []
+    coordinates[0].forEach(([lon, lat]) => {
+      pnts.push(lon)
+      pnts.push(lat)
+    })
+    modelCuttingAnalysis.createModelCuttingPolygon(
+      pnts,
+      //裁剪深度
+      state.minCutting,
+      //裁剪高度
+      state.maxCutting,
+      {
+        unionClippingRegions: state.isReverse,
+        color: transformColor(Cesium, state.cuttingColor),
+        showCuttingPlane: state.showCuttingPlane
+      }
+    )
+  }
+
+  /**
+   * 绘制裁剪面剖切
+   */
+  async function _cuttingPolyLine() {
+    const geometry = await asyncDrawWrapper(addPolyline)
+
+    removeAllDraw()
+    const { coordinates } = geometry
+    if (!coordinates?.length) {
+      return
+    }
+
+    if (coordinates.length == 2) {
+      // 两个点的线段
+      const [c1, c2] = coordinates
+      const p1 = new Cesium.Cartesian3(c1[0], c1[1], c1[2])
+      const p2 = new Cesium.Cartesian3(c2[0], c2[1], c2[2])
+      modelCuttingAnalysis.createModelCuttingPlaneFromLine(p1, p2, {
+        //裁剪方向
+        unionClippingRegions: state.isReverse,
+        //配置辅助面的颜色，以及透明度
+        color: transformColor(Cesium, state.cuttingColor),
+        //是否显示辅助面
+        showCuttingPlane: state.showCuttingPlane,
+        //辅助面宽度缩放比例
+        scaleWidth,
+        //辅助面高度缩放比例
+        scaleHeight
+      })
+    } else {
+      const lines = coordinates.map(c => new Cesium.Cartesian3(c[0], c[1], c[2]))
+      modelCuttingAnalysis.createModelCuttingPlaneFromPolyline(lines, {
+        //裁剪方向，false为原方向，true为反方向
+        unionClippingRegions: state.isReverse
+      })
+    }
+  }
+
+  /**
+   * 坐标轴剖切
+   */
+  function _cuttingAxis() {
+    modelCuttingAnalysis.createModelCuttingPlane(direction.value, {
+      distance: state.distance || 0,
+      color: transformColor(Cesium, state.cuttingColor),
+      //是否显示辅助面
+      showCuttingPlane: state.showCuttingPlane,
+      // 剖切辅助面的宽高缩放比(基于模型球的半径)
+      scaleHeight,
+      scaleWidth
+    })
+  }
+
+  /**
+   * 修改剖切距离
+   */
+  function _changePlaneDistance() {
+    modelCuttingAnalysis && (modelCuttingAnalysis.distance = state.distance)
+  }
+
+  /**
+   * 修改剖切面颜色
+   */
+  function _changePlaneColor() {
+    const color = transformColor(Cesium, state.cuttingColor)
+    modelCuttingAnalysis?.changePlaneColor(color)
+  }
+
+  /**
+   * 是否显示剖面
+   */
+  function _changePlaneVisible() {
+    modelCuttingAnalysis?.showCuttingPlane(state.showCuttingPlane)
+  }
+
+  /**
+   * 获取剖切距离的最大最小值
+   */
+  function _getMaxMinDistance() {
+    if (state.checkedLayerIds.length) {
+      analysisInnerLayers = layerSelectRef.value.getSelectInnerLayer()
+      const range = _getM3DSetArrayRange(analysisInnerLayers)
+      _getMaxMinByRange(range)
+    }
+  }
+
+  /**
+   * 根据剖切方向获取剖切面离包围盒中心点的最大最小值
+   */
+  function _getMaxMinByRange(range) {
+    const { xmin, ymin, xmax, ymax, zmin, zmax } = range
+    state.minHeight = Math.floor(zmin)
+    state.maxHeight = Math.floor(zmax)
+    state.minCutting = state.minHeight
+    state.maxCutting = state.maxHeight
+    // 获取模型集包围球的半径
+    const { radius } = mergeLayersBoundingSphere
+    switch (state.axis) {
+      case 'X':
+        state.min = Math.floor(xmin)
+        state.max = Math.floor(xmax)
+        state.distance = Math.floor((xmin + xmax) / 2)
+        // 如果是x轴，那么剖切面的宽是y方向，高是z方向
+        // 因为剖切面是基于包围球的半径计算宽高的，这里使用剖切面的边长除以包围球，计算出对应的scale，接口中，会基于包围球半径和scale计算出剖切面的宽高
+        scaleHeight = (zmax - zmin) / radius
+        scaleWidth = (ymax - ymin) / radius
+        break
+      case 'Y':
+        state.min = Math.floor(ymin)
+        state.max = Math.floor(ymax)
+        state.distance = Math.floor((ymin + ymax) / 2)
+        // 如果是y轴，那么剖切面的宽是x方向，高是z方向
+        scaleHeight = (zmax - zmin) / radius
+        scaleWidth = (xmax - xmin) / radius
+        break
+      case 'Z':
+        const height = zmax - zmin
+        state.min = -Math.floor(height)
+        state.max = Math.floor(height)
+        state.distance = 0
+        // 如果是z轴，那么剖切面的宽是x方向，高是y方向
+        scaleHeight = (ymax - ymin) / radius
+        scaleWidth = (xmax - xmin) / radius
+        break
+      default:
+        break
+    }
+  }
+
+  /**
+   * 获取一个m3d的包围盒范围(以最大包围盒中心点为原点)
+   */
+  function _getM3DSetRange(m3dSet, boundingSphere) {
+    const layersBoundingSphereCenter = boundingSphere.center
+    const layersBoundingSphereRadius = boundingSphere.radius
+    const transform = m3dSet._root.computedTransform
+    let xmin = 0,
+      ymin = 0,
+      xmax = 0,
+      ymax = 0,
+      zmin = 0,
+      zmax = 0
+    if (!transform) {
+      return null
+    }
+
+    const inverseMatrix = Cesium.Matrix4.inverse(transform, new Cesium.Matrix4())
+    if (m3dSet instanceof Cesium.Cesium3DTileset) {
+      const range = { xmin, ymin, xmax, ymax, zmin, zmax }
+      Object.keys(range).forEach(item => {
+        if (item == 'xmin' || item == 'ymin') range[item] = -layersBoundingSphereRadius
+        if (item == 'xmax' || item == 'ymax') range[item] = layersBoundingSphereRadius
+        if (item == 'zmin') range[item] = -layersBoundingSphereRadius / 2
+        if (item == 'zmax') range[item] = layersBoundingSphereRadius / 2
+      })
+      return range
+    }
+
+    // 东北角
+    const northeastCornerCartesian = m3dSet._root.boundingVolume.northeastCornerCartesian
+    // 东北角本地坐标
+    const northeastCornerLocal = Cesium.Matrix4.multiplyByPoint(
+      inverseMatrix,
+      northeastCornerCartesian,
+      new Cesium.Cartesian3()
+    )
+    // 西南角
+    const southwestCornerCartesian = m3dSet._root.boundingVolume.southwestCornerCartesian
+    // 西南角本地坐标
+    const southwestCornerLocal = Cesium.Matrix4.multiplyByPoint(
+      inverseMatrix,
+      southwestCornerCartesian,
+      new Cesium.Cartesian3()
+    )
+    zmin = m3dSet._root.boundingVolume.minimumHeight
+    zmax = m3dSet._root.boundingVolume.maximumHeight
+    // 多个模型合并包围盒中心点本地坐标
+    const layersBoundingSphereCenterLocal = Cesium.Matrix4.multiplyByPoint(
+      inverseMatrix,
+      layersBoundingSphereCenter,
+      new Cesium.Cartesian3()
+    )
+
+    xmin = southwestCornerLocal.x - layersBoundingSphereCenterLocal.x
+    ymin = southwestCornerLocal.y - layersBoundingSphereCenterLocal.y
+    xmax = northeastCornerLocal.x - layersBoundingSphereCenterLocal.x
+    ymax = northeastCornerLocal.y - layersBoundingSphereCenterLocal.y
+    return { xmin, ymin, xmax, ymax, zmin, zmax }
+  }
+
+  /**
+   * 获取多个M3D的最大包围盒范围(以最大包围盒中心点为原点)
+   */
+  function _getM3DSetArrayRange(m3dSetArray) {
+    let xmin = 0,
+      ymin = 0,
+      xmax = 0,
+      ymax = 0,
+      zmin = 0,
+      zmax = 0
+    mergeLayersBoundingSphere = zondy.cesium.AlgorithmLib.mergeLayersBoundingSphere(m3dSetArray)
+
+    for (let i = 0; i < m3dSetArray.length; i++) {
+      const m3d = m3dSetArray[i]
+      const range = _getM3DSetRange(m3d, mergeLayersBoundingSphere)
+      if (!range) {
+        continue
+      }
+      if (!xmin == undefined || range.xmin < xmin) {
+        xmin = range.xmin
+      }
+      if (!ymin || range.ymin < ymin) {
+        ymin = range.ymin
+      }
+      if (!xmax || range.xmax > xmax) {
+        xmax = range.xmax
+      }
+      if (!ymax || range.ymax > ymax) {
+        ymax = range.ymax
+      }
+      if (!zmin || range.zmin < zmin) {
+        zmin = range.zmin
+      }
+      if (!zmax || range.zmax > zmax) {
+        zmax = range.zmax
+      }
+    }
+    return { xmin, ymin, xmax, ymax, zmin, zmax }
+  }
+
+  /**
+   * 创建分析对象
+   * @returns 分析对象
+   */
+  function _createAnalysis() {
+    analysisInnerLayers = layerSelectRef.value.getSelectInnerLayer()
+
+    return new zondy.cesium.CuttingTool(viewer, [...analysisInnerLayers], {
+      isCuttingTerrain: true,
+      onErrorCallback(type, msg) {
+        console.warn('错误信息：' + type + ':' + msg)
+      }
+    })
+  }
+
+  return {
+    ...toRefs(state),
+    sceneView,
+    cuttingTypeOptions,
+    layerSelectRef,
+    isAnalysisDisabled,
+    updateLayers,
+    dynamicAnalysis,
+    analysis,
+    clear
+  }
 }

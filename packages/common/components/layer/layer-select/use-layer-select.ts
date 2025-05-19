@@ -1,0 +1,133 @@
+import { computed, watch } from 'vue'
+import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
+import { deepClone, isScene } from '@mapgis/webclient-vue3-common-utils'
+import type { SetupContext } from 'vue'
+import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import type { LayerSelectProps, LayerSelectEmits } from './types'
+
+export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+
+  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, handleLayerChange } = useLayers(props.geoView)
+
+  //选中的图层id列表,数组格式
+  let checkedLayerIdsArray = []
+
+  // 树形选择器展示的图层列表
+  const treeLayers = computed(() => {
+    // 防止layerList被引用更改
+    const layerListClone = deepClone(layerList.value)
+    return _getTreeLayers(layerListClone, props.layerTypes, props.sceneSubLayerTypes)
+  })
+
+  watch(() => treeLayers.value.length, _handleLayerLengthChange)
+
+  function onChange(val: string | string[], label, extra) {
+    checkedLayerIdsArray = Array.isArray(val) ? val : [val]
+
+    emit('update:value', val)
+    emit('change', val, label, extra)
+  }
+
+  /**
+   * 主动更新图层列表, 刷新图层列表
+   */
+  function updateLayers() {
+    handleLayerChange()
+  }
+
+  /**
+   * 获取选中的节点的innerLayers
+   */
+  function getSelectInnerLayer() {
+    return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getInnerLayerByRootId)
+  }
+
+  /**
+   *
+   * @param rootId 一级父节点layerid
+   * @param id 自身layerid
+   * @returns innerlayer
+   */
+  function _getInnerLayerByRootId(rootId: string, id: string) {
+    const layer = getLayerById(rootId)
+    let innerLayer
+    if (rootId === id) {
+      innerLayer = getInnerLayer(layer)
+    } else {
+      innerLayer = getInnerLayerByParent(layer, id)
+      if (Array.isArray(innerLayer)) {
+        innerLayer = innerLayer[0]
+      }
+    }
+    return innerLayer
+  }
+
+  /**
+   * @description 递归筛选图层类型
+   * @param layers 要筛选类型的图层
+   * @param layerTypes 要筛选的图层类型
+   * @param sceneSubLayerTypes 要筛选的场景图层子类型
+   * @returns 符合类型的图层列表
+   */
+  function _getTreeLayers(layers: Layer[], layerTypes: string[], sceneSubLayerTypes: string[], level = 1): Layer[] {
+    return layers.filter((layer: Layer) => {
+      if (layer.sublayers?.length) {
+        layer.sublayers = _getTreeLayers(layer.sublayers, layerTypes, sceneSubLayerTypes, level + 1)
+      }
+      if (level > 1) {
+        // 说明是场景图层的子图层
+        return layer.visible && sceneSubLayerTypes.includes(layer.type)
+      }
+      return layer.visible && (layerTypes.includes(layer.type) || (isScene(layer.type) && layer.sublayers?.length))
+    })
+  }
+
+  /**
+   * @description 递归处理子节点的工具函数
+   * @param tree 图层列表
+   * @param selectedIds 选中的id
+   * @param fn 回调函数，实际处理子节点的函数
+   * @param isReverse 是否是反选（处理未被选中的节点）
+   * @param rootId 第一级父节点id
+   * @returns 回调函数返回值
+   */
+  function _collectSelectedLayers<T>(
+    tree: Layer[],
+    selectedIds: Array<string>,
+    fn: (rootParentId: string, selectedId: string) => T,
+    isReverse = false,
+    rootId?: string
+  ): T[] {
+    const result: T[] = []
+
+    for (const node of tree) {
+      const currentRootId = rootId ?? node.id
+
+      if (node.sublayers?.length) {
+        result.push(..._collectSelectedLayers(node.sublayers, selectedIds, fn, isReverse, currentRootId))
+      }
+
+      if (selectedIds.includes(node.id) === !isReverse) {
+        result.push(fn(currentRootId, node.id))
+      }
+    }
+    return result
+  }
+
+  /**
+   * 图层列表长度发生改变的时候，当前选中的节点需要同步改变，即删掉图层列表中不存在的节点
+   */
+  function _handleLayerLengthChange() {
+    const checkedLayerIds = _collectSelectedLayers<string>(
+      treeLayers.value,
+      checkedLayerIdsArray,
+      (_, id: string) => id
+    )
+
+    const val: string | string[] = props.multiple ? checkedLayerIds : checkedLayerIds[0] || ''
+    emit('update:value', val)
+  }
+
+  return { treeLayers, getSelectInnerLayer, onChange, updateLayers }
+}

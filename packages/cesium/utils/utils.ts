@@ -146,3 +146,21 @@ export function getCartesian3FromDegrees(Cesium, coordinates: [number, number, n
   })
   return cartesian3Array
 }
+
+/**
+ * 普通对象或数组 [r, g, b, a] 或字符串转 Cesium.Color 对象。
+ * @param {String|Array|Object} val
+ * @returns {Color}
+ */
+export function transformColor(Cesium, val) {
+  if (val instanceof Cesium.Color) {
+    return val
+  } else if (val instanceof Array) {
+    const [r, g, b, a] = val
+    const alpha = a || 1
+    return new Cesium.Color(r, g, b, alpha)
+  } else if (typeof val === 'string') {
+    return Cesium.Color.fromCssColorString(val)
+  }
+  return val
+}

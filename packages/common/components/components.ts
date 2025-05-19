@@ -1,10 +1,11 @@
 import type { App, Plugin } from 'vue'
-
+import LayerSelect from './layer/layer-select'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
+  LayerSelect
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -22,6 +23,7 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
+  LayerSelect
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

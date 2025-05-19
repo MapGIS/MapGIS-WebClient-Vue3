@@ -1,0 +1,47 @@
+<template>
+  <div :class="[ns.b()]">
+    <a-tree-select
+      v-bind="attrs"
+      :value="props.value"
+      :tree-data="treeLayers"
+      :height="props.height"
+      :fieldNames="props.fieldNames"
+      :tree-checkable="props.multiple"
+      :max-tag-count="props.maxTagCount"
+      :max-tag-text-length="props.maxTagTextLength"
+      :dropdownMatchSelectWidth="props.dropdownMatchSelectWidth"
+      tree-node-filter-prop="title"
+      @change="onChange"
+    >
+    </a-tree-select>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
+import { layerSelectProps, layerSelectEmits } from './types'
+import { useLayerSelect } from './use-layer-select'
+import { useAttrs } from 'vue'
+
+defineOptions({
+  name: 'MapgisLayerSelect',
+  inheritAttrs: false
+})
+
+const props = defineProps(layerSelectProps)
+const emit = defineEmits(layerSelectEmits)
+
+const attrs = useAttrs()
+const ns = useNamespace('layer-select')
+
+const { treeLayers, onChange, getSelectInnerLayer, updateLayers } = useLayerSelect(props, emit)
+
+defineExpose({
+  getSelectInnerLayer,
+  updateLayers
+})
+</script>
+
+<style lang="less" scoped>
+@import './style/index.less';
+</style>
