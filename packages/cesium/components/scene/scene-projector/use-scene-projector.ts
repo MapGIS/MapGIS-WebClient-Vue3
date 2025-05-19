@@ -207,6 +207,23 @@ export const useSceneProjector = (
     return true
   })
 
+  // 投放确定按钮是否可用
+  const isProjectorOkEnabled = computed(() => {
+    // 首先是资源有效
+    if (!isProjectorMediaResourceValid.value) {
+      return false
+    }
+
+    // 其次如果是绘制投放面，必须有绘制面
+    if (state.currentProjector.renderType === 1) {
+      if (!state.currentProjector.areaCoords || state.currentProjector.areaCoords.length === 0) {
+        return false
+      }
+    }
+
+    return true
+  })
+
   // 所有处于投放状态的投放列表
   const allProjectedProjectors = computed(() => {
     // 找到需要取消投放的列表
@@ -1417,6 +1434,7 @@ export const useSceneProjector = (
     isEditMode,
     isFullVideoUrl,
     isProjectorMediaResourceValid,
+    isProjectorOkEnabled,
     showPreviewDataEmptyImage,
     pagination,
     singleShowMaximumConfirm,

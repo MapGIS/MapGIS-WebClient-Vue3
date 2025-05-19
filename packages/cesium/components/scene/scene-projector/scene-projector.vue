@@ -503,9 +503,16 @@
           <template #description>
             <div v-html="showMaximumConfirmContent"></div>
           </template>
-          <a-button type="primary" v-if="addShowMaximumConfirm">确定</a-button>
+          <a-button type="primary" v-if="addShowMaximumConfirm" :disabled="!isProjectorOkEnabled">确定</a-button>
         </a-popconfirm>
-        <a-button type="primary" v-if="!addShowMaximumConfirm" @click="handleAddProjectorOk">确定</a-button>
+        <a-button
+          type="primary"
+          v-if="!addShowMaximumConfirm"
+          @click="handleAddProjectorOk"
+          :disabled="!isProjectorOkEnabled"
+        >
+          确定
+        </a-button>
         <a-button @click="handleReturnProjectorList">取消</a-button>
       </mapgis-ui-setting-footer>
     </div>
@@ -556,6 +563,7 @@ const {
   isProjectorSelected,
   isFullVideoUrl,
   isProjectorMediaResourceValid,
+  isProjectorOkEnabled,
   showPreviewDataEmptyImage,
   currentProjector,
   previewContainer,
