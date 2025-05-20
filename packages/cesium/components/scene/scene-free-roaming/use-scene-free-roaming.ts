@@ -2,7 +2,7 @@ import { reactive, toRefs, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneFreeRoamingProps, SceneFreeRoamingEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import roamingSpecificationImage from './images/autonomous-roaming-keyboard-demo.png'
+import roamingSpecificationImage from './images/scene-free-roaming-keyboard.png'
 
 export const useSceneFreeRoaming = (
   props: SceneFreeRoamingProps,
@@ -19,16 +19,16 @@ export const useSceneFreeRoaming = (
   const state = reactive({
     // 是否开启碰撞检测
     enableCollisionDetection: false,
+    // 移动步长模式
+    moveStepMode: 'dynamic',
     // 移动步长
-    moveStep: 0.3,
+    moveStep: 1,
     // 旋转步长，单位为度
     rotateStep: 1,
     // 全屏漫游模式下鼠标灵敏度
-    mouseSensitivity: 6,
+    mouseSensitivity: 10,
     // 漫游操作说明图片
-    roamingSpecificationImage,
-    // 操作说明信息默认展开
-    collapseActiveKey: ['1']
+    roamingSpecificationImage
   })
 
   let sceneFreeRoamingTool = null
@@ -37,41 +37,44 @@ export const useSceneFreeRoaming = (
     clear()
   })
 
-  function roamingParamasChange(value, key, isReload = false) {
-    _setSceneFreeRoamingParam(key, value, isReload)
+  function handleRoamingParameterChange(key, value, isReload = false) {
+    _updateRoamingParameter(key, value, isReload)
   }
 
-  function onFullscreenRoaming() {
+  function handleFullscreenRoaming() {
     if (!sceneFreeRoamingTool) {
       _createSceneFreeRoamingTool()
     }
+
     // 开启全屏
     sceneFreeRoamingTool.enableMouseLook = true
     sceneFreeRoamingTool.start()
   }
 
-  function onNonFullscreenRoaming() {
+  function handleRoaming() {
     if (!sceneFreeRoamingTool) {
       _createSceneFreeRoamingTool()
     }
+
     sceneFreeRoamingTool.enableMouseLook = false
     sceneFreeRoamingTool.start()
   }
 
-  function onStopRoaming() {
+  function handleStopRoaming() {
     if (sceneFreeRoamingTool) {
       sceneFreeRoamingTool.stop()
     }
   }
 
   function _createSceneFreeRoamingTool() {
-    const { enableCollisionDetection, moveStep, rotateStep, mouseSensitivity } = state
+    const { enableCollisionDetection, moveStepMode, moveStep, rotateStep, mouseSensitivity } = state
+
     sceneFreeRoamingTool = new zondy.cesium.KeyboardCameraController(viewer, {
       // 是否开启鼠标控制，开启后进入全屏鼠标控制自动激活
       enableMouseLook: false,
       mouseSensitivity,
       // 是否开启动态移动步长，开启后将根据视角距离地面高度动态计算移动步长，moveStep参数将不再生效
-      enableDynamicMoveStep: false,
+      enableDynamicMoveStep: moveStepMode === 'dynamic',
       moveStep,
       rotateStep,
       enableCollisionDetection
@@ -85,7 +88,7 @@ export const useSceneFreeRoaming = (
     }
   }
 
-  function _setSceneFreeRoamingParam(key, value, isReload) {
+  function _updateRoamingParameter(key, value, isReload) {
     if (sceneFreeRoamingTool) {
       sceneFreeRoamingTool[key] = value
       if (isReload) {
@@ -101,10 +104,10 @@ export const useSceneFreeRoaming = (
 
   return {
     ...toRefs(state),
-    roamingParamasChange,
-    onFullscreenRoaming,
-    onNonFullscreenRoaming,
-    onStopRoaming,
+    handleRoamingParameterChange,
+    handleFullscreenRoaming,
+    handleRoaming,
+    handleStopRoaming,
     clear
   }
 }

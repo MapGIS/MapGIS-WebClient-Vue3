@@ -34,7 +34,6 @@
               @click.stop="editLayer(id)"
             >
             </mapgis-ui-icon-identity>
-
             <a-popconfirm
               placement="top"
               ok-text="确认"
@@ -46,7 +45,7 @@
                 <p>您确认要删除当前图层吗？</p>
               </template>
               <mapgis-ui-icon-identity
-                title="编辑"
+                title="删除"
                 :class="[ns.e('operation'), ns.em('operation', 'delete')]"
                 icon="mapgis-shanchu"
                 :width="13"
@@ -449,7 +448,7 @@
                   ns.em('operation', 'draw'),
                   !isProjectorMediaResourceValid && ns.em('operation', 'disabled')
                 ]"
-                @click="handleDrawElement('rectangle')"
+                @click="isProjectorMediaResourceValid && handleDrawElement('rectangle')"
                 type="mapgis-huizhijuxing"
               />
             </a-tooltip>
@@ -460,7 +459,7 @@
                   ns.em('operation', 'draw'),
                   !isProjectorMediaResourceValid && ns.em('operation', 'disabled')
                 ]"
-                @click="handleDrawElement('polygon')"
+                @click="isProjectorMediaResourceValid && handleDrawElement('polygon')"
                 type="mapgis-draw-polygon"
               />
             </a-tooltip>
