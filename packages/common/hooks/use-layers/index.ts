@@ -12,7 +12,7 @@ export const useLayers = (geoView: any) => {
   /**
    *  保留必要属性的图层列表
    */
-  const layerList = shallowRef<Layer[]>([])
+  const layerList = shallowRef<Layer[]>(_filterLayerList())
 
   onMounted(() => {
     // 监听图层删除完毕事件
@@ -107,6 +107,7 @@ export const useLayers = (geoView: any) => {
   return {
     layerList,
     allLayers,
+    handleLayerChange,
     getAllInnerLayers,
     getLayerById,
     getInnerLayer,
