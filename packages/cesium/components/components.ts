@@ -22,6 +22,7 @@ import Flatten from './analysis3d/flatten'
 import ModelHeightLimited from './model-analysis/model-height-limited'
 import ModelCutting from './model-analysis/model-cutting'
 import ModelSection from './model-analysis/model-section'
+import ModelStretch from './layer/model-stretch'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -48,7 +49,8 @@ const components: Plugin[] = [
   Flatten,
   ModelHeightLimited,
   ModelCutting,
-  ModelSection
+  ModelSection,
+  ModelStretch
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -87,7 +89,8 @@ export {
   Flatten,
   ModelHeightLimited,
   ModelCutting,
-  ModelSection
+  ModelSection,
+  ModelStretch
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
