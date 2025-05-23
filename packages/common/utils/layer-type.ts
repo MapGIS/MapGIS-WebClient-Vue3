@@ -1,19 +1,19 @@
 import { zondy } from '@mapgis/webclient-common'
 
-const { LayerType, SceneSubLayerType } = zondy.enum
+const { LayerType, SublayerType } = zondy.enum
 
 /**
  * @description m3d图层
  */
 export function isM3dCache(type: string) {
-  return type === LayerType.m3dCache
+  return type === LayerType.M3DModelCache
 }
 
 /**
  * @description cesium3DTiles图层
  */
 export function isCesium3DTiles(type: string) {
-  return type === LayerType.cesium3DTiles
+  return type === LayerType.cesium3DTilesModelCache
 }
 
 /**
@@ -27,19 +27,19 @@ export function isModelCache(type: string) {
  * @description 场景图层
  */
 export function isScene(type: string) {
-  return type === LayerType.scene
+  return type === LayerType.IGSScene
 }
 
 /**
  * @description 场景图层子图层-地形
  */
 export function isSceneSubLayerTerrain(type: string) {
-  return type === SceneSubLayerType.terrain
+  return type === SublayerType.IGSSceneSubTerrian
 }
 
 /**
  * @description 场景图层子图层-模型缓存
  */
 export function isSceneSubLayerM3d(type: string) {
-  return type === SceneSubLayerType.modelCache
+  return type === SublayerType.IGSSceneSubM3DCache
 }
