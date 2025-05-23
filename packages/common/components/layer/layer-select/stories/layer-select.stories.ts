@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/LayerSelect',
+  title: '图层/LayerSelect 图层选择',
   tags: ['autodocs'],
   argTypes: {}
 }

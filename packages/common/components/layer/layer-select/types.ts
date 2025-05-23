@@ -2,60 +2,61 @@ import { isArray, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { PropType, ExtractPropTypes } from 'vue'
 import { zondy } from '@mapgis/webclient-common'
 
-const { LayerType, SublayerType } = zondy.enum
+const { LayerType, SubLayerType } = zondy.enum
 
+console.log()
 export const layerSelectProps = {
   /**
-   * @description 选中的图层id
+   * @description 选中的图层id，单选为string类型，多选为数组类型，默认为空数组
    */
   value: {
     type: [Array, String] as PropType<string[] | string>,
     default: () => []
   },
   /**
-   * @description 全局的geoView对象
+   * @description 地理视图对象，可以传入各引擎的MapView和SceneView
    */
   geoView: {
     type: Object,
     required: true
   },
   /**
-   * @description 要筛选的图层类型，默认为m3d和3dtile
+   * @description 要选择的图层类型，默认为M3D模型缓存和cesium3DTiles模型缓存图层
    */
   layerTypes: {
     type: Array as PropType<string[]>,
     default: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache]
   },
   /**
-   * @description 要筛选的场景图层子图层类型，默认为m3dcache
+   * @description 要选择的场景图层子图层类型，默认为M3D模型缓存
    */
   sceneSubLayerTypes: {
     type: Array as PropType<string[]>,
-    default: [SublayerType.IGSSceneSubM3DCache]
+    default: [SubLayerType.IGSSceneSubM3DCache]
   },
   /**
-   * @description 是否是多选 默认是多选
+   * @description 是否是多选，默认是多选
    */
   multiple: {
     type: Boolean,
     default: true
   },
   /**
-   * @description select高度
+   * @description 选择器高度，单位像素
    */
   height: {
     type: Number,
     default: 300
   },
   /**
-   * @description 支持的最多显示的标签数量
+   * @description 最多显示多少个标签
    */
   maxTagCount: {
     type: Number,
     default: 2
   },
   /**
-   * @description 每个标签每个最多显示的字数
+   * @description 最大显示的标签文本长度
    */
   maxTagTextLength: {
     type: Number,
@@ -69,24 +70,24 @@ export const layerSelectProps = {
     default: false
   },
   /**
-   * @description tree-select的字段映射
+   * @description 替换 treeNode 中 label,value,children 字段为 treeData 中对应的字段
    */
   fieldNames: {
     type: Object,
     default: {
-      children: 'sublayers',
       label: 'title',
-      value: 'id'
+      value: 'id',
+      children: 'sublayers'
     }
   }
 }
 
 export const layerSelectEmits = {
-  'update:value': (val: string | string[]) => isString(val) || isArray(val),
-  change: (val, label: any, extra: any) => {
+  'update:value': (value: string | string[]) => isString(value) || isArray(value),
+  change: (value, label: any, extra: any) => {
     void label
     void extra
-    return isString(val) || isArray(val)
+    return isString(value) || isArray(value)
   }
 }
 

@@ -1,11 +1,11 @@
 [
   {
-    "text": "Layer",
+    "text": "图层",
     "collapsed": false,
     "base": "/zh/api/components/layer/",
     "items": [
       {
-        "text": "LayerSelect",
+        "text": "LayerSelect 图层选择",
         "link": "layer-select"
       }
     ]

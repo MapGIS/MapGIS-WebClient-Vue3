@@ -5,20 +5,21 @@ import '@mapgis/webclient-common'
 import '@mapgis/webclient-cesium-plugin'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
-import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
 import '@mapgis/webclient-vue3-ui/dist/index.css'
+import '@mapgis/webclient-vue3-common/dist/index.css'
 import '@mapgis/webclient-vue3-cesium/dist/index.css'
 
 // 安装组件库
 setup(app => {
   app.use(Antd)
   app.use(MapGISUIComponents)
-  app.use(MapGISCesiumComponents)
   app.use(MapGISCommonComponents)
+  app.use(MapGISCesiumComponents)
 })
 
 // 全局装饰器：用 ThemeProvider 包裹所有 Stories

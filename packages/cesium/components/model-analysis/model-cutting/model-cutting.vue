@@ -5,24 +5,25 @@
         <mapgis-layer-select ref="layerSelectRef" v-model:value="checkedLayerIds" :geoView="sceneView" />
       </a-form-item>
       <a-form-item label="剖切方式">
-        <a-select v-model:value="cuttingType">
+        <a-select v-model:value="cuttingType" @change="handleCuttingTypeChange">
           <a-select-option v-for="option in cuttingTypeOptions" :key="option.value" :value="option.value">
             {{ option.label }}
           </a-select-option>
         </a-select>
       </a-form-item>
-      <mapgis-ui-group-tab title="剖切方向">
+      <mapgis-ui-group-tab title="剖切方向" :isTitleBold="false">
         <template #handle>
           <a-checkbox v-model:checked="isReverse"> 逆向 </a-checkbox>
         </template>
       </mapgis-ui-group-tab>
       <template v-if="cuttingType === CuttingTypeEnum.Axis">
-        <a-radio-group v-model:value="axis">
-          <a-radio value="X"> X轴 </a-radio>
-          <a-radio value="Y"> Y轴 </a-radio>
-          <a-radio value="Z"> Z轴 </a-radio>
-        </a-radio-group>
-        <mapgis-ui-group-tab title="参数设置" style="padding: 7px 0"></mapgis-ui-group-tab>
+        <a-form-item label="坐标轴">
+          <a-select v-model:value="axis">
+            <a-select-option value="X"> X轴</a-select-option>
+            <a-select-option value="Y"> Y轴</a-select-option>
+            <a-select-option value="Z"> Z轴</a-select-option>
+          </a-select>
+        </a-form-item>
         <a-form-item label="动画时间">
           <a-input-number v-model:value="animateTime" :step="1" />
         </a-form-item>
@@ -79,8 +80,9 @@
         type="primary"
         :disabled="isAnalysisDisabled"
         @click="dynamicAnalysis"
-        >动态效果</a-button
       >
+        动态效果
+      </a-button>
       <a-button @click="clear">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
@@ -118,6 +120,7 @@ const {
   cuttingTypeOptions,
   cuttingType,
   isAnalysisDisabled,
+  handleCuttingTypeChange,
   updateLayers,
   analysis,
   dynamicAnalysis,

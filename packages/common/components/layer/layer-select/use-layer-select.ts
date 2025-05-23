@@ -6,11 +6,9 @@ import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 import type { LayerSelectProps, LayerSelectEmits } from './types'
 
 export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
-  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-
   const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, handleLayerChange } = useLayers(props.geoView)
 
-  //选中的图层id列表,数组格式
+  // 选中的图层id列表,数组格式
   let checkedLayerIdsArray = []
 
   // 树形选择器展示的图层列表
@@ -22,11 +20,11 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
 
   watch(() => treeLayers.value.length, _handleLayerLengthChange)
 
-  function onChange(val: string | string[], label, extra) {
-    checkedLayerIdsArray = Array.isArray(val) ? val : [val]
+  function onChange(value: string | string[], label, extra) {
+    checkedLayerIdsArray = Array.isArray(value) ? value : [value]
 
-    emit('update:value', val)
-    emit('change', val, label, extra)
+    emit('update:value', value)
+    emit('change', value, label, extra)
   }
 
   /**
@@ -39,7 +37,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   /**
    * 获取选中的节点的innerLayers
    */
-  function getSelectInnerLayer() {
+  function getSelectInnerLayers() {
     return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getInnerLayerByRootId)
   }
 
@@ -52,6 +50,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   function _getInnerLayerByRootId(rootId: string, id: string) {
     const layer = getLayerById(rootId)
     let innerLayer
+
     if (rootId === id) {
       innerLayer = getInnerLayer(layer)
     } else {
@@ -129,5 +128,5 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     emit('update:value', val)
   }
 
-  return { treeLayers, getSelectInnerLayer, onChange, updateLayers }
+  return { treeLayers, getSelectInnerLayers, onChange, updateLayers }
 }

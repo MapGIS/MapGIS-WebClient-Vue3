@@ -23,13 +23,13 @@ export default {
     await import('@mapgis/webclient-cesium-plugin')
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
-    const MapGISCesiumComponents = (await import('@mapgis/webclient-vue3-cesium-components')).default
     const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
+    const MapGISCesiumComponents = (await import('@mapgis/webclient-vue3-cesium-components')).default
 
     app.use(Antd)
     app.use(MapGISUIComponents)
-    app.use(MapGISCesiumComponents)
     app.use(MapGISCommonComponents)
+    app.use(MapGISCesiumComponents)
 
     if (typeof window !== 'undefined') {
       // 需要提前加载该脚本，因为services.js需要用到

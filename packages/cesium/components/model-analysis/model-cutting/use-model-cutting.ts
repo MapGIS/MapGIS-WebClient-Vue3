@@ -64,6 +64,8 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
   let scaleWidth = 2.5
   // 动画requestAnimation
   let animationRaf
+  // 绘制的坐标
+  let drawCoordinates
 
   // 剖切方向
   const direction = computed(() => {
@@ -116,13 +118,26 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    */
   watch(() => state.distance, _changePlaneDistance)
 
+  /**
+   * 显示剖切面改变
+   */
   watch(() => state.showCuttingPlane, _changePlaneVisible)
 
+  /**
+   * 剖切颜色改变
+   */
   watch(() => state.cuttingColor, _changePlaneColor)
 
   onUnmounted(() => {
     clear()
   })
+
+  /**
+   * 切换剖切方式
+   */
+  function handleCuttingTypeChange() {
+    clear()
+  }
 
   /**
    * 更新分析图层列表
@@ -131,12 +146,21 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
     layerSelectRef.value?.updateLayers()
   }
 
+  function analysis() {
+    clear()
+    _backupAndUpdateSceneState()
+
+    // 创建分析对象
+    modelCuttingAnalysis = _createAnalysis()
+    _startModelCutting()
+  }
+
   /**
    * 动态分析
    */
   function dynamicAnalysis() {
     const totalTime = state.animateTime * 1000
-    // 每帧的时间16.7ms
+    // 每帧的时间16.7ms，与requestAnimationFrame匹配
     const frameTime = 16.7
     const step = ((state.max - state.min) / totalTime) * frameTime
 
@@ -152,36 +176,12 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
     _startAnimation()
   }
 
-  function analysis() {
-    clear()
-    _backupAndUpdateSceneState()
-
-    modelCuttingAnalysis = _createAnalysis()
-    _startModelCutting()
-  }
-
   function clear() {
     _stopAnimation()
     modelCuttingAnalysis?.removeAll()
     modelCuttingAnalysis = null
+    drawCoordinates = null
     _restoreSceneState()
-  }
-
-  /**
-   * 备份和更新场景状态
-   */
-  function _backupAndUpdateSceneState() {
-    // 备份并设置深度检测状态
-    backupDepthTest()
-    updateDepthTest(true)
-  }
-
-  /**
-   * 还原场景状态
-   */
-  function _restoreSceneState() {
-    // 还原深度检测状态
-    restoreDepthTest()
   }
 
   /**
@@ -198,6 +198,7 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    */
   function _startModelCutting() {
     if (!modelCuttingAnalysis) return
+
     switch (state.cuttingType) {
       case CuttingTypeEnum.Axis:
         _cuttingAxis()
@@ -217,19 +218,31 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    * 绘制裁剪体剖切
    */
   async function _cuttingPolygon() {
-    const geometry = await asyncDrawWrapper(addPolygon)
+    // 如果没有绘制的坐标，则重新绘制
+    if (!drawCoordinates) {
+      const geometry = await asyncDrawWrapper(addPolygon)
 
-    removeAllDraw()
-    const { coordinates } = geometry
-    if (!coordinates[0]?.length) {
-      return
+      removeAllDraw()
+
+      const { coordinates } = geometry
+
+      if (!coordinates[0]?.length) {
+        return
+      }
+
+      drawCoordinates = coordinates[0]
+    } else {
+      // 存在坐标的时候，重新创建分析对象，实现基于上一次绘制坐标的分析
+      modelCuttingAnalysis?.removeAll()
+      modelCuttingAnalysis = _createAnalysis()
     }
 
     const pnts = []
-    coordinates[0].forEach(([lon, lat]) => {
+    drawCoordinates.forEach(([lon, lat]) => {
       pnts.push(lon)
       pnts.push(lat)
     })
+
     modelCuttingAnalysis.createModelCuttingPolygon(
       pnts,
       //裁剪深度
@@ -248,19 +261,31 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    * 绘制裁剪面剖切
    */
   async function _cuttingPolyLine() {
-    const geometry = await asyncDrawWrapper(addPolyline)
+    // 如果没有绘制的坐标，则重新绘制
+    if (!drawCoordinates) {
+      const geometry = await asyncDrawWrapper(addPolyline)
 
-    removeAllDraw()
-    const { coordinates } = geometry
-    if (!coordinates?.length) {
-      return
+      removeAllDraw()
+
+      const { coordinates } = geometry
+
+      if (!coordinates?.length) {
+        return
+      }
+
+      drawCoordinates = coordinates
+    } else {
+      // 存在坐标的时候，重新创建分析对象，实现基于上一次绘制坐标的分析
+      modelCuttingAnalysis?.removeAll()
+      modelCuttingAnalysis = _createAnalysis()
     }
 
-    if (coordinates.length == 2) {
+    if (drawCoordinates.length == 2) {
       // 两个点的线段
-      const [c1, c2] = coordinates
+      const [c1, c2] = drawCoordinates
       const p1 = new Cesium.Cartesian3(c1[0], c1[1], c1[2])
       const p2 = new Cesium.Cartesian3(c2[0], c2[1], c2[2])
+
       modelCuttingAnalysis.createModelCuttingPlaneFromLine(p1, p2, {
         //裁剪方向
         unionClippingRegions: state.isReverse,
@@ -274,7 +299,8 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
         scaleHeight
       })
     } else {
-      const lines = coordinates.map(c => new Cesium.Cartesian3(c[0], c[1], c[2]))
+      const lines = drawCoordinates.map(c => new Cesium.Cartesian3(c[0], c[1], c[2]))
+
       modelCuttingAnalysis.createModelCuttingPlaneFromPolyline(lines, {
         //裁剪方向，false为原方向，true为反方向
         unionClippingRegions: state.isReverse
@@ -324,8 +350,9 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    */
   function _getMaxMinDistance() {
     if (state.checkedLayerIds.length) {
-      analysisInnerLayers = layerSelectRef.value.getSelectInnerLayer()
+      analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
       const range = _getM3DSetArrayRange(analysisInnerLayers)
+
       _getMaxMinByRange(range)
     }
   }
@@ -335,12 +362,15 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    */
   function _getMaxMinByRange(range) {
     const { xmin, ymin, xmax, ymax, zmin, zmax } = range
+
     state.minHeight = Math.floor(zmin)
     state.maxHeight = Math.floor(zmax)
     state.minCutting = state.minHeight
     state.maxCutting = state.maxHeight
+
     // 获取模型集包围球的半径
     const { radius } = mergeLayersBoundingSphere
+
     switch (state.axis) {
       case 'X':
         state.min = Math.floor(xmin)
@@ -386,11 +416,13 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
       ymax = 0,
       zmin = 0,
       zmax = 0
+
     if (!transform) {
       return null
     }
 
     const inverseMatrix = Cesium.Matrix4.inverse(transform, new Cesium.Matrix4())
+
     if (m3dSet instanceof Cesium.Cesium3DTileset) {
       const range = { xmin, ymin, xmax, ymax, zmin, zmax }
       Object.keys(range).forEach(item => {
@@ -418,8 +450,10 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
       southwestCornerCartesian,
       new Cesium.Cartesian3()
     )
+
     zmin = m3dSet._root.boundingVolume.minimumHeight
     zmax = m3dSet._root.boundingVolume.maximumHeight
+
     // 多个模型合并包围盒中心点本地坐标
     const layersBoundingSphereCenterLocal = Cesium.Matrix4.multiplyByPoint(
       inverseMatrix,
@@ -431,6 +465,7 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
     ymin = southwestCornerLocal.y - layersBoundingSphereCenterLocal.y
     xmax = northeastCornerLocal.x - layersBoundingSphereCenterLocal.x
     ymax = northeastCornerLocal.y - layersBoundingSphereCenterLocal.y
+
     return { xmin, ymin, xmax, ymax, zmin, zmax }
   }
 
@@ -444,14 +479,17 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
       ymax = 0,
       zmin = 0,
       zmax = 0
+
     mergeLayersBoundingSphere = zondy.cesium.AlgorithmLib.mergeLayersBoundingSphere(m3dSetArray)
 
     for (let i = 0; i < m3dSetArray.length; i++) {
       const m3d = m3dSetArray[i]
       const range = _getM3DSetRange(m3d, mergeLayersBoundingSphere)
+
       if (!range) {
         continue
       }
+
       if (!xmin == undefined || range.xmin < xmin) {
         xmin = range.xmin
       }
@@ -471,6 +509,7 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
         zmax = range.zmax
       }
     }
+
     return { xmin, ymin, xmax, ymax, zmin, zmax }
   }
 
@@ -479,7 +518,7 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
    * @returns 分析对象
    */
   function _createAnalysis() {
-    analysisInnerLayers = layerSelectRef.value.getSelectInnerLayer()
+    analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
 
     return new zondy.cesium.CuttingTool(viewer, [...analysisInnerLayers], {
       isCuttingTerrain: true,
@@ -489,12 +528,30 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
     })
   }
 
+  /**
+   * 备份和更新场景状态
+   */
+  function _backupAndUpdateSceneState() {
+    // 备份并设置深度检测状态
+    backupDepthTest()
+    updateDepthTest(true)
+  }
+
+  /**
+   * 还原场景状态
+   */
+  function _restoreSceneState() {
+    // 还原深度检测状态
+    restoreDepthTest()
+  }
+
   return {
     ...toRefs(state),
     sceneView,
     cuttingTypeOptions,
     layerSelectRef,
     isAnalysisDisabled,
+    handleCuttingTypeChange,
     updateLayers,
     dynamicAnalysis,
     analysis,
