@@ -1,4 +1,152 @@
 .mapgis-3d-scene-viewpoint-manager {
-  // 占位样式，实际开发请删除
-  font-size: inherit;
+  &__operation {
+    padding-left: 12px;
+    color: var(--mapgis-color-text);
+    &--edit {
+      display: none;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--delete {
+      display: none;
+      cursor: pointer;
+      padding-left: 12px;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__view-group {
+    &--name {
+      flex: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    &:hover {
+      .mapgis-3d-scene-viewpoint-manager__operation {
+        &--edit {
+          display: block;
+        }
+        &--delete {
+          display: block;
+        }
+      }
+    }
+  }
+  &__empty {
+    :deep(.ant-list-pagination) {
+      display: none;
+    }
+    &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
+      }
+      span {
+        color: var(--mapgis-color-text-secondary);
+      }
+    }
+  }
+  &__item {
+    > .mapgis-ui-icon-identity {
+      cursor: pointer;
+    }
+    &--icon {
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--name {
+      flex: 1;
+      padding: 0 8px;
+    }
+  }
+  &__select {
+    display: none;
+    &--visible {
+      display: flex;
+      padding-left: 12px;
+    }
+  }
+  &--home {
+    color: var(--mapgis-color-text);
+    &:hover {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+      :deep(.mapgis-ui-group-tab__title) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__camera {
+    &--icon {
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  :deep(.mapgis-ui-group-tab__handle) {
+    .ant-checkbox + span {
+      padding-inline-end: 0;
+    }
+  }
+  :deep(.ant-list) {
+    .ant-list-items {
+      max-height: 50vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    li + li {
+      margin-top: 0;
+    }
+    .ant-list-header {
+      padding: 0;
+    }
+    .ant-list-item {
+      padding: 2px 0;
+    }
+    .ant-list-pagination {
+      margin-block-start: 8px;
+      .ant-pagination {
+        &.ant-pagination-mini {
+          .ant-pagination-item,
+          .ant-pagination-prev,
+          .ant-pagination-next {
+            min-width: 18px;
+          }
+        }
+        .ant-pagination-item a {
+          padding: 0 4px;
+        }
+        .ant-pagination-total-text {
+          margin-inline-end: 4px;
+        }
+      }
+      ul {
+        margin: 0;
+      }
+    }
+  }
+  :deep(.ant-collapse) {
+    .ant-collapse-item {
+      .ant-collapse-header {
+        padding: 0;
+      }
+    }
+    .ant-collapse-content {
+      .ant-collapse-content-box {
+        padding: 0;
+      }
+    }
+  }
 }
