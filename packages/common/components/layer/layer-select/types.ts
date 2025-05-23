@@ -2,7 +2,7 @@ import { isArray, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { PropType, ExtractPropTypes } from 'vue'
 import { zondy } from '@mapgis/webclient-common'
 
-const { LayerType, SceneSubLayerType } = zondy.enum
+const { LayerType, SublayerType } = zondy.enum
 
 export const layerSelectProps = {
   /**
@@ -24,14 +24,14 @@ export const layerSelectProps = {
    */
   layerTypes: {
     type: Array as PropType<string[]>,
-    default: [LayerType.m3dCache, LayerType.cesium3DTiles]
+    default: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache]
   },
   /**
    * @description 要筛选的场景图层子图层类型，默认为m3dcache
    */
   sceneSubLayerTypes: {
     type: Array as PropType<string[]>,
-    default: [SceneSubLayerType.modelCache]
+    default: [SublayerType.IGSSceneSubM3DCache]
   },
   /**
    * @description 是否是多选 默认是多选

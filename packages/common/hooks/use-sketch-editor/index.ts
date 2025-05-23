@@ -44,7 +44,7 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
   /**
    *  高程模式
    */
-  const mode = elevationMode || ElevationMode.OnTheScene
+  const mode = elevationMode || ElevationMode.onTheScene
   const elevationInfo = new ElevationInfo({ mode })
   /**
    *  捕获相关参数
@@ -150,42 +150,42 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
    * @description 绘制点
    */
   function addPoint(): void {
-    sketchEditor.start(SketchDataType.POINT)
+    sketchEditor.start(SketchDataType.point)
   }
 
   /**
    * @description 绘制线
    */
   function addPolyline(): void {
-    sketchEditor.start(SketchDataType.POLYLINE)
+    sketchEditor.start(SketchDataType.polyline)
   }
 
   /**
    * @description 绘制区
    */
   const addPolygon = (): void => {
-    sketchEditor.start(SketchDataType.POLYGON)
+    sketchEditor.start(SketchDataType.polygon)
   }
 
   /**
    * @description 绘制圆
    */
   function addCircle(): void {
-    sketchEditor.start(SketchDataType.CIRCLE)
+    sketchEditor.start(SketchDataType.circle)
   }
 
   /**
    * @description 绘制矩形
    */
   function addRectangle(): void {
-    sketchEditor.start(SketchDataType.RECTANGLE)
+    sketchEditor.start(SketchDataType.rectangle)
   }
 
   /**
    * @description 绘制三角形
    */
   function addTriangle(): void {
-    sketchEditor.start(SketchDataType.POLYGON, { vertexNumber: 3 })
+    sketchEditor.start(SketchDataType.polygon, { vertexNumber: 3 })
   }
 
   /**
