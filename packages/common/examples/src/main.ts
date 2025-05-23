@@ -2,11 +2,28 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
-import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
+import WebScene from '@mapgis/webclient-vue3-cesium-components'
+import WebMap from '@mapgis/webclient-vue3-mapboxgl-components'
 
 import App from './App.vue'
 
 import 'ant-design-vue/dist/reset.css'
 import './global.less'
 
-createApp(App).use(createPinia()).use(Antd).use(MapGISUIComponents).use(MapGISCommonComponents).mount('#app')
+import dragDirective from './utils/drag'
+
+function start() {
+  const app = createApp(App)
+
+  app.use(createPinia())
+  app.use(Antd)
+  app.use(MapGISUIComponents)
+  app.use(WebScene)
+  app.use(WebMap)
+
+  dragDirective(app)
+
+  app.mount('#app')
+}
+
+start()
