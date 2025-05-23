@@ -8,6 +8,14 @@
 
 <preview path="../../../../../components/scene/scene-path-roaming/examples/basic.vue"></preview>
 
+## 园区
+
+<preview path="../../../../../components/scene/scene-path-roaming/examples/park.vue"></preview>
+
+## 飞行
+
+<preview path="../../../../../components/scene/scene-path-roaming/examples/fly.vue"></preview>
+
 :::api
 
 ## API

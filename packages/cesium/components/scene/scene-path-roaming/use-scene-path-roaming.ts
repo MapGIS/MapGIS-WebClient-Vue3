@@ -4,6 +4,7 @@ import type { ScenePathRoamingProps, ScenePathRoamingEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { saveAs } from 'file-saver'
+import useClipboard from 'vue-clipboard3'
 
 export const useScenePathRoaming = (
   props: ScenePathRoamingProps,
@@ -14,13 +15,14 @@ export const useScenePathRoaming = (
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
+  const { toClipboard } = useClipboard()
 
   // 状态数据
   const state = reactive({
     commands: props.commands,
-    paths: props.paths,
+    paths: _addPathAttributes(props.paths),
     models: props.models,
-    // 当前模式：List、BaseEdit、ParamsEdit、Add
+    // 当前模式：List、PathEdit、ParamsEdit、Add
     mode: 'List',
     // 场景漫游基本信息
     basePathInfo: {
@@ -29,21 +31,23 @@ export const useScenePathRoaming = (
         {
           title: '经度',
           dataIndex: 'x',
-          align: 'center',
+          align: 'left',
           ellipsis: true,
-          scopedSlots: { customRender: 'x' }
+          scopedSlots: { customRender: 'x' },
+          width: 80
         },
         {
           title: '纬度',
           dataIndex: 'y',
-          align: 'center',
+          align: 'left',
           ellipsis: true,
-          scopedSlots: { customRender: 'y' }
+          scopedSlots: { customRender: 'y' },
+          width: 80
         },
         {
           title: '高度',
           dataIndex: 'z',
-          align: 'center',
+          align: 'left',
           ellipsis: true,
           scopedSlots: { customRender: 'z' }
         },
@@ -53,18 +57,19 @@ export const useScenePathRoaming = (
           align: 'center',
           ellipsis: true,
           scopedSlots: { customRender: 'operation' },
-          width: 60
+          width: 48,
+          fixed: 'right'
         }
       ],
-      coordinate: [],
+      coordinates: [],
       // 坐标编辑状态数据
       editCoordinates: {}
     },
-    // 当前编辑的漫游路径id
-    editPathId: undefined,
-    // 当前编辑的漫游配置信息
-    currentEditRoamingSetting: null,
-    // 当前编辑的漫游路径基本信息
+    // 当前编辑的漫游路线id
+    currentEditPathId: undefined,
+    // 当前编辑的漫游参数
+    currentEditRoamingParameters: null,
+    // 当前编辑的漫游路线基本信息
     currentEditRoamingBaseInfo: null,
     // 是否开始漫游
     isStartRoaming: false,
@@ -78,7 +83,7 @@ export const useScenePathRoaming = (
   // 绘制的点位信息
   let linePoints = []
 
-  // 当前绘制的路径
+  // 当前绘制的路线
   let currentDrawRoad = null
 
   // 场景漫游对象
@@ -103,28 +108,13 @@ export const useScenePathRoaming = (
   // 默认使用的model
   const defualtModels = [
     {
-      label: '人',
-      value: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/3DData/Model/glb/walk_man.glb`,
-      firstPersonCameraFocusOffset: { offsetX: 1, offsetY: 0, offsetZ: 1 }
-    },
-    {
-      label: '卡车',
-      value: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/3DData/Model/glb/CesiumMilkTruck.glb`,
-      firstPersonCameraFocusOffset: { offsetX: 1, offsetY: 0, offsetZ: 1 }
-    },
-    {
-      label: '飞机',
-      value: `${globalThis.SERVERS_CONFIG.FILE_SERVER_BASE_URL}/3DData/Model/glb/TravelPlane.glb`,
-      firstPersonCameraFocusOffset: { offsetX: 58, offsetY: 0, offsetZ: 61 }
-    },
-    {
       label: '无',
       value: ''
     }
   ]
 
-  // 默认使用的漫游配置
-  const defaultRoamingSetting = {
+  // 默认使用的漫游参数
+  const defaultRoamingParameters = {
     speed: 10,
     elevationType: 'addition',
     exHeight: 1,
@@ -175,7 +165,7 @@ export const useScenePathRoaming = (
   }
 
   // 文件上传dom
-  const uploadRoamingFileRef = ref(null)
+  const uploadPathRoamingFileRef = ref(null)
 
   const toolbarCommands = computed(() => {
     const { commands } = state
@@ -189,16 +179,31 @@ export const useScenePathRoaming = (
     return state.mode === 'List'
   })
 
-  const showAddPath = computed(() => {
-    return ['Add', 'BaseEdit'].includes(state.mode)
+  const showPathEdit = computed(() => {
+    return ['Add', 'PathEdit'].includes(state.mode)
   })
 
-  const showEditPath = computed(() => {
-    return state.mode === 'ParamsEdit'
+  const showRoamingEdit = computed(() => {
+    return state.mode === 'RoamingEdit'
   })
 
+  const pathCoordinates = computed(() => {
+    return function (path) {
+      // 复制坐标串到剪贴板
+      const pathPositions = path.baseInfo.coordinates
+        .map(item => {
+          return [item.x, item.y, item.z]
+        })
+        .reduce(function (a, b) {
+          return a.concat(b)
+        })
+
+      return pathPositions
+    }
+  })
   const playTitle = computed(() => {
     const { isStartRoaming, isPauseRoaming } = state
+
     if (!isStartRoaming) {
       return '开始'
     } else {
@@ -216,40 +221,32 @@ export const useScenePathRoaming = (
     clear()
   })
 
+  /**
+   * 导入路径漫游文件
+   */
   function importPath() {
-    uploadRoamingFileRef.value.click()
+    uploadPathRoamingFileRef.value.click()
   }
 
-  function beforeImageUpload(file) {
+  function onBeforePathUpload(file) {
     const reader = new FileReader()
     reader.readAsText(file)
     reader.onload = () => {
       const data = reader.result
-      updatePaths(data)
+      _updatePaths(data)
     }
     return false
   }
 
-  function updatePaths(data) {
-    const pathData = JSON.parse(data)?.pathData
-    if (pathData) {
-      pathData.forEach(path => {
-        const index = state.paths.findIndex(item => item.id === path.id)
-        if (index > -1) {
-          state.paths.splice(index, 1, path)
-        } else {
-          state.paths.push(path)
-        }
-      })
-    }
-  }
-
+  /**
+   * 导出路径漫游文件
+   */
   function exportPath() {
     const { paths } = state
     if (paths && paths.length > 0) {
       const exportPaths = {
-        pathData: paths,
-        version: 1.0 // 添加版本1.0标识
+        pathList: _removePathAttributes(paths),
+        version: '1.0' // 添加版本1.0标识
       }
       const pathJson = JSON.stringify(exportPaths)
       const datetime = Date.now()
@@ -260,48 +257,121 @@ export const useScenePathRoaming = (
     }
   }
 
+  /**
+   * 处理命令
+   *
+   * @param action 命令
+   */
   function handleCommandClick(action) {
     action()
   }
 
+  /**
+   * 添加路线
+   */
   function addPath() {
     const { basePathInfo } = state
+
     basePathInfo.name = `路线${_getPathId()}`
     state.mode = 'Add'
   }
 
-  function onPathRoamingEdit(item) {
+  /**
+   * 点击路线，会复制坐标数据到剪贴板
+   *
+   * @param item 路线
+   */
+  function handlePathCoordinateClick(item) {
+    const coordinates = pathCoordinates.value(item)
+    toClipboard(coordinates.join())
+  }
+
+  /**
+   * 点击路线进行漫游
+   *
+   * @param item 路线
+   */
+  function handlePathRoamingClick(item) {
     const { params, baseInfo } = item
-    state.currentEditRoamingSetting = params
+
+    state.currentEditRoamingParameters = params
     state.currentEditRoamingBaseInfo = baseInfo
-    baseInfo.coordinate.forEach(coord => {
+    baseInfo.coordinates.forEach(coord => {
       const { x, y, z } = coord
       linePoints.push(...[x, y, z])
     })
+
+    // 创建道路绘制实体，展示在地图上
     _createRoad(true)
-    state.mode = 'ParamsEdit'
+
+    // 进入漫游设置页面
+    state.mode = 'RoamingEdit'
   }
 
+  /**
+   * 点击路线进行设置
+   *
+   * @param item 路线
+   */
+  function handlePathSettingClick(item) {
+    const { id, baseInfo } = item
+    const basePathInfo = JSON.parse(JSON.stringify(baseInfo))
+
+    state.basePathInfo = Object.assign(state.basePathInfo, basePathInfo)
+    state.currentEditPathId = id
+    basePathInfo.coordinates.forEach(coord => {
+      const { id, x, y, z } = coord
+      _drawRoadPoint(id, [x, y, z])
+      linePoints.push(...[x, y, z])
+    })
+
+    // 创建道路绘制实体，展示在地图上
+    _createRoad(true)
+
+    // 进入路线设置页面
+    state.mode = 'PathEdit'
+  }
+
+  /**
+   * 点击路线删除按钮，进行删除
+   *
+   * @param item 路线
+   */
+  function handlePathDeleteClick(item) {
+    const { id } = item
+
+    // 直接删除指定的路线
+    state.paths = state.paths.filter(path => path.id !== id)
+  }
+
+  /**
+   * 返回路线列表页面，并取消相关的路线设置和漫游设置
+   */
   function handleReturnPathList() {
     const { mode } = state
+
     switch (mode) {
       case 'Add':
-      case 'BaseEdit':
-        onAddPathCancel()
+      case 'PathEdit':
+        handleAddPathCancel()
         break
-      case 'ParamsEdit':
-        onRoamingParamsEditCancel()
+      case 'RoamingEdit':
+        handleRoamingEditCancel()
         break
       default:
         break
     }
   }
 
-  function pickRoamingCoordinate() {
+  /**
+   * 拾取路线点坐标
+   */
+  function handlePickPathCoordinate() {
     // 创建绘制对象
     if (!drawTool) {
       drawTool = new zondy.cesium.DrawElement(viewer)
     }
+
     const color = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
     drawTool.setGroundPrimitiveType('BOTH')
     drawTool.startDrawingMarker({
@@ -318,7 +388,7 @@ export const useScenePathRoaming = (
         const latDegree = Cesium.Math.toDegrees(cartographic.latitude)
         const height = parseFloat(cartographic.height.toFixed(3))
         const id = uuid()
-        basePathInfo.coordinate.push({
+        basePathInfo.coordinates.push({
           id,
           x: lonDegree,
           y: latDegree,
@@ -327,7 +397,7 @@ export const useScenePathRoaming = (
         })
         linePoints.push(...[lonDegree, latDegree, height])
 
-        if (basePathInfo.coordinate.length > 1) {
+        if (basePathInfo.coordinates.length > 1) {
           _removeRoad()
           _createRoad()
         }
@@ -336,186 +406,39 @@ export const useScenePathRoaming = (
     })
   }
 
-  function _createScenePathRoamingTool() {
-    const {
-      speed,
-      elevationType,
-      exHeight,
-      heading,
-      pitch,
-      range,
-      animationType,
-      interpolationAlgorithm,
-      isLoop,
-      showPath,
-      showInfo,
-      modelUrl,
-      modelScale,
-      modelHeading,
-      modelPitch,
-      modelRoll,
-      firstPersonCameraFocusOffset,
-      modelOffset
-    } = state.currentEditRoamingSetting
-
-    const { coordinate } = state.currentEditRoamingBaseInfo
-    const positions = _getPathRoamingPositions(coordinate, elevationType, exHeight)
-
-    const options = {
-      // 速度由km/h转为m/s
-      speed: (speed * 0.28).toFixed(2),
-      exHeight: elevationType === 'addition' ? exHeight : 1,
-      heading: Cesium.Math.toRadians(heading),
-      pitch: Cesium.Math.toRadians(pitch),
-      animationType,
-      isLoop,
-      showPath,
-      showInfo,
-      modelHeading,
-      modelPitch,
-      modelRoll,
-      modelUrl,
-      model: {
-        scale: modelScale,
-        //固定大小设为0
-        minimumPixelSize: 0
-      },
-      interpolationAlgorithm: Cesium[interpolationAlgorithm],
-      range,
-      positions: Cesium.Cartesian3.fromDegreesArrayHeights(positions),
-      modelOffset,
-      firstPersonCameraFocusOffset
-    }
-    if (animationType === 2) {
-      options.firstPersonCameraFocusOffset = firstPersonCameraFocusOffset
-    }
-    // 创建场景漫游工具对象
-    scenePathRoamingTool = new zondy.cesium.AnimationTool(viewer, options)
-  }
-
-  function _getPathRoamingPositions(coordinate, elevationType, exHeight) {
-    let positions
-    const deepCopyCoordinate = JSON.parse(JSON.stringify(coordinate))
-    if (coordinate[0] instanceof Object) {
-      positions = deepCopyCoordinate.flatMap(t => [t.x, t.y, elevationType === 'addition' ? t.z : exHeight]).flat()
-    } else {
-      positions =
-        elevationType === 'addition' ? deepCopyCoordinate : _getAbsolutePositions(deepCopyCoordinate, exHeight)
-    }
-    return positions
-  }
-
-  function _getAbsolutePositions(coordinate, exHeight) {
-    for (let i = 2; i < coordinate.length; i += 3) {
-      coordinate[i] = exHeight
-    }
-    return coordinate
-  }
-
-  function onAnimationTypeChange(animationType) {
-    _setRoamingSettingParam('animationType', animationType)
-    _setCurrentAnimationTypeRange(animationType)
-  }
-
-  function _setCurrentAnimationTypeRange(animationType) {
-    let range
-    switch (animationType) {
-      case 3:
-        range = 200
-        break
-      case 2:
-        range = 10
-        break
-      default:
-        range = 1
-        break
-    }
-    state.currentEditRoamingSetting.range = range
-    _setRoamingSettingParam('range', range)
-  }
-
-  function _createRoad(flyTo = false) {
-    currentDrawRoad = viewer.entities.add({
-      name: 'scence-roaming',
-      polyline: {
-        positions: Cesium.Cartesian3.fromDegreesArrayHeights(linePoints),
-        width: 2,
-        material: Cesium.Color.RED,
-        clampToGround: false
-      }
-    })
-    flyTo && viewer.flyTo(currentDrawRoad)
-  }
-
   /**
-   * 移除当前绘制的路径
+   * 编辑路线坐标点
+   *
+   * @param item 编辑的坐标点
    */
-  function _removeRoad() {
-    if (currentDrawRoad) {
-      viewer.entities.remove(currentDrawRoad)
-      currentDrawRoad = null
-    }
-  }
-
-  function _drawRoadPoint(id: string, drawArr) {
-    viewer.entities.add({
-      id,
-      position: Cesium.Cartesian3.fromDegrees(drawArr[0], drawArr[1], drawArr[2]),
-      point: {
-        pixelSize: 10,
-        color: Cesium.Color.RED
-      }
-    })
-  }
-
-  function _removeRoadPoint() {
-    const { basePathInfo } = state
-    basePathInfo.coordinate.forEach(item => {
-      _removeRoadPointById(item.id)
-    })
-  }
-
-  function _removeRoadPointById(id: string) {
-    viewer.entities.removeById(id)
-  }
-
-  function handlePathEditClick(item) {
-    const { id, baseInfo } = item
-    const basePathInfo = JSON.parse(JSON.stringify(baseInfo))
-    state.basePathInfo = Object.assign(state.basePathInfo, basePathInfo)
-    state.editPathId = id
-    basePathInfo.coordinate.forEach(coord => {
-      const { id, x, y, z } = coord
-      _drawRoadPoint(id, [x, y, z])
-      linePoints.push(...[x, y, z])
-    })
-    _createRoad(true)
-    state.mode = 'BaseEdit'
-  }
-  function handlePathDeleteClick(item) {
-    const { id } = item
-    state.paths = state.paths.filter(path => path.id !== id)
-  }
-
   function handlePathPositionEditClick(item) {
     const { basePathInfo } = state
+
     basePathInfo.editCoordinates[item.id] = { ...item }
     item.editable = true
   }
 
+  /**
+   * 点击删除路线坐标点
+   *
+   * @param item 删除的坐标点
+   */
   function handlePathPositionDeleteClick(item) {
     const { basePathInfo } = state
     const { id } = item
+
     // 查找linePoints中需要删除的开始下标
-    let startIndex = basePathInfo.coordinate.findIndex(coord => coord.id == id)
+    let startIndex = basePathInfo.coordinates.findIndex(coord => coord.id == id)
     // 删除basePathInfo中记录的数据
-    basePathInfo.coordinate.splice(startIndex, 1)
+    basePathInfo.coordinates.splice(startIndex, 1)
     if (basePathInfo.editCoordinates[id]) {
       delete basePathInfo.editCoordinates[id]
     }
+
     // 删除linePoints中记录的数据
     startIndex = startIndex * 3
     linePoints.splice(startIndex, 3)
+
     // 删除绘制的点
     _removeRoadPointById(id)
     // 重新绘制路线
@@ -523,86 +446,173 @@ export const useScenePathRoaming = (
     _createRoad()
   }
 
+  /**
+   * 保存编辑的坐标点
+   *
+   * @param item 保存的坐标点
+   */
   function handlePathPositionEditSaveClick(item) {
     const { basePathInfo } = state
     const { id } = item
+
     // 获取编辑后的对象
     const editCoordinate = basePathInfo.editCoordinates[id]
     const { x, y, z } = editCoordinate
     // 根据id查找basePathInfo.coordinate中对应数据的下标
-    let startIndex = basePathInfo.coordinate.findIndex(coord => coord.id == id)
+    let startIndex = basePathInfo.coordinates.findIndex(coord => coord.id == id)
     // 替换编辑后coordinate的对象
-    basePathInfo.coordinate.splice(startIndex, 1, editCoordinate)
+    basePathInfo.coordinates.splice(startIndex, 1, editCoordinate)
+
     // 替换linePoints中记录的数据
     startIndex = startIndex * 3
     linePoints.splice(startIndex, 3, x, y, z)
+
     // 重新绘制点
     _removeRoadPointById(id)
     _drawRoadPoint(id, [x, y, z])
     // 重新绘制路线
     _removeRoad()
     _createRoad()
+
     // 移除editCoordinates
     delete basePathInfo.editCoordinates[id]
     item.editable = false
   }
 
+  /**
+   * 坐标点编辑取消
+   *
+   * @param item 路线坐标点
+   */
   function handlePathPositionEditCloseClick(item) {
     const { basePathInfo } = state
     const { id } = item
+
     // 移除editCoordinates
     delete basePathInfo.editCoordinates[id]
     item.editable = false
   }
 
-  function onAddPathCancel() {
+  /**
+   * 添加路径取消
+   */
+  function handleAddPathCancel() {
     // 清除绘制工具
     if (drawTool) {
       drawTool.stopDrawing()
       drawTool = null
     }
-    // 清除绘制的路径点
+
+    // 清除绘制的路线点
     _removeRoadPoint()
-    // 清除绘制的路径线
+    // 清除绘制的路线线
     _removeRoad()
     // 清除绘制的基本信息
     _restBasePathInfo()
+
     // 清除绘制点的点位记录
     linePoints = []
     state.mode = 'List'
-    state.editPathId = undefined
+    state.currentEditPathId = undefined
   }
 
-  function onAddPathOk() {
+  function handleAddPathOk() {
     const { mode } = state
     switch (mode) {
       case 'Add':
         _addPath()
         break
-      case 'BaseEdit':
+      case 'PathEdit':
         _editPath()
         break
       default:
         break
     }
-    onAddPathCancel()
+    handleAddPathCancel()
   }
 
-  function onRoamingParamsEditCancel() {
-    // 清除绘制的路径线
+  function handleAnimationTypeChange(animationType) {
+    _updateRoamingParameter('animationType', animationType)
+    _setCurrentAnimationTypeRange(animationType)
+  }
+
+  function handleModelChange(_value, option) {
+    const { firstPersonCameraFocusOffset } = option
+    const { currentEditRoamingParameters } = state
+
+    currentEditRoamingParameters.firstPersonCameraFocusOffset = { ...firstPersonCameraFocusOffset }
+    _updateRoamingParameter('firstPersonCameraFocusOffset', firstPersonCameraFocusOffset)
+  }
+
+  function handleRoamingParameterChange(key, value) {
+    _updateRoamingParameter(key, value)
+  }
+
+  async function handleExecuteRoaming() {
+    const { isStartRoaming, isPauseRoaming } = state
+
+    if (!isStartRoaming) {
+      // 开始漫游后不显示原始路线
+      _removeRoad()
+
+      // 创建漫游工具，由漫游工具通过插值形成路线
+      _createScenePathRoamingTool()
+
+      // 开始漫游
+      scenePathRoamingTool.start()
+
+      // 设置状态
+      state.isStartRoaming = true
+      state.isPauseRoaming = false
+    } else {
+      // 更新漫游参数
+      _updateRoamingParameter('pause', !isPauseRoaming)
+
+      // 调整漫游状态
+      state.isPauseRoaming = !state.isPauseRoaming
+    }
+  }
+
+  function handleStopRoaming() {
+    const { isStartRoaming } = state
+
+    if (isStartRoaming) {
+      _removeScenePathRoamingTool()
+    }
+
+    // 设置状态
+    state.isStartRoaming = false
+    state.isPauseRoaming = false
+
+    // 停止漫游后显示路线
+    _createRoad(true)
+  }
+
+  function handleRoamingEditCancel() {
+    // 清除绘制的路线线
     _removeRoad()
     _removeScenePathRoamingTool()
+
     linePoints = []
     state.currentEditRoamingBaseInfo = null
-    state.currentEditRoamingSetting = null
+    state.currentEditRoamingParameters = null
     state.isStartRoaming = false
     state.isPauseRoaming = false
     state.mode = 'List'
   }
 
+  function getPaths() {
+    return _removePathAttributes(state.paths)
+  }
+
+  function clear() {
+    handleAddPathCancel()
+    handleRoamingEditCancel()
+  }
+
   function _addPath() {
     const { basePathInfo, paths } = state
-    const setting = JSON.parse(JSON.stringify(defaultRoamingSetting))
+    const setting = JSON.parse(JSON.stringify(defaultRoamingParameters))
     const {
       speed,
       elevationType,
@@ -623,14 +633,7 @@ export const useScenePathRoaming = (
       modelRoll
     } = setting
 
-    const pathId = _getPathId()
-    const pathPositions = basePathInfo.coordinate
-      .map(item => {
-        return [item.x, item.y, item.z]
-      })
-      .reduce(function (a, b) {
-        return a.concat(b)
-      })
+    const pathId = uuid()
 
     const baseInfo = JSON.parse(JSON.stringify(basePathInfo))
     // 处理多余字段
@@ -639,7 +642,6 @@ export const useScenePathRoaming = (
 
     const path = {
       id: pathId,
-      path: pathPositions,
       baseInfo,
       params: {
         speed,
@@ -666,8 +668,9 @@ export const useScenePathRoaming = (
   }
 
   function _editPath() {
-    const { basePathInfo, paths, editPathId } = state
-    const targetPath = paths.find(item => item.id === editPathId)
+    const { basePathInfo, paths, currentEditPathId } = state
+    const targetPath = paths.find(item => item.id === currentEditPathId)
+
     targetPath.baseInfo = JSON.parse(JSON.stringify(basePathInfo))
   }
 
@@ -676,39 +679,214 @@ export const useScenePathRoaming = (
    */
   function _restBasePathInfo() {
     const { basePathInfo } = state
+
     basePathInfo.name = undefined
-    basePathInfo.coordinate = []
+    basePathInfo.coordinates = []
     basePathInfo.editCoordinates = {}
   }
 
   /**
    * 计算漫游路线数据的id
-   * @returns 当前添加路径的id
+   *
+   * @returns 当前添加路线的id
    */
   function _getPathId() {
     const { paths } = state
-    let pathId = 1
-    if (paths.length > 0) {
-      const pathIds = paths
-        .map((item, index) => {
-          return item.id || index + 1
-        })
-        .sort((a, b) => {
-          return a - b
-        })
-      pathId = +pathIds[pathIds.length - 1] + 1
-    }
+    const pathId = paths.length + 1
+
     return pathId
   }
 
-  function onModelChange(_value, option) {
-    const { firstPersonCameraFocusOffset } = option
-    const { currentEditRoamingSetting } = state
-    currentEditRoamingSetting.firstPersonCameraFocusOffset = { ...firstPersonCameraFocusOffset }
-    _setRoamingSettingParam('firstPersonCameraFocusOffset', firstPersonCameraFocusOffset)
+  function _updatePaths(data) {
+    let pathList = JSON.parse(data)?.pathList
+
+    // 填充必要属性
+    pathList = _addPathAttributes(pathList)
+    if (pathList) {
+      pathList.forEach(path => {
+        const index = state.paths.findIndex(item => item.id === path.id)
+        if (index > -1) {
+          state.paths.splice(index, 1, path)
+        } else {
+          state.paths.push(path)
+        }
+      })
+    }
   }
 
-  function _setRoamingSettingParam(key, value) {
+  function _createScenePathRoamingTool() {
+    const {
+      speed,
+      elevationType,
+      exHeight,
+      heading,
+      pitch,
+      range,
+      animationType,
+      interpolationAlgorithm,
+      isLoop,
+      showPath,
+      showInfo,
+      modelUrl,
+      modelScale,
+      modelHeading,
+      modelPitch,
+      modelRoll,
+      firstPersonCameraFocusOffset,
+      modelOffset
+    } = state.currentEditRoamingParameters
+
+    const { coordinates } = state.currentEditRoamingBaseInfo
+    const positions = _getPathRoamingPositions(coordinates, elevationType, exHeight)
+
+    const options = {
+      // 漫游速度，单位米/秒，这里速度由km/h转为m/s
+      speed: (speed * 0.28).toFixed(2),
+      // 附加高程
+      exHeight: elevationType === 'addition' ? exHeight : 0,
+      // 航向角，转为弧度
+      heading: Cesium.Math.toRadians(heading),
+      // 俯仰角，转为弧度
+      pitch: Cesium.Math.toRadians(pitch),
+      // 1：跟随；2：锁定第一视角；3：上帝视角
+      animationType,
+      // 是否循环
+      isLoop,
+      // 是否显示路线 (默认不显示路线)
+      showPath,
+      // 是否显示提示信息
+      showInfo,
+      // 模型航向角
+      modelHeading,
+      // 模型俯仰角
+      modelPitch,
+      // 模型翻滚叫
+      modelRoll,
+      // 模型地址
+      modelUrl,
+      // 模型参数
+      model: {
+        // 模型缩放比例
+        scale: modelScale,
+        //固定大小设为0
+        minimumPixelSize: 0
+      },
+      // 插值算法 默认拉格朗日 还有线性插值 Cesium.LinearApproximation(埃尔米特插值插值)Cesium.HermitePolynomialApproximation
+      interpolationAlgorithm: Cesium[interpolationAlgorithm],
+      // 相机距离，相机距离视点的距离，单位米。路径漫游时:跟随视角，上帝视角实时生效
+      range,
+      // 漫游路线点 初始化可以不设置 但一定要在开始前设置好
+      positions: Cesium.Cartesian3.fromDegreesArrayHeights(positions),
+      // 模型相对自身的平移值，单位为米。向前：offsetX；向左：offsetY；向上:offsetZ
+      modelOffset,
+      // 第一人称视角下，相机焦点的偏移值。向前：offsetX；向左：offsetY；向上:offsetZ
+      firstPersonCameraFocusOffset
+    }
+
+    // 锁定第一视角
+    if (animationType === 2) {
+      options.firstPersonCameraFocusOffset = firstPersonCameraFocusOffset
+    }
+
+    // 创建场景漫游工具对象
+    scenePathRoamingTool = new zondy.cesium.AnimationTool(viewer, options)
+  }
+
+  function _getPathRoamingPositions(coordinates, elevationType, exHeight) {
+    let positions
+    const deepCopyCoordinates = JSON.parse(JSON.stringify(coordinates))
+
+    if (coordinates[0] instanceof Object) {
+      positions = deepCopyCoordinates.flatMap(t => [t.x, t.y, elevationType === 'addition' ? t.z : exHeight]).flat()
+    } else {
+      positions =
+        elevationType === 'addition' ? deepCopyCoordinates : _getAbsolutePositions(deepCopyCoordinates, exHeight)
+    }
+
+    return positions
+  }
+
+  function _getAbsolutePositions(coordinates, exHeight) {
+    for (let i = 2; i < coordinates.length; i += 3) {
+      coordinates[i] = exHeight
+    }
+    return coordinates
+  }
+
+  function _setCurrentAnimationTypeRange(animationType) {
+    let range
+
+    switch (animationType) {
+      // 上帝视角
+      case 3:
+        range = 200
+        break
+      // 锁定第一视角
+      case 2:
+        range = 10
+        break
+      // 跟随
+      default:
+        range = 1
+        break
+    }
+
+    state.currentEditRoamingParameters.range = range
+    _updateRoamingParameter('range', range)
+  }
+
+  /**
+   * 创建绘制的路线
+   *
+   * @param flyTo 是否飞行至
+   */
+  function _createRoad(flyTo = false) {
+    currentDrawRoad = viewer.entities.add({
+      name: 'scence-roaming',
+      polyline: {
+        positions: Cesium.Cartesian3.fromDegreesArrayHeights(linePoints),
+        width: 2,
+        material: Cesium.Color.RED,
+        clampToGround: false
+      }
+    })
+
+    flyTo && viewer.flyTo(currentDrawRoad)
+  }
+
+  /**
+   * 移除当前绘制的路线
+   */
+  function _removeRoad() {
+    if (currentDrawRoad) {
+      viewer.entities.remove(currentDrawRoad)
+      currentDrawRoad = null
+    }
+  }
+
+  function _drawRoadPoint(id: string, drawArr) {
+    viewer.entities.add({
+      id,
+      position: Cesium.Cartesian3.fromDegrees(drawArr[0], drawArr[1], drawArr[2]),
+      point: {
+        pixelSize: 10,
+        color: Cesium.Color.RED
+      }
+    })
+  }
+
+  function _removeRoadPoint() {
+    const { basePathInfo } = state
+    basePathInfo.coordinates.forEach(item => {
+      _removeRoadPointById(item.id)
+    })
+  }
+
+  function _removeRoadPointById(id: string) {
+    viewer.entities.removeById(id)
+  }
+
+  function _updateRoamingParameter(key, value) {
     if (scenePathRoamingTool) {
       const paramKey = key.split('.')
       if (paramKey.length > 1) {
@@ -719,34 +897,6 @@ export const useScenePathRoaming = (
     }
   }
 
-  function roamingSettingParamChange(value, key) {
-    _setRoamingSettingParam(key, value)
-  }
-
-  async function onExecuteRoaming() {
-    const { isStartRoaming, isPauseRoaming } = state
-    if (!isStartRoaming) {
-      _removeRoad()
-      _createScenePathRoamingTool()
-      scenePathRoamingTool.start()
-      state.isStartRoaming = true
-      state.isPauseRoaming = false
-    } else {
-      _setRoamingSettingParam('pause', !isPauseRoaming)
-      state.isPauseRoaming = !state.isPauseRoaming
-    }
-  }
-  function onStopRoaming() {
-    const { isStartRoaming } = state
-    if (isStartRoaming) {
-      _removeScenePathRoamingTool()
-    }
-    state.isStartRoaming = false
-    state.isPauseRoaming = false
-    // 停止漫游后显示路线
-    _createRoad(true)
-  }
-
   function _removeScenePathRoamingTool() {
     if (scenePathRoamingTool) {
       scenePathRoamingTool.stop()
@@ -754,44 +904,87 @@ export const useScenePathRoaming = (
     }
   }
 
-  function getPaths() {
-    return state.paths
+  /**
+   * 移除路线中不需要的属性
+   *
+   * @param paths 路线列表
+   */
+  function _removePathAttributes(paths) {
+    return paths.map(path => {
+      const { id, baseInfo, params } = path
+      const coordinates = baseInfo.coordinates.map(coordinate => {
+        const { x, y, z } = coordinate
+        return { x, y, z }
+      })
+
+      return {
+        id,
+        baseInfo: {
+          ...baseInfo,
+          coordinates
+        },
+        params
+      }
+    })
   }
 
-  function clear() {
-    onAddPathCancel()
-    onRoamingParamsEditCancel()
+  /**
+   * 补充路线中需要的属性
+   *
+   * @param paths 路线列表
+   */
+  function _addPathAttributes(paths) {
+    return paths.map(path => {
+      const { id, baseInfo, params } = path
+      const coordinates = baseInfo.coordinates.map(coordinate => {
+        const { x, y, z } = coordinate
+        const { id = uuid(), editable = false } = coordinate
+
+        return { id, x, y, z, editable }
+      })
+
+      return {
+        id,
+        baseInfo: {
+          ...baseInfo,
+          coordinates
+        },
+        params
+      }
+    })
   }
 
   return {
     ...toRefs(state),
     toolbarCommands,
     showPathList,
-    showAddPath,
-    showEditPath,
+    showPathEdit,
+    showRoamingEdit,
+    pathCoordinates,
     playTitle,
     pagination,
-    uploadRoamingFileRef,
+    uploadPathRoamingFileRef,
     emptyImage,
     handleCommandClick,
-    addPath,
-    onPathRoamingEdit,
-    handleReturnPathList,
-    pickRoamingCoordinate,
-    handlePathEditClick,
+    handlePickPathCoordinate,
+    handlePathRoamingClick,
+    handlePathCoordinateClick,
+    handlePathSettingClick,
     handlePathDeleteClick,
+    addPath,
+    handleReturnPathList,
     handlePathPositionEditClick,
     handlePathPositionDeleteClick,
     handlePathPositionEditSaveClick,
     handlePathPositionEditCloseClick,
-    onAddPathCancel,
-    onAddPathOk,
-    onModelChange,
-    onExecuteRoaming,
-    onStopRoaming,
-    roamingSettingParamChange,
-    onAnimationTypeChange,
-    beforeImageUpload,
+    handleAddPathCancel,
+    handleAddPathOk,
+    handleAnimationTypeChange,
+    handleModelChange,
+    onBeforePathUpload,
+    handleExecuteRoaming,
+    handleStopRoaming,
+    handleRoamingParameterChange,
     getPaths,
     clear
   }

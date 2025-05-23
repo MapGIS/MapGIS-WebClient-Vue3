@@ -1,6 +1,47 @@
 .mapgis-3d-scene-path-roaming {
-  &__toolbar {
+  :deep(.mapgis-ui-toolbar) {
+    .mapgis-ui-toolbar-command {
+      &:last-child {
+        margin: 0;
+      }
+    }
+  }
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &--home {
     color: var(--mapgis-color-text);
+    &:hover {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+      :deep(.mapgis-ui-group-tab__title) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__item {
+    > .mapgis-ui-icon-identity {
+      cursor: pointer;
+    }
+    &--icon {
+      display: none;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &:hover {
+      .mapgis-3d-scene-path-roaming__item--icon {
+        display: block;
+      }
+    }
+    &--name {
+      flex: 1;
+      padding: 0 8px;
+    }
+  }
+  &__path {
     &--icon {
       cursor: pointer;
       &:hover {
@@ -8,27 +49,12 @@
       }
     }
   }
-  &__empty {
-    :deep(.ant-list-pagination) {
-      display: none;
-    }
-    &--image {
-      span {
-        color: var(--mapgis-color-text-secondary);
-      }
-    }
-  }
-  &__form {
-    max-height: 70vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-  &--base {
-    color: var(--mapgis-color-text);
-    &:hover {
+  &__operation {
+    padding-left: 12px;
+    &--pick {
+      font-size: 16px;
       cursor: pointer;
-      color: var(--mapgis-color-primary);
-      :deep(.mapgis-ui-group-tab__title) {
+      &:hover {
         color: var(--mapgis-color-primary);
       }
     }
@@ -43,26 +69,19 @@
       padding: 2px 10px;
     }
   }
-  &__operation {
-    color: var(--mapgis-color-text);
-    &--pick {
-      cursor: pointer;
-      &:hover {
-        color: var(--mapgis-color-primary);
-      }
+  &__empty {
+    :deep(.ant-list-pagination) {
+      display: none;
     }
-  }
-  &__item {
-    &--icon {
-      cursor: pointer;
-      &:hover {
-        color: var(--mapgis-color-primary);
+    &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
       }
-    }
-    &--name {
-      cursor: pointer;
-      flex: 1;
-      padding: 0 8px;
+      span {
+        color: var(--mapgis-color-text-secondary);
+      }
     }
   }
   :deep(.ant-list) {
@@ -112,6 +131,12 @@
     }
     .ant-col:nth-child(even) .mapgis-ui-switch-panel {
       padding-left: 8px;
+    }
+  }
+  :deep(.ant-table-tbody) {
+    font-size: 12px;
+    .ant-input {
+      font-size: 12px;
     }
   }
 }
