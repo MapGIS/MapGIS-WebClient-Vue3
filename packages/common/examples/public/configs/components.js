@@ -15,12 +15,12 @@ window.COMPONENTS_CONFIG = [
   {
     id: 'view',
     name: '视图',
-    icon: 'scene',
+    icon: 'view',
     children: [
       {
         component: 'MapgisBasicMeasure',
-        name: '量测',
-        thumbnail: '/images/components/view/basic-measure.png'
+        name: '量算',
+        thumbnail: '/images/components/view/basicMeasure.png'
       }
     ]
   }

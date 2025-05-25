@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
 import WebScene from '@mapgis/webclient-vue3-cesium-components'
 import WebMap from '@mapgis/webclient-vue3-mapboxgl-components'
 
@@ -18,6 +19,7 @@ function start() {
   app.use(createPinia())
   app.use(Antd)
   app.use(MapGISUIComponents)
+  app.use(MapGISCommonComponents)
   app.use(WebScene)
   app.use(WebMap)
 

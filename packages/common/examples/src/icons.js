@@ -10,14 +10,14 @@ import dataIcon from './assets/icons/data.svg?raw'
 import commonLayersIcon from './assets/icons/commonLayers.svg?raw'
 import baseLayersIcon from './assets/icons/baseLayers.svg?raw'
 import addDataIcon from './assets/icons/addData.svg?raw'
-import sceneIcon from './assets/icons/scene.svg?raw'
+import viewIcon from './assets/icons/view.svg?raw'
 
 const allIcon = {
   dataIcon,
   commonLayersIcon,
   baseLayersIcon,
   addDataIcon,
-  sceneIcon
+  viewIcon
 }
 
 export default allIcon

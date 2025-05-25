@@ -1,7 +1,7 @@
 <template>
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
-      <div class="viewer-wrapper">
+      <div class="web-view-wrapper">
         <mapgis-web-scene v-if="engineType == EngineType.Cesium" :statusbar="true" :map="map" @load="handLoad" />
         <mapgis-web-map v-else="engineType == EngineType.MapboxGL" :statusbar="true" :map="map" @load="handLoad" />
         <!-- 各种功能组件 -->
@@ -128,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, reactive, provide } from 'vue'
+import { ref, shallowRef, onMounted, provide } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -136,18 +136,7 @@ import {
   PlusOutlined,
   CloseCircleOutlined
 } from '@ant-design/icons-vue'
-import {
-  Map,
-  IGSMapImageLayer,
-  IGSTileLayer,
-  IGSVectorTileLayer,
-  IGSSceneLayer,
-  M3DModelCacheLayer,
-  WMSLayer,
-  WMTSLayer,
-  TerrainCacheLayer,
-  Cesium3DTilesCacheLayer
-} from '@mapgis/webclient-common'
+import { Map, IGSMapImageLayer, IGSTileLayer, IGSVectorTileLayer, WMSLayer, WMTSLayer } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
 import { EngineType } from '../../utils/engine-type'
@@ -156,8 +145,8 @@ defineOptions({
   name: 'LayoutMain'
 })
 
-let view = reactive({})
-const map = reactive(new Map())
+let baseView
+const map = new Map()
 // 数据服务配置
 const servicesConfig = globalThis.getServciesConfig()
 // 功能组件配置
@@ -179,14 +168,30 @@ onMounted(() => {
 
 function handLoad(payload) {
   if (engineType.value === EngineType.Cesium) {
-    view = payload.sceneView
-  } else if (engineType.value === EngineType.MapboxGL) {
-    view = payload.mapView
-  }
+    provide('zondy', payload.zondy)
+    provide('Cesium', payload.Cesium)
+    provide('viewer', payload.viewer)
+    provide('sceneView', payload.sceneView)
+    provide('map', payload.map)
 
-  view.flyTo({
-    center: [113, 30, 20000000]
-  })
+    payload.sceneView.flyTo({
+      center: [113, 30, 20000000]
+    })
+
+    baseView = payload.sceneView
+  } else if (engineType.value === EngineType.MapboxGL) {
+    provide('zondy', payload.zondy)
+    provide('mapboxgl', payload.mapboxgl)
+    provide('mapView', payload.mapView)
+    provide('map', payload.map)
+
+    payload.mapView.flyTo({
+      center: [113, 30],
+      zoom: 8
+    })
+
+    baseView = payload.mapView
+  }
 }
 
 function toggleCollapsed() {
@@ -280,9 +285,11 @@ function _addService(service) {
     map.add(layer)
   }
 
-  if (service.jump !== undefined && typeof service.jump === 'object') {
-    view.flyTo(service.jump)
-  }
+  layer.on('layerview-created', result => {
+    baseView.flyTo({
+      extent: result.layer.extent
+    })
+  })
 }
 
 function _deleteService(service) {
@@ -291,11 +298,6 @@ function _deleteService(service) {
     map.remove(layer)
   }
 }
-
-// 提供数据
-provide('view', view)
-provide('map', map)
-provide('engineType', engineType)
 </script>
 
 <style lang="less" scoped>
@@ -303,7 +305,7 @@ provide('engineType', engineType)
   position: relative;
   overflow: hidden;
   height: calc(100vh - 48px);
-  .viewer-wrapper {
+  .web-view-wrapper {
     position: fixed;
     width: 100vw;
     height: 100vh;
@@ -380,11 +382,10 @@ provide('engineType', engineType)
     overflow: auto;
     background-color: var(--mapgis-color-bg-container);
   }
-
   .engine-select-wrapper {
     position: fixed;
-    right: 0px;
-    bottom: 0px;
+    right: 16px;
+    bottom: 16px;
     z-index: 1000;
     display: flex;
   }

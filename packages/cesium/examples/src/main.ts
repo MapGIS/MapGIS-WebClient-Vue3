@@ -2,8 +2,8 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
-import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium-components'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
+import MapGISCesiumComponents from '@mapgis/webclient-vue3-cesium-components'
 
 import App from './App.vue'
 
@@ -18,8 +18,8 @@ function start() {
   app.use(createPinia())
   app.use(Antd)
   app.use(MapGISUIComponents)
-  app.use(MapGISCesiumComponents)
   app.use(MapGISCommonComponents)
+  app.use(MapGISCesiumComponents)
 
   dragDirective(app)
 

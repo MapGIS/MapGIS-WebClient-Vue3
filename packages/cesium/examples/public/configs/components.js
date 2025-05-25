@@ -77,7 +77,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dElevationProfile',
         name: '高程剖面分析',
-        thumbnail: '/images/components/analysis3d/elevation-profile.png'
+        thumbnail: '/images/components/analysis3d/elevationProfile.png'
       },
       {
         component: 'Mapgis3dExcavation',
