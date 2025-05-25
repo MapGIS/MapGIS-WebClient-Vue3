@@ -1,4 +1,4 @@
-import { ref, reactive, toRefs, computed, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, computed, onUnmounted, watch } from 'vue'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
@@ -6,7 +6,11 @@ import { CuttingTypeEnum } from './types'
 import type { SetupContext } from 'vue'
 import type { ModelCuttingProps, ModelCuttingEmits } from './types'
 
-export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<ModelCuttingEmits>['emit']) => {
+export const useModelCutting = (
+  props: ModelCuttingProps,
+  emit: SetupContext<ModelCuttingEmits>['emit'],
+  layerSelectRef
+) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
   void props
@@ -43,8 +47,6 @@ export const useModelCutting = (props: ModelCuttingProps, emit: SetupContext<Mod
     minCutting: 0,
     maxCutting: 0
   })
-
-  const layerSelectRef = ref(null)
 
   // 分析工具
   let modelCuttingAnalysis = null

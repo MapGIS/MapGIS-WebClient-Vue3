@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { modelCuttingProps, modelCuttingEmits, CuttingTypeEnum } from './types'
 import { useModelCutting } from './use-model-cutting'
@@ -101,9 +102,10 @@ const emit = defineEmits(modelCuttingEmits)
 
 const ns = useNamespace('3d-model-cutting')
 
+const layerSelectRef = ref()
+
 const {
   checkedLayerIds,
-  layerSelectRef,
   sceneView,
   axis,
   animateTime,
@@ -125,7 +127,7 @@ const {
   analysis,
   dynamicAnalysis,
   clear
-} = useModelCutting(props, emit)
+} = useModelCutting(props, emit, layerSelectRef)
 
 defineExpose({
   updateLayers,
