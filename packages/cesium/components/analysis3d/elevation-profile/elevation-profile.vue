@@ -4,7 +4,7 @@
       <a-form-item label="数据类型">
         <a-select v-model:value="dataType">
           <a-select-option :value="0">地形</a-select-option>
-          <a-select-option :value="1">地形和模型兼容</a-select-option>
+          <a-select-option :value="1">地形和模型</a-select-option>
         </a-select>
       </a-form-item>
       <a-form-item label="剖切线颜色">
@@ -16,13 +16,13 @@
       <a-form-item label="高精度采样">
         <a-switch v-model:checked="sampleSceneMostDetail" size="small" />
       </a-form-item>
-      <a-form-item label="显示剖切面">
+      <a-form-item label="垂直剖面显示" :labelCol="{ span: 9 }">
         <a-switch v-model:checked="showPolygon" size="small" />
       </a-form-item>
-      <a-form-item v-if="showPolygon" label="剖切面高度">
+      <a-form-item v-if="showPolygon" label="剖面高度">
         <a-input-number v-model:value="polygonHeight" :step="1" addon-after="米" />
       </a-form-item>
-      <a-form-item v-if="showPolygon" label="剖切面颜色">
+      <a-form-item v-if="showPolygon" label="剖面颜色">
         <mapgis-ui-color-picker v-model:color="polygonColor" :disableAlpha="false" :showColorText="false" />
       </a-form-item>
       <a-form-item v-if="showPolygon" label="交互线颜色">

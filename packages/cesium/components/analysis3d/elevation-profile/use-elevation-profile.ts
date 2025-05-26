@@ -1,10 +1,10 @@
 import { reactive, toRefs, onUnmounted, onMounted } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ElevationProfileProps, ElevationProfileEmits } from './types'
+import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
 import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 import * as echarts from 'echarts'
 import profile2dChartOptions from './profile-2d-chart-options'
-import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
-import type { SetupContext } from 'vue'
-import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 
 export const useElevationProfile = (
   props: ElevationProfileProps,
@@ -85,15 +85,19 @@ export const useElevationProfile = (
   })
 
   function analysis() {
+    // 由于剖面分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
     clear()
+
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
+
     // 如果剖面分析对象为空则创建
     if (currentprofileAnalysis === null) {
       currentprofileAnalysis = _createAnalysis()
     }
 
     const chartOptions = props.chartOptions || profile2dChartOptions()
+
     profile2dChart.setOption(chartOptions)
     currentprofileAnalysis.profile(_profileStart, _analysisCallBack)
   }
@@ -111,8 +115,10 @@ export const useElevationProfile = (
    * 分析完成的回调函数
    */
   function _analysisCallBack() {
+    // 分析完成，关闭遮罩
     state.maskShow = false
 
+    // 显示剖面2D图表
     _update2dChartVisible(true)
   }
 
@@ -120,6 +126,7 @@ export const useElevationProfile = (
    * 分析开始的回调函数
    */
   function _profileStart() {
+    // 打开遮罩
     state.maskShow = true
   }
 
