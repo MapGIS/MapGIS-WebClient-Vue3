@@ -8,8 +8,10 @@
  */
 export const findLayerById = (options: { layerID?: string; parentLayerID?: string; map?: any }): any => {
   options = options || {}
+
   const { layerID, parentLayerID, map } = options
   let layer = null
+
   // 1 父图层存在，先获取父图层，父图层存在再获取子图层
   if (parentLayerID) {
     const parentLayer = map.findLayerById(parentLayerID)
@@ -21,6 +23,7 @@ export const findLayerById = (options: { layerID?: string; parentLayerID?: strin
   else {
     layer = map.findLayerById(layerID)
   }
+
   return layer
 }
 
@@ -35,18 +38,20 @@ export const findLayerById = (options: { layerID?: string; parentLayerID?: strin
 export const getInnerLayerAsync = (options: {
   layerID?: string
   parentLayerID?: string
-  callback?: any
   view?: any
+  callback?: any
 }) => {
   const { layerID, parentLayerID, callback, view } = options
   const { map } = view
   let innerLayer = null
+
   // 1 获取common图层对象，再callback中返回图层对象
   const layer = findLayerById({
     parentLayerID,
     layerID,
     map
   })
+
   // 2 图层ID存在，开始获取图层ID
   if (layerID) {
     // 2.1 根据图层ID获取innerLayer，再执行getInnerLayer时，图层视图创建完毕事件有可能没有触发，innerLayer没有创建完毕
