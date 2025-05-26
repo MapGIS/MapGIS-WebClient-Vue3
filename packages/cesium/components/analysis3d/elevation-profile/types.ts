@@ -1,4 +1,3 @@
-import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
 export const elevationProfileProps = {

@@ -1,4 +1,8 @@
-import { reactive, toRefs, onUnmounted } from 'vue'
+import { reactive, toRefs, onUnmounted, onMounted } from 'vue'
+import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
+import * as echarts from 'echarts'
+import profile2dChartOptions from './profile-2d-chart-options'
+import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
 import type { SetupContext } from 'vue'
 import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 
@@ -10,33 +14,185 @@ export const useElevationProfile = (
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { Cesium, viewer, zondy } = useScene()
+  const { createViewerElement, destoryElement, getViewerElement } = useElement()
+  const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
+
   // 状态数据
   const state = reactive({
+    // 数据类型
     dataType: props.dataType,
-    samplePrecision: props.samplePrecision,
+    // 剖切线颜色，即用户绘制的线的颜色
     polylineGroundColor: props.polylineGroundColor,
+    // 采样精度
+    samplePrecision: props.samplePrecision,
+    // 是否开启高精度采样
+    sampleSceneMostDetail: props.sampleSceneMostDetail,
+    // 是否展示剖切面
     showPolygon: props.showPolygon,
+    // 剖切面高度
     polygonHeight: props.polygonHeight,
+    // 剖切面颜色
     polygonColor: props.polygonColor,
-    interactivePolylineColor: props.interactivePolylineColor,
+    // 交互线颜色，即用户hover echart图表对应在剖切面上的线的颜色
     interactivePointColor: props.interactivePointColor,
+    // 交互点颜色，即用户hover echart图表对应在剖切线上的点的颜色
+    interactivePolylineColor: props.interactivePolylineColor,
     chartContainerId: props.chartContainerId,
-    chartOptions: props.chartOptions,
-    sampleSceneMostDetail: props.sampleSceneMostDetail
+    maskShow: false,
+    maskText: '正在分析中, 请稍等...',
+    checkedLayerIds: ''
   })
 
-  // 如果外部传入的2D图表显示样式为空，则创建一个默认的2D图表显示样式
-  if (!state.chartOptions || Object.keys(state.chartOptions).length === 0) {
-    // 初始化默认的2D图表显示样式
-  }
+  // 剖面分析对象
+  let currentprofileAnalysis = null
+  // 剖面2D图表
+  let profile2dChart = null
+  // 剖面2D图表容器的类名
+  const profile2dChartContainerClassName = 'mapgis-3d-profile__chart'
+
+  onMounted(() => {
+    if (state.chartContainerId) {
+      profile2dChart = echarts.init(document.getElementById(state.chartContainerId))
+    } else {
+      // 没有传入容器ID，需要手动创建
+      // 调整元素的高宽比与视图的高宽比一致
+      const chartDomElement = createViewerElement(viewer, 'div', profile2dChartContainerClassName, 'visibility: hidden')
+      const elementHeight = viewer.canvas.height / 4
+      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight * 2
+      chartDomElement.style.height = `${elementHeight}px`
+      chartDomElement.style.width = `${elementWidth}px`
+      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
+      chartDomElement.addEventListener('contextmenu', _preventContextMenu)
+      profile2dChart = echarts.init(chartDomElement)
+    }
+
+    window.onresize = function () {
+      //自适应屏幕
+      if (profile2dChart) {
+        profile2dChart.resize()
+      }
+    }
+  })
 
   onUnmounted(() => {
     clear()
+
+    const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
+    profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
+
+    destoryElement(viewer, profile2dChartContainerClassName)
   })
 
-  function analysis() {}
+  function analysis() {
+    clear()
+    // 备份和更新场景状态
+    _backupAndUpdateSceneState()
+    // 如果剖面分析对象为空则创建
+    if (currentprofileAnalysis === null) {
+      currentprofileAnalysis = _createAnalysis()
+    }
 
-  function clear() {}
+    const chartOptions = props.chartOptions || profile2dChartOptions()
+    profile2dChart.setOption(chartOptions)
+    currentprofileAnalysis.profile(_profileStart, _analysisCallBack)
+  }
+
+  function clear() {
+    // 还原场景状态
+    _restoreSceneState()
+    // 清除剖面分析对象
+    _destoryAnalysis()
+    // 隐藏剖面2D图表
+    _update2dChartVisible(false)
+  }
+
+  /**
+   * 分析完成的回调函数
+   */
+  function _analysisCallBack() {
+    state.maskShow = false
+
+    _update2dChartVisible(true)
+  }
+
+  /**
+   * 分析开始的回调函数
+   */
+  function _profileStart() {
+    state.maskShow = true
+  }
+
+  function _update2dChartVisible(visible: boolean) {
+    const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
+
+    // 设置可见性
+    profile2dChartContainer.style.visibility = visible ? 'visible' : 'hidden'
+    profile2dChart.resize()
+  }
+
+  // 阻止默认右键菜单事件
+  function _preventContextMenu(e: MouseEvent) {
+    e.preventDefault()
+  }
+
+  /**
+   * 创建分析对象
+   * @returns 分析对象
+   */
+  function _createAnalysis() {
+    const {
+      dataType,
+      polygonColor,
+      polygonHeight,
+      interactivePointColor,
+      interactivePolylineColor,
+      showPolygon,
+      polylineGroundColor,
+      samplePrecision,
+      sampleSceneMostDetail
+    } = state
+
+    return new zondy.cesium.TerrainProfile(viewer, {
+      polygonColor: transformColor(Cesium, polygonColor),
+      polygonHeight,
+      pointColor: transformColor(Cesium, interactivePointColor),
+      polyLineColor: transformColor(Cesium, interactivePolylineColor),
+      showPolygon,
+      polylineGroundColor: transformColor(Cesium, polylineGroundColor),
+      samplePrecision,
+      sampleSceneMostDetail,
+      profileType: dataType,
+      echart: profile2dChart
+    })
+  }
+
+  /**
+   * 销毁分析对象
+   */
+  function _destoryAnalysis() {
+    if (currentprofileAnalysis) {
+      currentprofileAnalysis.destroy()
+      currentprofileAnalysis = null
+    }
+  }
+
+  /**
+   * 备份和更新场景状态
+   */
+  function _backupAndUpdateSceneState() {
+    // 备份并设置深度检测状态
+    backupDepthTest()
+    updateDepthTest(true)
+  }
+
+  /**
+   * 还原场景状态
+   */
+  function _restoreSceneState() {
+    // 还原深度检测状态
+    restoreDepthTest()
+  }
 
   return { ...toRefs(state), analysis, clear }
 }
