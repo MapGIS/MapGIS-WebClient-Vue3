@@ -1,12 +1,46 @@
 <template>
   <div :class="[ns.b()]">
-    <slot>ModelSection</slot>
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 3px">M3D模型</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>要求模型缓存中每个图元(primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <mapgis-layer-select
+          ref="layerSelectRef"
+          v-model:value="checkedLayerId"
+          :multiple="false"
+          :geoView="sceneView"
+          treeDefaultExpandAll
+        />
+      </a-form-item>
+      <a-form-item label="剖面设置" style="padding-top: 8px"> </a-form-item>
+      <a-form-item label="剖面方向">
+        <a-select v-model:value="sectionDirection">
+          <a-select-option :value="SectionDirectionEnum.Vertical">纵向</a-select-option>
+          <a-select-option :value="SectionDirectionEnum.Horizontal">横向</a-select-option>
+        </a-select>
+      </a-form-item>
+      <a-form-item :label="sectionDescription">
+        <a-input-number v-model:value="sectionSize" :min="0" :step="1" addon-after="米" />
+      </a-form-item>
+    </mapgis-ui-setting-form>
+    <mapgis-ui-setting-footer :divider="false">
+      <a-button type="primary" :disabled="isAnalysisDisabled" @click="analysis">分析</a-button>
+      <a-button @click="clear">清除</a-button>
+    </mapgis-ui-setting-footer>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { modelSectionProps, modelSectionEmits } from './types'
+import { modelSectionProps, modelSectionEmits, SectionDirectionEnum } from './types'
 import { useModelSection } from './use-model-section'
 
 defineOptions({
@@ -18,7 +52,19 @@ const emit = defineEmits(modelSectionEmits)
 
 const ns = useNamespace('3d-model-section')
 
-const { updateLayers, analysis, clear } = useModelSection(props, emit)
+const layerSelectRef = ref()
+
+const {
+  sectionDirection,
+  sectionSize,
+  sectionDescription,
+  checkedLayerId,
+  sceneView,
+  isAnalysisDisabled,
+  updateLayers,
+  analysis,
+  clear
+} = useModelSection(props, emit, layerSelectRef)
 
 defineExpose({
   updateLayers,
