@@ -72,6 +72,10 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   function _getTreeLayers(layers: Layer[], layerTypes: string[], sceneSubLayerTypes: string[], level = 1): Layer[] {
     return layers.filter((layer: Layer) => {
       if (layer.sublayers?.length) {
+        if (!props.multiple) {
+          layer.selectable = false
+        }
+
         layer.sublayers = _getTreeLayers(layer.sublayers, layerTypes, sceneSubLayerTypes, level + 1)
       }
       if (level > 1) {

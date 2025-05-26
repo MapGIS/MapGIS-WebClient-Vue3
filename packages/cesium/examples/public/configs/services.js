@@ -60,7 +60,8 @@ window.SERVICES_CONFIG = [
                 // 子图层初始化参数
                 extensionOptions: {
                   // 开启自动跳转
-                  autoReset: true
+                  autoReset: true,
+                  hasSectionGeometry: true
                 }
               }
             ]
