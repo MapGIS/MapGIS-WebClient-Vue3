@@ -6,12 +6,21 @@
 
 ```
 # npm
+npm install ant-design-vue@^4.2.6
+npm install @mapgis/webclient-common
+npm install @mapgis/webclient-vue3-ui
 npm install @mapgis/webclient-vue3-common
 
 # yarn
+yarn add ant-design-vue@^4.2.6
+yarn add @mapgis/webclient-common
+yarn add @mapgis/webclient-vue3-ui
 yarn add @mapgis/webclient-vue3-common
 
 # pnpm
+pnpm add ant-design-vue@^4.2.6
+pnpm add @mapgis/webclient-common
+pnpm add @mapgis/webclient-vue3-ui
 pnpm add @mapgis/webclient-vue3-common
 ```
 
