@@ -1,5 +1,20 @@
 <template>
-  <mapgis-3d-scene-viewpoint-manager></mapgis-3d-scene-viewpoint-manager>
+  <mapgis-web-scene @load="handLoad">
+    <mapgis-3d-scene-viewpoint-manager class="mapgis-component-panel"></mapgis-3d-scene-viewpoint-manager>
+  </mapgis-web-scene>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { zondy } from '@mapgis/webclient-common'
+
+function handLoad(payload) {
+  const sceneView = payload.sceneView
+  // 直接从sceneView上获取map对象
+  const { map } = sceneView
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
+}
+</script>
