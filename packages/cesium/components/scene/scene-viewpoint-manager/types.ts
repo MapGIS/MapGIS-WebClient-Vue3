@@ -10,8 +10,8 @@ export interface ViewpointCommand {
 
 export interface ViewpointGroup {
   id: string
-  viewGroupName: string
-  viewGroupItems: Viewpoint[]
+  name: string
+  items: Viewpoint[]
 }
 
 export interface Viewpoint {

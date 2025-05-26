@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, ref } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, ref, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ScenePathRoamingProps, ScenePathRoamingEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -602,7 +602,7 @@ export const useScenePathRoaming = (
   }
 
   function getPaths() {
-    return _removePathAttributes(state.paths)
+    return toRaw(_removePathAttributes(state.paths))
   }
 
   function clear() {

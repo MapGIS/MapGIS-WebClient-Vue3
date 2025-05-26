@@ -6,7 +6,7 @@
       style="width: 100%"
       placeholder="请选择视点组"
       :disabled="parametersVisible"
-      :field-names="{ label: 'viewGroupName', value: 'id' }"
+      :field-names="{ label: 'name', value: 'id' }"
       :options="viewpoints"
     >
       <template #dropdownRender="{ menuNode: menu }">
@@ -26,9 +26,9 @@
           </a-button>
         </a-flex>
       </template>
-      <template #option="{ id, viewGroupName }">
-        <a-flex v-if="editViewpointGroupId !== id" justify="space-between" align="center" :class="[ns.e('view-group')]">
-          <span :title="viewGroupName" :class="[ns.em('view-group', 'name')]">{{ viewGroupName }}</span>
+      <template #option="{ id, name }">
+        <a-flex v-if="editViewpointGroupId !== id" justify="space-between" align="center" :class="[ns.e('group')]">
+          <span :title="name" :class="[ns.em('group', 'name')]">{{ name }}</span>
           <a-flex>
             <mapgis-ui-icon-identity
               title="编辑"
@@ -39,7 +39,6 @@
               @click.stop="editViewpointGroup(id)"
             >
             </mapgis-ui-icon-identity>
-
             <a-popconfirm
               placement="top"
               ok-text="确认"
@@ -115,8 +114,8 @@
               </template>
               <template v-else>
                 <mapgis-ui-icon-identity
-                  :class="[ns.e('operation'), ns.em('item', 'icon')]"
                   :title="command.label"
+                  :class="[ns.e('operation'), ns.em('item', 'icon')]"
                   :icon="command.icon"
                   :width="16"
                   :height="16"
@@ -134,31 +133,27 @@
         </template>
       </a-list>
       <div :class="ns.e('footer')" v-show="batchOperation">
-        <a-flex justify="space-between" align="center" gap="small">
-          <a-checkbox v-model:checked="allSelect" @change="handleAllSelectChange">全选</a-checkbox>
-          <a-popconfirm
-            title="确定删除所选择的视点吗?"
-            :disabled="!isSelectedViewpointValid"
-            ok-text="确定"
-            cancel-text="取消"
-            @confirm="handleBatchViewpointDeleteClick"
-          >
-            <a-button danger :disabled="!isSelectedViewpointValid">删除</a-button>
-          </a-popconfirm>
-        </a-flex>
+        <a-checkbox v-model:checked="allSelect" @change="handleAllSelectChange">全选</a-checkbox>
+        <a-popconfirm
+          title="确定删除所选择的视点吗?"
+          :disabled="!isSelectedViewpointValid"
+          ok-text="确定"
+          cancel-text="取消"
+          @confirm="handleBatchViewpointDeleteClick"
+        >
+          <a-button danger :disabled="!isSelectedViewpointValid">删除</a-button>
+        </a-popconfirm>
       </div>
       <div :class="ns.e('footer')" v-show="!batchOperation">
-        <a-flex justify="space-between" align="center" gap="small">
-          <a-button :disabled="!currentSelectedViewpointGroupId" @click="handleViewpointGroupFlyTo">飞行</a-button>
-          <a-button
-            :disabled="!currentSelectedViewpointGroupId"
-            @click="addViewpoint"
-            type="primary"
-            style="width: 100%"
-          >
-            添加视点
-          </a-button>
-        </a-flex>
+        <a-button :disabled="!currentSelectedViewpointGroupId" @click="handleViewpointGroupFlyTo">飞行</a-button>
+        <a-button
+          :class="ns.em('footer', 'add')"
+          :disabled="!currentSelectedViewpointGroupId"
+          @click="addViewpoint"
+          type="primary"
+        >
+          添加视点
+        </a-button>
       </div>
     </div>
     <div v-if="parametersVisible">
@@ -199,10 +194,19 @@
           </a-flex>
         </a-form-item>
         <a-form-item label="视角">
-          <a-flex gap="small">
+          <a-flex gap="small" align="center">
+            <mapgis-ui-icon-identity
+              title="复制视角信息"
+              :class="[ns.em('camera', 'icon')]"
+              icon="mapgis-doc"
+              :width="16"
+              :height="16"
+              @click="handleCopyCameraView"
+            >
+            </mapgis-ui-icon-identity>
             <mapgis-ui-icon-identity
               title="更新视角信息"
-              :class="[ns.e('operation'), ns.em('camera', 'icon')]"
+              :class="[ns.em('camera', 'icon')]"
               icon="mapgis-xiangji"
               :width="16"
               :height="16"
@@ -212,86 +216,88 @@
             <span>{{ currentCameraViewUpdate ? '视角信息已更新' : '视角信息已获取' }}</span>
           </a-flex>
         </a-form-item>
-        <a-collapse ghost>
-          <template #expandIcon="props">
-            <mapgis-ui-iconfont v-if="props.isActive" type="mapgis-chevrons-up"></mapgis-ui-iconfont>
-            <mapgis-ui-iconfont v-else type="mapgis-chevrons-down"></mapgis-ui-iconfont>
-          </template>
-          <a-collapse-panel header="展开视角详细参数">
-            <a-form-item label="经度">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[0, 180]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.destination.x"
-                addonAfter="°"
-              />
-            </a-form-item>
-            <a-form-item label="纬度">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[-90, 90]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.destination.y"
-                addonAfter="°"
-              />
-            </a-form-item>
-            <a-form-item label="高度">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[0, 100000000]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.destination.z"
-                addonAfter="°"
-              />
-            </a-form-item>
-            <a-form-item label="方向角">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[0, 360]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.orientation.heading"
-                addonAfter="°"
-              />
-            </a-form-item>
-            <a-form-item label="俯视角">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[-90, 90]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.orientation.pitch"
-                addonAfter="°"
-              />
-            </a-form-item>
-            <a-form-item label="翻滚角">
-              <mapgis-ui-input-number-panel
-                size="medium"
-                :rangeShow="false"
-                :slider="false"
-                :range="[0, 180]"
-                :labelCol="{ span: 0 }"
-                :wrapperCol="{ span: 24 }"
-                v-model:value="currentViewpoint.orientation.roll"
-                addonAfter="°"
-              />
-            </a-form-item>
-          </a-collapse-panel>
-        </a-collapse>
+        <mapgis-ui-switch-panel
+          label="视角详细参数"
+          layout="horizontal"
+          :labelCol="{ span: 8 }"
+          :wrapperCol="{ span: 16 }"
+          size="small"
+          :isTitleBold="false"
+          checked
+        >
+          <a-form-item label="经度">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[0, 180]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.destination.x"
+              addonAfter="°"
+            />
+          </a-form-item>
+          <a-form-item label="纬度">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[-90, 90]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.destination.y"
+              addonAfter="°"
+            />
+          </a-form-item>
+          <a-form-item label="高度">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[0, 100000000]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.destination.z"
+              addonAfter="米"
+            />
+          </a-form-item>
+          <a-form-item label="方位角">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[0, 360]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.orientation.heading"
+              addonAfter="°"
+            />
+          </a-form-item>
+          <a-form-item label="俯视角">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[-90, 90]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.orientation.pitch"
+              addonAfter="°"
+            />
+          </a-form-item>
+          <a-form-item label="翻滚角">
+            <mapgis-ui-input-number-panel
+              size="medium"
+              :rangeShow="false"
+              :slider="false"
+              :range="[0, 180]"
+              :labelCol="{ span: 0 }"
+              :wrapperCol="{ span: 24 }"
+              v-model:value="currentViewpoint.orientation.roll"
+              addonAfter="°"
+            />
+          </a-form-item>
+        </mapgis-ui-switch-panel>
       </mapgis-ui-setting-form>
       <mapgis-ui-setting-footer :divider="false">
         <a-button type="primary" @click="handleAddViewpointOk"> 确定 </a-button>
@@ -331,20 +337,20 @@ const VNodes = defineComponent({
 })
 
 const {
-  currentSelectedViewpointGroupId,
   viewpoints,
+  currentSelectedViewpointGroupId,
   newViewpointGroupName,
   editViewpointGroupId,
   editViewpointGroupName,
   batchOperation,
-  parametersVisible,
   currentViewpointList,
-  allSelect,
+  parametersVisible,
   viewpointCommands,
-  isViewpointSelected,
   isSelectedViewpointValid,
+  isViewpointSelected,
   currentViewpoint,
   currentCameraViewUpdate,
+  allSelect,
   pagination,
   emptyImage,
   addViewpointGroup,
@@ -362,6 +368,7 @@ const {
   handleReturnViewpointList,
   handleScreenshot,
   onBeforeImageUpload,
+  handleCopyCameraView,
   handleUpdateCameraView,
   handleAddViewpointOk,
   getViewpoints,

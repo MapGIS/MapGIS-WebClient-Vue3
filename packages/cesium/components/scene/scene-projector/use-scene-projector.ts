@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneProjectorProps, SceneProjectorEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -295,7 +295,7 @@ export const useSceneProjector = (
    * @returns 投放列表
    */
   function getProjectors() {
-    return state.projectors
+    return toRaw(state.projectors)
   }
 
   /**
