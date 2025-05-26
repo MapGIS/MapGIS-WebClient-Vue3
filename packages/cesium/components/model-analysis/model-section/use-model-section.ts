@@ -1,8 +1,8 @@
-import { reactive, ref, toRefs, onUnmounted, computed } from 'vue'
-import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { reactive, toRefs, onUnmounted, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import { SectionDirectionEnum } from './types'
 import type { ModelSectionProps, ModelSectionEmits } from './types'
+import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 
 export const useModelSection = (
   props: ModelSectionProps,

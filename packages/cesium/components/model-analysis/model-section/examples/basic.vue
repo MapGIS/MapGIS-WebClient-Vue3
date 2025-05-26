@@ -15,14 +15,14 @@ function handLoad(payload) {
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
-  // 添加中地大楼
-  const zondyBuilding = globalThis.getServiceURL('dizhiti')
-  zondyBuilding.title = '地质体模型'
-  zondyBuilding.extensionOptions = {
+  // 添加地质体模型
+  const dizhiti = globalThis.getServiceURL('dizhiti')
+  dizhiti.title = '地质体模型'
+  dizhiti.extensionOptions = {
     autoReset: true,
     hasSectionGeometry: true
   }
-  const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
-  map.add(zondyBuildingLayer)
+  const dizhitiLayer = new zondy.layer.M3DModelCacheLayer({ ...dizhiti })
+  map.add(dizhitiLayer)
 }
 </script>

@@ -19,7 +19,6 @@
           treeDefaultExpandAll
         />
       </a-form-item>
-      <a-form-item label="剖面设置" style="padding-top: 8px"> </a-form-item>
       <a-form-item label="剖面方向">
         <a-select v-model:value="sectionDirection">
           <a-select-option :value="SectionDirectionEnum.Vertical">纵向</a-select-option>

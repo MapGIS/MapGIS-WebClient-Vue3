@@ -5,6 +5,7 @@ export enum SectionDirectionEnum {
   Horizontal,
   Vertical
 }
+
 export const modelSectionProps = {}
 
 export const modelSectionEmits = {}
