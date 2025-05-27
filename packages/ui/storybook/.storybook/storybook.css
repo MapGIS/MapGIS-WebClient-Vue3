@@ -26,4 +26,5 @@
 
 .sb-show-main {
   font-size: 14px;
+  color: var(--mapgis-color-text);
 }
