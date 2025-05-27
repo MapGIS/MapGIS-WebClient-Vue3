@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted } from 'vue'
+import type { SketchStyle } from '@mapgis/webclient-common'
 import {
   zondy,
   ElevationInfo,
@@ -8,8 +9,9 @@ import {
   SketchEditorEventType,
   SketchEditorToolEventType
 } from '@mapgis/webclient-common'
+import type { EngineType } from '@mapgis/webclient-vue3-common-utils'
+import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
-type Engine = 'leaflet' | 'cesium' | 'mapboxgl'
 interface SpatialReference {
   unit: string | number
   wkid: number
@@ -20,25 +22,46 @@ interface Geometry {
   spatialReference: SpatialReference
   [key: string]: any
 }
-interface SketchOption {
+interface SnapOption {
   isSnapVertexCoincident?: Boolean
   isSnapVertexInLine?: Boolean
   isSnapParallel?: Boolean
   isSnapPerpendicular?: Boolean
   snapSketchGeometry?: Boolean
-  elevationMode?: ElevationMode
 }
 
-export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOption) => {
+interface SketchOption {
+  snapOption?: SnapOption
+  elevationMode?: ElevationMode
+  sketchStyle?: SketchStyle
+  editable?: Boolean
+  isSimple?: Boolean
+}
+
+export const useSketchEditor = (geoView: any, engine: EngineType, options?: SketchOption) => {
   const { map } = geoView
   const { GraphicsLayer } = zondy.layer
   const {
-    isSnapVertexCoincident = false,
-    isSnapVertexInLine = false,
-    isSnapParallel = false,
-    isSnapPerpendicular = false,
-    snapSketchGeometry = false,
-    elevationMode
+    // 草图捕获配置项
+    snapOption = {
+      //是否自动捕捉顶点重合
+      isSnapVertexCoincident: false,
+      // 是否自动捕捉线上的点
+      isSnapVertexInLine: false,
+      // 是否自动捕捉平行线
+      isSnapParallel: false,
+      // 是否自动捕捉垂线垂点
+      isSnapPerpendicular: false,
+      // 是否捕捉正在绘制的图形的边界
+      snapSketchGeometry: false
+    },
+    elevationMode,
+    // 草图符号
+    sketchStyle,
+    // 草图是否可编辑
+    editable = true,
+    // 草图是否进行拓扑检查
+    isSimple = false
   } = options || {}
 
   /**
@@ -46,16 +69,7 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
    */
   const mode = elevationMode || ElevationMode.onTheScene
   const elevationInfo = new ElevationInfo({ mode })
-  /**
-   *  捕获相关参数
-   */
-  const snapOption = {
-    isSnapVertexCoincident, //是否自动捕捉顶点重合
-    isSnapVertexInLine, // 是否自动捕捉线上的点
-    isSnapParallel, // 是否自动捕捉平行线
-    isSnapPerpendicular, // 是否自动捕捉垂线垂点
-    snapSketchGeometry // 是否捕捉正在绘制的图形的边界
-  }
+
   /**
    * graphicsLayer 图层
    */
@@ -94,18 +108,21 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
       view: geoView,
       layer: graphicsLayer,
       snapOption,
-      elevationInfo: {}
+      elevationInfo: {},
+      sketchStyle,
+      editable,
+      isSimple
     }
 
     switch (engine) {
-      case 'leaflet':
+      case EngineEnum.Leaflet:
         sketchEditor = new zondy.leaflet.tool.sketch.SketchEditor(option)
         break
-      case 'cesium':
+      case EngineEnum.Cesium:
         option.elevationInfo = elevationInfo
         sketchEditor = new zondy.cesium.tool.sketch.SketchEditor(option)
         break
-      case 'mapboxgl':
+      case EngineEnum.MapboxGL:
         sketchEditor = new zondy.mapboxgl.tool.sketch.SketchEditor(option)
     }
 
@@ -195,6 +212,14 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
     graphicsLayer?.removeAll()
   }
 
+  /**
+   * @description 设置草图样式
+   * @param {SketchStyle} sketchStyle 草图符号
+   */
+  function setSketchStyle(sketchStyle: SketchStyle) {
+    sketchEditor.setSketchStyle(sketchStyle)
+  }
+
   return {
     addPoint,
     addPolyline,
@@ -204,6 +229,7 @@ export const useSketchEditor = (geoView: any, engine: Engine, options?: SketchOp
     addTriangle,
     stopDraw,
     asyncDrawWrapper,
-    removeAllDraw
+    removeAllDraw,
+    setSketchStyle
   }
 }
