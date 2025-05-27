@@ -24,6 +24,27 @@
   flex: 1;
 }
 
+.mapgis-component-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  max-height: calc(100% - 30px);
+  z-index: 10;
+  border-radius: 4px;
+  padding: 12px;
+  overflow: auto;
+  background-color: var(--mapgis-color-bg-container);
+}
+
+.mapgis-web-scene {
+  height: 500px !important;
+}
+
+.mapgis-web-map {
+  height: 500px !important;
+}
+
 .sb-show-main {
   font-size: 14px;
   color: var(--mapgis-color-text);
