@@ -1,3 +1,4 @@
+export * from './view/screen-shot'
 export * from './layer/layer-select'
 export * from './view/basic-measure'
 export * from './view/zoom'
