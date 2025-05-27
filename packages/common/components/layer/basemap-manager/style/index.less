@@ -1,0 +1,67 @@
+.mapgis-basemap-manager {
+  &__basemap-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  &__basemap-item {
+    display: inline-block;
+    vertical-align: top;
+    width: 120px;
+    text-align: center;
+    cursor: pointer;
+    &:hover &--image {
+      img {
+        box-shadow:
+          0 0 8px var(--mapgis-color-border),
+          0 0 8px var(--mapgis-color-border);
+      }
+    }
+    &:hover &--name {
+      text-decoration: underline;
+    }
+    &--image {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-top: 66.5%; /*相对于这个盒子的宽度设置的，为保证图片比例，其值=width * 80%*/
+      box-sizing: border-box;
+      img {
+        border: solid 1px var(--mapgis-color-border);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 5px;
+      }
+    }
+    &--name {
+      line-height: 24px;
+      font-size: 14px;
+      text-align: center;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    &--active &--image {
+      img {
+        border: double 4px var(--mapgis-color-primary-border);
+      }
+    }
+    &--active &--name {
+      color: var(--mapgis-color-primary-text);
+    }
+    &--disabled &--image {
+      cursor: not-allowed;
+    }
+    &--disabled &--name {
+      cursor: not-allowed;
+      color: var(--mapgis-color-text-tertiary);
+    }
+    &--visible {
+      display: none;
+    }
+  }
+}

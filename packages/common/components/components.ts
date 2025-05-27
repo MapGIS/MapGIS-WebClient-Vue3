@@ -3,11 +3,13 @@ import type { App, Plugin } from 'vue'
 import LayerSelect from './layer/layer-select'
 import BasicMeasure from './view/basic-measure'
 import Zoom from './view/zoom'
+import BasemapManager from './layer/basemap-manager'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
+  BasemapManager,
   LayerSelect,
   BasicMeasure,
   Zoom
@@ -28,6 +30,7 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
+  BasemapManager,
   LayerSelect,
   BasicMeasure,
   Zoom
