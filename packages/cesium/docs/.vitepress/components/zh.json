@@ -35,6 +35,17 @@
     ]
   },
   {
+    "text": "图层",
+    "collapsed": false,
+    "base": "/zh/api/components/layer/",
+    "items": [
+      {
+        "text": "ModelStretch 模型拉伸",
+        "link": "model-stretch"
+      }
+    ]
+  },
+  {
     "text": "三维分析",
     "collapsed": false,
     "base": "/zh/api/components/analysis3d/",
@@ -119,17 +130,6 @@
       {
         "text": "ParticleSystem 粒子系统",
         "link": "particle-system"
-      }
-    ]
-  },
-  {
-    "text": "图层功能",
-    "collapsed": false,
-    "base": "/zh/api/components/layer/",
-    "items": [
-      {
-        "text": "模型拉伸",
-        "link": "model-stretch"
       }
     ]
   }

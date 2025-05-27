@@ -1,48 +1,54 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
-import type {
-  ModelStretchProps,
-  ModelStretchEmits,
-  ModelCache,
-  ModelTransformTool,
-  Cartographic,
-  StateDate
-} from './types'
+import type { ModelStretchProps, ModelStretchEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { getInnerLayerAsync } from '@mapgis/webclient-vue3-common-utils'
 
-export const useModelStretch = (props: ModelStretchProps, emit: SetupContext<ModelStretchEmits>['emit']) => {
+export const useModelStretch = (
+  props: ModelStretchProps,
+  emit: SetupContext<ModelStretchEmits>['emit'],
+  layerSelectRef
+) => {
   void props
   void emit
 
-  const { sceneView, zondy, viewer, Cesium } = useScene()
-
-  let modelTransformTool: ModelTransformTool
-  let innerLayer: ModelCache
+  const { sceneView, Cesium } = useScene()
 
   // 状态数据
-  const state = reactive<StateDate>({
-    isRegisterLayerAddEvent: false,
-    modelScaleZ: 1,
-    modelHeightOffset: 0,
-    modelCenter: null,
-    modelExtentZMax: 0,
-    enableModelTextureScale: false
+  const state = reactive({
+    selectedLayerId: '',
+    layerId: props.layerId,
+    parentLayerId: props.parentLayerId,
+    stretchFactor: props.stretchFactor,
+    stretchReferenceHeight: props.stretchReferenceHeight,
+    enableModelTextureScale: props.enableModelTextureScale
   })
 
-  // 监听layerID属性发生变换
+  // 模型拉伸图层
+  let stretchInnerLayer
+
+  // 监听props.layerId属性发生变换
   watch(
-    () => props.layerID,
+    () => props.layerId,
     () => {
+      state.layerId = props.layerId
       _init()
     }
   )
 
-  // 监听props.modelHeightOffset属性发生变换
+  // 监听props.stretchFactor属性发生变换
   watch(
-    () => props.modelHeightOffset,
+    () => props.stretchFactor,
     () => {
-      state.modelHeightOffset = props.modelHeightOffset
+      state.stretchFactor = props.stretchFactor
+    }
+  )
+
+  // 监听props.stretchReferenceHeight属性发生变换
+  watch(
+    () => props.stretchReferenceHeight,
+    () => {
+      state.stretchReferenceHeight = props.stretchReferenceHeight
     }
   )
 
@@ -54,12 +60,26 @@ export const useModelStretch = (props: ModelStretchProps, emit: SetupContext<Mod
     }
   )
 
-  // 监听props.modelScaleZ属性发生变换
+  // 监听stretchFactor属性发生变换
   watch(
-    () => props.modelScaleZ,
+    () => state.stretchFactor,
     () => {
-      state.modelScaleZ = props.modelScaleZ
-      scaleModel(state.modelScaleZ)
+      if (stretchInnerLayer) {
+        stretchInnerLayer.stretchFactor = state.stretchFactor
+        if (!state.enableModelTextureScale) {
+          stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, state.stretchFactor)
+        }
+      }
+    }
+  )
+
+  // 监听stretchReferenceHeight属性发生变换
+  watch(
+    () => state.stretchReferenceHeight,
+    () => {
+      if (stretchInnerLayer) {
+        stretchInnerLayer.stretchReferenceHeight = state.stretchReferenceHeight
+      }
     }
   )
 
@@ -67,11 +87,11 @@ export const useModelStretch = (props: ModelStretchProps, emit: SetupContext<Mod
   watch(
     () => state.enableModelTextureScale,
     () => {
-      if (innerLayer) {
+      if (stretchInnerLayer) {
         if (state.enableModelTextureScale) {
-          innerLayer.textureCoordScale = new Cesium.Cartesian2(1, state.modelScaleZ)
+          stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, 1)
         } else {
-          innerLayer.textureCoordScale = new Cesium.Cartesian2(1, 1)
+          stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, state.stretchFactor)
         }
       }
     }
@@ -82,95 +102,50 @@ export const useModelStretch = (props: ModelStretchProps, emit: SetupContext<Mod
     _init()
   })
 
-  // 组件销毁事件
-  onUnmounted(() => {
-    _destory()
-  })
+  /**
+   * 模型图层选择改变
+   */
+  function handleLayerSelectChange() {
+    stretchInnerLayer = layerSelectRef.value.getSelectInnerLayers()[0]
+    stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
+  }
 
   /**
-   * 根据传入的layerID和parentLayerID来构造组件的必要参数，组件加载完毕或者layerID发生变化都会触发该方法
+   * 模型拉伸
+   *
+   * @param stretchFactor
    */
-  const _init = () => {
-    state.modelHeightOffset = props.modelHeightOffset
-    state.enableModelTextureScale = props.enableModelTextureScale
-    state.modelScaleZ = props.modelScaleZ
+  function stretch(
+    stretchFactor: number = state.stretchFactor,
+    stretchReferenceHeight: number = state.stretchReferenceHeight,
+    enableModelTextureScale: boolean = state.enableModelTextureScale
+  ) {
+    if (stretchInnerLayer) {
+      stretchInnerLayer.enableStretch = true
+      stretchInnerLayer.stretchFactor = stretchFactor
+      stretchInnerLayer.stretchReferenceHeight = stretchReferenceHeight
+      if (enableModelTextureScale) {
+        stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, 1)
+      } else {
+        stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, stretchFactor)
+      }
+    }
+  }
+
+  /**
+   * 根据传入的layerId和parentLayerId来构造组件的必要参数，组件加载完毕或者layerId发生变化都会触发该方法
+   */
+  function _init() {
     getInnerLayerAsync({
-      layerID: props.layerID,
-      parentLayerID: props.parentLayerID,
+      layerId: props.layerId,
+      parentLayerId: props.parentLayerId,
       view: sceneView,
-      callback: (result: { innerLayer: ModelCache }) => {
-        innerLayer = result.innerLayer
-        _initModelTransformTool(innerLayer, viewer)
-        state.modelCenter = _getModelCenter(innerLayer)
-        state.modelExtentZMax = innerLayer.root.boundingVolume.maximumHeight
-        scaleModel(state.modelScaleZ)
+      callback: (result: { innerLayer }) => {
+        stretchInnerLayer = result.innerLayer
+        stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
       }
     })
   }
 
-  /**
-   * 销毁组件方法
-   */
-  const _destory = () => {
-    _destroyTransformTool(modelTransformTool)
-  }
-
-  /**
-   * 初始化模型变换工具
-   * @param {Object} innerLayer Cesium地图引擎中的图层对象
-   * @param {Object} viewer Cesium地图引擎对象
-   */
-  const _initModelTransformTool = (innerLayer: object, viewer: object) => {
-    _destroyTransformTool(modelTransformTool)
-    modelTransformTool = new zondy.cesium.ModelTransformTool(innerLayer)
-    modelTransformTool.initModelEditor(viewer)
-  }
-
-  /**
-   * 销毁模型变换工具
-   * @param {ModelTransformTool} modelTransformTool ModelTransformTool对象
-   */
-  const _destroyTransformTool = (modelTransformTool: ModelTransformTool) => {
-    if (modelTransformTool) {
-      modelTransformTool.destroy()
-    }
-  }
-
-  /**
-   * 获取模型中心点
-   * @param {ModelCache} innerLayer Cesium的图层对象
-   * @return {Cartographic} 模型中心点
-   */
-  const _getModelCenter = (innerLayer: ModelCache): Cartographic => {
-    const cartesian3 = Cesium.Matrix4.getTranslation(innerLayer.root.transform, new Cesium.Cartesian3())
-    const cartographic = Cesium.Cartographic.fromCartesian(cartesian3)
-    return {
-      longitude: Cesium.Math.toDegrees(cartographic.longitude),
-      latitude: Cesium.Math.toDegrees(cartographic.latitude),
-      height: cartographic.height
-    }
-  }
-
-  /**
-   * 缩放模型对象
-   * @param {Number} modelScaleZ Z轴模型缩放系数
-   */
-  const scaleModel = (modelScaleZ: Number) => {
-    if (modelTransformTool) {
-      // 模型Z轴缩放
-      modelTransformTool.setScala(1, 1, modelScaleZ)
-      // 计算顶部到原点距离
-      const originToTop = state.modelExtentZMax + state.modelHeightOffset - state.modelCenter.height
-      // 计算向下平移的距离,记得最后加上负号
-      const downHeight = originToTop * state.modelScaleZ + state.modelCenter.height
-      // 模型平移
-      modelTransformTool.setTranslation(state.modelCenter.longitude, state.modelCenter.latitude, downHeight)
-      // 应用纹理缩放
-      if (state.enableModelTextureScale) {
-        innerLayer.textureCoordScale = new Cesium.Cartesian2(1, state.modelScaleZ)
-      }
-    }
-  }
-
-  return { ...toRefs(state), scaleModel }
+  return { ...toRefs(state), sceneView, handleLayerSelectChange, stretch }
 }

@@ -18,6 +18,7 @@ import simulationIcon from './assets/icons/simulation.svg?raw'
 import specialEffectsIcon from './assets/icons/specialEffects.svg?raw'
 import sceneIcon from './assets/icons/scene.svg?raw'
 import modelAnalysisIcon from './assets/icons/modelAnalysis.svg?raw'
+import layerIcon from './assets/icons/layer.svg?raw'
 
 const allIcon = {
   dataIcon,
@@ -31,7 +32,8 @@ const allIcon = {
   simulationIcon,
   specialEffectsIcon,
   sceneIcon,
-  modelAnalysisIcon
+  modelAnalysisIcon,
+  layerIcon
 }
 
 export default allIcon

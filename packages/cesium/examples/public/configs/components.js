@@ -50,6 +50,18 @@ window.COMPONENTS_CONFIG = [
     ]
   },
   {
+    id: 'layer',
+    name: '图层',
+    icon: 'layer',
+    children: [
+      {
+        component: 'Mapgis3dModelStretch',
+        name: '模型拉伸',
+        thumbnail: '/images/components/layer/modelStretch.png'
+      }
+    ]
+  },
+  {
     id: 'analysis3d',
     name: '三维分析',
     icon: 'analysis3d',
