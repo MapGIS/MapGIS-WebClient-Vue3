@@ -17,7 +17,6 @@ function handLoad(payload) {
 
   // 添加中地大楼
   const zondyBuilding = globalThis.getServiceURL('zondyBuilding')
-  zondyBuilding.title = '中地大楼'
   zondyBuilding.extensionOptions = {
     autoReset: true
   }

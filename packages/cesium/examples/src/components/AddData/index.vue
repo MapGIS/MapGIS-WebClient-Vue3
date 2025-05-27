@@ -24,7 +24,7 @@
       <a-input v-model:value="formState.url" :placeholder="urlPlaceholder" @change="handleUrlChange" />
     </a-form-item>
     <a-form-item label="名称" name="name">
-      <a-input v-model:value="formState.name" placeholder="请输入名称" />
+      <a-input v-model:value="formState.title" placeholder="请输入名称" />
     </a-form-item>
     <mapgis-ui-setting-footer :divider="false">
       <a-button @click="$emit('cancal')"> 取消 </a-button>
@@ -44,7 +44,7 @@ const emit = defineEmits({ cancal: null, ok: null })
 const formRef = ref()
 
 const formState = reactive({
-  name: '',
+  title: '',
   type: '',
   url: ''
 })
@@ -99,7 +99,7 @@ const typeList = [
 ]
 
 const rules: Record<string, Rule[]> = {
-  name: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
+  title: [{ required: true, message: '名称不能为空', trigger: 'blur' }],
   url: [
     {
       validator: async function validateServiceUrl(_rule, value) {
@@ -128,7 +128,7 @@ function handleUrlChange(e) {
   if (url.lastIndexOf('/') !== -1) {
     url = url.substring(0, url.lastIndexOf('/'))
     if (url.lastIndexOf('/') !== -1) {
-      formState.name = url.slice(url.lastIndexOf('/') + 1)
+      formState.title = url.slice(url.lastIndexOf('/') + 1)
     }
   }
 }
@@ -145,7 +145,7 @@ async function handleOk() {
 
     emit('ok', data)
 
-    formState.name = ''
+    formState.title = ''
     formState.url = ''
   } catch (errorInfo) {}
 }

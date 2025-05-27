@@ -2,11 +2,11 @@
  * 存放服务数据配置常量，数组结构，可以配置多个分组的服务数据
  *
  * id: xxx                          // 唯一ID
- * name: xxx                        // 服务数据分组名称
+ * title: xxx                       // 服务数据分组名称
  * icon: xxx                        // 图标，图标以svg的方式加载
  * children: {                      // 服务数据列表
  *   id: xxx                        // 唯一ID
- *   name: xxx                      // 服务数据名称
+ *   title: xxx                     // 服务数据名称
  *   type: xxx                      // 服务数据类型，与WebClient Common库中的LayerType保持一致
  *   url: xxx                       // 服务URL，可以http或https开头，不开头的时候，需要根据sourceType拼接上window.SERVERS_CONFIG中对应的服务地址
  *   sourceType: xxx                // 服务数据来源类型，取值igs、file等，默认是igs，表示IGServer服务，当为file时，表示文件服务
@@ -21,12 +21,12 @@
 window.SERVICES_CONFIG = [
   {
     id: 'commonLayers',
-    name: '通用',
+    title: '通用',
     icon: 'commonLayers',
     children: [
       {
         id: 'hubei4326WMS',
-        name: '湖北省4326WMS',
+        title: '湖北省4326WMS',
         type: 'wms',
         url: '/igs/rest/services/Map/湖北省4326/WMSServer',
         thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
@@ -35,7 +35,7 @@ window.SERVICES_CONFIG = [
       },
       {
         id: 'hubei4326VectorTile',
-        name: '湖北省4326矢量瓦片',
+        title: '湖北省4326矢量瓦片',
         type: 'igs-vectorTile',
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
@@ -46,12 +46,12 @@ window.SERVICES_CONFIG = [
   },
   {
     id: 'baseLayers',
-    name: '底图',
+    title: '底图',
     icon: 'baseLayers',
     children: [
       {
         id: 'tiandituImg',
-        name: '天地图影像',
+        title: '天地图影像',
         type: 'wmts',
         url: 'http://t6.tianditu.gov.cn/img_c/wmts',
         thumbnail: '/images/services/baseLayers/tiandituImg.png',

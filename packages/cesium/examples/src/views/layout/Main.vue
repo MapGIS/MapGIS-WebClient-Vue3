@@ -30,11 +30,11 @@
               <template #icon>
                 <mapgis-ui-icon-identity :icon="allIcon.dataIcon" class="menu-item-icon" />
               </template>
-              <a-sub-menu v-for="services in servicesConfig" :key="services.id" :title="services.name">
+              <a-sub-menu v-for="services in servicesConfig" :key="services.id" :title="services.title">
                 <a-menu-item
                   v-for="service in services.children"
                   :key="service.id"
-                  :title="service.name"
+                  :title="service.title"
                   class="menu-item-wrapper"
                   style="height: 90px; cursor: pointer"
                   @click="handleAddService(service)"
@@ -53,7 +53,7 @@
                         </div>
                       </a-popconfirm>
                     </div>
-                    <span>{{ service.name }}</span>
+                    <span>{{ service.title }}</span>
                   </span>
                 </a-menu-item>
               </a-sub-menu>
@@ -61,11 +61,11 @@
                 <a-menu-item
                   v-for="service in customDataConfig"
                   :key="service.id"
-                  :title="service.name"
+                  :title="service.title"
                   class="data-item-wrapper"
                 >
                   <div class="date-item-content">
-                    <span class="date-item-content-name">{{ service.name }}</span>
+                    <span class="date-item-content-name">{{ service.title }}</span>
                     <a-popconfirm
                       title="确定删除该数据吗?"
                       ok-text="确认"
@@ -229,7 +229,7 @@ function _addService(service) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
-    const options = { ...service, title: service.name }
+    const options = { ...service }
     switch (service.type) {
       // MapGIS 地图服务
       case 'igs-map-image':

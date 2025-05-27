@@ -22,7 +22,6 @@ function handLoad(payload) {
 
   // 添加地质体模型
   const dizhiti = globalThis.getServiceURL('dizhiti')
-  dizhiti.title = '地质体模型'
   dizhiti.extensionOptions = {
     autoReset: true,
     hasSectionGeometry: true
