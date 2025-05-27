@@ -22,7 +22,7 @@ function handLoad(payload) {
     autoReset: true,
     hasSectionGeometry: true
   }
-  const dizhitiLayer = new zondy.layer.M3DModelCacheLayer({ ...dizhiti })
+  const dizhitiLayer = new zondy.layer.IGSSceneLayer({ ...dizhiti })
   map.add(dizhitiLayer)
 }
 </script>
