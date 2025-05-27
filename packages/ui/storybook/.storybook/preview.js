@@ -87,6 +87,11 @@ const preview = {
         { name: 'light', value: '#F8F8F8' },
         { name: 'dark', value: '#333333' }
       ]
+    },
+    options: {
+      storySort: {
+        order: ['通用', '布局', '数据录入', '数据显示']
+      }
     }
   }
 }

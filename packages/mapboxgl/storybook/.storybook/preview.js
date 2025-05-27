@@ -92,6 +92,11 @@ const preview = {
         { name: 'light', value: '#F8F8F8' },
         { name: 'dark', value: '#333333' }
       ]
+    },
+    options: {
+      storySort: {
+        order: []
+      }
     }
   }
 }

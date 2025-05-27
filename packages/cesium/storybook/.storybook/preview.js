@@ -95,6 +95,11 @@ const preview = {
         { name: 'light', value: '#F8F8F8' },
         { name: 'dark', value: '#333333' }
       ]
+    },
+    options: {
+      storySort: {
+        order: ['场景', '图层', '三维分析', '地形分析', '模型分析', '特效']
+      }
     }
   }
 }
