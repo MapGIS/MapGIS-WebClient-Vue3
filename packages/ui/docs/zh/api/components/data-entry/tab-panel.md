@@ -1,6 +1,6 @@
 # TabPanel 选项面板
 
-介绍。
+可用于不同选项下面板的切换。
 
 > `<mapgis-ui-tab-panel></mapgis-ui-tab-panel>`
 

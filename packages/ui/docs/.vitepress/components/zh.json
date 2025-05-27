@@ -1,58 +1,5 @@
 [
   {
-    "text": "Aaa",
-    "link": "aaa"
-  },
-  {
-    "text": "Bbb",
-    "link": "bbb"
-  },
-  {
-    "text": "Ccc",
-    "collapsed": false,
-    "base": "/zh/api/components/ccc/",
-    "items": [
-      {
-        "text": "Lll",
-        "link": "lll"
-      },
-      {
-        "text": "Mmm",
-        "link": "mmm"
-      }
-    ]
-  },
-  {
-    "text": "Ddd",
-    "link": "ddd"
-  },
-  {
-    "text": "Ddd",
-    "collapsed": false,
-    "base": "/zh/api/components/ddd/",
-    "items": [
-      {
-        "text": "Ppp",
-        "link": "ppp"
-      },
-      {
-        "text": "Qqq",
-        "collapsed": false,
-        "base": "/zh/api/components/ddd/qqq/",
-        "items": [
-          {
-            "text": "Uuu",
-            "link": "uuu"
-          },
-          {
-            "text": "Vvv",
-            "link": "vvv"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "text": "基础",
     "collapsed": false,
     "base": "/zh/api/components/general/",

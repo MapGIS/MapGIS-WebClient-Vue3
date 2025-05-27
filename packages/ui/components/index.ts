@@ -1,14 +1,5 @@
 export * from './theme-provider'
 
-export * from './aaa'
-export * from './bbb'
-export * from './ccc/lll'
-export * from './ccc/mmm'
-export * from './ddd'
-export * from './ddd/ppp'
-export * from './ddd/qqq/uuu'
-export * from './ddd/qqq/vvv'
-
 // general
 export * from './general/iconfont'
 export * from './general/icon-identity'

@@ -2,15 +2,6 @@ import type { App, Plugin } from 'vue'
 
 import ThemeProvider from './theme-provider'
 
-import Aaa from './aaa'
-import Bbb from './bbb'
-import Lll from './ccc/lll'
-import Mmm from './ccc/mmm'
-import Ddd from './ddd'
-import Ppp from './ddd/ppp'
-import Uuu from './ddd/qqq/uuu'
-import Vvv from './ddd/qqq/vvv'
-
 // general
 import Iconfont from './general/iconfont'
 import IconIdentity from './general/icon-identity'
@@ -48,14 +39,6 @@ const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
   ThemeProvider,
-  Aaa,
-  Bbb,
-  Lll,
-  Mmm,
-  Ddd,
-  Ppp,
-  Uuu,
-  Vvv,
   // general
   Iconfont,
   IconIdentity,
@@ -101,14 +84,6 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 
 export {
   ThemeProvider,
-  Aaa,
-  Bbb,
-  Lll,
-  Mmm,
-  Ddd,
-  Ppp,
-  Uuu,
-  Vvv,
   // general
   Iconfont,
   IconIdentity,
