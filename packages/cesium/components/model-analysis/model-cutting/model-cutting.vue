@@ -41,7 +41,7 @@
         </a-form-item>
       </template>
       <template v-if="cuttingType === CuttingTypeEnum.Polygon">
-        <a-form-item label="剖面最低点">
+        <a-form-item label="最小高程">
           <mapgis-ui-input-number-panel
             v-model:value="minCutting"
             size="medium"
@@ -53,7 +53,7 @@
             :wrapperCol="{ span: 24 }"
           />
         </a-form-item>
-        <a-form-item label="剖面最高点">
+        <a-form-item label="最大高程">
           <mapgis-ui-input-number-panel
             v-model:value="maxCutting"
             size="medium"

@@ -305,7 +305,15 @@ export const useModelCutting = (
 
       modelCuttingAnalysis.createModelCuttingPlaneFromPolyline(lines, {
         //裁剪方向，false为原方向，true为反方向
-        unionClippingRegions: state.isReverse
+        unionClippingRegions: state.isReverse,
+        //配置辅助面的颜色，以及透明度
+        color: transformColor(Cesium, state.cuttingColor),
+        //是否显示辅助面
+        showCuttingPlane: state.showCuttingPlane,
+        //辅助面宽度缩放比例
+        scaleWidth,
+        //辅助面高度缩放比例
+        scaleHeight
       })
     }
   }
