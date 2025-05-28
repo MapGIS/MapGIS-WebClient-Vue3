@@ -87,7 +87,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     // 发送已加载事件
     emit('load', {
       zondy: globalThis.zondy,
-      mapboxgl: globalThis.mapboxgl,
+      mapboxgl,
       mapView,
       map: mapView.map
     })
