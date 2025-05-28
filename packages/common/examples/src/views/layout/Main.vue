@@ -2,18 +2,18 @@
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
       <div class="web-view-wrapper">
-        <mapgis-web-scene v-if="engineType == EngineType.Cesium" :statusbar="true" :map="map" @load="handLoad" />
-        <mapgis-web-map v-else="engineType == EngineType.MapboxGL" :statusbar="true" :map="map" @load="handLoad" />
-        <!-- 各种功能组件 -->
-        <keep-alive>
-          <component
-            :is="featureComponentName"
-            v-if="featureComponentName"
-            :key="featureComponentName"
-            v-drag
-            class="mapgis-component-panel"
-          />
-        </keep-alive>
+        <component :is="viewComponentName" :key="viewComponentName" :statusbar="true" :map="map" @load="handLoad">
+          <keep-alive>
+            <component
+              :is="featureComponentName"
+              v-if="featureComponentName"
+              :key="featureComponentName"
+              :engine="engine"
+              v-drag
+              class="mapgis-component-panel"
+            />
+          </keep-alive>
+        </component>
         <keep-alive>
           <component
             :is="addDataComponent"
@@ -118,9 +118,9 @@
         </div>
       </div>
       <div class="engine-select-wrapper">
-        <a-radio-group v-model:value="engineType" button-style="solid">
-          <a-radio-button :value="EngineType.MapboxGL">mapboxgl</a-radio-button>
-          <a-radio-button :value="EngineType.Cesium">cesium</a-radio-button>
+        <a-radio-group v-model:value="engine" button-style="solid" @change="engineChange">
+          <a-radio-button :value="EngineEnum.MapboxGL">mapboxgl</a-radio-button>
+          <a-radio-button :value="EngineEnum.Cesium">cesium</a-radio-button>
         </a-radio-group>
       </div>
     </a-layout-content>
@@ -128,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, provide } from 'vue'
+import { ref, shallowRef, onMounted, provide, reactive } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -139,7 +139,7 @@ import {
 import { Map, IGSMapImageLayer, IGSTileLayer, IGSVectorTileLayer, WMSLayer, WMTSLayer } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
-import { EngineType } from '../../utils/engine-type'
+import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
 defineOptions({
   name: 'LayoutMain'
@@ -160,30 +160,41 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref([])
 // 引擎类型
-let engineType = ref(EngineType.MapboxGL)
+let engine = ref(EngineEnum.Cesium)
+
+// 视图组件名称
+let viewComponentName = ref('MapgisWebScene')
 
 onMounted(() => {
   init()
 })
 
+function engineChange() {
+  if (engine.value === EngineEnum.Cesium) {
+    viewComponentName.value = 'MapgisWebScene'
+  } else if (engine.value === EngineEnum.MapboxGL) {
+    viewComponentName.value = 'MapgisWebMap'
+  }
+}
+
 function handLoad(payload) {
-  if (engineType.value === EngineType.Cesium) {
-    provide('zondy', payload.zondy)
-    provide('Cesium', payload.Cesium)
-    provide('viewer', payload.viewer)
-    provide('sceneView', payload.sceneView)
-    provide('map', payload.map)
+  if (engine.value === EngineEnum.Cesium) {
+    // provide('zondy', payload.zondy)
+    // provide('Cesium', payload.Cesium)
+    // provide('viewer', payload.viewer)
+    provide('view', payload.sceneView)
+    // provide('map', payload.map)
 
     payload.sceneView.flyTo({
       center: [113, 30, 20000000]
     })
 
     baseView = payload.sceneView
-  } else if (engineType.value === EngineType.MapboxGL) {
-    provide('zondy', payload.zondy)
-    provide('mapboxgl', payload.mapboxgl)
-    provide('mapView', payload.mapView)
-    provide('map', payload.map)
+  } else if (engine.value === EngineEnum.MapboxGL) {
+    // provide('zondy', payload.zondy)
+    // provide('mapboxgl', payload.mapboxgl)
+    provide('view', payload.mapView)
+    // provide('map', payload.map)
 
     payload.mapView.flyTo({
       center: [113, 30],

@@ -22,10 +22,24 @@ export default {
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
     const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
+    const WebScene = (await import('@mapgis/webclient-vue3-cesium-components')).WebScene
+    const WebMap = (await import('@mapgis/webclient-vue3-mapboxgl-components')).WebMap
 
     app.use(Antd)
     app.use(MapGISUIComponents)
     app.use(MapGISCommonComponents)
+    app.use(WebScene)
+    app.use(WebMap)
+    if (typeof window !== 'undefined') {
+      // 需要提前加载该脚本，因为services.js需要用到
+      await loadScript(import.meta.env.BASE_URL + 'configs/servers.js')
+      await Promise.all([
+        loadScript(import.meta.env.BASE_URL + 'js/util.js'),
+        loadScript(import.meta.env.BASE_URL + 'configs/services.js'),
+        loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
+        loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css')
+      ])
+    }
   },
   Layout: defineComponent({
     setup() {
@@ -92,5 +106,24 @@ export default {
           }
         })
     }
+  })
+}
+
+function loadScript(src) {
+  return new Promise(resolve => {
+    const script = document.createElement('script')
+    script.src = src
+    script.onload = resolve
+    document.head.appendChild(script)
+  })
+}
+
+function loadStyle(href) {
+  return new Promise(resolve => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    link.onload = resolve
+    document.head.appendChild(link)
   })
 }

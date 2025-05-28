@@ -3,7 +3,9 @@ import { computed, watch } from 'vue'
 import { setup } from '@storybook/vue3'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
-import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
+import { WebScene } from '@mapgis/webclient-vue3-cesium-components'
+import { WebMap } from '@mapgis/webclient-vue3-mapboxgl-components'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
@@ -15,6 +17,8 @@ setup(app => {
   app.use(Antd)
   app.use(MapGISUIComponents)
   app.use(MapGISCommonComponents)
+  app.use(WebScene)
+  app.use(WebMap)
 })
 
 // 全局装饰器：用 ThemeProvider 包裹所有 Stories

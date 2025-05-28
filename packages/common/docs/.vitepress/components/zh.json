@@ -9,5 +9,16 @@
         "link": "layer-select"
       }
     ]
+  },
+  {
+    "text": "视图",
+    "collapsed": false,
+    "base": "/zh/api/components/view/",
+    "items": [
+      {
+        "text": "BasicMeasure 量算",
+        "link": "basic-measure"
+      }
+    ]
   }
 ]
