@@ -10,7 +10,7 @@
               v-if="featureComponentName"
               :key="featureComponentName"
               v-drag
-              class="mapgis-component-panel"
+              :class="hasComponentPanel ? 'mapgis-component-panel' : 'mapgis-component-position'"
             />
           </keep-alive>
         </mapgis-web-scene>
@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted } from 'vue'
+import { ref, shallowRef, onMounted, computed } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -163,6 +163,12 @@ const featureComponentName = ref('')
 const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref([])
+// 无面板基于位置的组件名称列表
+let positionComponentNames = []
+
+const hasComponentPanel = computed(() => {
+  return !positionComponentNames.includes(featureComponentName.value)
+})
 
 onMounted(() => {
   init()
@@ -416,6 +422,12 @@ function _clearTerrain() {
     padding: 12px;
     overflow: auto;
     background-color: var(--mapgis-color-bg-container);
+  }
+  .mapgis-component-position {
+    position: absolute;
+    top: 128px;
+    right: 16px;
+    z-index: 10;
   }
 }
 </style>

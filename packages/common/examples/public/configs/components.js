@@ -18,14 +18,14 @@ window.COMPONENTS_CONFIG = [
     icon: 'view',
     children: [
       {
-        component: 'MapgisBasicMeasure',
-        name: '量算',
-        thumbnail: '/images/components/view/basicMeasure.png'
-      },
-      {
         component: 'MapgisZoom',
         name: '缩放',
         thumbnail: '/images/components/view/zoom.png'
+      },
+      {
+        component: 'MapgisBasicMeasure',
+        name: '量算',
+        thumbnail: '/images/components/view/basicMeasure.png'
       }
     ]
   },

@@ -5,12 +5,12 @@
     "base": "/zh/api/components/view/",
     "items": [
       {
-        "text": "BasicMeasure 量算",
-        "link": "basic-measure"
-      },
-      {
         "text": "Zoom 缩放",
         "link": "zoom"
+      },
+      {
+        "text": "BasicMeasure 量算",
+        "link": "basic-measure"
       }
     ]
   },

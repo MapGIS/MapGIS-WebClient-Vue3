@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/Zoom',
+  title: '视图/Zoom 缩放',
   tags: ['autodocs'],
   argTypes: {}
 }

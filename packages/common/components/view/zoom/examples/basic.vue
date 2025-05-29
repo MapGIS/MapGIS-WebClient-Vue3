@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-zoom class="mapgis-component-panel"></mapgis-zoom>
+    <mapgis-zoom class="mapgis-component-position"></mapgis-zoom>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>

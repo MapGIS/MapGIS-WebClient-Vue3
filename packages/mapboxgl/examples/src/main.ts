@@ -2,8 +2,8 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
-import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl-components'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
+import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl-components'
 
 import App from './App.vue'
 
@@ -14,6 +14,6 @@ createApp(App)
   .use(createPinia())
   .use(Antd)
   .use(MapGISUIComponents)
-  .use(MapGISMapboxGLComponents)
   .use(MapGISCommonComponents)
+  .use(MapGISMapboxGLComponents)
   .mount('#app')

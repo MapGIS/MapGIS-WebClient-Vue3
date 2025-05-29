@@ -9,7 +9,7 @@
               v-if="featureComponentName"
               :key="featureComponentName"
               v-drag
-              class="mapgis-component-panel"
+              :class="hasComponentPanel ? 'mapgis-component-panel' : 'mapgis-component-position'"
             />
           </keep-alive>
         </component>
@@ -157,6 +157,8 @@ const featureComponentName = ref('')
 const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref([])
+// 无面板基于位置的组件名称列表
+let positionComponentNames = ['MapgisZoom']
 // 引擎类型
 let engine = ref('cesium')
 
@@ -169,6 +171,10 @@ const viewComponentName = computed(() => {
   }
 
   return ''
+})
+
+const hasComponentPanel = computed(() => {
+  return !positionComponentNames.includes(featureComponentName.value)
 })
 
 onMounted(() => {
@@ -384,6 +390,12 @@ function _deleteService(service) {
     padding: 12px;
     overflow: auto;
     background-color: var(--mapgis-color-bg-container);
+  }
+  .mapgis-component-position {
+    position: absolute;
+    top: 128px;
+    right: 16px;
+    z-index: 10;
   }
   .engine-select-wrapper {
     position: fixed;

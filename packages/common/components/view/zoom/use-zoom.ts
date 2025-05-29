@@ -1,9 +1,9 @@
 import { reactive, onMounted, toRefs } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ZoomProps, ZoomEmits } from './types'
 import { ZoomTypeEnum } from './types'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import type { SetupContext } from 'vue'
-import type { ZoomProps, ZoomEmits } from './types'
 
 export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
