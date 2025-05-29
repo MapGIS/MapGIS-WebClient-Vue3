@@ -10,10 +10,20 @@ import App from './App.vue'
 import 'ant-design-vue/dist/reset.css'
 import './global.less'
 
-createApp(App)
-  .use(createPinia())
-  .use(Antd)
-  .use(MapGISUIComponents)
-  .use(MapGISCommonComponents)
-  .use(MapGISMapboxGLComponents)
-  .mount('#app')
+import dragDirective from './utils/drag'
+
+function start() {
+  const app = createApp(App)
+
+  app.use(createPinia())
+  app.use(Antd)
+  app.use(MapGISUIComponents)
+  app.use(MapGISCommonComponents)
+  app.use(MapGISMapboxGLComponents)
+
+  dragDirective(app)
+
+  app.mount('#app')
+}
+
+start()
