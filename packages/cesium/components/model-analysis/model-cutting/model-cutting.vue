@@ -2,7 +2,7 @@
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item label="M3D模型">
-        <mapgis-layer-select ref="layerSelectRef" v-model:value="checkedLayerIds" :geoView="sceneView" />
+        <mapgis-layer-select ref="layerSelectRef" v-model:value="checkedLayerIds" />
       </a-form-item>
       <a-form-item label="剖切方式">
         <a-select v-model:value="cuttingType" @change="handleCuttingTypeChange">
@@ -106,7 +106,6 @@ const layerSelectRef = ref()
 
 const {
   checkedLayerIds,
-  sceneView,
   axis,
   animateTime,
   distance,

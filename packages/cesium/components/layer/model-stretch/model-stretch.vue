@@ -7,7 +7,6 @@
           v-model:value="selectedLayerId"
           :layerTypes="['m3d-cache']"
           :multiple="false"
-          :geoView="sceneView"
           treeDefaultExpandAll
           @change="handleLayerSelectChange"
         />
@@ -57,7 +56,6 @@ const {
   stretchFactor,
   stretchReferenceHeight,
   enableModelTextureScale,
-  sceneView,
   handleLayerSelectChange,
   stretch
 } = useModelStretch(props, emit, layerSelectRef)

@@ -15,7 +15,6 @@
           ref="layerSelectRef"
           v-model:value="checkedLayerId"
           :multiple="false"
-          :geoView="sceneView"
           treeDefaultExpandAll
         />
       </a-form-item>
@@ -58,7 +57,6 @@ const {
   sectionSize,
   sectionDescription,
   checkedLayerId,
-  sceneView,
   isAnalysisDisabled,
   updateLayers,
   analysis,

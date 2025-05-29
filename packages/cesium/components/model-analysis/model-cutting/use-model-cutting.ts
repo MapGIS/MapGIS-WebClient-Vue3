@@ -557,7 +557,6 @@ export const useModelCutting = (
 
   return {
     ...toRefs(state),
-    sceneView,
     cuttingTypeOptions,
     layerSelectRef,
     isAnalysisDisabled,

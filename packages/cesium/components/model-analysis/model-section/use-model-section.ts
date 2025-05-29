@@ -14,7 +14,7 @@ export const useModelSection = (
   void props
   void emit
 
-  const { sceneView, zondy, Cesium, viewer } = useScene()
+  const { zondy, Cesium, viewer } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -108,7 +108,6 @@ export const useModelSection = (
   return {
     ...toRefs(state),
     sectionDescription,
-    sceneView,
     isAnalysisDisabled,
     updateLayers,
     analysis,

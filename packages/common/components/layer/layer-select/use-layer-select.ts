@@ -1,12 +1,13 @@
 import { computed, watch } from 'vue'
-import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
-import { deepClone, isScene } from '@mapgis/webclient-vue3-common-utils'
 import type { SetupContext } from 'vue'
-import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 import type { LayerSelectProps, LayerSelectEmits } from './types'
+import { useView, useLayers } from '@mapgis/webclient-vue3-common-hooks'
+import { deepClone, isScene } from '@mapgis/webclient-vue3-common-utils'
+import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
-  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, handleLayerChange } = useLayers(props.geoView)
+  const { viewState } = useView()
+  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, handleLayerChange } = useLayers(viewState.view)
 
   // 选中的图层id列表,数组格式
   let checkedLayerIdsArray = []

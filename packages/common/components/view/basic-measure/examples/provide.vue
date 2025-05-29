@@ -37,10 +37,10 @@ function handLoad(payload) {
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
-  let layer = map.findLayerById(tiandituImg.id)
-  if (!layer) {
-    const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
-    map.add(baseLayer)
+  let tiandituImgLayer = map.findLayerById(tiandituImg.id)
+  if (!tiandituImgLayer) {
+    tiandituImgLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+    map.add(tiandituImgLayer)
   }
 
   if (sceneView) {

@@ -4,7 +4,6 @@ import { zondy } from '@mapgis/webclient-common'
 
 const { LayerType, SubLayerType } = zondy.enum
 
-console.log()
 export const layerSelectProps = {
   /**
    * @description 选中的图层id，单选为string类型，多选为数组类型，默认为空数组
@@ -12,13 +11,6 @@ export const layerSelectProps = {
   value: {
     type: [Array, String] as PropType<string[] | string>,
     default: () => []
-  },
-  /**
-   * @description 地理视图对象，可以传入各引擎的MapView和SceneView
-   */
-  geoView: {
-    type: Object,
-    required: true
   },
   /**
    * @description 要选择的图层类型，默认为M3D模型缓存和cesium3DTiles模型缓存图层

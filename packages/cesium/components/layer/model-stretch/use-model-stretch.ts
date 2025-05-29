@@ -147,5 +147,5 @@ export const useModelStretch = (
     })
   }
 
-  return { ...toRefs(state), sceneView, handleLayerSelectChange, stretch }
+  return { ...toRefs(state), handleLayerSelectChange, stretch }
 }

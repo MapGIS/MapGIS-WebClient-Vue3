@@ -23,5 +23,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/view/basicMeasure.png'
       }
     ]
+  },
+  {
+    id: 'layer',
+    name: '图层',
+    icon: 'layer',
+    children: [
+      {
+        component: 'MapgisLayerSelect',
+        name: '图层选择',
+        thumbnail: '/images/components/layer/layerSelect.png'
+      }
+    ]
   }
 ]

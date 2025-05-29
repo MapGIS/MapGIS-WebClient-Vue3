@@ -1,6 +1,8 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
+import Provide from '../examples/provide.vue'
 import basicCode from '../examples/basic.vue?raw'
+import provideCode from '../examples/provide.vue?raw'
 
 const meta: Meta = {
   title: '视图/BasicMeasure 量算',
@@ -29,6 +31,28 @@ export const BasicStory: Story = {
     },
     template: `
     <Basic v-bind="args"></Basic>
+    `
+  })
+}
+
+export const provideStory: Story = {
+  name: '提供view和engine',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: provideCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Provide },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Provide v-bind="args"></Provide>
     `
   })
 }

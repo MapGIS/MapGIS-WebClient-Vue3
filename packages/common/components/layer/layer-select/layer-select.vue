@@ -1,20 +1,19 @@
 <template>
-  <div :class="[ns.b()]">
-    <a-tree-select
-      v-bind="attrs"
-      :value="props.value"
-      :tree-data="treeLayers"
-      :height="props.height"
-      :fieldNames="props.fieldNames"
-      :tree-checkable="props.multiple"
-      :max-tag-count="props.maxTagCount"
-      :max-tag-text-length="props.maxTagTextLength"
-      :dropdownMatchSelectWidth="props.dropdownMatchSelectWidth"
-      tree-node-filter-prop="title"
-      @change="onChange"
-    >
-    </a-tree-select>
-  </div>
+  <a-tree-select
+    :class="[ns.b()]"
+    v-bind="attrs"
+    :value="props.value"
+    :tree-data="treeLayers"
+    :height="props.height"
+    :fieldNames="props.fieldNames"
+    :tree-checkable="props.multiple"
+    :max-tag-count="props.maxTagCount"
+    :max-tag-text-length="props.maxTagTextLength"
+    :dropdownMatchSelectWidth="props.dropdownMatchSelectWidth"
+    tree-node-filter-prop="title"
+    @change="onChange"
+  >
+  </a-tree-select>
 </template>
 
 <script setup lang="ts">

@@ -1,12 +1,12 @@
 # LayerSelect 图层选择
 
-介绍。
+可用于选择需要操作的图层，支持按指定的类型进行选择，支持多选和单选。
 
 > `<mapgis-layer-select></mapgis-layer-select>`
 
-<!-- ## 基本用法
+## 基本用法
 
-<preview path="../../../../../components/layer/layer-select/examples/basic.vue"></preview> -->
+<preview path="../../../../../components/layer/layer-select/examples/basic.vue"></preview>
 
 :::api
 
@@ -17,7 +17,6 @@
 | 参数                     | 说明                                                               | 类型             | 默认值                                                       | 版本 |
 | ------------------------ | ------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------ | ---- |
 | value(v-model)           | 选中的图层id，单选为string类型，多选为数组类型，默认为空数组       | string\|string[] | []                                                           |      |
-| geoView                  | 地理视图对象，可以传入各引擎的MapView和SceneView                   | object           | {}                                                           |      |
 | layerTypes               | 要选择的图层类型，默认为M3D模型缓存和cesium3DTiles模型缓存图层     | array            | [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache] |      |
 | sceneSubLayerTypes       | 要选择的场景图层子图层类型，默认为M3D模型缓存                      | array            | [SubLayerType.IGSSceneSubM3DCache]                           |      |
 | multiple                 | 是否是多选，默认是多选                                             | boolean          | true                                                         |      |
