@@ -1,16 +1,19 @@
 /** @type { import('@storybook/vue3').Preview } */
 import { computed, watch } from 'vue'
 import { setup } from '@storybook/vue3'
+import '@mapgis/webclient-common'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
-import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
-import { WebScene } from '@mapgis/webclient-vue3-cesium-components'
-import { WebMap } from '@mapgis/webclient-vue3-mapboxgl-components'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
+import { WebScene } from '@mapgis/webclient-vue3-cesium'
+import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
 import '@mapgis/webclient-vue3-ui/dist/index.css'
 import '@mapgis/webclient-vue3-common/dist/index.css'
+import '@mapgis/webclient-vue3-cesium/dist/index.css'
+import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
 
 // 安装组件库
 setup(app => {
@@ -97,7 +100,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: []
+        order: ['视图', '图层', '查询', '标绘', '分析']
       }
     }
   }

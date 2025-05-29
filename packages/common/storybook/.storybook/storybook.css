@@ -9,6 +9,14 @@
   background-color: #666666;
 }
 
+#GlobeView,
+body,
+html {
+  overflow: unset !important;
+  padding: 0;
+  margin: 0;
+}
+
 .control-panel {
   margin-bottom: 16px;
 }
@@ -37,12 +45,11 @@
   background-color: var(--mapgis-color-bg-container);
 }
 
-.mapgis-web-scene {
-  height: 500px !important;
-}
-
-.mapgis-web-map {
-  height: 500px !important;
+.engine-select-wrapper {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1000;
 }
 
 .sb-show-main {

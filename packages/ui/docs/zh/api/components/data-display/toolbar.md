@@ -6,7 +6,7 @@
 >
 > `<mapgis-ui-title></mapgis-ui-title>`
 >
-> `<mapgis-ui-space></mapgis-ui-space>`
+> `<mapgis-ui-toolbar-space></mapgis-ui-toolbar-space>`
 >
 > `<mapgis-ui-toolbar-command></mapgis-ui-toolbar-command>`
 >

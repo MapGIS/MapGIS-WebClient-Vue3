@@ -1,15 +1,33 @@
 .mapgis-basic-measure {
-  .measure-unit {
-    width: 100px;
-    margin: 6px 0;
+  &__unit {
+    width: 95px;
+    margin: 0 4px;
+    :deep(.ant-select-selector) {
+      height: 28px !important;
+      .ant-select-selection-search-input {
+        height: 26px !important;
+      }
+      .ant-select-selection-placeholder {
+        line-height: 26px !important;
+      }
+    }
+    :deep(.ant-select-selection-item) {
+      line-height: 26px !important;
+    }
   }
-
-  .measure-result {
-    margin: 6px 0;
-
+  &__result {
+    margin: 8px 0 0;
     > div {
       line-height: 20px;
-      font-size: 12px;
+      font-size: 13px;
     }
+  }
+  &__setting {
+    max-height: 30vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mapgis-color-split);
   }
 }

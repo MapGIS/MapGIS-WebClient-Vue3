@@ -19,6 +19,7 @@ export default {
 
     app.component('demo-preview', AntDesignContainer)
 
+    await import('@mapgis/webclient-common')
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
     const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
@@ -30,6 +31,7 @@ export default {
     app.use(MapGISCommonComponents)
     app.use(WebScene)
     app.use(WebMap)
+
     if (typeof window !== 'undefined') {
       // 需要提前加载该脚本，因为services.js需要用到
       await loadScript(import.meta.env.BASE_URL + 'configs/servers.js')

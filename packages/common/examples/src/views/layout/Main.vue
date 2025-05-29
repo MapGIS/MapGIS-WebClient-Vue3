@@ -8,7 +8,6 @@
               :is="featureComponentName"
               v-if="featureComponentName"
               :key="featureComponentName"
-              :engine="engine"
               v-drag
               class="mapgis-component-panel"
             />
@@ -118,9 +117,9 @@
         </div>
       </div>
       <div class="engine-select-wrapper">
-        <a-radio-group v-model:value="engine" button-style="solid" @change="engineChange">
-          <a-radio-button :value="EngineEnum.MapboxGL">mapboxgl</a-radio-button>
-          <a-radio-button :value="EngineEnum.Cesium">cesium</a-radio-button>
+        <a-radio-group v-model:value="engine" button-style="solid">
+          <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
+          <a-radio-button value="cesium">cesium</a-radio-button>
         </a-radio-group>
       </div>
     </a-layout-content>
@@ -128,7 +127,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, provide, reactive } from 'vue'
+import { ref, shallowRef, onMounted, computed } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -139,7 +138,6 @@ import {
 import { Map, IGSMapImageLayer, IGSTileLayer, IGSVectorTileLayer, WMSLayer, WMTSLayer } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
-import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
 defineOptions({
   name: 'LayoutMain'
@@ -160,48 +158,40 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref([])
 // 引擎类型
-let engine = ref(EngineEnum.Cesium)
+let engine = ref('cesium')
 
-// 视图组件名称
-let viewComponentName = ref('MapgisWebScene')
+const viewComponentName = computed(() => {
+  switch (engine.value) {
+    case 'mapboxgl':
+      return 'MapgisMapboxglWebMap'
+    case 'cesium':
+      return 'MapgisCesiumWebScene'
+  }
+
+  return ''
+})
 
 onMounted(() => {
   init()
 })
 
-function engineChange() {
-  if (engine.value === EngineEnum.Cesium) {
-    viewComponentName.value = 'MapgisWebScene'
-  } else if (engine.value === EngineEnum.MapboxGL) {
-    viewComponentName.value = 'MapgisWebMap'
-  }
-}
-
 function handLoad(payload) {
-  if (engine.value === EngineEnum.Cesium) {
-    // provide('zondy', payload.zondy)
-    // provide('Cesium', payload.Cesium)
-    // provide('viewer', payload.viewer)
-    provide('view', payload.sceneView)
-    // provide('map', payload.map)
+  const sceneView = payload.sceneView
+  const mapView = payload.mapView
 
-    payload.sceneView.flyTo({
+  if (sceneView) {
+    sceneView.flyTo({
       center: [113, 30, 20000000]
     })
 
-    baseView = payload.sceneView
-  } else if (engine.value === EngineEnum.MapboxGL) {
-    // provide('zondy', payload.zondy)
-    // provide('mapboxgl', payload.mapboxgl)
-    provide('view', payload.mapView)
-    // provide('map', payload.map)
-
-    payload.mapView.flyTo({
+    baseView = sceneView
+  } else if (mapView) {
+    mapView.flyTo({
       center: [113, 30],
       zoom: 8
     })
 
-    baseView = payload.mapView
+    baseView = mapView
   }
 }
 
@@ -223,7 +213,7 @@ function init() {
     if (item.children && item.children.length > 0) {
       item.children.forEach(service => {
         if (service.state) {
-          _addService(service)
+          _addService(service, false)
         }
       })
     }
@@ -254,7 +244,7 @@ function handleDeleteCustomData(data) {
   handleDeleteService(data)
 }
 
-function _addService(service) {
+function _addService(service, flyTo = true) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
@@ -296,11 +286,13 @@ function _addService(service) {
     map.add(layer)
   }
 
-  layer.on('layerview-created', result => {
-    baseView.flyTo({
-      extent: result.layer.extent
+  if (flyTo) {
+    layer.on('layerview-created', result => {
+      baseView.flyTo({
+        extent: result.layer.extent
+      })
     })
-  })
+  }
 }
 
 function _deleteService(service) {

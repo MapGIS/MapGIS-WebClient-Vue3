@@ -1,10 +1,10 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-basic-measure :engine="engine" class="mapgis-component-panel"></mapgis-basic-measure>
+    <mapgis-basic-measure class="mapgis-component-panel"></mapgis-basic-measure>
     <div class="engine-select-wrapper">
-      <a-radio-group v-model:value="engine" button-style="solid" @change="engineChange">
-        <a-radio-button :value="EngineEnum.MapboxGL">mapboxgl</a-radio-button>
-        <a-radio-button :value="EngineEnum.Cesium">cesium</a-radio-button>
+      <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
+        <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
     </div>
   </component>
@@ -12,49 +12,44 @@
 
 <script setup lang="ts">
 import { zondy, Map } from '@mapgis/webclient-common'
-import { ref, reactive, provide } from 'vue'
-import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
+import { ref, computed } from 'vue'
 
-let view = reactive({})
-const map = reactive(new Map())
-// 引擎类型
-let engine = ref(EngineEnum.Cesium)
+const map = new Map()
 
-let hasLayer = ref(false)
+let engine = ref('cesium')
 
-// 视图组件名称
-let viewComponentName = ref('MapgisWebScene')
+const viewComponentName = computed(() => {
+  switch (engine.value) {
+    case 'mapboxgl':
+      return 'MapgisMapboxglWebMap'
+    case 'cesium':
+      return 'MapgisCesiumWebScene'
+  }
+
+  return ''
+})
 
 function handLoad(payload) {
-  if (engine.value === 'cesium') {
-    provide('view', payload.sceneView)
-  } else if (engine.value === 'mapboxgl') {
-    provide('view', payload.mapView)
-  }
-  if (!hasLayer.value) {
-    // 添加天地图
-    const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const sceneView = payload.sceneView
+  const mapView = payload.mapView
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  let layer = map.findLayerById(tiandituImg.id)
+  if (!layer) {
     const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
     map.add(baseLayer)
-    hasLayer.value = true
   }
-}
 
-function engineChange() {
-  if (engine.value === EngineEnum.Cesium) {
-    viewComponentName.value = 'MapgisWebScene'
-  } else if (engine.value === EngineEnum.MapboxGL) {
-    viewComponentName.value = 'MapgisWebMap'
+  if (sceneView) {
+    sceneView.flyTo({
+      center: [113, 30, 20000000]
+    })
+  } else if (mapView) {
+    mapView.flyTo({
+      center: [113, 30],
+      zoom: 8
+    })
   }
 }
 </script>
-
-<style lang="less" scoped>
-.engine-select-wrapper {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  z-index: 1000;
-  display: flex;
-}
-</style>

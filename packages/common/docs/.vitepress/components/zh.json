@@ -1,16 +1,5 @@
 [
   {
-    "text": "图层",
-    "collapsed": false,
-    "base": "/zh/api/components/layer/",
-    "items": [
-      {
-        "text": "LayerSelect 图层选择",
-        "link": "layer-select"
-      }
-    ]
-  },
-  {
     "text": "视图",
     "collapsed": false,
     "base": "/zh/api/components/view/",
@@ -18,6 +7,17 @@
       {
         "text": "BasicMeasure 量算",
         "link": "basic-measure"
+      }
+    ]
+  },
+  {
+    "text": "图层",
+    "collapsed": false,
+    "base": "/zh/api/components/layer/",
+    "items": [
+      {
+        "text": "LayerSelect 图层选择",
+        "link": "layer-select"
       }
     ]
   }

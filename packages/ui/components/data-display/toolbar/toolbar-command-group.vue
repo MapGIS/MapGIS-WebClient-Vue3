@@ -2,8 +2,8 @@
   <div
     :class="[
       ns.b(),
-      removeFirstCommandLeftMargin && ns.e('remove-first-command-left-margin'),
-      removeLastCommandRightMargin && ns.e('remove-last-command-right-margin')
+      removeFirstCommandLeftMargin && ns.m('remove-first-command-left-margin'),
+      removeLastCommandRightMargin && ns.m('remove-last-command-right-margin')
     ]"
   >
     <slot></slot>

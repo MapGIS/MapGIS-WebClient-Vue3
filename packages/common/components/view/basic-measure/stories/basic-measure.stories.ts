@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/BasicMeasure',
+  title: '视图/BasicMeasure 量算',
   tags: ['autodocs'],
   argTypes: {}
 }

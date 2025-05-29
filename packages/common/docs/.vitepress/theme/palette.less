@@ -25,10 +25,7 @@ html {
 }
 
 .vitepress-demo-preview-preview {
-  .mapgis-web-scene {
-    height: 480px !important;
-  }
-
+  .mapgis-web-scene,
   .mapgis-web-map {
     height: 480px !important;
   }
@@ -45,6 +42,13 @@ html {
   padding: 12px;
   overflow: auto;
   background-color: var(--mapgis-color-bg-container);
+}
+
+.engine-select-wrapper {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1000;
 }
 
 .ant-table {

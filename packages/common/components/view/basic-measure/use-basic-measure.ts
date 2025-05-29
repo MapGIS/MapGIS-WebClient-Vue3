@@ -13,19 +13,21 @@ import {
 import { useView, useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<BasicMeasureEmits>['emit']) => {
-  void props
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { view } = useView()
+  const { viewState } = useView()
+  const { addPolyline, addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, setSketchStyle } = useSketchEditor(
+    viewState.view,
+    viewState.engine,
+    { editable: false }
+  )
 
   // 状态数据
   const state = reactive({
-    // 当前引擎类型
-    engine: props.engine,
     // 测量功能项
     measureItems: props.measureItems,
-    // 扩展测量功能项
-    extensions: props.extensions,
     // 绘制样式
     style: props.style,
     // 当前激活的测量项id
@@ -38,33 +40,6 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     showSettingPanel: false,
     // 量算结果
     measureResult: undefined,
-    // 字体选项
-    textOptions: [
-      {
-        label: '宋体',
-        value: '宋体'
-      },
-      {
-        label: '楷体',
-        value: '楷体'
-      },
-      {
-        label: '微软雅黑',
-        value: '微软雅黑'
-      },
-      {
-        label: '华文行楷',
-        value: '华文行楷'
-      },
-      {
-        label: '黑体',
-        value: '黑体'
-      },
-      {
-        label: '新宋体',
-        value: '新宋体'
-      }
-    ],
     // 线样式选项
     lineOptions: [
       {
@@ -78,15 +53,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     ]
   })
 
-  const defaultStyle = {
-    fontFamily: '华文行楷', // 字体名
-    fontSize: 14, // 字体大小
-    textColor: '#FF0066', // 字体颜色
-    lineStyle: 'solid', // 线样式
-    lineColor: '#FF0000', // 线颜色
-    lineWidth: 2, // 线宽度
-    fillColor: '#FFFF0080' // 面填充颜色
-  }
+  let geometry
 
   const lengthUnitOptions = [
     { label: '米', value: 'meters' },
@@ -104,50 +71,52 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     { label: '平方码', value: 'square-yards' }
   ]
 
-  let geometry
+  const defaultStyle = {
+    lineStyle: 'solid', // 线样式
+    lineColor: 'rgba(24, 144, 255, 1)', // 线颜色
+    lineWidth: 2, // 线宽度
+    fillColor: 'rgba(24, 144, 255, 0.3)' // 面填充颜色
+  }
 
-  const { addPolyline, addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, setSketchStyle } = useSketchEditor(
-    view,
-    state.engine,
-    { editable: false }
-  )
+  const defaultMeasureItems = [
+    {
+      id: 'length',
+      label: '长度',
+      icon: 'mapgis-ruler',
+      unit: LinearUnits.meters,
+      unitOptions: [...lengthUnitOptions],
+      action: _lengthMeasure
+    },
+    {
+      id: 'area',
+      label: '面积',
+      icon: 'mapgis-area',
+      unit: AreaUnits.squareMeters,
+      unitOptions: [...areaUnitOptions],
+      action: _areaMeasure
+    }
+  ]
 
   // 初始化默认的测量功能项
   if (!state.measureItems || state.measureItems.length === 0) {
-    state.measureItems = [
-      {
-        id: 'length',
-        label: '长度',
-        icon: 'mapgis-ruler',
-        unit: LinearUnits.meters,
-        unitOptions: [...lengthUnitOptions],
-        action: _enableLengthMeasure
-      },
-      {
-        id: 'area',
-        label: '面积',
-        icon: 'mapgis-area',
-        unit: AreaUnits.squareMeters,
-        unitOptions: [...areaUnitOptions],
-        action: _enableAreaMeasure
-      }
-    ]
-  }
-
-  // 如果存在扩展测量功能项,则将扩展功能项追加到measureItems中
-  if (state.extensions && state.extensions.length) {
-    state.measureItems.push(...state.extensions)
+    state.measureItems = [...defaultMeasureItems]
+  } else {
+    // 如果存在传入的内置ID，则完整填充默认的测量功能项
+    state.measureItems = state.measureItems.map(item => {
+      const defaultItem = defaultMeasureItems.find(defaultItem => defaultItem.id === item.id)
+      return defaultItem ? { ...defaultItem, ...item } : item
+    })
   }
 
   // 初始化默认的绘制样式
   if (!state.style || !Object.keys(state.style).length) {
-    onResetStyle()
+    state.style = { ...defaultStyle }
   }
 
   watch(
     () => state.style,
     () => {
-      _setStyle()
+      _updateMeasureStyle()
     },
     {
       deep: true
@@ -155,7 +124,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   )
 
   onMounted(() => {
-    _setStyle()
+    _updateMeasureStyle()
   })
 
   onUnmounted(() => {
@@ -163,9 +132,52 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   })
 
   /**
-   * @description 设置草图编辑样式
+   * @description 开启量算
    */
-  function _setStyle() {
+  function handleMeasureClick(measureItem: MeasureItem) {
+    state.activeId = measureItem.id
+    // 如果量算单位选项有变化，则重置量算单位
+    if (JSON.stringify(state.unitOptions) !== JSON.stringify(measureItem.unitOptions)) {
+      state.unitOptions = [...measureItem.unitOptions]
+      state.unit = measureItem.unit
+    }
+    // 移除绘制内容
+    removeAllDraw()
+    // 清空上次量算结果
+    state.measureResult = undefined
+    measureItem.action()
+  }
+
+  /**
+   * @description 量算结果单位变化
+   */
+  function handleUnitChange() {
+    // 量算结构单位变化，根据单位重新计算
+    if (state.measureResult && state.measureResult.length) {
+      const currentMeasureItem = state.measureItems.find(item => item.id === state.activeId)
+      if (currentMeasureItem) {
+        currentMeasureItem.action(true)
+      }
+    }
+  }
+
+  /**
+   * @description 清除量算内容
+   */
+  function clear() {
+    state.activeId = ''
+    state.unit = undefined
+    state.unitOptions = []
+    stopDraw()
+    removeAllDraw()
+    // 清空上次量算结果
+    state.measureResult = undefined
+  }
+
+  /**
+   * @description 设置量算样式
+   */
+  function _updateMeasureStyle() {
     const sketchStyle = new SketchStyle({
       lineStyle: new SimpleLineSymbol({
         color: new Color.fromColor(state.style.lineColor),
@@ -181,6 +193,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
         })
       })
     })
+
     setSketchStyle(sketchStyle)
   }
 
@@ -188,11 +201,12 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
    * @description 长度量算
    * @param {Boolean} changeUnit 是否由切换量算结果单位触发
    */
-  async function _enableLengthMeasure(changeUnit?: boolean) {
+  async function _lengthMeasure(changeUnit?: boolean) {
     if (!changeUnit) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolyline)
     }
+
     // 计算平面长度
     const planarLength = GeometryEngine.planarLength(
       // 要计算长度的几何对象
@@ -206,19 +220,18 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       state.unit
     )
     const unitLabel = state.unitOptions.find(item => item.value === state.unit).label
+
     state.measureResult = [
       { label: '平面长度', value: planarLength, unit: unitLabel },
       { label: '地理长度', value: geodesicLength, unit: unitLabel }
     ]
-    // 发送测量结果
-    emit('measure-result', state.measureResult)
   }
 
   /**
    * @description 面积量算
    * @param {Boolean} changeUnit 是否由切换量算结果单位触发
    */
-  async function _enableAreaMeasure(changeUnit?: boolean) {
+  async function _areaMeasure(changeUnit?: boolean) {
     if (!changeUnit) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolygon)
@@ -236,6 +249,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     const lengthUnitLabel = unitLabel.split('平方')[1]
     const lengthMeasure = state.measureItems.find(item => item.id == 'length')
     const lengthUnit = lengthMeasure.unitOptions.find(item => item.label == lengthUnitLabel)
+
     if (lengthUnit) {
       // 计算平面长度(周长)
       const planarLength = GeometryEngine.planarLength(
@@ -247,65 +261,12 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     }
 
     state.measureResult = measureResult
-    // 发送测量结果
-    emit('measure-result', state.measureResult)
-  }
-
-  /**
-   * @description 开启量算
-   */
-  function enableMeasure(measureItem: MeasureItem) {
-    state.activeId = measureItem.id
-    // 如果量算单位选项有变化，则重置量算单位
-    if (JSON.stringify(state.unitOptions) !== JSON.stringify(measureItem.unitOptions)) {
-      state.unitOptions = [...measureItem.unitOptions]
-      state.unit = measureItem.unit
-    }
-    // 移除绘制内容
-    removeAllDraw()
-    // 清空上次量算结果
-    state.measureResult = undefined
-    measureItem.action()
-  }
-
-  /**
-   * @description 清除量算内容
-   */
-  function clear() {
-    state.activeId = ''
-    state.unit = undefined
-    state.unitOptions = []
-    stopDraw()
-    removeAllDraw()
-    // 清空上次量算结果
-    state.measureResult = undefined
-  }
-
-  /**
-   * @description 重置样式
-   */
-  function onResetStyle() {
-    state.style = { ...defaultStyle }
-  }
-
-  /**
-   * @description 量算结果单位变化
-   */
-  function unitChange() {
-    // 量算结构单位变化，根据单位重新计算
-    if (state.measureResult && state.measureResult.length) {
-      const currentMeasureItem = state.measureItems.find(item => item.id === state.activeId)
-      if (currentMeasureItem) {
-        currentMeasureItem.action(true)
-      }
-    }
   }
 
   return {
     ...toRefs(state),
-    enableMeasure,
-    clear,
-    onResetStyle,
-    unitChange
+    handleMeasureClick,
+    handleUnitChange,
+    clear
   }
 }
