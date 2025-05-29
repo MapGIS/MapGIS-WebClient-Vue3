@@ -1,4 +1,4 @@
-import { reactive, computed, inject, watch } from 'vue'
+import { reactive, computed, inject, watch, isRef } from 'vue'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 export const useView = () => {
   // Cesium
@@ -13,19 +13,31 @@ export const useView = () => {
 
   // External外部直接provide，存在外部provide的直接用外部的，但是外部需要确保响应式的，否则可能无法更新
   const externalView = inject('view', null)
-  const externalEngine = inject('engine', '')
+  const externalEngine = inject('engine', null)
 
   const view = computed(() => {
     if (externalView) {
-      return externalView
+      if (isRef(externalView)) {
+        return externalView.value
+      } else {
+        return externalView
+      }
     }
 
     if (sceneView) {
-      return sceneView
+      if (isRef(sceneView)) {
+        return sceneView.value
+      } else {
+        return sceneView
+      }
     }
 
     if (mapView) {
-      return mapView
+      if (isRef(mapView)) {
+        return mapView.value
+      } else {
+        return mapView
+      }
     }
 
     return null
@@ -33,7 +45,11 @@ export const useView = () => {
 
   const engine = computed(() => {
     if (externalEngine) {
-      return externalEngine
+      if (isRef(externalEngine)) {
+        return externalEngine.value
+      } else {
+        return externalEngine
+      }
     }
 
     if (Cesium) {
@@ -47,13 +63,7 @@ export const useView = () => {
     return null
   })
 
-  const viewMode = computed(() => {
-    if (engine.value === EngineEnum.Cesium) {
-      return '3D'
-    }
-
-    return '2D'
-  })
+  const viewMode = computed(() => (engine.value === EngineEnum.Cesium ? '3D' : '2D'))
 
   watch(
     () => view.value,

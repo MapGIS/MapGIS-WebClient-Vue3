@@ -8,6 +8,12 @@
 
 <preview path="../../../../../components/view/basic-measure/examples/basic.vue"></preview>
 
+## 提供view和engine
+
+默认组件内部会直接根据父组件WebScene和WebMap提供的数据计算出view和engine，也支持外部提供view和engine。
+
+<preview path="../../../../../components/view/basic-measure/examples/provide.vue"></preview>
+
 :::api
 
 ## API

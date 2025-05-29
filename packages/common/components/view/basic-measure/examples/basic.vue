@@ -11,8 +11,8 @@
 </template>
 
 <script setup lang="ts">
-import { zondy, Map } from '@mapgis/webclient-common'
 import { ref, computed } from 'vue'
+import { zondy, Map } from '@mapgis/webclient-common'
 
 const map = new Map()
 
