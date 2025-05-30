@@ -86,6 +86,10 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
    * resolve函数
    */
   let drawResolve: ((data) => void) | null = null
+  /**
+   * 绘制第一个点调用的resolve函数
+   */
+  let addFirstPointResolve: ((data) => void) | null = null
 
   onMounted(() => {
     initSketchEditor()
@@ -144,6 +148,12 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
           drawResolve = null
         }
       }
+      if (event.toolEventInfo && event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd) {
+        if (addFirstPointResolve) {
+          addFirstPointResolve(event)
+          addFirstPointResolve = null
+        }
+      }
     })
   }
 
@@ -154,12 +164,22 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
 
   /**
    * @description 异步绘制
+   * @param {Function} draw 绘制函数
+   * @param {Function} callBack 回调函数，用于获取第一个绘制点的事件信息，可以不传
    * @return 返回绘制完成后的笛卡尔坐标，geometry
    */
-  async function asyncDrawWrapper(draw: Function): Promise<Geometry> {
-    return new Promise(resolve => {
+  async function asyncDrawWrapper(draw: Function, callBack?: Function): Promise<Geometry> {
+    return new Promise(resolve1 => {
       draw()
-      drawResolve = resolve
+      addFirstPointResolve = resolve1
+    }).then(event => {
+      // 回调函数返回绘制的第一个点
+      if (callBack) {
+        callBack(graphicsLayer, event)
+      }
+      return new Promise(resolve2 => {
+        drawResolve = resolve2
+      })
     })
   }
 

@@ -31,6 +31,10 @@
       {
         "text": "SceneViewpointManager 视点管理",
         "link": "scene-viewpoint-manager"
+      },
+      {
+        "text": "SceneMeasure 量算",
+        "link": "scene-measure"
       }
     ]
   },

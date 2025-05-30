@@ -46,6 +46,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dSceneViewpointManager',
         name: '视点管理',
         thumbnail: '/images/components/scene/sceneViewpointManager.png'
+      },
+      {
+        component: 'Mapgis3dSceneMeasure',
+        name: '量算',
+        thumbnail: '/images/components/scene/sceneViewpointManager.png'
       }
     ]
   },
