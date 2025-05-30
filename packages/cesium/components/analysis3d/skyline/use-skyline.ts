@@ -20,7 +20,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     updateLogarithmicDepthBuffer,
     restoreLogarithmicDepthBuffer
   } = useSceneState()
-  const { createViewerElement, destoryElement, getViewerElement } = useElement()
+  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
 
   // 状态数据
   const state = reactive({
@@ -93,7 +93,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
 
   onUnmounted(() => {
     clear()
-    destoryElement(viewer, skyline2dChartContainerClassName)
+    destoryViewerElement(viewer, skyline2dChartContainerClassName)
   })
 
   function analysis() {

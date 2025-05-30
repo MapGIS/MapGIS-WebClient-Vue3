@@ -15,7 +15,7 @@ export const useElevationProfile = (
   void emit
 
   const { Cesium, viewer, zondy } = useScene()
-  const { createViewerElement, destoryElement, getViewerElement } = useElement()
+  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据
@@ -81,7 +81,7 @@ export const useElevationProfile = (
     const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
     profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
 
-    destoryElement(viewer, profile2dChartContainerClassName)
+    destoryViewerElement(viewer, profile2dChartContainerClassName)
   })
 
   function analysis() {

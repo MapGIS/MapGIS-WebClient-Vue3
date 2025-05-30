@@ -1,1 +1,1 @@
-export * from './use-xxx'
+export * from './use-statusbar'

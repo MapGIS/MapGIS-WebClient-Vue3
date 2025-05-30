@@ -3,10 +3,13 @@ import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
 import { Point } from '@mapgis/webclient-common'
 import { MapViewMapboxgl } from '@mapgis/webclient-mapboxgl-plugin'
+import { useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 import mapboxgl from '@mapgis/mapbox-gl'
 import '@mapgis/mapbox-gl/dist/mapbox-gl.css'
 
 export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['emit']) => {
+  const { createStatusbar } = useStatusbar()
+
   const initialized = ref(false)
   const selfCenter = ref<Point>(undefined)
   let mapView
@@ -80,6 +83,11 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     provide('mapboxgl', mapboxgl)
     provide('mapView', mapView)
     provide('map', mapView.map)
+
+    // 初始化状态栏
+    if (props.statusbar) {
+      createStatusbar(mapView)
+    }
 
     // 完成初始化
     initialized.value = true
