@@ -43,6 +43,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisLayerSelect',
         name: '图层选择',
         thumbnail: '/images/components/layer/layerSelect.png'
+      },
+      {
+        component: 'MapgisBasemapManager',
+        name: '底图管理',
+        thumbnail: '/images/components/layer/basemap.png'
       }
     ]
   }
