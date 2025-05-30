@@ -159,7 +159,8 @@
     "vue-clipboard3": "^2.0.0",
     "video.js": "^7.17.0",
     "videojs-contrib-hls": "^5.15.0",
-    "file-saver": "^2.0.5"
+    "file-saver": "^2.0.5",
+    "jspdf": "^2.5.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",
