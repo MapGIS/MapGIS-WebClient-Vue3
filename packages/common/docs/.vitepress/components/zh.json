@@ -9,6 +9,10 @@
         "link": "zoom"
       },
       {
+        "text": "Screenshot 屏幕快照",
+        "link": "screenshot"
+      },
+      {
         "text": "BasicMeasure 量算",
         "link": "basic-measure"
       }

@@ -3,13 +3,13 @@ import type { App, Plugin } from 'vue'
 import LayerSelect from './layer/layer-select'
 import BasicMeasure from './view/basic-measure'
 import Zoom from './view/zoom'
-import ScreenShot from './view/screen-shot'
+import Screenshot from './view/screenshot'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
-  ScreenShot,
+  Screenshot,
   LayerSelect,
   BasicMeasure,
   Zoom
@@ -30,7 +30,7 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
-  ScreenShot,
+  Screenshot,
   LayerSelect,
   BasicMeasure,
   Zoom

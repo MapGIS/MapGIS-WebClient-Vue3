@@ -1,16 +1,11 @@
 import { computed, reactive, toRefs } from 'vue'
 import type { SetupContext } from 'vue'
-import type { ScreenShotProps, ScreenShotEmits } from './types'
-import { PictureFormat } from './types'
+import type { ScreenshotProps, ScreenshotEmits } from './types'
+import { ScreenshotPictureFormat } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import jsPDF from 'jspdf'
 
-export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenShotEmits>['emit']) => {
-  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
-  void emit
-
+export const useScreenshot = (props: ScreenshotProps, emit: SetupContext<ScreenshotEmits>['emit']) => {
   const { zondy, viewState } = useView()
 
   const state = reactive({
@@ -20,15 +15,15 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
     filename: props.filename,
     // 下载pdf的宽度
     width: props.width,
-    // 下载pdf的高度度
+    // 下载pdf的高度
     height: props.height
   })
 
   // 输出图片类型
-  const pictureTypeOptions = Object.keys(PictureFormat).map(format => {
+  const pictureTypeOptions = Object.keys(ScreenshotPictureFormat).map(format => {
     return {
-      value: PictureFormat[format],
-      label: PictureFormat[format]
+      value: ScreenshotPictureFormat[format],
+      label: ScreenshotPictureFormat[format]
     }
   })
 
@@ -39,7 +34,7 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
 
   // 是否显示pdf的宽高配置信息
   const showPDFConfig = computed(() => {
-    return state.format === PictureFormat.PDF
+    return state.format === ScreenshotPictureFormat.PDF
   })
 
   /**
@@ -61,8 +56,10 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
     const result = await viewState.view.takeScreenshot(screenshotOptions)
     // 获取图片的base64字符串
     const base64Obj = result.dataUrl
+
     // 发送事件
     emit('screenshot', base64Obj)
+
     // 获取当前下载文件的mimeType
     const mimeType = _getMimeType()
     // 处理pdf格式和其他格式图片
@@ -85,25 +82,27 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
   function _getMimeType() {
     const { format } = state
     let mimeType
+
     switch (format) {
-      case PictureFormat.PDF:
+      case ScreenshotPictureFormat.PDF:
         mimeType = 'application/pdf'
         break
-      case PictureFormat.TIFF:
-      case PictureFormat.BMP:
-      case PictureFormat.PNG:
-      case PictureFormat.GIF:
+      case ScreenshotPictureFormat.TIFF:
+      case ScreenshotPictureFormat.BMP:
+      case ScreenshotPictureFormat.PNG:
+      case ScreenshotPictureFormat.GIF:
         mimeType = `image/${format}`
         break
-      case PictureFormat.JPG:
+      case ScreenshotPictureFormat.JPG:
         mimeType = `image/jpeg`
         break
-      case PictureFormat.ICO:
+      case ScreenshotPictureFormat.ICO:
         mimeType = `image/x-icon`
         break
       default:
         break
     }
+
     return mimeType
   }
 
@@ -121,6 +120,7 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
     while (n--) {
       u8arr[n] = bstr.charCodeAt(n)
     }
+
     return new Blob([u8arr], { type: mimeType })
   }
 
@@ -155,16 +155,19 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
     let pdfHeight = pdf.internal.pageSize.height
     let pdfWidth = pdf.internal.pageSize.width
     const pdfInnerHRatio = (pdfHeight - 20) / (pdfWidth - 20)
+
     if (imgHRatio <= pdfInnerHRatio) {
       // 横向
       pdf = new jsPDF('l', 'pt', 'a4')
       pdfHeight = pdf.internal.pageSize.height
       pdfWidth = pdf.internal.pageSize.width
     }
+
     // 四边预留10px的白边
     const pdfInnerHeight = pdfHeight - 2 * 10
     const pdfInnerWidth = pdfWidth - 2 * 10
     const pWidth = pdfInnerHeight / imgHRatio
+
     if (pWidth < pdfInnerWidth) {
       const xStart = (pdfWidth - pWidth) / 2
       //x位置，y位置，宽，高
@@ -175,6 +178,7 @@ export const useScreenShot = (props: ScreenShotProps, emit: SetupContext<ScreenS
       //x位置，y位置，宽，高
       pdf.addImage(base64, 'PNG', 10, yStart, pdfInnerWidth, pHeight)
     }
+
     pdf.save(filename)
   }
 

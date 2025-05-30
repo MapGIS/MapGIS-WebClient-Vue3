@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-screen-shot class="mapgis-component-panel"></mapgis-screen-shot>
+    <mapgis-screenshot class="mapgis-component-panel"></mapgis-screenshot>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -14,11 +14,7 @@
 import { ref, computed } from 'vue'
 import { zondy, Map } from '@mapgis/webclient-common'
 
-const { LayerType } = zondy.enum
-
 const map = new Map()
-
-let selectedLayerIds = ref([])
 
 let engine = ref('cesium')
 

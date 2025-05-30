@@ -7,8 +7,8 @@
         title="下载"
         :class="[ns.e('download'), !isAllowDownload && ns.em('download', 'disabled')]"
         icon="mapgis-download"
-        :width="24"
-        :height="24"
+        :width="18"
+        :height="18"
         @click="handlePictureDownload"
       />
     </a-flex>
@@ -20,11 +20,10 @@
             size="medium"
             :range="[1, 5000]"
             :rangeShow="false"
-            :step="50"
+            :step="1"
             :slider="true"
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
-            addon-after=""
           />
         </a-form-item>
         <a-form-item label="PDF高度">
@@ -33,11 +32,10 @@
             size="medium"
             :range="[1, 5000]"
             :rangeShow="false"
-            :step="50"
+            :step="1"
             :slider="true"
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
-            addon-after=""
           />
         </a-form-item>
       </mapgis-ui-setting-form>
@@ -47,20 +45,20 @@
 
 <script setup lang="ts">
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { screenShotProps, screenShotEmits } from './types'
-import { useScreenShot } from './use-screen-shot'
+import { screenshotProps, screenshotEmits } from './types'
+import { useScreenshot } from './use-screenshot'
 
 defineOptions({
-  name: 'MapgisScreenShot'
+  name: 'MapgisScreenshot'
 })
 
-const props = defineProps(screenShotProps)
-const emit = defineEmits(screenShotEmits)
+const props = defineProps(screenshotProps)
+const emit = defineEmits(screenshotEmits)
 
-const ns = useNamespace('screen-shot')
+const ns = useNamespace('screenshot')
 
 const { format, filename, width, height, pictureTypeOptions, isAllowDownload, showPDFConfig, handlePictureDownload } =
-  useScreenShot(props, emit)
+  useScreenshot(props, emit)
 </script>
 
 <style lang="less" scoped>

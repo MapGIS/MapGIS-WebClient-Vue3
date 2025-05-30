@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/ScreenShot',
+  title: '视图/Screenshot 屏幕快照',
   tags: ['autodocs'],
   argTypes: {}
 }
