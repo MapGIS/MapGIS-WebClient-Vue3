@@ -26,6 +26,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisBasicMeasure',
         name: '量算',
         thumbnail: '/images/components/view/basicMeasure.png'
+      },
+      {
+        component: 'MapgisScreenShot',
+        name: '屏幕快照',
+        thumbnail: '/images/components/view/screenShot.png'
       }
     ]
   },
