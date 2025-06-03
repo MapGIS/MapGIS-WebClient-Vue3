@@ -2,6 +2,7 @@ import type { App, Plugin } from 'vue'
 
 import LayerSelect from './layer/layer-select'
 import BasicMeasure from './view/basic-measure'
+import FeatureQuery from './query/feature-query'
 import Zoom from './view/zoom'
 import Screenshot from './view/screenshot'
 import BasemapManager from './layer/basemap-manager'
@@ -12,6 +13,7 @@ const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 const components: Plugin[] = [
   LayerSelect,
   BasicMeasure,
+  FeatureQuery,
   Zoom,
   Screenshot,
   BasemapManager
@@ -34,6 +36,7 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 export {
   LayerSelect,
   BasicMeasure,
+  FeatureQuery,
   Zoom,
   Screenshot,
   BasemapManager

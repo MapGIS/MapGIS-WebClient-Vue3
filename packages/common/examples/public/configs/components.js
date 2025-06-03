@@ -50,5 +50,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/layer/basemapManager.png'
       }
     ]
+  },
+  {
+    id: 'query-location',
+    name: '查询与定位',
+    icon: 'layer',
+    children: [
+      {
+        component: 'MapgisFeatureQuery',
+        name: '要素查询',
+        thumbnail: '/images/components/layer/layerSelect.png'
+      }
+    ]
   }
 ]

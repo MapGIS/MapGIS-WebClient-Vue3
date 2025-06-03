@@ -32,5 +32,16 @@
         "link": "basemap-manager"
       }
     ]
+  },
+  {
+    "text": "查询与定位",
+    "collapsed": false,
+    "base": "/zh/api/components/query/",
+    "items": [
+      {
+        "text": "FeatureQuery 要素查询",
+        "link": "feature-query"
+      }
+    ]
   }
 ]

@@ -1,5 +1,6 @@
 export * from './layer/layer-select'
 export * from './view/basic-measure'
+export * from './query/feature-query'
 export * from './view/zoom'
 export * from './view/screenshot'
 export * from './layer/basemap-manager'
