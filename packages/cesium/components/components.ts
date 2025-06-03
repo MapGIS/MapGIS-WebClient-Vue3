@@ -23,6 +23,7 @@ import ModelHeightLimited from './model-analysis/model-height-limited'
 import ModelCutting from './model-analysis/model-cutting'
 import ModelSection from './model-analysis/model-section'
 import ModelStretch from './layer/model-stretch'
+import SceneMeasure from './scene/scene-measure'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -50,7 +51,8 @@ const components: Plugin[] = [
   ModelHeightLimited,
   ModelCutting,
   ModelSection,
-  ModelStretch
+  ModelStretch,
+  SceneMeasure
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -90,7 +92,8 @@ export {
   ModelHeightLimited,
   ModelCutting,
   ModelSection,
-  ModelStretch
+  ModelStretch,
+  SceneMeasure
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

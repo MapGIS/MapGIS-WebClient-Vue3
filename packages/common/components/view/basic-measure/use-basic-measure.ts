@@ -30,6 +30,8 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     measureItems: props.measureItems,
     // 绘制样式
     style: props.style,
+    // 是否连续绘制
+    isContinueDraw: props.isContinueDraw,
     // 当前激活的测量项id
     activeId: undefined,
     // 单位
@@ -54,6 +56,8 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   })
 
   let geometry
+
+  let preGeometry
 
   const lengthUnitOptions = [
     { label: '米', value: 'meters' },
@@ -117,6 +121,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     () => state.style,
     () => {
       _updateMeasureStyle()
+      emit('style', state.style)
     },
     {
       deep: true
@@ -136,6 +141,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
    */
   function handleMeasureClick(measureItem: MeasureItem) {
     state.activeId = measureItem.id
+    emit('activeId', state.activeId)
     // 如果量算单位选项有变化，则重置量算单位
     if (JSON.stringify(state.unitOptions) !== JSON.stringify(measureItem.unitOptions)) {
       state.unitOptions = [...measureItem.unitOptions]
@@ -152,7 +158,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
    * @description 量算结果单位变化
    */
   function handleUnitChange() {
-    // 量算结构单位变化，根据单位重新计算
+    // 量算结果单位变化，根据单位重新计算
     if (state.measureResult && state.measureResult.length) {
       const currentMeasureItem = state.measureItems.find(item => item.id === state.activeId)
       if (currentMeasureItem) {
@@ -172,6 +178,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     removeAllDraw()
     // 清空上次量算结果
     state.measureResult = undefined
+    emit('clear', true)
   }
 
   /**
@@ -197,6 +204,17 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     setSketchStyle(sketchStyle)
   }
 
+  function _handleFirstPoint(graphicsLayer, event) {
+    if (state.isContinueDraw && preGeometry) {
+      // 开启连续绘制，先移除之前绘制的内容,这里一定会在新的geometry返回前先执行
+      graphicsLayer.remove(preGeometry)
+      // 找到当前激活的量算项
+      const activeMeasure = state.measureItems.find(item => item.id === state.activeId)
+      // 再次开启量算
+      activeMeasure.action(state.unit)
+    }
+  }
+
   /**
    * @description 长度量算
    * @param {Boolean} changeUnit 是否由切换量算结果单位触发
@@ -205,6 +223,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     if (!changeUnit) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolyline)
+      preGeometry = geometry
     }
 
     // 计算平面长度
@@ -225,6 +244,11 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       { label: '平面长度', value: planarLength, unit: unitLabel },
       { label: '地理长度', value: geodesicLength, unit: unitLabel }
     ]
+    // 连续绘制
+    if (state.isContinueDraw) {
+      geometry = await asyncDrawWrapper(addPolyline, _handleFirstPoint)
+      preGeometry = geometry
+    }
   }
 
   /**
@@ -235,6 +259,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     if (!changeUnit) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolygon)
+      preGeometry = geometry
     }
 
     // 计算平面面积
@@ -261,6 +286,11 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     }
 
     state.measureResult = measureResult
+    // 连续绘制
+    if (state.isContinueDraw) {
+      geometry = await asyncDrawWrapper(addPolygon, _handleFirstPoint)
+      preGeometry = geometry
+    }
   }
 
   return {

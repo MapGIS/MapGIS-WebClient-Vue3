@@ -16,6 +16,7 @@
       </mapgis-ui-toolbar-command-group>
       <!-- 面积或长度单位选择 -->
       <a-select
+        v-if="unitOptions && unitOptions.length"
         v-model:value="unit"
         :options="unitOptions"
         :class="ns.e('unit')"

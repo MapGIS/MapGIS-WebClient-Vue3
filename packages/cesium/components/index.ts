@@ -1,4 +1,5 @@
 export * from './layer/model-stretch'
+export * from './scene/scene-measure'
 export * from './web-scene'
 export * from './scene//scene-setting'
 export * from './analysis3d/sightline'
