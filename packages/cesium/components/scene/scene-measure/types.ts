@@ -5,16 +5,16 @@ import { basicMeasureProps, basicMeasureEmits } from '@mapgis/webclient-vue3-com
 export const sceneMeasureProps = {
   ...basicMeasureProps,
   /**
-   * @description 是否显示实时量算结果(贴地长度、贴地面积、三角、坡向、方位角、夹角量算)
+   * @description 实时量算，仅贴地距离和贴地面积量算有效，会在绘制过程中实时计算结果
    */
-  showRuntimeResult: {
+  realtime: {
     type: Boolean,
     default: false
   },
   /**
-   * @description 是否显示多个量算结果
+   * @description 显示多次量算结果(仅贴地距离、贴地面积、三角、坡度、方位角、角度量算有效)，当开启连续量算时生效
    */
-  isMultiple: {
+  multiple: {
     type: Boolean,
     default: false
   }

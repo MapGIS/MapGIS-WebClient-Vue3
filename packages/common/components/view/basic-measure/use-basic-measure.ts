@@ -8,7 +8,8 @@ import {
   Color,
   SimpleLineSymbol,
   SimpleFillSymbol,
-  GeometryEngine
+  GeometryEngine,
+  ElevationMode
 } from '@mapgis/webclient-common'
 import { useView, useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 
@@ -21,7 +22,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   const { addPolyline, addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, setSketchStyle } = useSketchEditor(
     viewState.view,
     viewState.engine,
-    { editable: false }
+    { editable: false, elevationMode: ElevationMode.absoluteHeight }
   )
 
   // 状态数据
@@ -121,7 +122,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     () => state.style,
     () => {
       _updateMeasureStyle()
-      emit('style', state.style)
+      emit('styleChange', state.style)
     },
     {
       deep: true
@@ -140,8 +141,9 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
    * @description 开启量算
    */
   function handleMeasureClick(measureItem: MeasureItem) {
+    clear()
     state.activeId = measureItem.id
-    emit('activeId', state.activeId)
+    emit('itemChange', state.activeId, measureItem)
     // 如果量算单位选项有变化，则重置量算单位
     if (JSON.stringify(state.unitOptions) !== JSON.stringify(measureItem.unitOptions)) {
       state.unitOptions = [...measureItem.unitOptions]
@@ -157,7 +159,9 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   /**
    * @description 量算结果单位变化
    */
-  function handleUnitChange() {
+  function handleUnitChange(unit, option) {
+    emit('unitChange', unit, option)
+
     // 量算结果单位变化，根据单位重新计算
     if (state.measureResult && state.measureResult.length) {
       const currentMeasureItem = state.measureItems.find(item => item.id === state.activeId)
@@ -178,7 +182,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     removeAllDraw()
     // 清空上次量算结果
     state.measureResult = undefined
-    emit('clear', true)
+    emit('clear')
   }
 
   /**
@@ -204,7 +208,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     setSketchStyle(sketchStyle)
   }
 
-  function _handleFirstPoint(graphicsLayer, event) {
+  function _handleFirstPoint(graphicsLayer, _event) {
     if (state.isContinueDraw && preGeometry) {
       // 开启连续绘制，先移除之前绘制的内容,这里一定会在新的geometry返回前先执行
       graphicsLayer.remove(preGeometry)

@@ -14,16 +14,6 @@
           @click="handleMeasureClick(item)"
         />
       </mapgis-ui-toolbar-command-group>
-      <!-- 面积或长度单位选择 -->
-      <a-select
-        v-if="unitOptions && unitOptions.length"
-        v-model:value="unit"
-        :options="unitOptions"
-        :class="ns.e('unit')"
-        size="small"
-        placeholder="单位选择"
-        @change="handleUnitChange"
-      />
       <mapgis-ui-toolbar-space />
       <!-- 清除或设置 -->
       <mapgis-ui-toolbar-command-group :removeFirstCommandLeftMargin="false">
@@ -37,6 +27,20 @@
         />
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
+      <a-form-item label="单位" v-if="unitOptions && unitOptions.length">
+        <!-- 面积或长度单位选择 -->
+        <a-select
+          v-model:value="unit"
+          :options="unitOptions"
+          :class="ns.e('unit')"
+          size="small"
+          placeholder="单位选择"
+          @change="handleUnitChange"
+        />
+      </a-form-item>
+      <slot name="config" />
+    </mapgis-ui-setting-form>
     <!-- 测量结果 -->
     <div v-if="measureResult && measureResult.length" :class="ns.e('result')">
       <div v-for="{ label, value, unit } in measureResult" :key="value">

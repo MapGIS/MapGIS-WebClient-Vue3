@@ -22,5 +22,10 @@ function handLoad(payload) {
   }
   const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
   map.add(zondyBuildingLayer)
+
+  // 添加湖北地形
+  const hubeiTerrain = globalThis.getServiceURL('hubeiTerrain')
+  const hubeiTerrainLayer = new zondy.layer.TerrainCacheLayer({ ...hubeiTerrain })
+  map.add(hubeiTerrainLayer)
 }
 </script>

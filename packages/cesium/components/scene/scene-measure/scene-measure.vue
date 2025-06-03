@@ -1,23 +1,17 @@
 <template>
-  <div :class="[ns.b()]">
-    <mapgis-basic-measure
-      :measureItems="measureItems"
-      @activeId="updateActiveId"
-      @style="updateStyle"
-      @clear="clear"
-    ></mapgis-basic-measure>
-    <mapgis-ui-setting-form
-      layout="horizontal"
-      itemLayout="grid"
-      size="default"
-      :class="ns.e('form')"
-      v-show="showRuntimeResultSwitch"
-    >
-      <a-form-item label="实时计算">
+  <mapgis-basic-measure
+    :class="[ns.b()]"
+    :measureItems="measureItems"
+    @itemChange="handleItemChange"
+    @styleChange="handleStyleChange"
+    @clear="clear"
+  >
+    <template #config>
+      <a-form-item label="实时计算" v-show="showRuntimeResultSwitch">
         <a-switch v-model:checked="showRuntimeResult" size="small"> </a-switch>
       </a-form-item>
-    </mapgis-ui-setting-form>
-  </div>
+    </template>
+  </mapgis-basic-measure>
 </template>
 
 <script setup lang="ts">
@@ -34,7 +28,7 @@ const emit = defineEmits(sceneMeasureEmits)
 
 const ns = useNamespace('3d-scene-measure')
 
-const { measureItems, extensions, showRuntimeResult, showRuntimeResultSwitch, updateActiveId, updateStyle, clear } =
+const { measureItems, showRuntimeResult, showRuntimeResultSwitch, handleItemChange, handleStyleChange, clear } =
   useSceneMeasure(props, emit)
 </script>
 

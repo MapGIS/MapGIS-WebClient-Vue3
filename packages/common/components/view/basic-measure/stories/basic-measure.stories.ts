@@ -1,8 +1,10 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
 import Provide from '../examples/provide.vue'
+import Continue from '../examples/continue.vue'
 import basicCode from '../examples/basic.vue?raw'
 import provideCode from '../examples/provide.vue?raw'
+import continueCode from '../examples/continue.vue?raw'
 
 const meta: Meta = {
   title: '视图/BasicMeasure 量算',
@@ -35,7 +37,7 @@ export const BasicStory: Story = {
   })
 }
 
-export const provideStory: Story = {
+export const ProvideStory: Story = {
   name: '提供view和engine',
   args: {},
   parameters: {
@@ -53,6 +55,28 @@ export const provideStory: Story = {
     },
     template: `
     <Provide v-bind="args"></Provide>
+    `
+  })
+}
+
+export const ContinueStory: Story = {
+  name: '连续量算',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: continueCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Continue },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Continue v-bind="args"></Continue>
     `
   })
 }

@@ -1,4 +1,4 @@
-import {} from '@mapgis/webclient-vue3-ui-utils'
+import { isString, isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
 export interface MeasureUnitOption {
@@ -45,12 +45,14 @@ export const basicMeasureProps = {
 }
 
 export const basicMeasureEmits = {
-  // 样式更新，扩展量算里的样式也需同步更新，目前cesium的量算不是用的草图编辑
-  style: (style: object) => style,
-  // 向外传递当前激活的量算Id，扩展量算可能会基于这个增加特定的配置
-  activeId: (activeId: string | number) => activeId,
+  // 样式变化，扩展量算里的样式也需同步更新，目前cesium的量算不是用的草图编辑
+  styleChange: (style: object) => isObject(style),
+  // 量算功能项变化，扩展量算可能会基于这个增加特定的配置
+  itemChange: (itemId: string, item: MeasureItem) => isString(itemId) && isObject(item),
+  // 单位变化
+  unitChange: (unit: string, option: MeasureUnitOption) => isString(unit) && isObject(option),
   // 抛出清除事件，点击清除按钮，需要同步清除扩展量算绘制内容
-  clear: (clear: boolean) => clear
+  clear: () => true
 }
 
 export type BasicMeasureProps = ExtractPropTypes<typeof basicMeasureProps>
