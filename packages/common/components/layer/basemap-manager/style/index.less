@@ -45,12 +45,12 @@
       word-wrap: break-word;
       white-space: pre-wrap;
     }
-    &--active &--image {
+    &--select &--image {
       img {
         border: double 4px var(--mapgis-color-primary-border);
       }
     }
-    &--active &--name {
+    &--select &--name {
       color: var(--mapgis-color-primary-text);
     }
     &--disabled &--image {
@@ -60,8 +60,21 @@
       cursor: not-allowed;
       color: var(--mapgis-color-text-tertiary);
     }
-    &--visible {
+    &--invisible {
       display: none;
+    }
+  }
+
+  &__empty {
+    &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
+      }
+      span {
+        color: var(--mapgis-color-text-secondary);
+      }
     }
   }
 }

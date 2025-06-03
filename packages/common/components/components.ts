@@ -4,15 +4,17 @@ import LayerSelect from './layer/layer-select'
 import BasicMeasure from './view/basic-measure'
 import Zoom from './view/zoom'
 import Screenshot from './view/screenshot'
+import BasemapManager from './layer/basemap-manager'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
-  Screenshot,
   LayerSelect,
   BasicMeasure,
-  Zoom
+  Zoom,
+  Screenshot,
+  BasemapManager
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -30,10 +32,11 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
-  Screenshot,
   LayerSelect,
   BasicMeasure,
-  Zoom
+  Zoom,
+  Screenshot,
+  BasemapManager
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

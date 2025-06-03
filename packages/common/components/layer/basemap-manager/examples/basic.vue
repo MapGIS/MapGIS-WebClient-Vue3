@@ -12,107 +12,102 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { zondy, Map } from '@mapgis/webclient-common'
+import { Map } from '@mapgis/webclient-common'
 
 const basemapList = [
   {
+    id: '790d84a0-8810-4f83-a895-1cfefebd84e2',
     name: '天地图影像',
     image: '',
     visible: true,
     select: true,
+    spatialReference: {
+      wkid: '4326',
+      wkt: undefined,
+      unit: undefined
+    },
     children: [
       {
         name: '天地图影像底图',
         description: '',
-        url: 'http://t0.tianditu.gov.cn/img_c/wmts',
         type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
+        url: 'http://t0.tianditu.gov.cn/img_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
       },
       {
         name: '天地图影像注记',
         description: '',
-        url: 'http://t0.tianditu.gov.cn/cia_c/wmts',
         type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
+        url: 'http://t0.tianditu.gov.cn/cia_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
       }
-    ],
-    spatialReference: {
-      wkid: '4326',
-      wkt: undefined,
-      unit: undefined
-    },
-    id: '790d84a0-8810-4f83-a895-1cfefebd84e2'
+    ]
   },
   {
+    id: '7bcba0c2-366d-43a8-90c3-41169d5701e3',
     name: '天地图矢量',
     image: '',
     visible: true,
     select: true,
+    spatialReference: {
+      wkid: '4326',
+      wkt: undefined,
+      unit: undefined
+    },
     children: [
       {
         name: '天地图矢量底图',
         description: '',
-        url: 'http://t0.tianditu.gov.cn/vec_c/wmts',
         type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
+        url: 'http://t0.tianditu.gov.cn/vec_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
       },
       {
         name: '天地图矢量注记',
         description: '',
-        url: 'http://t0.tianditu.gov.cn/cva_c/wmts',
         type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
+        url: 'http://t0.tianditu.gov.cn/cva_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
       }
-    ],
-    spatialReference: {
-      wkid: '4326',
-      wkt: undefined,
-      unit: undefined
-    },
-    id: '7bcba0c2-366d-43a8-90c3-41169d5701e3'
+    ]
   },
   {
+    id: '724079fb-d7f9-4dc4-9a2b-db55519ea747',
     name: '天地图地形',
     image: '',
     visible: true,
     select: false,
-    children: [
-      {
-        name: '天地图地形晕渲',
-        description: '',
-        url: 'http://t0.tianditu.gov.cn/ter_c/wmts',
-        type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
-      },
-      {
-        name: '天地图地形注记',
-        description: '',
-        url: 'http://t0.tianditu.gov.cn/cta_c/wmts',
-        type: 'wmts',
-        tokenValue: '4c27d6e0e8a90715b23a989d42272fd8',
-        tokenKey: 'tk'
-      }
-    ],
     spatialReference: {
       wkid: '4326',
       wkt: undefined,
       unit: undefined
     },
-    id: '724079fb-d7f9-4dc4-9a2b-db55519ea747'
+    children: [
+      {
+        name: '天地图地形晕渲',
+        description: '',
+        type: 'wmts',
+        url: 'http://t0.tianditu.gov.cn/ter_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
+      },
+      {
+        name: '天地图地形注记',
+        description: '',
+        type: 'wmts',
+        url: 'http://t0.tianditu.gov.cn/cta_c/wmts',
+        tokenKey: 'tk',
+        tokenValue: globalThis.SERVERS_CONFIG.TIANDITU_TOKEN
+      }
+    ]
   }
 ]
 
-const { LayerType } = zondy.enum
-
 const map = new Map()
-
-let selectedLayerIds = ref([])
-
 let engine = ref('cesium')
 
 const viewComponentName = computed(() => {

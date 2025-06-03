@@ -26,6 +26,10 @@
       {
         "text": "LayerSelect 图层选择",
         "link": "layer-select"
+      },
+      {
+        "text": "BasemapManager 底图管理",
+        "link": "basemap-manager"
       }
     ]
   }

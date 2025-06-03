@@ -3,6 +3,7 @@ import type { ExtractPropTypes, PropType } from 'vue'
 
 export interface Basemap {
   id: string
+  name: string
   image: string
   visible: boolean
   select: boolean
@@ -24,7 +25,7 @@ export const basemapManagerProps = {
     default: () => []
   },
   /**
-   * @description 索引底图标识，与底图列表中其中一项的id保持一致
+   * @description 索引底图标识，与底图列表中其中一项的id保持一致，始终添加在最上面
    */
   indexBasemapId: {
     type: String,

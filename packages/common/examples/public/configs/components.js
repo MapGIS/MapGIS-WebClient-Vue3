@@ -47,7 +47,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisBasemapManager',
         name: '底图管理',
-        thumbnail: '/images/components/layer/basemap.png'
+        thumbnail: '/images/components/layer/basemapManager.png'
       }
     ]
   }

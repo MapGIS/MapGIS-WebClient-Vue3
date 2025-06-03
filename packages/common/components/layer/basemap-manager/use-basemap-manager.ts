@@ -7,11 +7,11 @@ import { cloneDeep } from 'lodash-es'
 
 export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext<BasemapManagerEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { zondy, map } = useView()
+
   const { LayerType } = zondy.enum
   const {
     ArcGISMapImageLayer,
@@ -79,7 +79,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
   function handleBasemapShowChange(isShow) {
     if (isShow) {
       // 添加底图
-      _addSelectBasemap()
+      _addSelectedBasemap()
     } else {
       // 全部移除
       map.basemap = undefined
@@ -161,7 +161,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
       _addBasemap(basemap, false)
     })
     // 添加底图
-    _addSelectBasemap()
+    _addSelectedBasemap()
   }
 
   /**
@@ -185,7 +185,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
 
     if (isToMap) {
       // 添加底图
-      _addSelectBasemap()
+      _addSelectedBasemap()
     }
   }
 
@@ -205,12 +205,12 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
   /**
    * 将所有选中的底图进行添加
    */
-  function _addSelectBasemap() {
+  function _addSelectedBasemap() {
     const { Basemap, Collection } = zondy
     // 获取需要加载的图层
     const loadLayers = _getLoadLayers()
 
-    //  先移除底图
+    // 先移除底图
     map.basemap = undefined
 
     if (loadLayers.length > 0) {
@@ -234,8 +234,8 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
     // 移除currentLoadBasemapListRelation中记录的对应底图信息
     delete currentLoadBasemapListRelation[basemap.id]
 
-    // 添加底图
-    _addSelectBasemap()
+    // 移除指定的底图后，对剩下的选择的底图重新进行添加
+    _addSelectedBasemap()
   }
 
   /**
@@ -249,6 +249,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
     // 根据type类型生成layer对象
     const { type } = options
     let layer
+
     switch (type) {
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer(options)
@@ -311,6 +312,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
   function _getLoadLayers() {
     const { indexBasemapId } = state
     let layers = []
+
     Object.keys(currentLoadBasemapListRelation).forEach(item => {
       if (indexBasemapId !== item) {
         currentLoadBasemapListRelation[item].forEach(layer => {
@@ -318,6 +320,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
         })
       }
     })
+
     // 索引底图需要放在底图最上面，所以需要放在数组最后
     const indexBasemapList = currentLoadBasemapListRelation[indexBasemapId]
     if (indexBasemapList) {

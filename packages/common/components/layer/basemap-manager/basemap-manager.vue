@@ -1,14 +1,14 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-switch-panel v-model:checked="show" size="small" label="显示底图" />
-    <a-empty v-if="showEmptyImage" />
-    <div :class="ns.e('basemap-wrapper')">
+    <a-empty v-if="showEmptyImage" :image="emptyImage()" description="" :class="[ns.em('empty', 'image')]" />
+    <div v-else :class="ns.e('basemap-wrapper')">
       <div
         :class="[
           ns.e('basemap-item'),
-          item.select ? ns.em('basemap-item', 'active') : '',
-          item.disabled ? ns.em('basemap-item', 'disabled') : '',
-          item.visible ? '' : ns.em('basemap-item', 'visible')
+          item.select && ns.em('basemap-item', 'select'),
+          item.disabled && ns.em('basemap-item', 'disabled'),
+          item.visible ? '' : ns.em('basemap-item', 'invisible')
         ]"
         v-for="item in basemapList"
         :key="item.id"
