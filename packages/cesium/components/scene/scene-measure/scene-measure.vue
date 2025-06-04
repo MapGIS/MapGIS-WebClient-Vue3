@@ -7,8 +7,17 @@
     @clear="clear"
   >
     <template #config>
-      <a-form-item label="实时计算" v-show="showRuntimeResultSwitch">
-        <a-switch v-model:checked="showRuntimeResult" size="small"> </a-switch>
+      <a-form-item v-show="showRuntimeResultSwitch">
+        <template #label>
+          <span style="padding-right: 4px">实时计算</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>修改后，下一次量算生效</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-switch v-model:checked="realtime" size="small"> </a-switch>
       </a-form-item>
     </template>
   </mapgis-basic-measure>
@@ -28,8 +37,10 @@ const emit = defineEmits(sceneMeasureEmits)
 
 const ns = useNamespace('3d-scene-measure')
 
-const { measureItems, showRuntimeResult, showRuntimeResultSwitch, handleItemChange, handleStyleChange, clear } =
-  useSceneMeasure(props, emit)
+const { measureItems, realtime, showRuntimeResultSwitch, handleItemChange, handleStyleChange, clear } = useSceneMeasure(
+  props,
+  emit
+)
 </script>
 
 <style lang="less" scoped>

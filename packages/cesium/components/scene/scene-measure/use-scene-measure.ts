@@ -110,7 +110,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       // 是否显示实时距离量算结果
       showRuntimeResult: state.realtime,
       // label的字体以及大小
-      font: '13pt 楷体',
+      font: '14pt 楷体',
       // label的字体颜色
       fillColor: new Cesium.Color(1.0, 1.0, 1.0, 1.0),
       // label文字线框的颜色
@@ -428,7 +428,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
     _clearCurrentTool()
 
     // 是否显示实时量算开关
-    state.showRuntimeResultSwitch = state.realtime && ['stick-length', 'stick-area'].includes(state.activeId)
+    state.showRuntimeResultSwitch = ['stick-length', 'stick-area'].includes(state.activeId)
   }
 
   /**
