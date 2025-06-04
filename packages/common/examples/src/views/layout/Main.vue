@@ -135,7 +135,15 @@ import {
   PlusOutlined,
   CloseCircleOutlined
 } from '@ant-design/icons-vue'
-import { Map, IGSMapImageLayer, IGSTileLayer, IGSVectorTileLayer, WMSLayer, WMTSLayer } from '@mapgis/webclient-common'
+import {
+  Map,
+  IGSMapImageLayer,
+  IGSFeatureLayer,
+  IGSTileLayer,
+  IGSVectorTileLayer,
+  WMSLayer,
+  WMTSLayer
+} from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
 
@@ -285,6 +293,10 @@ function _addService(service, flyTo = true) {
         layer = new WMTSLayer({
           ...options
         })
+        break
+      // 要素图层
+      case 'igs-feature':
+        layer = new IGSFeatureLayer({ ...options })
         break
       default:
         break

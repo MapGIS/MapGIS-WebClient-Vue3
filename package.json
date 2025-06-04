@@ -160,7 +160,10 @@
     "video.js": "^7.17.0",
     "videojs-contrib-hls": "^5.15.0",
     "file-saver": "^2.0.5",
-    "jspdf": "^2.5.1"
+    "jspdf": "^2.5.1",
+    "@turf/helpers": "^6.5.0",
+    "@turf/boolean-disjoint": "^6.5.0",
+    "@turf/boolean-contains": "^6.5.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",

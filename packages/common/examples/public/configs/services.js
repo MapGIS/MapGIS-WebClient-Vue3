@@ -39,6 +39,24 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
         state: 0
+      },
+      {
+        id: 'hubei4326MapDoc',
+        title: '湖北省4326地图文档',
+        type: 'igs-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326Feature',
+        title: '湖北省4326要素服务',
+        type: 'igs-feature',
+        url: '/igs/rest/mrfs/layer',
+        gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
+        renderMode: 'server',
+        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        state: 0
       }
     ]
   },
