@@ -2,5 +2,16 @@
   {
     "text": "WebMap 地图组件",
     "link": "web-map"
+  },
+  {
+    "text": "Map",
+    "collapsed": false,
+    "base": "/zh/api/components/map/",
+    "items": [
+      {
+        "text": "MapSetting 地图设置",
+        "link": "map-setting"
+      }
+    ]
   }
 ]

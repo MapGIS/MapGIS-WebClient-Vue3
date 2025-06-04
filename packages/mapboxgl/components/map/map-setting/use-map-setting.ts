@@ -1,0 +1,139 @@
+import { onMounted, reactive, toRefs, watch, toRaw } from 'vue'
+import { useMap, useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
+import type { SetupContext } from 'vue'
+import type { MapSettingProps, MapSettingEmits } from './types'
+
+export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSettingEmits>['emit']) => {
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  void emit
+
+  const { Mapboxgl, mapView } = useMap()
+  const { createStatusbar, destoryStatusbar, isStatusbarVisible } = useStatusbar()
+
+  const state = reactive({
+    // 罗盘
+    compass: props.compass,
+    // 缩放
+    zoom: props.zoom,
+    // 状态栏
+    statusbar: props.statusbar,
+    // 控件位置
+    navPosition: props.navPosition,
+    // 控件偏移量
+    navOffset: props.navOffset
+  })
+
+  // 控件实例对象
+  let nav
+
+  onMounted(() => _init())
+
+  /**
+   * 监听是否开启罗盘和缩放
+   */
+  watch([() => state.compass, () => state.zoom], _setNavigationControl)
+
+  /**
+   * 监听控件位置和距离的改变
+   */
+  watch([() => state.navPosition, () => state.navOffset], _setNavigationControlPositon)
+
+  /**
+   * 监听是否开启状态栏
+   */
+  watch(
+    () => state.statusbar,
+    val => {
+      _setStatusbar(val)
+    }
+  )
+
+  /**
+   * 设置场景配置，动态地更新到viewer中
+   */
+  function setSettingConfig(config) {
+    if (config) {
+      for (const key in config) {
+        if (state.hasOwnProperty(key)) {
+          state[key] = config[key]
+        }
+      }
+    }
+  }
+
+  /**
+   * 获取场景配置，动态地从viewer中获取配置
+   */
+  function getSettingConfig() {
+    return toRaw(state)
+  }
+
+  /**
+   * 初始化
+   */
+  function _init() {
+    _setNavigationControl()
+    _setNavigationControlPositon()
+    _setStatusbar(state.statusbar)
+  }
+
+  /**
+   * 设置状态栏显隐
+   */
+  function _setStatusbar(config: boolean) {
+    if (config !== undefined) {
+      if (config) {
+        if (!isStatusbarVisible(mapView)) {
+          createStatusbar(mapView, false)
+        }
+      } else {
+        destoryStatusbar(mapView)
+      }
+    }
+  }
+
+  /**
+   * 设置控件位置
+   */
+  function _setNavigationControlPositon() {
+    const containerClass = `.mapboxgl-ctrl-${props.navPosition}`
+    const ctrlContainer = document.querySelector(containerClass) as HTMLElement
+
+    if (ctrlContainer && props.navOffset) {
+      Object.entries(props.navOffset).forEach(([key, value]) => {
+        ctrlContainer.style[`margin${_capitalize(key)}`] = typeof value === 'number' ? `${value}px` : value
+      })
+    }
+  }
+
+  /**
+   * 首字母转大写的工具函数
+   */
+  function _capitalize(str: string) {
+    return str.charAt(0).toUpperCase() + str.slice(1)
+  }
+
+  function _getMapboxGLMap(mapView) {
+    return mapView.getInnerView()
+  }
+
+  /**
+   * 添加控件
+   */
+  function _setNavigationControl() {
+    const viewer = _getMapboxGLMap(mapView)
+
+    if (viewer._controls.includes(nav)) {
+      viewer.removeControl(nav)
+    }
+
+    nav = new Mapboxgl.NavigationControl({
+      showCompass: state.compass,
+      showZoom: state.zoom
+    })
+    viewer.addControl(nav, props.navPosition)
+  }
+
+  return { ...toRefs(state), setSettingConfig, getSettingConfig }
+}
