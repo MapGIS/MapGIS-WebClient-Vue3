@@ -133,5 +133,20 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     emit('update:value', val)
   }
 
-  return { treeLayers, getSelectInnerLayers, onChange, updateLayers }
+  /**
+   * 获取未选中图层的Id集合
+   */
+  function getUnCheckedLayerIds() {
+    const unCheckedLayerIds = _collectSelectedLayers<string>(
+      treeLayers.value,
+      checkedLayerIdsArray,
+      (_, id: string) => id,
+      true
+    )
+
+    const val: string[] = unCheckedLayerIds ? unCheckedLayerIds : []
+    return val
+  }
+
+  return { treeLayers, getSelectInnerLayers, onChange, updateLayers, getUnCheckedLayerIds }
 }

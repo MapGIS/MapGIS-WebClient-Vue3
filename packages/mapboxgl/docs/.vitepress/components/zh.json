@@ -2,5 +2,16 @@
   {
     "text": "WebMap 地图组件",
     "link": "web-map"
+  },
+  {
+    "text": "地图",
+    "collapsed": false,
+    "base": "/zh/api/components/map/",
+    "items": [
+      {
+        "text": "MapCompare 卷帘组件",
+        "link": "map-compare"
+      }
+    ]
   }
 ]
