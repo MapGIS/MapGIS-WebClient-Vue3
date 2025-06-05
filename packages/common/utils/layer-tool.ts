@@ -1,64 +1,118 @@
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
+
 /**
- * 根据图层ID获取common图层对象
+ * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
- * @param {String} [options.layerId] 图层ID
- * @param {String} [options.parentLayerId] 父图层ID
- * @param {any} [options.map] 图层管理容器
- * @return {any} common图层对象
+ * @param {String} [options.layerId] 图层ID，选填，通过图层Id和子图层Id来查找图层
+ * @param {String} [options.sublayerId] 子图层ID，选填，通过图层Id和子图层Id来查找图层
+ * @param {any} [options.map] 图层管理容器，选填，某些特殊情况下无法从useView()中获取map对象，此时可以从外部传入
+ * @return {any|null} common图层对象
  */
-export const findLayerById = (options: { layerId?: string; parentLayerId?: string; map?: any }): any => {
+export const findLayerById = (options: { layerId?: string; sublayerId?: string; map?: any }): any => {
   options = options || {}
+  const map = options.map || useView().map
+  const { layerId, sublayerId } = options
+  let findLayer = null
 
-  const { layerId, parentLayerId, map } = options
-  let layer = null
-
-  // 1 父图层存在，先获取父图层，父图层存在再获取子图层
-  if (parentLayerId) {
-    const parentLayer = map.findLayerById(parentLayerId)
-    if (parentLayer) {
-      layer = parentLayer.findSublayerById(layerId)
+  // 1 子图层Id存在，先获取图层对象，再获取子图层对象
+  if (sublayerId) {
+    const layer = map.findLayerById(layerId)
+    if (layer) {
+      findLayer = layer.findSublayerById(sublayerId)
     }
   }
-  // 2 父图层不存在，直接获取图层
+  // 2 仅有图层Id，直接获取图层对象
   else {
-    layer = map.findLayerById(layerId)
+    findLayer = map.findLayerById(layerId)
   }
 
-  return layer
+  return findLayer
 }
 
 /**
- * 获取InnerLayer对象，异步方法，一定可以在callback回调中拿到innerLayer
+ * 根据图层ID获取common图层对象，异步方法，一定可以在callback回调中拿到layer，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
- * @param {String} [options.layerId] 图层ID
- * @param {String} [options.parentLayerId] 父图层ID
- * @param {any} [options.view] 场景/地图视图对象
- * @param {any} [options.callback] 查询到innerLayer后执行的回调函数
+ * @param {String} [options.layerId] 图层ID，选填，通过图层Id和子图层Id来查找图层
+ * @param {String} [options.sublayerId] 子图层ID，选填，通过图层Id和子图层Id来查找图层
+ * @param {any} [options.map] 图层管理容器，选填，某些特殊情况下无法从useView()中获取map对象，此时可以从外部传入
+ * @param {any} [options.zondy] zondy命名空间，选填，某些特殊情况下无法从useView()中获取zondy对象，此时可以从外部传入
+ * @param {any} [options.callback] 查询到innerLayer后执行的回调函数，必填
+ * @return {any|null} common图层对象
  */
-export const getInnerLayerAsync = (options: {
+export const findLayerByIdAsync = (options: {
   layerId?: string
-  parentLayerId?: string
-  view?: any
+  sublayerId?: string
+  map?: any
+  zondy?: any
   callback?: any
-}) => {
-  const { layerId, parentLayerId, callback, view } = options
-  const { map } = view
-  let innerLayer = null
+}): any => {
+  options = options || {}
+  const map = options.map || useView().map
+  const zondy = options.zondy || useView().zondy
+  const { LayerEventType } = zondy.enum
+  const { layerId, sublayerId, callback } = options
 
-  // 1 获取common图层对象，再callback中返回图层对象
-  const layer = findLayerById({
-    parentLayerId,
-    layerId,
-    map
-  })
+  let findLayer = findLayerById(options)
 
-  // 2 图层ID存在，开始获取图层ID
-  if (layerId) {
-    // 2.1 根据图层ID获取innerLayer，再执行getInnerLayer时，图层视图创建完毕事件有可能没有触发，innerLayer没有创建完毕
-    if (parentLayerId) {
-      innerLayer = view.getInnerLayer(parentLayerId, layerId)
+  // 找到common的图层或子图层对象
+  if (findLayer) {
+    callback(findLayer)
+  }
+  // 图层或子图层对象不存在
+  else {
+    // 要查找子图层，但是子图层对象不存在
+    if (sublayerId) {
+      // 先找到子图层对应的图层对象
+      const layer = findLayerById({ layerId, map })
+      // 图层对象存在
+      if (layer) {
+        // 图层加载完毕，子图层ID输错找不到图层
+        if (layer.loaded) {
+          callback(findLayer)
+        }
+        // 等待图层加载完毕后再进行查询
+        else {
+          const layerLoaded = () => {
+            // 如果子图层Id输错也会返回null
+            findLayer = findLayerById(options)
+            layer.off(LayerEventType.layerViewCreated, layerLoaded)
+            callback(findLayer)
+          }
+          layer.on(LayerEventType.layerViewCreated, layerLoaded)
+        }
+      }
+      // 图层Id输错找不到图层
+      else {
+        callback(findLayer)
+      }
+    }
+    //图层输错找不到图层
+    else {
+      callback(findLayer)
+    }
+  }
+
+  return findLayer
+}
+
+/**
+ * 获取InnerLayer对象，私有方法，异步方法
+ * @param {any} findLayer 找到的图层对象，必填，common的layer对象或者sublayer对象
+ * @param {any} view 场景/地图视图对象，必填
+ * @param {any} zondy zondy命名空间，必填
+ * @param {Function} callback 查询到innerLayer后执行的回调函数
+ */
+const _getInnerLayer = (findLayer: any, view: any, zondy: any, callback: Function) => {
+  const { LayerEventType } = zondy.enum
+  let innerLayer
+  // 2 图层存在，开始获取innerLayer
+  if (findLayer) {
+    const isSublayerType = isSublayer(findLayer, zondy)
+    // 2.1 获取innerLayer，在执行getInnerLayer时，图层视图创建完毕事件有可能没有触发，innerLayer没有创建完毕
+    if (isSublayerType) {
+      innerLayer = view.getInnerLayer(findLayer.layer.id, findLayer.id)
     } else {
-      innerLayer = view.getInnerLayer(layerId)
+      innerLayer = view.getInnerLayer(findLayer.id)
     }
     // 2.2 innerLayer没有创建完毕
     if (!innerLayer) {
@@ -69,31 +123,83 @@ export const getInnerLayerAsync = (options: {
           layer: { id: string }
         }
       }) => {
-        if (parentLayerId) {
-          if (result.layerView.layer.id === parentLayerId) {
-            innerLayer = view.getInnerLayer(parentLayerId, layerId)
-            view.off('layerview-created', layerViewCreated)
+        if (isSublayerType) {
+          if (result.layerView.layer.id === findLayer.layer.id) {
+            innerLayer = view.getInnerLayer(findLayer.layer.id, findLayer.id)
+            view.off(LayerEventType.layerViewCreated, layerViewCreated)
             callback({
               innerLayer,
-              layer
+              layer: findLayer
             })
           }
-        } else if (result.layerView.layer.id === layerId) {
-          view.off('layerview-created', layerViewCreated)
+        } else if (result.layerView.layer.id === findLayer.id) {
+          view.off(LayerEventType.layerViewCreated, layerViewCreated)
           callback({
             innerLayer: result.layerView.innerLayer,
-            layer
+            layer: findLayer
           })
         }
       }
-      view.on('layerview-created', layerViewCreated)
+      view.on(LayerEventType.layerViewCreated, layerViewCreated)
     }
     // 2.2 innerLayer创建完毕
     else {
       callback({
         innerLayer,
-        layer
+        layer: findLayer
       })
     }
   }
+}
+
+/**
+ * 获取InnerLayer对象，异步方法，一定可以在callback回调中拿到innerLayer
+ * @param {Object} options 查询参数
+ * @param {Object} [options.layer] 图层对象，选填，如果传入了layer参数，则不通过layerId和sublayerId来查询图层对象
+ * @param {String} [options.layerId] 图层Id，选填，通过图层Id和子图层Id来查找图层
+ * @param {String} [options.sublayerId] 子图层Id，选填，通过图层Id和子图层Id来查找图层
+ * @param {any} [options.view] 场景/地图视图对象，必填
+ * @param {any} [options.zondy] zondy命名空间，选填，某些特殊情况下无法从useView()中获取zondy对象，此时可以从外部传入
+ * @param {any} [options.callback] 查询到innerLayer后执行的回调函数，必填
+ */
+export const getInnerLayerAsync = (options: {
+  layer?: object
+  layerId?: string
+  sublayerId?: string
+  view?: any
+  zondy?: any
+  callback?: any
+}) => {
+  const { layerId, sublayerId, callback, view, layer } = options
+  const { map } = view
+  const zondy = options.zondy || useView().zondy
+
+  // 1 获取common图层对象，再callback中返回图层对象
+  // 在组件层中不区分layer是common中的layer对象还是sublayer对象
+  let findLayer
+  if (layer) {
+    findLayer = layer
+    _getInnerLayer(findLayer, view, zondy, callback)
+  } else {
+    findLayerByIdAsync({
+      layerId,
+      sublayerId,
+      map,
+      callback: result => {
+        findLayer = result
+        _getInnerLayer(findLayer, view, zondy, callback)
+      }
+    })
+  }
+}
+
+/**
+ * 判断是否是子图层类型
+ * @param {object} layer 图层对象，必填，可能是webclient-common库的layer或sublayer对象
+ * @param {any} zondy zondy命名空间，选填，某些特殊情况下无法从useView()中获取zondy对象，此时可以从外部传入
+ * @return {boolean} 是否是子图层类型
+ */
+export const isSublayer = (layer: object, zondy: any): boolean => {
+  zondy = zondy || useView().zondy
+  return layer instanceof zondy.layer.SubLayer
 }

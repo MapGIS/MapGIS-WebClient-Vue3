@@ -46,6 +46,10 @@
       {
         "text": "ModelStretch 模型拉伸",
         "link": "model-stretch"
+      },
+      {
+        "text": "ModelTransform 模型变换",
+        "link": "model-transform"
       }
     ]
   },

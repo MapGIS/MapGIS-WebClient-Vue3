@@ -24,6 +24,7 @@ import ModelCutting from './model-analysis/model-cutting'
 import ModelSection from './model-analysis/model-section'
 import ModelStretch from './layer/model-stretch'
 import SceneMeasure from './scene/scene-measure'
+import ModelTransform from './layer/model-transform'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -52,7 +53,8 @@ const components: Plugin[] = [
   ModelCutting,
   ModelSection,
   ModelStretch,
-  SceneMeasure
+  SceneMeasure,
+  ModelTransform
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -93,7 +95,8 @@ export {
   ModelCutting,
   ModelSection,
   ModelStretch,
-  SceneMeasure
+  SceneMeasure,
+  ModelTransform
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

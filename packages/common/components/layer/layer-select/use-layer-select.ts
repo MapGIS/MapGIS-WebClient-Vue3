@@ -7,7 +7,8 @@ import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
   const { viewState } = useView()
-  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, handleLayerChange } = useLayers(viewState.view)
+  const { layerList, getInnerLayer, getLayerById, getSubLayerById, getInnerLayerByParent, handleLayerChange } =
+    useLayers(viewState.view)
 
   // 选中的图层id列表,数组格式
   let checkedLayerIdsArray = []
@@ -43,6 +44,13 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
+   * 获取选中的节点的layers
+   */
+  function getSelectLayers() {
+    return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getLayerByRootId)
+  }
+
+  /**
    *
    * @param rootId 一级父节点layerid
    * @param id 自身layerid
@@ -61,6 +69,20 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
       }
     }
     return innerLayer
+  }
+
+  /**
+   *
+   * @param rootId 一级父节点layerid
+   * @param id 自身layerid
+   * @returns layer
+   */
+  function _getLayerByRootId(rootId: string, id: string) {
+    let layer = getLayerById(rootId)
+    if (rootId !== id) {
+      layer = getSubLayerById(layer, id)
+    }
+    return layer
   }
 
   /**
@@ -133,5 +155,5 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     emit('update:value', val)
   }
 
-  return { treeLayers, getSelectInnerLayers, onChange, updateLayers }
+  return { treeLayers, getSelectInnerLayers, getSelectLayers, onChange, updateLayers }
 }
