@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '查询与定位/FeatureQuery 要素查询',
+  title: '查询/FeatureQuery 要素查询',
   tags: ['autodocs'],
   argTypes: {}
 }

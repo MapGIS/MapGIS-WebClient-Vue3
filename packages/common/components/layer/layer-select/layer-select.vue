@@ -33,10 +33,15 @@ const emit = defineEmits(layerSelectEmits)
 const attrs = useAttrs()
 const ns = useNamespace('layer-select')
 
-const { treeLayers, onChange, getSelectInnerLayers, updateLayers } = useLayerSelect(props, emit)
+const { treeLayers, onChange, getSelectInnerLayers, getSelectLayers, getAllLayers, updateLayers } = useLayerSelect(
+  props,
+  emit
+)
 
 defineExpose({
   getSelectInnerLayers,
+  getSelectLayers,
+  getAllLayers,
   updateLayers
 })
 </script>

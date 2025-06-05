@@ -26,7 +26,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
     // 绘制样式
     style: props.style,
     // 是否连续绘制
-    isContinueDraw: props.isContinueDraw,
+    continueDrawing: props.continueDrawing,
     // 是否显示多个量算结果
     multiple: props.multiple,
     // 当前激活的量算项id
@@ -104,7 +104,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
 
     return {
       // 是否连续绘制，true：是，false：否
-      isContinueDraw: state.isContinueDraw,
+      isContinueDraw: state.continueDrawing,
       // 是否显示多个量算结果
       isMultiple: state.multiple,
       // 是否显示实时距离量算结果

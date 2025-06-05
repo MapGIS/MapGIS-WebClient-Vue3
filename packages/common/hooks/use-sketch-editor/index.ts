@@ -169,18 +169,23 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
    * @return 返回绘制完成后的笛卡尔坐标，geometry
    */
   async function asyncDrawWrapper(draw: Function, callBack?: Function): Promise<Geometry> {
-    return new Promise(resolve1 => {
-      draw()
-      addFirstPointResolve = resolve1
-    }).then(event => {
-      // 回调函数返回绘制的第一个点
-      if (callBack) {
+    if (callBack) {
+      return new Promise(resolve1 => {
+        draw()
+        addFirstPointResolve = resolve1
+      }).then(event => {
+        // 回调函数返回绘制的第一个点
         callBack(graphicsLayer, event)
-      }
-      return new Promise(resolve2 => {
-        drawResolve = resolve2
+        return new Promise(resolve2 => {
+          drawResolve = resolve2
+        })
       })
-    })
+    } else {
+      return new Promise(resolve => {
+        draw()
+        drawResolve = resolve
+      })
+    }
   }
 
   /**
@@ -233,6 +238,14 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
   }
 
   /**
+   * 获取覆盖物图层
+   * @returns 返回覆盖物图层
+   */
+  function getGraphicsLayer() {
+    return graphicsLayer
+  }
+
+  /**
    * @description 设置草图样式
    * @param {SketchStyle} sketchStyle 草图符号
    */
@@ -241,6 +254,7 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
   }
 
   return {
+    getGraphicsLayer,
     addPoint,
     addPolyline,
     addPolygon,

@@ -1,6 +1,6 @@
 <template>
   <mapgis-web-scene @load="handLoad">
-    <mapgis-3d-scene-measure isContinueDraw realtime multiple class="mapgis-component-panel"></mapgis-3d-scene-measure>
+    <mapgis-3d-scene-measure continueDrawing realtime multiple class="mapgis-component-panel"></mapgis-3d-scene-measure>
   </mapgis-web-scene>
 </template>
 

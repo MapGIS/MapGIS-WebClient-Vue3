@@ -1,60 +1,76 @@
 <template>
   <div :class="[ns.b()]">
-    <a-checkbox v-model:checked="continuous" style="padding-left: 8px">是否开启连续绘制</a-checkbox>
-    <mapgis-ui-toolbar-command-group>
-      <mapgis-ui-toolbar-command
-        v-for="(item, i) in currentQueryTypes"
-        :key="i"
-        :title="item.label"
-        :icon="item.icon"
-        :active="item.id === activeQueryType"
-        @click="handleCommandClick(item)"
-      />
-      <mapgis-ui-toolbar-command title="清除绘制" icon="mapgis-shanchu" @click="handleClearDrawClick" />
-      <mapgis-ui-toolbar-command title="图层列表" icon="mapgis-legend" @click="handleShowLayerListClick" />
-    </mapgis-ui-toolbar-command-group>
-    <div v-show="showToleranceSettingPanel">
-      <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-        <a-form-item label="缓冲半径" tooltip="像素">
-          <a-slider
-            v-model:value="tolerance"
-            :marks="sliderMarks"
-            :min="0"
-            :max="20"
-            :tipFormatter="() => `${tolerance}像素`"
-            :disabled="showNearDistanceInput"
+    <mapgis-ui-toolbar :bordered="false" size="small">
+      <mapgis-ui-toolbar-command-group>
+        <mapgis-ui-toolbar-command
+          v-for="(item, i) in queryItems"
+          :key="i"
+          :title="item.label"
+          :icon="item.icon"
+          :active="item.id === activeId"
+          size="small"
+          @click="handleQueryClick(item)"
+        />
+      </mapgis-ui-toolbar-command-group>
+      <mapgis-ui-toolbar-space></mapgis-ui-toolbar-space>
+      <mapgis-ui-toolbar-command-group>
+        <mapgis-ui-toolbar-command title="清除绘制" icon="mapgis-clear" @click="clear" />
+      </mapgis-ui-toolbar-command-group>
+    </mapgis-ui-toolbar>
+    <mapgis-ui-setting-form
+      layout="horizontal"
+      itemLayout="grid"
+      :labelCol="{ span: 9 }"
+      size="default"
+      :class="ns.e('form')"
+    >
+      <a-form-item label="显示绘制区域">
+        <a-switch v-model:checked="geometryVisible" size="small" />
+      </a-form-item>
+      <template v-if="!queryLayers">
+        <a-form-item label="图层选择模式">
+          <a-select v-model:value="queryLayerSelectMode">
+            <a-select-option value="all">查询全部图层</a-select-option>
+            <a-select-option value="selected">查询选择图层</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="查询图层" v-show="queryLayerSelectMode === 'selected'">
+          <mapgis-layer-select
+            ref="layerSelectRef"
+            v-model:value="selectedQueryLayerIds"
+            :layerTypes="layerTypes"
+            :sceneSubLayerTypes="sceneSubLayerTypes"
+            :multiple="true"
+            treeDefaultExpandAll
           />
         </a-form-item>
-        <mapgis-ui-switch-panel
-          v-model:checked="showNearDistanceInput"
-          label="手动输入"
-          layout="horizontal"
-          :labelCol="{ span: 9 }"
-          :wrapperCol="{ span: 16 }"
-          size="small"
-        >
-          <a-form-item label="缓冲半径">
-            <a-input-number v-model:value="nearDistanceInfo.nearDistance" :min="1" :step="1" />
-          </a-form-item>
-          <a-form-item label="半径单位">
-            <a-select v-model:value="nearDistanceInfo.nearDistanceUnit" :options="unitArrayOptions"></a-select>
-          </a-form-item>
-        </mapgis-ui-switch-panel>
-      </mapgis-ui-setting-form>
-    </div>
-    <div v-show="isShowLayerList">
-      <a-empty v-if="!layerListTree.length" />
-      <a-tree
-        v-model:checkedKeys="checkedKeys"
-        checkable
-        :tree-data="layerListTree"
-        :field-names="{ title: 'title', children: 'sublayers' }"
-      />
-    </div>
+      </template>
+      <template v-if="showBufferConfig">
+        <a-form-item label="缓冲距离" v-if="bufferUnit == 'pixel'">
+          <mapgis-ui-input-number-panel
+            v-model:value="bufferDistance"
+            size="medium"
+            :range="[1, 20]"
+            :rangeShow="false"
+            :step="1"
+            :slider="true"
+            :labelCol="{ span: 0 }"
+            :wrapperCol="{ span: 24 }"
+          />
+        </a-form-item>
+        <a-form-item label="缓冲距离" v-else>
+          <a-input-number v-model:value="bufferDistance" :min="1" :step="1" />
+        </a-form-item>
+        <a-form-item label="缓冲单位">
+          <a-select v-model:value="bufferUnit" :options="unitArrayOptions"></a-select>
+        </a-form-item>
+      </template>
+    </mapgis-ui-setting-form>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { featureQueryProps, featureQueryEmits } from './types'
 import { useFeatureQuery } from './use-feature-query'
@@ -68,27 +84,29 @@ const emit = defineEmits(featureQueryEmits)
 
 const ns = useNamespace('feature-query')
 
+const layerSelectRef = ref()
+
 const {
-  continuous,
-  currentQueryTypes,
-  activeQueryType,
-  tolerance,
-  showToleranceSettingPanel,
-  layerListTree,
-  checkedKeys,
-  sliderMarks,
-  showNearDistanceInput,
-  nearDistanceInfo,
+  queryItems,
+  selectedQueryLayerIds,
+  queryLayerSelectMode,
+  queryLayers,
+  geometryVisible,
+  bufferDistance,
+  bufferUnit,
   unitArrayOptions,
-  isShowLayerList,
-  handleCommandClick,
-  handleClearDrawClick,
-  handleShowLayerListClick,
+  activeId,
+  layerTypes,
+  sceneSubLayerTypes,
+  showBufferConfig,
+  handleQueryClick,
+  updateGeometry,
   query,
   clear
-} = useFeatureQuery(props, emit)
+} = useFeatureQuery(props, emit, layerSelectRef)
 
 defineExpose({
+  updateGeometry,
   query,
   clear
 })

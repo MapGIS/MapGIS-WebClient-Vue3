@@ -12,6 +12,7 @@ import baseLayersIcon from './assets/icons/baseLayers.svg?raw'
 import addDataIcon from './assets/icons/addData.svg?raw'
 import viewIcon from './assets/icons/view.svg?raw'
 import layerIcon from './assets/icons/layer.svg?raw'
+import queryIcon from './assets/icons/query.svg?raw'
 
 const allIcon = {
   dataIcon,
@@ -19,7 +20,8 @@ const allIcon = {
   baseLayersIcon,
   addDataIcon,
   viewIcon,
-  layerIcon
+  layerIcon,
+  queryIcon
 }
 
 export default allIcon

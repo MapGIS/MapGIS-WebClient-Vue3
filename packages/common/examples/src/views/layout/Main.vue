@@ -294,7 +294,7 @@ function _addService(service, flyTo = true) {
           ...options
         })
         break
-      // 要素图层
+      // MapGIS 要素图层
       case 'igs-feature':
         layer = new IGSFeatureLayer({ ...options })
         break

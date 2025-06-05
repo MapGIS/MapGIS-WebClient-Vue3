@@ -32,7 +32,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     // 绘制样式
     style: props.style,
     // 是否连续绘制
-    isContinueDraw: props.isContinueDraw,
+    continueDrawing: props.continueDrawing,
     // 当前激活的测量项id
     activeId: undefined,
     // 单位
@@ -209,7 +209,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   }
 
   function _handleFirstPoint(graphicsLayer, _event) {
-    if (state.isContinueDraw && preGeometry) {
+    if (state.continueDrawing && preGeometry) {
       // 开启连续绘制，先移除之前绘制的内容,这里一定会在新的geometry返回前先执行
       graphicsLayer.remove(preGeometry)
       // 找到当前激活的量算项
@@ -249,7 +249,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       { label: '地理长度', value: geodesicLength, unit: unitLabel }
     ]
     // 连续绘制
-    if (state.isContinueDraw) {
+    if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolyline, _handleFirstPoint)
       preGeometry = geometry
     }
@@ -291,7 +291,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
 
     state.measureResult = measureResult
     // 连续绘制
-    if (state.isContinueDraw) {
+    if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolygon, _handleFirstPoint)
       preGeometry = geometry
     }
