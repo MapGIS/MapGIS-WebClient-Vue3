@@ -1,29 +1,26 @@
 .mapgis-3d-model-transform {
-  &__item_label {
-    display: flex;
-    text-align: center;
-    align-items: center;
-    padding-top: 15px;
-    margin: 0;
-    justify-content: center;
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    :deep(.ant-input-number-group-addon) {
+      padding: 0 3px;
+    }
+    :deep(.ant-input-number-input) {
+      padding: 0 3px;
+    }
+  }
+  &__operation {
+    color: var(--mapgis-color-text);
     cursor: pointer;
+    &:hover {
+      color: var(--mapgis-color-primary);
+    }
+    &--active {
+      color: var(--mapgis-color-primary);
+    }
   }
-
-  &__item_label_top {
-    line-height: 20px;
-    font-size: 14px;
-    width: 90%;
-  }
-
-  &__apply_button {
-    position: absolute;
-    right: 20px;
-    bottom: 40px;
-    z-index: 99;
-  }
-
-  &__actived_tool {
-    box-shadow: 0 0 10px 2px #aed8ff;
-    color: #aed8ff;
+  &__apply {
+    margin-left: 12px;
   }
 }

@@ -7,16 +7,21 @@ export const modelStretchProps = {
    * @type String
    */
   layerId: {
-    type: String,
-    default: null
+    type: String
   },
   /**
-   * @description 父图层ID
+   * @description 子图层ID
    * @type String
    */
-  parentLayerId: {
-    type: String,
-    default: null
+  sublayerId: {
+    type: String
+  },
+  /**
+   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
+   * @type zondy.layer.Layer | zondy.layer.Sublayer
+   */
+  layer: {
+    type: Object
   },
   /**
    * @description 模型拉伸系数

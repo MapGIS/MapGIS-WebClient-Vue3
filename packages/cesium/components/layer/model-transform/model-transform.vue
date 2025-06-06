@@ -1,8 +1,7 @@
 <template>
   <div :class="[ns.b()]">
-    <mapgis-ui-setting-form layout="vertical" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-divider>属性变换</a-divider>
-      <a-form-item label="M3D模型" v-if="!layerId">
+    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
+      <a-form-item label="M3D模型" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -12,167 +11,171 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
-      <a-row type="flex">
-        <a-col :span="3">
-          <a-form-item label="" :class="ns.e('item_label')"> 位置 </a-form-item>
-        </a-col>
-        <a-col :span="3" :class="ns.e('item_label')">
+      <mapgis-ui-group-tab title="位置" :isTitleBold="false">
+        <template #handle>
           <mapgis-ui-iconfont
-            @click="enabelTranslateTool"
+            @click="enableTranslateTool"
             type="mapgis-moveto"
-            :class="[activedToolType === ActivedTooolType.translateTool ? ns.e('actived_tool') : '']"
+            :class="[
+              ns.e('operation'),
+              activedToolType === ModelTransformType.translateTool && ns.em('operation', 'active')
+            ]"
           />
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">经度</div>
+        </template>
+      </mapgis-ui-group-tab>
+      <a-form-item :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }">
+        <a-row :gutter="8">
+          <a-col :span="8">
             <a-input-number
               v-model:value="modelCenter.longitude"
               @change="translateModel(modelCenter)"
               :min="0"
               :step="0.0001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">纬度</div>
+            >
+              <template #addonBefore>
+                <a-tooltip title="经度">
+                  <mapgis-ui-iconfont type="mapgis-xzhouyidong" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
             <a-input-number
               @change="translateModel(modelCenter)"
               v-model:value="modelCenter.latitude"
               :min="0"
               :step="0.0001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">高度</div>
-            <a-input-number
-              @change="translateModel(modelCenter)"
-              v-model:value="modelCenter.height"
-              :min="0"
-              :step="0.0001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-      </a-row>
-      <a-row type="flex">
-        <a-col :span="3">
-          <a-form-item label="" :class="ns.e('item_label')"> 旋转 </a-form-item>
-        </a-col>
-        <a-col :span="3" :class="ns.e('item_label')">
+            >
+              <template #addonBefore>
+                <a-tooltip title="纬度">
+                  <mapgis-ui-iconfont type="mapgis-yzhouyidong" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
+            <a-input-number @change="translateModel(modelCenter)" v-model:value="modelCenter.height" :step="1">
+              <template #addonBefore>
+                <a-tooltip title="高度">
+                  <mapgis-ui-iconfont type="mapgis-Zzhouyidong" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+        </a-row>
+      </a-form-item>
+      <mapgis-ui-group-tab title="旋转" :isTitleBold="false">
+        <template #handle>
           <mapgis-ui-iconfont
-            @click="enabelRotateTool"
+            @click="enableRotateTool"
             type="mapgis-rotate"
-            :class="[activedToolType === ActivedTooolType.rotateTool ? ns.e('actived_tool') : '']"
+            :class="[
+              ns.e('operation'),
+              activedToolType === ModelTransformType.rotateTool && ns.em('operation', 'active')
+            ]"
           />
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">X</div>
-            <a-input-number
-              v-model:value="modelRotation.X"
-              @change="rotateModel(modelRotation.X, 'X')"
-              :min="0"
-              :step="0.001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">Y</div>
-            <a-input-number
-              v-model:value="modelRotation.Y"
-              @change="rotateModel(modelRotation.Y, 'Y')"
-              :min="0"
-              :step="0.001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">Z</div>
-            <a-input-number
-              v-model:value="modelRotation.Z"
-              @change="rotateModel(modelRotation.Z, 'Z')"
-              :min="0"
-              :step="0.001"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-      </a-row>
-      <a-row type="flex">
-        <a-col :span="3">
-          <a-form-item label="" :class="ns.e('item_label')"> 缩放 </a-form-item>
-        </a-col>
-        <a-col :span="3" :class="ns.e('item_label')">
+        </template>
+      </mapgis-ui-group-tab>
+      <a-form-item :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }">
+        <a-row :gutter="8">
+          <a-col :span="8">
+            <a-input-number v-model:value="modelRotation.X" @change="rotateModel(modelRotation.X, 'X')" :step="0.1">
+              <template #addonBefore>
+                <a-tooltip title="X轴旋转">
+                  <mapgis-ui-iconfont type="mapgis-Xzhouxuanzhuan" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
+            <a-input-number v-model:value="modelRotation.Y" @change="rotateModel(modelRotation.Y, 'Y')" :step="0.1">
+              <template #addonBefore>
+                <a-tooltip title="Y轴旋转">
+                  <mapgis-ui-iconfont type="mapgis-yzhouxuanzhuan" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
+            <a-input-number v-model:value="modelRotation.Z" @change="rotateModel(modelRotation.Z, 'Z')" :step="0.1">
+              <template #addonBefore>
+                <a-tooltip title="Z轴旋转">
+                  <mapgis-ui-iconfont type="mapgis-Zzhouxuanzhuan" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+        </a-row>
+      </a-form-item>
+      <mapgis-ui-group-tab title="缩放" :isTitleBold="false">
+        <template #handle>
           <mapgis-ui-iconfont
-            @click="enabelScaleTool"
+            @click="enableScaleTool"
             type="mapgis-scale"
-            :class="[activedToolType === ActivedTooolType.scaleTool ? ns.e('actived_tool') : '']"
+            :class="[
+              ns.e('operation'),
+              activedToolType === ModelTransformType.scaleTool && ns.em('operation', 'active')
+            ]"
           />
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">X</div>
-            <a-input-number
-              v-model:value="modelScale.X"
-              :step="0.1"
-              @change="scaleModel(modelScale)"
-              :min="0"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">Y</div>
-            <a-input-number
-              v-model:value="modelScale.Y"
-              :step="0.1"
-              @change="scaleModel(modelScale)"
-              :min="0"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-        <a-col :span="6">
-          <div>
-            <div slot="label" :class="ns.e('item_label_top')">Z</div>
-            <a-input-number
-              v-model:value="modelScale.Z"
-              :step="0.1"
-              @change="scaleModel(modelScale)"
-              :min="0"
-              style="width: 90%"
-            />
-          </div>
-        </a-col>
-      </a-row>
-      <a-divider>
-        矩阵变换
-        <a-switch v-model:checked="showTransformPanel" />
-      </a-divider>
-      <a-row v-show="showTransformPanel">
-        <a-button :class="ns.e('apply_button')" @change="changeModelTransform(transformString)">应用</a-button>
+        </template>
+      </mapgis-ui-group-tab>
+      <a-form-item :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }">
+        <a-row :gutter="8">
+          <a-col :span="8">
+            <a-input-number v-model:value="modelScale.X" @change="scaleModel(modelScale)" :step="0.1" :min="0">
+              <template #addonBefore>
+                <a-tooltip title="X轴缩放">
+                  <mapgis-ui-iconfont type="mapgis-scale" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
+            <a-input-number v-model:value="modelScale.Y" @change="scaleModel(modelScale)" :step="0.1" :min="0">
+              <template #addonBefore>
+                <a-tooltip title="Y轴缩放">
+                  <mapgis-ui-iconfont type="mapgis-scale" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+          <a-col :span="8">
+            <a-input-number v-model:value="modelScale.Z" @change="scaleModel(modelScale)" :step="0.1" :min="0">
+              <template #addonBefore>
+                <a-tooltip title="Z轴缩放">
+                  <mapgis-ui-iconfont type="mapgis-scale" />
+                </a-tooltip>
+              </template>
+            </a-input-number>
+          </a-col>
+        </a-row>
+      </a-form-item>
+      <mapgis-ui-group-tab title="矩阵变换" :isTitleBold="false">
+        <template #handle>
+          <a-flex align="center">
+            <a-switch v-model:checked="showMatrixTransform" size="small" />
+            <a-button
+              :class="ns.e('apply')"
+              v-show="showMatrixTransform"
+              @click="changeModelTransform(transformString)"
+              type="primary"
+              size="small"
+            >
+              应用
+            </a-button>
+          </a-flex>
+        </template>
+      </mapgis-ui-group-tab>
+      <a-form-item :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }" v-show="showMatrixTransform">
         <a-textarea
           @change="changeModelTransform(transformString)"
           v-model:value="transformString"
-          placeholder="矩阵"
-          :rows="6"
+          placeholder="请输入矩阵内容"
+          :rows="5"
         />
-      </a-row>
-      <mapgis-ui-setting-footer>
-        <a-button type="primary" class="edit-tool-button" style="width: 48%" @click="resetModelTransform">
-          还原模型
-        </a-button>
+      </a-form-item>
+      <mapgis-ui-setting-footer :divider="false">
+        <a-button type="primary" @click="resetModelTransform"> 还原模型 </a-button>
       </mapgis-ui-setting-footer>
     </mapgis-ui-setting-form>
   </div>
@@ -181,7 +184,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { modelTransformProps, modelTransformEmits, ActivedTooolType } from './types'
+import { modelTransformProps, modelTransformEmits, ModelTransformType } from './types'
 import { useModelTransform } from './use-model-transform'
 
 defineOptions({
@@ -197,16 +200,16 @@ const layerSelectRef = ref()
 
 const {
   selectedLayerId,
-  layerId,
-  showTransformPanel,
+  showMatrixTransform,
   transformString,
   activedToolType,
   modelCenter,
   modelRotation,
   modelScale,
-  enabelTranslateTool,
-  enabelRotateTool,
-  enabelScaleTool,
+  showLayerSelect,
+  enableTranslateTool,
+  enableRotateTool,
+  enableScaleTool,
   translateModel,
   rotateModel,
   scaleModel,
@@ -216,9 +219,9 @@ const {
 } = useModelTransform(props, emit, layerSelectRef)
 
 defineExpose({
-  enabelTranslateTool,
-  enabelRotateTool,
-  enabelScaleTool,
+  enableTranslateTool,
+  enableRotateTool,
+  enableScaleTool,
   translateModel,
   rotateModel,
   scaleModel,

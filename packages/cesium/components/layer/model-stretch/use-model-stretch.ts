@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelStretchProps, ModelStretchEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -9,29 +9,63 @@ export const useModelStretch = (
   emit: SetupContext<ModelStretchEmits>['emit'],
   layerSelectRef
 ) => {
-  void props
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, Cesium } = useScene()
+  const { sceneView, zondy, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({
     selectedLayerId: '',
     layerId: props.layerId,
-    parentLayerId: props.parentLayerId,
+    sublayerId: props.sublayerId,
     stretchFactor: props.stretchFactor,
     stretchReferenceHeight: props.stretchReferenceHeight,
     enableModelTextureScale: props.enableModelTextureScale
   })
 
+  // 图层对象
+  let layer = props.layer
   // 模型拉伸图层
   let stretchInnerLayer
 
-  // 监听props.layerId属性发生变换
+  // 是否显示图层选择器
+  const showLayerSelect = computed(() => {
+    if (layer) {
+      return false
+    }
+
+    if (state.layerId && state.layerId !== '') {
+      return false
+    }
+
+    return true
+  })
+
+  // 监听props.layerId属性发生变化
   watch(
     () => props.layerId,
     () => {
       state.layerId = props.layerId
+      _init()
+    }
+  )
+
+  // 监听props.sublayerId属性发生变化
+  watch(
+    () => props.sublayerId,
+    () => {
+      state.sublayerId = props.sublayerId
+      _init()
+    }
+  )
+
+  // 监听props.layer属性发生变化
+  watch(
+    () => props.layer,
+    () => {
+      layer = props.layer
       _init()
     }
   )
@@ -138,8 +172,10 @@ export const useModelStretch = (
   function _init() {
     getInnerLayerAsync({
       layerId: props.layerId,
-      parentLayerId: props.parentLayerId,
+      sublayerId: props.sublayerId,
+      layer,
       view: sceneView,
+      zondy,
       callback: (result: { innerLayer }) => {
         stretchInnerLayer = result.innerLayer
         stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
@@ -147,5 +183,5 @@ export const useModelStretch = (
     })
   }
 
-  return { ...toRefs(state), handleLayerSelectChange, stretch }
+  return { ...toRefs(state), showLayerSelect, handleLayerSelectChange, stretch }
 }

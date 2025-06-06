@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="M3D模型" v-if="!layerId">
+      <a-form-item label="M3D模型" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -56,6 +56,7 @@ const {
   stretchFactor,
   stretchReferenceHeight,
   enableModelTextureScale,
+  showLayerSelect,
   handleLayerSelectChange,
   stretch
 } = useModelStretch(props, emit, layerSelectRef)

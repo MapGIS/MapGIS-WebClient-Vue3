@@ -68,6 +68,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dModelStretch',
         name: '模型拉伸',
         thumbnail: '/images/components/layer/modelStretch.png'
+      },
+      {
+        component: 'Mapgis3dModelTransform',
+        name: '模型变换',
+        thumbnail: '/images/components/layer/modelTransform.png'
       }
     ]
   },

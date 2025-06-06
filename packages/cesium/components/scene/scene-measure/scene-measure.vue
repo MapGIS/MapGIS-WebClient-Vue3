@@ -10,7 +10,7 @@
     @clear="clear"
   >
     <template #config>
-      <a-form-item v-show="showRuntimeResultSwitch">
+      <a-form-item v-if="showRuntimeResultSwitch">
         <template #label>
           <span style="padding-right: 4px">实时计算</span>
           <a-tooltip placement="topLeft">

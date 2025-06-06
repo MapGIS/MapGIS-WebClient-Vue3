@@ -24,7 +24,7 @@ window.COMPONENTS_CONFIG = [
       },
       {
         component: 'MapgisMapCompare',
-        name: '卷帘',
+        name: '地图卷帘',
         thumbnail: '/images/components/map/mapCompare.png'
       }
     ]
