@@ -1,0 +1,31 @@
+<template>
+  <mapgis-web-scene @load="handLoad">
+    <mapgis-3d-scene-compare class="mapgis-component-panel"></mapgis-3d-scene-compare>
+  </mapgis-web-scene>
+</template>
+
+<script setup lang="ts">
+import { zondy } from '@mapgis/webclient-common'
+
+function handLoad(payload) {
+  const map = payload.map
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
+
+  // 添加中地大楼
+  const zondyBuilding = globalThis.getServiceURL('zondyBuilding')
+  zondyBuilding.extensionOptions = {
+    autoReset: true
+  }
+  const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
+  map.add(zondyBuildingLayer)
+
+  // 添加湖北地形
+  const hubeiTerrain = globalThis.getServiceURL('hubeiTerrain')
+  const hubeiTerrainLayer = new zondy.layer.TerrainCacheLayer({ ...hubeiTerrain })
+  map.add(hubeiTerrainLayer)
+}
+</script>

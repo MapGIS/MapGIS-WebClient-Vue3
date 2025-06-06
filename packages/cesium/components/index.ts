@@ -23,6 +23,7 @@ export * from './model-analysis/model-section'
 export * from './layer/model-stretch'
 export * from './scene/scene-measure'
 export * from './layer/model-transform'
+export * from './scene/scene-compare'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCesiumComponents from './components'

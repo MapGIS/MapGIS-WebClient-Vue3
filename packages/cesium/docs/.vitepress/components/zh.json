@@ -35,6 +35,10 @@
       {
         "text": "SceneMeasure 量算",
         "link": "scene-measure"
+      },
+      {
+        "text": "SceneCompare 场景卷帘",
+        "link": "scene-compare"
       }
     ]
   },
