@@ -1,14 +1,14 @@
 import { onMounted, reactive, toRefs, watch, toRaw } from 'vue'
-import { useMap, useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 import type { SetupContext } from 'vue'
 import type { MapSettingProps, MapSettingEmits } from './types'
+import { useMap, useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 
 export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { Mapboxgl, mapView } = useMap()
+  const { mapboxgl, mapView } = useMap()
   const { createStatusbar, destoryStatusbar, isStatusbarVisible } = useStatusbar()
 
   const state = reactive({
@@ -50,7 +50,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   )
 
   /**
-   * 设置场景配置，动态地更新到viewer中
+   * 设置地图配置
    */
   function setSettingConfig(config) {
     if (config) {
@@ -63,9 +63,10 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   }
 
   /**
-   * 获取场景配置，动态地从viewer中获取配置
+   * 获取地图配置
    */
   function getSettingConfig() {
+    _refresh()
     return toRaw(state)
   }
 
@@ -76,6 +77,13 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
     _setNavigationControl()
     _setNavigationControlPositon()
     _setStatusbar(state.statusbar)
+  }
+
+  /**
+   * 刷新地图配置，并更新到state中
+   */
+  function _refresh() {
+    state.statusbar = _getStatusbar()
   }
 
   /**
@@ -91,6 +99,13 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
         destoryStatusbar(mapView)
       }
     }
+  }
+
+  /**
+   * 获取状态栏显隐
+   */
+  function _getStatusbar() {
+    return isStatusbarVisible(mapView)
   }
 
   /**
@@ -122,17 +137,17 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    * 添加控件
    */
   function _setNavigationControl() {
-    const viewer = _getMapboxGLMap(mapView)
+    const mapboxglMap = _getMapboxGLMap(mapView)
 
-    if (viewer._controls.includes(nav)) {
-      viewer.removeControl(nav)
+    if (mapboxglMap._controls.includes(nav)) {
+      mapboxglMap.removeControl(nav)
     }
 
-    nav = new Mapboxgl.NavigationControl({
+    nav = new mapboxgl.NavigationControl({
       showCompass: state.compass,
       showZoom: state.zoom
     })
-    viewer.addControl(nav, props.navPosition)
+    mapboxglMap.addControl(nav, props.navPosition)
   }
 
   return { ...toRefs(state), setSettingConfig, getSettingConfig }

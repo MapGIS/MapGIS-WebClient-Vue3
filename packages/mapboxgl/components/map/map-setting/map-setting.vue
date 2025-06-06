@@ -1,9 +1,9 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <mapgis-ui-switch-panel v-model:checked="compass" label="罗盘" />
-      <mapgis-ui-switch-panel v-model:checked="zoom" label="缩放" />
-      <mapgis-ui-switch-panel v-model:checked="statusbar" label="状态栏" />
+      <mapgis-ui-switch-panel v-model:checked="compass" size="small" label="罗盘" />
+      <mapgis-ui-switch-panel v-model:checked="zoom" size="small" label="缩放" />
+      <mapgis-ui-switch-panel v-model:checked="statusbar" size="small" label="状态栏" />
     </mapgis-ui-setting-form>
   </div>
 </template>

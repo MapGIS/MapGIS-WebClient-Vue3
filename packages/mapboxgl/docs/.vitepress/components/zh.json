@@ -4,7 +4,7 @@
     "link": "web-map"
   },
   {
-    "text": "Map",
+    "text": "地图",
     "collapsed": false,
     "base": "/zh/api/components/map/",
     "items": [
