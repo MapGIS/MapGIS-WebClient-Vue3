@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '地图/MapCompare 卷帘组件',
+  title: '地图/MapCompare 地图卷帘',
   tags: ['autodocs'],
   argTypes: {}
 }

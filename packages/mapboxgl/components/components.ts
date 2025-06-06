@@ -29,11 +29,8 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 
 export {
   WebMap,
-<<<<<<< packages/mapboxgl/components/components.ts
+  MapSetting,
   MapCompare
-=======
-  MapSetting
->>>>>>> packages/mapboxgl/components/components.ts
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

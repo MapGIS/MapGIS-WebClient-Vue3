@@ -97,7 +97,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: []
+        order: ['地图', '图层', '查询', '标绘', '分析']
       }
     }
   }

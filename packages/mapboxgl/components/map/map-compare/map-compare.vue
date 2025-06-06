@@ -11,28 +11,27 @@
         <div v-if="useCompare">
           <a-form-item label="卷帘模式">
             <a-select v-model:value="mode">
-              <a-select-option v-for="{ label, value } in modeOptions" :key="value" :value="value">{{
-                label
-              }}</a-select-option>
+              <a-select-option v-for="{ label, value } in modeOptions" :key="value" :value="value">
+                {{ label }}
+              </a-select-option>
             </a-select>
           </a-form-item>
           <a-form-item label="屏蔽方向">
             <a-select v-model:value="direction">
-              <a-select-option :key="1" :value="1">{{
-                `屏蔽${mode === ModeEnum.horizontal ? '上' : '左'}侧`
-              }}</a-select-option>
-              <a-select-option :key="2" :value="2"
-                >{{ `屏蔽${mode === ModeEnum.horizontal ? '下' : '右'}侧` }}
+              <a-select-option :key="1" :value="1">
+                {{ `屏蔽${mode === CompareModeEnum.horizontal ? '上' : '左'}侧` }}
+              </a-select-option>
+              <a-select-option :key="2" :value="2">
+                {{ `屏蔽${mode === CompareModeEnum.horizontal ? '下' : '右'}侧` }}
               </a-select-option>
             </a-select>
           </a-form-item>
         </div>
       </mapgis-ui-setting-form>
     </div>
-
     <!-- 卷帘组件 -->
     <teleport :to="teleportTo" v-if="useCompare && checkedLayerIds && checkedLayerIds.length">
-      <div ref="compareRef" class="mapgis-compare-container">
+      <div ref="compareRef" :class="ns.e('container')">
         <mapgis-web-map @load="handleFirstMapViewLoad" />
         <mapgis-web-map @load="handleSecondMapViewLoad" />
       </div>
@@ -43,7 +42,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { mapCompareProps, mapCompareEmits, ModeEnum } from './types'
+import { mapCompareProps, mapCompareEmits, CompareModeEnum } from './types'
 import { useMapCompare } from './use-map-compare'
 
 defineOptions({
@@ -56,7 +55,6 @@ const emit = defineEmits(mapCompareEmits)
 const ns = useNamespace('map-compare')
 
 const layerSelectRef = ref()
-
 const compareRef = ref()
 
 const {
@@ -69,12 +67,10 @@ const {
   teleportTo,
   handleFirstMapViewLoad,
   handleSecondMapViewLoad,
-  updateLayers,
   clear
 } = useMapCompare(props, emit, layerSelectRef, compareRef)
 
 defineExpose({
-  updateLayers,
   clear
 })
 </script>

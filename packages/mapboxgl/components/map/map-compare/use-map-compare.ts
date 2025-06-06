@@ -1,7 +1,7 @@
 import { reactive, toRefs, watch, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { MapCompareProps, MapCompareEmits } from './types'
-import { ModeEnum } from './types'
+import { CompareModeEnum } from './types'
 import { zondy } from '@mapgis/webclient-common'
 import { Compare } from './mapboxgl-compare'
 import './style/mapbox-gl-compare.less'
@@ -16,22 +16,21 @@ export const useMapCompare = (
   compareRef
 ) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { map } = useMap()
+  const { mapView, map } = useMap()
 
   // 状态数据
   const state = reactive({
     // 选中图层Id集合
-    checkedLayerIds: props.checkedLayerIds || [],
+    checkedLayerIds: [],
     // 参与卷帘的图层类型
     layerTypes: [],
     // 是否使用卷帘
     useCompare: true,
     // 卷帘模式
-    mode: props.mode || ModeEnum.vertical,
+    mode: props.mode || CompareModeEnum.vertical,
     // 卷帘模式选项
     modeOptions: [],
     // 屏蔽方向,值为1和2
@@ -71,25 +70,19 @@ export const useMapCompare = (
   state.modeOptions = [
     {
       label: '左右结构',
-      value: ModeEnum.vertical
+      value: CompareModeEnum.vertical
     },
     {
       label: '上下结构',
-      value: ModeEnum.horizontal
+      value: CompareModeEnum.horizontal
     }
   ]
 
   // 卷帘对象
   let compareObject
 
-  // 获取地图视图的父容器，找到该父容器的id或者className作为teleport的目标绑定容器，将卷帘挂在到该父容器上
-  const mapDiv = document.getElementsByClassName('mapgis-web-map mapboxgl-map')[0]
-  const mapParentNode: any = mapDiv.parentNode
-  if (mapParentNode?.id && mapParentNode?.id !== '') {
-    state.teleportTo = `#${mapParentNode.id}`
-  } else if (mapParentNode?.className && mapParentNode?.className !== '') {
-    state.teleportTo = `.${mapParentNode.className}`
-  }
+  // 获取MapboxGL地图元素
+  state.teleportTo = `#${mapView.getInnerView().getContainer().id}`
 
   watch([() => state.checkedLayerIds, () => state.direction], () => {
     _updateCompareMap(state.firstMap, true)
@@ -103,11 +96,121 @@ export const useMapCompare = (
     }
   )
 
+  onUnmounted(() => {
+    clear()
+  })
+
   /**
-   * @description 更新分析图层列表
+   * @description 第一个视图加载函数
+   * @param payload
    */
-  function updateLayers() {
-    layerSelectRef.value?.updateLayers()
+  function handleFirstMapViewLoad(payload) {
+    state.firstMapView = payload.mapView
+    state.firstMap = payload.map
+
+    _updateCompareMap(state.firstMap, true)
+    _initCompareView()
+  }
+
+  /**
+   * @description 第二个视图加载函数
+   * @param payload
+   */
+  function handleSecondMapViewLoad(payload) {
+    state.secondMapView = payload.mapView
+    state.secondMap = payload.map
+
+    _updateCompareMap(state.secondMap, false)
+    _initCompareView()
+  }
+
+  /**
+   * @description 移除卷帘视图
+   */
+  function clear() {
+    if (compareObject) {
+      compareObject.remove()
+    }
+  }
+
+  /**
+   * 更新卷帘视图
+   * @param compareMap 视图对象
+   * @param isFirstMap 是否为第一个视图
+   */
+  function _updateCompareMap(compareMap, isFirstMap) {
+    if (!compareMap) {
+      return
+    }
+    // 先清空map
+    compareMap.removeAll()
+
+    const { direction } = state
+    let layerIds
+    const layers = []
+    const unCheckedLayerIds = layerSelectRef.value.getUnselectedLayerIds()
+
+    if (isFirstMap) {
+      if (direction === 2) {
+        // 左右结构，屏蔽右侧
+        // 上下结构，屏蔽下侧
+        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
+        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+      } else {
+        layerIds = layerSelectRef.value.getUnselectedLayerIds()
+      }
+    } else {
+      if (direction === 1) {
+        // 左右结构，屏蔽左侧
+        // 上下结构，屏蔽上侧
+        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
+        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+      } else {
+        layerIds = layerSelectRef.value.getUnselectedLayerIds()
+      }
+    }
+
+    if (layerIds && layerIds.length) {
+      let extent
+
+      for (let i = 0; i < layerIds.length; i++) {
+        const layer = map.findLayerById(layerIds[i])
+        layers.push(layer)
+        if (layerIds[i] === state.checkedLayerIds[state.checkedLayerIds.length - 1]) {
+          // 将选中的最后一个图层(未被屏蔽那侧，显示在最上面的图层)的范围，设置成卷帘两个视图的范围，保证视图范围一致
+          extent = layer.extent
+        }
+      }
+
+      // 添加图层
+      compareMap.addMany(layers)
+
+      if (extent) {
+        setTimeout(() => {
+          state.firstMapView.flyTo({
+            extent
+          })
+          state.secondMapView.flyTo({
+            extent
+          })
+        }, 100)
+      }
+    }
+  }
+
+  /**
+   * @description 初始化卷帘视图
+   */
+  function _initCompareView() {
+    clear()
+
+    if (state.firstMapView && state.secondMapView) {
+      const parent = compareRef.value
+      compareObject = _compare(state.firstMapView.getInnerView(), state.secondMapView.getInnerView(), parent, {
+        // mousemove: true,
+        orientation: state.mode
+      })
+    }
   }
 
   /**
@@ -128,118 +231,8 @@ export const useMapCompare = (
     return new Compare(a, b, container, options)
   }
 
-  /**
-   * @description 第一个视图加载函数
-   * @param payload
-   */
-  function handleFirstMapViewLoad(payload) {
-    state.firstMapView = payload.mapView
-    state.firstMap = payload.map
-    _updateCompareMap(state.firstMap, true)
-    _initCompareView()
-  }
-
-  /**
-   * @description 第二个视图加载函数
-   * @param payload
-   */
-  function handleSecondMapViewLoad(payload) {
-    state.secondMapView = payload.mapView
-    state.secondMap = payload.map
-    _updateCompareMap(state.secondMap, false)
-    _initCompareView()
-  }
-
-  /**
-   * 更新卷帘视图
-   * @param compareMap 视图对象
-   * @param isFirstMap 是否为第一个视图
-   */
-  function _updateCompareMap(compareMap, isFirstMap) {
-    if (!compareMap) {
-      return
-    }
-    // 先清空map
-    compareMap.removeAll()
-    const { direction } = state
-    let layerIds
-    const layers = []
-    const unCheckedLayerIds = layerSelectRef.value.getUnCheckedLayerIds()
-    if (isFirstMap) {
-      if (direction === 2) {
-        // 左右结构，屏蔽右侧
-        // 上下结构，屏蔽下侧
-        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
-        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
-      } else {
-        layerIds = layerSelectRef.value.getUnCheckedLayerIds()
-      }
-    } else {
-      if (direction === 1) {
-        // 左右结构，屏蔽左侧
-        // 上下结构，屏蔽上侧
-        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
-        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
-      } else {
-        layerIds = layerSelectRef.value.getUnCheckedLayerIds()
-      }
-    }
-    if (layerIds && layerIds.length) {
-      let extent
-      for (let i = 0; i < layerIds.length; i++) {
-        const layer = map.findLayerById(layerIds[i])
-        layers.push(layer)
-        if (layerIds[i] === state.checkedLayerIds[state.checkedLayerIds.length - 1]) {
-          // 将选中的最后一个图层(未被屏蔽那侧，显示在最上面的图层)的范围，设置成卷帘两个视图的范围，保证视图范围一致
-          extent = layer.extent
-        }
-      }
-      // 添加图层
-      compareMap.addMany(layers)
-      if (extent) {
-        setTimeout(() => {
-          state.firstMapView.flyTo({
-            extent
-          })
-          state.secondMapView.flyTo({
-            extent
-          })
-        }, 100)
-      }
-    }
-  }
-
-  /**
-   * @description 初始化卷帘视图
-   */
-  function _initCompareView() {
-    clear()
-    if (state.firstMapView && state.secondMapView) {
-      const parent = compareRef.value
-      compareObject = _compare(state.firstMapView.getInnerView(), state.secondMapView.getInnerView(), parent, {
-        // mousemove: true,
-        orientation: state.mode
-      })
-    }
-  }
-
-  /**
-   * @description 移除卷帘视图
-   */
-  function clear() {
-    if (compareObject) {
-      compareObject.remove()
-    }
-  }
-
-  onUnmounted(() => {
-    clear()
-  })
-
   return {
     ...toRefs(state),
-    layerSelectRef,
-    updateLayers,
     handleFirstMapViewLoad,
     handleSecondMapViewLoad,
     clear

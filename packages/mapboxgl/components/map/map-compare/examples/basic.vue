@@ -1,9 +1,7 @@
 <template>
-  <div class="compare-example">
-    <mapgis-web-map v-bind="$attrs" @load="handLoad">
-      <mapgis-map-compare class="mapgis-component-panel"></mapgis-map-compare>
-    </mapgis-web-map>
-  </div>
+  <mapgis-web-map @load="handLoad">
+    <mapgis-map-compare class="mapgis-component-panel"></mapgis-map-compare>
+  </mapgis-web-map>
 </template>
 
 <script setup lang="ts">
@@ -18,28 +16,20 @@ function handLoad(payload) {
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
-  // 添加矢量瓦片
+  // 添加hubei4326VectorTile
   const hubei4326VectorTile = globalThis.getServiceURL('hubei4326VectorTile')
   const hubei4326VectorTileLayer = new zondy.layer.IGSVectorTileLayer({ ...hubei4326VectorTile })
   map.add(hubei4326VectorTileLayer)
 
-  // 添加瓦片
-  const HuBei4326 = globalThis.getServiceURL('HuBei_4326')
-  const HuBei4326Layer = new zondy.layer.WMTSLayer({ ...HuBei4326 })
-  map.add(HuBei4326Layer)
+  // 添加hubei4326WMTS
+  const hubei4326WMTS = globalThis.getServiceURL('hubei4326WMTS')
+  const hubei4326WMTSLayer = new zondy.layer.WMTSLayer({ ...hubei4326WMTS })
+  map.add(hubei4326WMTSLayer)
 
-  HuBei4326Layer.on('layerview-created', result => {
+  hubei4326WMTSLayer.on('layerview-created', result => {
     mapView.flyTo({
       extent: result.layer.extent
     })
   })
 }
 </script>
-
-<style lang="less" scoped>
-.compare-example {
-  position: relative;
-  height: 480px !important;
-  width: 100%;
-}
-</style>

@@ -41,8 +41,8 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
-        id: 'HuBei_4326',
-        title: 'HuBei_4326',
+        id: 'hubei4326WMTS',
+        title: 'HuBei_4326WMTS',
         type: 'wmts',
         url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
         thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
