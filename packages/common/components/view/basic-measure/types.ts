@@ -20,8 +20,7 @@ export const basicMeasureProps = {
    * @description 测量功能项，[{id,label,icon,unit,action}]
    */
   measureItems: {
-    type: Array as PropType<MeasureItem[]>,
-    default: undefined
+    type: Array as PropType<MeasureItem[]>
   },
   /**
    * @description 绘制样式
@@ -38,9 +37,9 @@ export const basicMeasureProps = {
   /**
    * @description 是否开启连续绘制
    */
-  isContinueDraw: {
+  continueDrawing: {
     type: Boolean,
-    default: false
+    default: true
   }
 }
 

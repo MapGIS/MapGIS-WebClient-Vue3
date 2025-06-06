@@ -45,7 +45,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326地图文档',
         type: 'igs-map-image',
         url: '/igs/rest/services/Map/湖北省4326/MapServer',
-        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
         state: 0
       },
       {
@@ -55,7 +55,7 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/mrfs/layer',
         gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
         renderMode: 'server',
-        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
         state: 0
       }
     ]

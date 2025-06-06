@@ -9,6 +9,10 @@
     "base": "/zh/api/components/map/",
     "items": [
       {
+        "text": "MapSetting 地图设置",
+        "link": "map-setting"
+      },
+      {
         "text": "MapCompare 卷帘组件",
         "link": "map-compare"
       }

@@ -2,6 +2,13 @@
   :deep(.mapgis-ui-toolbar-command--small) {
     margin: 0 3px;
   }
+  &__form {
+    &:has(> *) {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--mapgis-color-split);
+    }
+  }
   &__unit {
     width: 95px;
     margin: 0 4px;

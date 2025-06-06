@@ -1,12 +1,13 @@
 .mapgis-feature-query {
   &__form {
+    &:has(> *) {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--mapgis-color-split);
+    }
     max-height: 50vh;
     overflow-y: auto;
     overflow-x: hidden;
-  }
-
-  :deep(.ant-slider-with-marks) {
-    margin-bottom: 12px;
   }
   :deep(.ant-tree) {
     background: var(--mapgis-color-bg-container);

@@ -24,17 +24,17 @@ importers:
         specifier: ^17.5.0
         version: 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-cesium-plugin':
-        specifier: ^17.5.21
-        version: 17.5.21
+        specifier: ^17.5.23
+        version: 17.5.23
       '@mapgis/webclient-common':
-        specifier: ^17.5.21
-        version: 17.5.21
+        specifier: ^17.5.23
+        version: 17.5.23
       '@mapgis/webclient-leaflet-plugin':
-        specifier: ^17.5.21
-        version: 17.5.21(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.23
+        version: 17.5.23(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-mapboxgl-plugin':
-        specifier: ^17.5.21
-        version: 17.5.21(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.23
+        version: 17.5.23(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-vue3-cesium':
         specifier: workspace:*
         version: link:packages/cesium/entrance
@@ -1371,20 +1371,20 @@ packages:
   '@mapgis/supercluster@17.4.0':
     resolution: {integrity: sha512-SSL0QHEEw3BgZ4vo382+pVgKtwFA0fKg59keSFt6OIh0fxM46a2mLdUb+OkZmLNQTnoufczDsgPnk+eLUswROg==}
 
-  '@mapgis/webclient-cesium-plugin@17.5.21':
-    resolution: {integrity: sha512-VID21OBG4/wLYTaWPtVhV8TL2khREKsZ70Q1vMhuk3qOHc2PR3Mdq9J5PL7Xx4SfYjbBCkI04C4Jh5PTCu0Vyw==}
+  '@mapgis/webclient-cesium-plugin@17.5.23':
+    resolution: {integrity: sha512-a/98KsN42eBCvx7veH5TiaC/jT04OgvX7xh/oT2Amiupa3sGsmsothXpiScKgIK9sl9pdzf1TVEQF3hE3g1btw==}
 
-  '@mapgis/webclient-common@17.5.21':
-    resolution: {integrity: sha512-p8KpsxZsLkXWhmMCoJjHJ0XM9OWUpF8gOlLgRrVs0wvH73flkUHjaxe+xLkesjiP5TwdrmDAZsSoTVjxSZR8PA==}
+  '@mapgis/webclient-common@17.5.23':
+    resolution: {integrity: sha512-ykYF4TN0YIZjzJ7/ZUkvJOf32WwvH+Svi5KSiAir3tCw40CFHACsnvA65KCGC6VazHvP2PnCnSKs9niivbZ0lw==}
 
   '@mapgis/webclient-graphic-render@17.4.0':
     resolution: {integrity: sha512-4Gf4H0yKQgtA3oA5pMEbk8kBrcMjpzVIn9xxU5i+Mwl28p2hLFPmbNxsxt1a9OSfRVwlf3+cTiI3yBFpnEppig==}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.21':
-    resolution: {integrity: sha512-GAW1lEqnw8CtC2MIoxByrEv/sOis/1tFDMkzawkdvKdoUxZmQS29USMR6O6kcs5kFo06p3E0PBwP7liigwTo/A==}
+  '@mapgis/webclient-leaflet-plugin@17.5.23':
+    resolution: {integrity: sha512-5plNnDm87z3fCSpPxyDDGYQo2UDJxojFo0eU1cPiTqCqEH22h59/ZFDQci3jt9nPseh68McP5nKeCFdR9jLOmg==}
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.21':
-    resolution: {integrity: sha512-ne5yBCu5qdh98qT3shzuUHEJJyXKiD5hW7Wvsa/25ZxjQUHotY33EfucrDkzNXMFqOsbRJYIkoLerVZujaxhag==}
+  '@mapgis/webclient-mapboxgl-plugin@17.5.23':
+    resolution: {integrity: sha512-LJaVGD2pTAtuIuqJ4tfSY5d+KsS1N0XAbCOJnIVVLkfkd1a/TfKnTWDOlmRHJXuaWxyG8FGeWoTyNUIl5Hb+5g==}
 
   '@mdx-js/react@3.0.1':
     resolution: {integrity: sha512-9ZrPIU4MGf6et1m1ov3zKf+q9+deetI51zprKB1D/z3NOb+rUxxtEl3mCjW5wTGh6VhRdwPueh1oRzi6ezkA8A==}
@@ -7557,14 +7557,14 @@ snapshots:
     dependencies:
       kdbush: 3.0.0
 
-  '@mapgis/webclient-cesium-plugin@17.5.21':
+  '@mapgis/webclient-cesium-plugin@17.5.23':
     dependencies:
       '@mapbox/mapbox-gl-style-spec': 13.15.0
-      '@mapgis/webclient-common': 17.5.21
+      '@mapgis/webclient-common': 17.5.23
       ol: 5.3.3
       webfont-matcher: 1.1.0
 
-  '@mapgis/webclient-common@17.5.21':
+  '@mapgis/webclient-common@17.5.23':
     dependencies:
       '@turf/turf': 6.5.0
       expr-eval: 2.0.2
@@ -7573,12 +7573,12 @@ snapshots:
 
   '@mapgis/webclient-graphic-render@17.4.0': {}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.21(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-leaflet-plugin@17.5.23(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/leaflet': 17.4.0
       '@mapgis/leaflet-easyprint': 17.4.0
       '@mapgis/mapbox-gl': 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.21
+      '@mapgis/webclient-common': 17.5.23
       '@mapgis/webclient-graphic-render': 17.4.0
       dom-to-image: 2.6.0
       file-saver: 1.3.8
@@ -7587,10 +7587,10 @@ snapshots:
       - '@types/markdown-it'
       - mapbox-gl
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.21(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-mapboxgl-plugin@17.5.23(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/mapbox-gl': 17.5.0(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.21
+      '@mapgis/webclient-common': 17.5.23
     transitivePeerDependencies:
       - '@types/markdown-it'
       - mapbox-gl
