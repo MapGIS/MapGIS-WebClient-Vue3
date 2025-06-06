@@ -18,20 +18,14 @@ export type CompareModeType =
 
 export const sceneCompareProps = {
   /**
-   * @description 参与卷帘图层的id集合
-   */
-  checkedLayerIds: {
-    type: Array<String>
-  },
-  /**
-   * @description 卷帘模式
+   * @description 卷帘模式，vertical：左右结构；horizontal：上下结构
    */
   mode: {
     type: String as PropType<CompareModeType>,
     default: CompareModeEnum.vertical
   },
   /**
-   * @description 屏蔽方向,值为1和2,当卷帘模式为'vertical'(左右结构)时,1表示屏蔽左侧,2表示屏蔽右侧;当卷帘模式为'horizontal'(上下结构)时,1表示屏蔽上侧,2表示屏蔽下侧
+   * @description 屏蔽方向，取值为：1和2，当卷帘模式为'vertical'(左右结构)时，1表示屏蔽左侧，2表示屏蔽右侧；当卷帘模式为'horizontal'(上下结构)时，1表示屏蔽上侧，2表示屏蔽下侧
    */
   direction: {
     type: Number,

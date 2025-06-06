@@ -1,4 +1,4 @@
-# SceneMeasure 量算
+# SceneMeasure 场景量算
 
 Cesium量算，支持空间距离、空间面积、贴地距离、贴地面积、三角、坡度、方位角、角度量算。
 

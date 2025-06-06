@@ -10,7 +10,7 @@ export type CompareModeType = 'vertical' | 'horizontal'
 
 export const mapCompareProps = {
   /**
-   * @description 卷帘模式，vertival：左右结构；horizontal：上下结构
+   * @description 卷帘模式，vertical：左右结构；horizontal：上下结构
    */
   mode: {
     type: String as PropType<CompareModeType>,

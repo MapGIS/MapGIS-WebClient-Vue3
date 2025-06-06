@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { SceneCompareProps, SceneCompareEmits } from './types'
 import { CompareModeEnum } from './types'
 import { zondy } from '@mapgis/webclient-common'
-import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useScene, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 
 const { LayerType } = zondy.enum
 
@@ -13,11 +13,11 @@ export const useSceneCompare = (
   layerSelectRef
 ) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { Cesium, viewer } = useScene()
+  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
 
   // 状态数据
   const state = reactive({
@@ -72,6 +72,11 @@ export const useSceneCompare = (
     }
   ]
 
+  // 卷帘操控元素
+  let sliderElement
+  // 卷帘操控元素的class类
+  const silderElementClassName = 'cesium-viewer-compare-slider-container'
+
   // 屏蔽方向选项值为1时，对应的选项label
   const directionLabel1 = computed(() => {
     let label
@@ -93,8 +98,6 @@ export const useSceneCompare = (
     }
     return label
   })
-
-  let slider
 
   watch([() => state.checkedLayerIds, () => state.mode], () => {
     compare()
@@ -125,16 +128,14 @@ export const useSceneCompare = (
    */
   function clear() {
     const innerLayers = layerSelectRef.value.getSelectInnerLayers()
+
     for (let i = 0; i < innerLayers.length; i++) {
       const layer = innerLayers[i]
       layer.swipeEnabled = false
       layer.swipeInverse = 0
     }
-    const container = document.getElementById(viewer.container.id).parentNode
-    const slider = document.getElementsByClassName('slider')
-    if (slider.length > 0) {
-      container.removeChild(slider[0])
-    }
+
+    destoryViewerElement(viewer, silderElementClassName)
   }
 
   /**
@@ -149,55 +150,53 @@ export const useSceneCompare = (
    */
   function sliderCompare() {
     _initSlider()
+
     let splitPosition = 0.5
     let type = Cesium.SwipeModeType.HORIZONTAL
     if (state.mode === CompareModeEnum.vertical) {
       type = Cesium.SwipeModeType.HORIZONTAL
-      splitPosition = slider.offsetLeft / slider.parentElement.offsetWidth
+      splitPosition = sliderElement.offsetLeft / sliderElement.parentElement.offsetWidth
     } else if (state.mode === CompareModeEnum.horizontal) {
       type = Cesium.SwipeModeType.VERTICAL
-      splitPosition = slider.offsetTop / slider.parentElement.offsetHeight
+      splitPosition = sliderElement.offsetTop / sliderElement.parentElement.offsetHeight
     }
     viewer.scene.swipeController = {
       region: splitPosition,
       type,
       inverse: state.direction === 1 ? true : false
     }
+
     _compareLayers()
   }
   /**
    * @description 初始化上下结构，左右结构卷帘的
    */
   function _initSlider() {
-    let sliderClassName = 'slider'
-    let swiperClassName = 'compare-swiper'
+    let sliderClassName
+    let swiperClassName
+
     if (state.mode === CompareModeEnum.vertical) {
-      sliderClassName = 'slider'
+      sliderClassName = silderElementClassName
       swiperClassName = 'compare-swiper'
     } else if (state.mode === CompareModeEnum.horizontal) {
-      sliderClassName = 'slider slider-horizontal'
+      sliderClassName = `${silderElementClassName} slider-horizontal`
       swiperClassName = 'compare-swiper compare-swiper-horizontal'
     }
-    const container: any = document.getElementById(viewer.container.id).parentNode
-    slider = container.getElementsByClassName('slider')
-    let swiper
-    if (slider.length === 0) {
-      slider = document.createElement('div')
-      slider.className = sliderClassName
-      swiper = document.createElement('div')
-      swiper.className = swiperClassName
-      slider.appendChild(swiper)
-      container.appendChild(slider)
-    } else {
-      slider = slider[0]
-      swiper = document.getElementsByClassName('compare-swiper')[0]
-    }
-    slider.className = sliderClassName
-    slider.style.left = ''
-    slider.style.top = ''
-    swiper.className = swiperClassName
 
-    const handler = new Cesium.ScreenSpaceEventHandler(slider)
+    sliderElement = getViewerElement(viewer, sliderClassName)
+
+    if (!sliderElement) {
+      sliderElement = createViewerElement(viewer, 'div', sliderClassName, null)
+      sliderElement.style.left = ''
+      sliderElement.style.top = ''
+
+      // swiper
+      const swiperElement = document.createElement('div')
+      swiperElement.className = swiperClassName
+      sliderElement.appendChild(swiperElement)
+    }
+
+    const handler = new Cesium.ScreenSpaceEventHandler(sliderElement)
     let moveActive = false
     function move(movement) {
       if (!moveActive) {
@@ -209,14 +208,14 @@ export const useSceneCompare = (
         if (movement) {
           relativeOffset = movement.endPosition.x
         }
-        splitPosition = (slider.offsetLeft + relativeOffset) / slider.parentElement.offsetWidth
-        slider.style.left = 100.0 * splitPosition + '%'
+        splitPosition = (sliderElement.offsetLeft + relativeOffset) / sliderElement.parentElement.offsetWidth
+        sliderElement.style.left = 100.0 * splitPosition + '%'
       } else if (state.mode === CompareModeEnum.horizontal) {
         if (movement) {
           relativeOffset = movement.endPosition.y
         }
-        splitPosition = (slider.offsetTop + relativeOffset) / slider.parentElement.offsetHeight
-        slider.style.top = 100.0 * splitPosition + '%'
+        splitPosition = (sliderElement.offsetTop + relativeOffset) / sliderElement.parentElement.offsetHeight
+        sliderElement.style.top = 100.0 * splitPosition + '%'
       }
       viewer.scene.swipeController.region = splitPosition
     }

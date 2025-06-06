@@ -5,7 +5,7 @@ import basicCode from '../examples/basic.vue?raw'
 import continueCode from '../examples/continue.vue?raw'
 
 const meta: Meta = {
-  title: '场景/SceneMeasure 量算',
+  title: '场景/SceneMeasure 场景量算',
   tags: ['autodocs'],
   argTypes: {}
 }

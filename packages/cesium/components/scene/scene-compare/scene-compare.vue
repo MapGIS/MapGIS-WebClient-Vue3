@@ -10,9 +10,9 @@
       <div v-if="useCompare">
         <a-form-item label="卷帘模式">
           <a-select v-model:value="mode">
-            <a-select-option v-for="{ label, value } in modeOptions" :key="value" :value="value">{{
-              label
-            }}</a-select-option>
+            <a-select-option v-for="{ label, value } in modeOptions" :key="value" :value="value">
+              {{ label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="屏蔽方向">
@@ -54,6 +54,10 @@ const {
   directionLabel2,
   clear
 } = useSceneCompare(props, emit, layerSelectRef)
+
+defineExpose({
+  clear
+})
 </script>
 
 <style lang="less">
