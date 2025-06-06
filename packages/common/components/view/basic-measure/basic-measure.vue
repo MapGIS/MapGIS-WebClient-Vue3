@@ -94,8 +94,14 @@ const {
   lineOptions,
   handleMeasureClick,
   handleUnitChange,
+  updateActiveMeasureItem,
   clear
 } = useBasicMeasure(props, emit)
+
+defineExpose({
+  updateActiveMeasureItem,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

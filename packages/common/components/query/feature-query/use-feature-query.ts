@@ -195,6 +195,15 @@ export const useFeatureQuery = (
   }
 
   /**
+   * 更新激活的查询功能项
+   *
+   * @param itemId 激活的查询功能项id
+   */
+  function updateActiveQueryItem(itemId) {
+    state.activeId = itemId
+  }
+
+  /**
    * 更新几何
    * @param geometry 查询几何
    */
@@ -288,6 +297,12 @@ export const useFeatureQuery = (
     // 显示查询区域，则绘制几何
     if (state.geometryVisible) {
       _showQueryGeometry()
+    }
+
+    if (state.continueDrawing) {
+      // 待基础量算中的使用的草图编辑器支持连续绘制之后这里再补充相关的代码
+    } else {
+      state.activeId = ''
     }
 
     // 构造查询条件
@@ -702,6 +717,7 @@ export const useFeatureQuery = (
     unitArrayOptions,
     showBufferConfig,
     handleQueryClick,
+    updateActiveQueryItem,
     updateGeometry,
     query,
     clear

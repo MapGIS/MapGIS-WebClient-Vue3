@@ -65,6 +65,7 @@
           <a-select v-model:value="bufferUnit" :options="unitArrayOptions"></a-select>
         </a-form-item>
       </template>
+      <slot name="config"></slot>
     </mapgis-ui-setting-form>
   </div>
 </template>
@@ -100,12 +101,14 @@ const {
   sceneSubLayerTypes,
   showBufferConfig,
   handleQueryClick,
+  updateActiveQueryItem,
   updateGeometry,
   query,
   clear
 } = useFeatureQuery(props, emit, layerSelectRef)
 
 defineExpose({
+  updateActiveQueryItem,
   updateGeometry,
   query,
   clear

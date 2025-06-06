@@ -35,6 +35,8 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     continueDrawing: props.continueDrawing,
     // 当前激活的测量项id
     activeId: undefined,
+    // 当前激活的测量项
+    activeItem: null,
     // 单位
     unit: undefined,
     // 单位可选项
@@ -143,6 +145,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   function handleMeasureClick(measureItem: MeasureItem) {
     clear()
     state.activeId = measureItem.id
+    state.activeItem = measureItem
     emit('itemChange', state.activeId, measureItem)
     // 如果量算单位选项有变化，则重置量算单位
     if (JSON.stringify(state.unitOptions) !== JSON.stringify(measureItem.unitOptions)) {
@@ -163,12 +166,18 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     emit('unitChange', unit, option)
 
     // 量算结果单位变化，根据单位重新计算
-    if (state.measureResult && state.measureResult.length) {
-      const currentMeasureItem = state.measureItems.find(item => item.id === state.activeId)
-      if (currentMeasureItem) {
-        currentMeasureItem.action(true)
-      }
+    if (state.measureResult && state.measureResult.length && state.activeItem) {
+      state.activeItem.action(true)
     }
+  }
+
+  /**
+   * 更新激活的量算功能项
+   *
+   * @param itemId 激活的量算功能项id
+   */
+  function updateActiveMeasureItem(itemId) {
+    state.activeId = itemId
   }
 
   /**
@@ -176,6 +185,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
    */
   function clear() {
     state.activeId = ''
+    state.activeItem = null
     state.unit = undefined
     state.unitOptions = []
     stopDraw()
@@ -248,10 +258,13 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       { label: '平面长度', value: planarLength, unit: unitLabel },
       { label: '地理长度', value: geodesicLength, unit: unitLabel }
     ]
+
     // 连续绘制
     if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolyline, _handleFirstPoint)
       preGeometry = geometry
+    } else {
+      state.activeId = ''
     }
   }
 
@@ -290,10 +303,13 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     }
 
     state.measureResult = measureResult
+
     // 连续绘制
     if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolygon, _handleFirstPoint)
       preGeometry = geometry
+    } else {
+      state.activeId = ''
     }
   }
 
@@ -301,6 +317,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     ...toRefs(state),
     handleMeasureClick,
     handleUnitChange,
+    updateActiveMeasureItem,
     clear
   }
 }

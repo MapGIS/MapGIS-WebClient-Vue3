@@ -1,7 +1,10 @@
 <template>
   <mapgis-basic-measure
+    ref="basicMeasureRef"
     :class="[ns.b()]"
     :measureItems="measureItems"
+    :style="style"
+    :continueDrawing="continueDrawing"
     @itemChange="handleItemChange"
     @styleChange="handleStyleChange"
     @clear="clear"
@@ -19,11 +22,13 @@
         </template>
         <a-switch v-model:checked="realtime" size="small"> </a-switch>
       </a-form-item>
+      <slot name="config"></slot>
     </template>
   </mapgis-basic-measure>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { sceneMeasureProps, sceneMeasureEmits } from './types'
 import { useSceneMeasure } from './use-scene-measure'
@@ -37,10 +42,24 @@ const emit = defineEmits(sceneMeasureEmits)
 
 const ns = useNamespace('3d-scene-measure')
 
-const { measureItems, realtime, showRuntimeResultSwitch, handleItemChange, handleStyleChange, clear } = useSceneMeasure(
-  props,
-  emit
-)
+const basicMeasureRef = ref()
+
+const {
+  measureItems,
+  style,
+  continueDrawing,
+  realtime,
+  showRuntimeResultSwitch,
+  handleItemChange,
+  handleStyleChange,
+  updateActiveMeasureItem,
+  clear
+} = useSceneMeasure(props, emit, basicMeasureRef)
+
+defineExpose({
+  updateActiveMeasureItem,
+  clear
+})
 </script>
 
 <style lang="less" scoped>

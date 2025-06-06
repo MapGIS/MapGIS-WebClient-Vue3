@@ -39,7 +39,7 @@ export const basicMeasureProps = {
    */
   continueDrawing: {
     type: Boolean,
-    default: false
+    default: true
   }
 }
 
