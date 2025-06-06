@@ -1,6 +1,9 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-feature-query class="mapgis-component-panel" @query-params="queryParams"></mapgis-feature-query>
+    <mapgis-feature-query
+      class="mapgis-component-panel"
+      @queryParamsChange="handleQueryParamsChange"
+    ></mapgis-feature-query>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -41,11 +44,12 @@ function handLoad(payload) {
     map.add(tiandituImgLayer)
   }
 
-  const mapDocImg = globalThis.getServiceURL('hubei4326MapDoc')
-  let mapDocImgLayer = map.findLayerById(mapDocImg.id)
-  if (!mapDocImgLayer) {
-    mapDocImgLayer = new zondy.layer.IGSMapImageLayer({ ...mapDocImg })
-    map.add(mapDocImgLayer)
+  // 添加湖北省地图服务
+  const hubei4326MapDoc = globalThis.getServiceURL('hubei4326MapDoc')
+  let hubei4326MapDocLayer = map.findLayerById(hubei4326MapDoc.id)
+  if (!hubei4326MapDocLayer) {
+    hubei4326MapDocLayer = new zondy.layer.IGSMapImageLayer({ ...hubei4326MapDoc })
+    map.add(hubei4326MapDocLayer)
   }
 
   if (sceneView) {
@@ -60,7 +64,9 @@ function handLoad(payload) {
   }
 }
 
-function queryParams(exhibitionList, geometry) {
-  console.log('exhibitionList, geometry', exhibitionList, geometry)
+function handleQueryParamsChange(layers, geometry, options) {
+  console.log('layers', layers)
+  console.log('geometry', geometry)
+  console.log('options', options)
 }
 </script>

@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-basic-measure isContinueDraw class="mapgis-component-panel"></mapgis-basic-measure>
+    <mapgis-basic-measure continueDrawing class="mapgis-component-panel"></mapgis-basic-measure>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>

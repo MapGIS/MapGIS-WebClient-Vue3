@@ -5,6 +5,7 @@ import '@mapgis/webclient-common'
 import '@mapgis/webclient-mapboxgl-plugin'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
 import MapGISMapboxGLComponents from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
@@ -16,6 +17,7 @@ import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
 setup(app => {
   app.use(Antd)
   app.use(MapGISUIComponents)
+  app.use(MapGISCommonComponents)
   app.use(MapGISMapboxGLComponents)
 })
 
@@ -95,7 +97,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: []
+        order: ['地图', '图层', '查询', '标绘', '分析']
       }
     }
   }

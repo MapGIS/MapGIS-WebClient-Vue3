@@ -1,12 +1,16 @@
 import type { App, Plugin } from 'vue'
 
 import WebMap from './web-map'
+import MapSetting from './map/map-setting'
+import MapCompare from './map/map-compare'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
 
 const components: Plugin[] = [
-  WebMap
+  WebMap,
+  MapSetting,
+  MapCompare
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -24,7 +28,9 @@ if (typeof window !== 'undefined' && (window as any).Vue) {
 }
 
 export {
-  WebMap
+  WebMap,
+  MapSetting,
+  MapCompare
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

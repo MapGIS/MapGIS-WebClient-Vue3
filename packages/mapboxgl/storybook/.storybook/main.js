@@ -21,7 +21,11 @@ const config = {
   staticDirs: ['../../examples/public', '../public'],
   async viteFinal(config) {
     const { mergeConfig } = await import('vite')
-
+    // 添加需要预构建的库
+    config.optimizeDeps = {
+      ...config.optimizeDeps,
+      include: [...(config.optimizeDeps?.include || []), '@mapgis/mapbox-gl-compare', '@mapbox/mapbox-gl-sync-move']
+    }
     return mergeConfig(config, {
       plugins: [vue()],
       build: {

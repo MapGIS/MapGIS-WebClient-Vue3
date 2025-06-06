@@ -23,10 +23,12 @@ export default {
     await import('@mapgis/webclient-mapboxgl-plugin')
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
+    const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
     const MapGISMapboxGLComponents = (await import('@mapgis/webclient-vue3-mapboxgl-components')).default
 
     app.use(Antd)
     app.use(MapGISUIComponents)
+    app.use(MapGISCommonComponents)
     app.use(MapGISMapboxGLComponents)
 
     if (typeof window !== 'undefined') {

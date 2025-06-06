@@ -52,14 +52,14 @@ window.COMPONENTS_CONFIG = [
     ]
   },
   {
-    id: 'query-location',
-    name: '查询与定位',
-    icon: 'layer',
+    id: 'query',
+    name: '查询',
+    icon: 'query',
     children: [
       {
         component: 'MapgisFeatureQuery',
         name: '要素查询',
-        thumbnail: '/images/components/layer/layerSelect.png'
+        thumbnail: '/images/components/query/featureQuery.png'
       }
     ]
   }

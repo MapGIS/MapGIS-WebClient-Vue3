@@ -10,7 +10,11 @@ import {
   AngulationTool
 } from '@mapgis/webclient-cesium-plugin'
 
-export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<SceneMeasureEmits>['emit']) => {
+export const useSceneMeasure = (
+  props: SceneMeasureProps,
+  emit: SetupContext<SceneMeasureEmits>['emit'],
+  basicMeasureRef
+) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
@@ -26,7 +30,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
     // 绘制样式
     style: props.style,
     // 是否连续绘制
-    isContinueDraw: props.isContinueDraw,
+    continueDrawing: props.continueDrawing,
     // 是否显示多个量算结果
     multiple: props.multiple,
     // 当前激活的量算项id
@@ -38,62 +42,70 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
   })
 
   // 当前量算工具
-  let currentTool
+  let currentMeasureTool
 
-  // 初始化默认的量算功能项
+  const defaultMeasureItems = [
+    { id: 'length', label: '空间距离' },
+    { id: 'area', label: '空间面积' },
+    {
+      id: 'stick-length',
+      label: '贴地距离',
+      icon: '<svg t="1638933339434" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7017" width="200" height="200"><path d="M98.6 98.2h50v830h-50z" p-id="7018" ></path><path d="M98.6 877.5H928v50H98.6z m477.5-84.7c-29.1 0-53.9-16.6-73.6-49.3-14.8-24.6-26.2-56.7-37.2-87.7-24.7-69.7-45-119-81.2-119-38.9 0-91.8 24.3-152.8 70.2-48.1 36.2-84 73.1-84.3 73.4l-36-34.8c1.5-1.6 38.5-39.7 89.6-78.2 71-53.5 132.7-80.6 183.4-80.6 34.2 0 63.1 18.4 85.9 54.6 17.6 28 30.2 63.4 42.4 97.7 18 50.8 36.7 103.4 63.5 103.7 1.7-0.6 18.4-7.8 46.9-82.4 20.3-53.2 40.6-123.9 60.2-192.3 20.2-70.4 41-143.1 62.2-197.2 20.1-51.5 46.2-104.1 87-104.1H928v50h-95.1c-1.3 0.6-7.2 4.3-16.8 20.2-8.5 14.1-17.8 34.5-27.6 60.6-19.2 51-38.6 118.7-57.4 184.3-20.7 72.3-42.2 147.1-64.3 203.3-21 53.2-48.1 107.6-90.7 107.6z" p-id="7019" "></path></svg>',
+      unit: undefined,
+      unitOptions: [],
+      action: _stickLengthMeasure
+    },
+    {
+      id: 'stick-area',
+      label: '贴地面积',
+      icon: '<svg t="1638932551716" class="icon" viewBox="0 0 1255 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2635" width="14" height="14"><path d="M155.791637 754.376488l1056.914077 186.369394a41.879297 41.879297 0 1 1-14.546858 82.470251l-1154.616129-203.590787a42.401157 42.401157 0 0 1-10.029505-3.098547A41.862989 41.862989 0 0 1 0.032616 775.495526V42.705679a41.879297 41.879297 0 1 1 83.742286 0v693.340462l539.163331-196.186893a20.929864 20.929864 0 1 1 14.318545 39.335228z" p-id="2636"></path><path d="M615.615879 258.625419l602.8303 150.475183L615.615879 597.867293 195.632416 428.409437l419.983463-169.784018z" p-id="2637"></path><path d="M383.958787 121.604448c58.432056-12.52465 63.960515 15.378574 137.787453 152.43216 3.163779 5.870929 30.20267 138.619168 91.912663 138.619168 57.208946 0 179.911372-132.976552 183.172999-138.619168 40.378948-70.565311 34.328629-136.711116 104.926556-115.608386s115.412688 25.505927 185.651837 199.611602q5.642616 14.024998 131.035884 47.097901l-4.2075 15.93305a4.46843 4.46843 0 0 1 0.88064 8.284534l-270.470459 137.656988a952.949702 952.949702 0 0 0-228.737936 162.820444l-11.415696 10.910144a115.265915 115.265915 0 0 1-162.967217-3.082238 120.491042 120.491042 0 0 1-6.882034-7.827906 907.939242 907.939242 0 0 0-181.672651-171.626838l-148.567132-105.758271a20.92334 20.92334 0 0 1 5.120756-36.77485q44.700605-15.949358 56.328306-27.903223c16.079823-16.536451 59.671475-253.656769 118.103531-266.165111z" p-id="2638" ></path><path d="M383.958787 121.604448c58.432056-12.52465 98.077138 12.60619 137.787453 152.43216 21.200579 74.77281 65.705486 138.619168 91.912663 138.619168 57.208946 0 85.161094-90.526471 99.479638-138.619168 21.559358-72.717985 96.430017-201.519654 188.815615-201.519654s130.269402 59.573626 234.837179 241.670289c50.131214 87.281151 119.489723 80.333885 117.05981 98.468533q-53.523307 24.95145-351.945913 176.796518l-245.910404 54.273481a188.619917 188.619917 0 0 1-70.973015 1.956977l-25.848397-4.240116a322.11833 322.11833 0 0 1-114.825596-42.303308q-247.492293-149.627161-275.949993-165.706985c15.003486-5.039214 26.565956-18.460812 40.150634-31.963949 86.971297-113.357863 81.524379-247.541218 175.410326-279.863946z" p-id="2639"></path><path d="M615.599571 412.003451q70.989322 114.303735 215.0391 114.303735t420.749945-112.526148L615.599571 729.816433 185.374598 443.054145q82.992111 41.357436 219.246599 41.357436t210.978374-72.40813z" p-id="2640"></path></svg>',
+      unit: undefined,
+      unitOptions: [],
+      action: _stickAreaMeasure
+    },
+    {
+      id: 'triangulation',
+      label: '三角',
+      icon: 'mapgis-sanjiaoceliang',
+      unit: undefined,
+      unitOptions: [],
+      action: _triangulationMeasure
+    },
+    {
+      id: 'slope',
+      label: '坡度',
+      icon: '<svg t="1748423522183" class="icon" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="13019" width="14" height="14"><path d="M89.6 977.6c-49.6 0-89.6-38.4-89.6-88v-1.6c0-24 9.6-46.4 25.6-64L788.8 60.8c19.2-20.8 52.8-20.8 73.6-1.6l1.6 1.6c20.8 19.2 20.8 52.8 1.6 73.6l-1.6 1.6-340.8 342.4c12.8 3.2 22.4 11.2 28.8 22.4l196.8 340.8c4.8 8 8 19.2 8 28.8h214.4c28.8 0 52.8 24 54.4 54.4 0 28.8-24 52.8-54.4 54.4l-881.6-1.6z m43.2-107.2h512L462.4 555.2c-3.2-3.2-4.8-6.4-6.4-9.6L132.8 870.4z" p-id="13020"></path></svg>',
+      unit: undefined,
+      unitOptions: [],
+      action: _slopeMeasure
+    },
+    {
+      id: 'azimuth',
+      label: '方位角',
+      icon: '<svg t="1748423819498" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14223" width="14" height="14"><path d="M904.3 316.7L315.5 905.6c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L949.6 362c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0zM351.5 95.9v772.8c0 17.7 14.3 32 32 32s32-14.3 32-32V95.9c0-17.7-14.3-32-32-32s-32 14.3-32 32z m9.3 22.5l90.4 90.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-90.4-90.4c-12.5-12.5-32.8-12.5-45.3 0-12.5 12.6-12.5 32.8 0 45.3z m0-45.2l-90.4 90.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l90.4-90.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0z m281.6 519.9c-0.4-0.6-46.1-65.3-100.7-87.5l-0.2-0.1c-62.8-26.4-132.9-10.8-133.6-10.7l-7.1-31.2c3.3-0.7 80.9-18 153.1 12.3 63.4 25.8 112.7 95.9 114.8 98.8l-26.3 18.4z" p-id="14224"></path></svg>',
+      unit: undefined,
+      unitOptions: [],
+      action: _azimuthMeasure
+    },
+    {
+      id: 'intersection',
+      label: '夹角',
+      icon: '<svg t="1748423933468" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="15297" width="14" height="14"><path d="M934.186667 548.522667c-10.154667-20.266667-32.981333-30.421333-55.808-20.266667l-210.602667 96.426667c-73.557333-126.890667-205.482667-215.68-360.277333-228.394667V246.613333l45.653333 45.653334c12.714667 7.637333 20.309333 10.154667 27.946667 10.154666 7.594667 0 17.749333-2.56 22.826666-10.154666a32.170667 32.170667 0 0 0 0-45.653334L294.826667 137.514667a32.170667 32.170667 0 0 0-45.653334 0L137.472 246.613333a32.170667 32.170667 0 0 0 0 45.653334 32.170667 32.170667 0 0 0 45.653333 0l45.653334-45.653334v608.938667c0 15.232 7.68 27.904 17.792 35.498667a40.96 40.96 0 0 0 22.826666 7.637333c5.12 0 12.714667-2.56 17.749334-5.12l357.76-164.906667 60.885333-27.904 210.602667-96.426666c20.309333-10.112 27.904-32.938667 17.749333-55.808zM312.576 794.624v-329.813333c126.848 12.672 235.946667 86.272 299.392 190.293333l-299.392 139.52z" p-id="15298"></path></svg>',
+      unit: undefined,
+      unitOptions: [],
+      action: _intersectionMeasure
+    }
+  ]
+
+  // 初始化默认的测量功能项
   if (!state.measureItems || state.measureItems.length === 0) {
-    state.measureItems = [
-      { id: 'length', label: '空间距离' },
-      { id: 'area', label: '空间面积' },
-      {
-        id: 'stick-length',
-        label: '贴地距离',
-        icon: '<svg t="1638933339434" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7017" width="200" height="200"><path d="M98.6 98.2h50v830h-50z" p-id="7018" ></path><path d="M98.6 877.5H928v50H98.6z m477.5-84.7c-29.1 0-53.9-16.6-73.6-49.3-14.8-24.6-26.2-56.7-37.2-87.7-24.7-69.7-45-119-81.2-119-38.9 0-91.8 24.3-152.8 70.2-48.1 36.2-84 73.1-84.3 73.4l-36-34.8c1.5-1.6 38.5-39.7 89.6-78.2 71-53.5 132.7-80.6 183.4-80.6 34.2 0 63.1 18.4 85.9 54.6 17.6 28 30.2 63.4 42.4 97.7 18 50.8 36.7 103.4 63.5 103.7 1.7-0.6 18.4-7.8 46.9-82.4 20.3-53.2 40.6-123.9 60.2-192.3 20.2-70.4 41-143.1 62.2-197.2 20.1-51.5 46.2-104.1 87-104.1H928v50h-95.1c-1.3 0.6-7.2 4.3-16.8 20.2-8.5 14.1-17.8 34.5-27.6 60.6-19.2 51-38.6 118.7-57.4 184.3-20.7 72.3-42.2 147.1-64.3 203.3-21 53.2-48.1 107.6-90.7 107.6z" p-id="7019" "></path></svg>',
-        unit: undefined,
-        unitOptions: [],
-        action: _stickLengthMeasure
-      },
-      {
-        id: 'stick-area',
-        label: '贴地面积',
-        icon: '<svg t="1638932551716" class="icon" viewBox="0 0 1255 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2635" width="14" height="14"><path d="M155.791637 754.376488l1056.914077 186.369394a41.879297 41.879297 0 1 1-14.546858 82.470251l-1154.616129-203.590787a42.401157 42.401157 0 0 1-10.029505-3.098547A41.862989 41.862989 0 0 1 0.032616 775.495526V42.705679a41.879297 41.879297 0 1 1 83.742286 0v693.340462l539.163331-196.186893a20.929864 20.929864 0 1 1 14.318545 39.335228z" p-id="2636"></path><path d="M615.615879 258.625419l602.8303 150.475183L615.615879 597.867293 195.632416 428.409437l419.983463-169.784018z" p-id="2637"></path><path d="M383.958787 121.604448c58.432056-12.52465 63.960515 15.378574 137.787453 152.43216 3.163779 5.870929 30.20267 138.619168 91.912663 138.619168 57.208946 0 179.911372-132.976552 183.172999-138.619168 40.378948-70.565311 34.328629-136.711116 104.926556-115.608386s115.412688 25.505927 185.651837 199.611602q5.642616 14.024998 131.035884 47.097901l-4.2075 15.93305a4.46843 4.46843 0 0 1 0.88064 8.284534l-270.470459 137.656988a952.949702 952.949702 0 0 0-228.737936 162.820444l-11.415696 10.910144a115.265915 115.265915 0 0 1-162.967217-3.082238 120.491042 120.491042 0 0 1-6.882034-7.827906 907.939242 907.939242 0 0 0-181.672651-171.626838l-148.567132-105.758271a20.92334 20.92334 0 0 1 5.120756-36.77485q44.700605-15.949358 56.328306-27.903223c16.079823-16.536451 59.671475-253.656769 118.103531-266.165111z" p-id="2638" ></path><path d="M383.958787 121.604448c58.432056-12.52465 98.077138 12.60619 137.787453 152.43216 21.200579 74.77281 65.705486 138.619168 91.912663 138.619168 57.208946 0 85.161094-90.526471 99.479638-138.619168 21.559358-72.717985 96.430017-201.519654 188.815615-201.519654s130.269402 59.573626 234.837179 241.670289c50.131214 87.281151 119.489723 80.333885 117.05981 98.468533q-53.523307 24.95145-351.945913 176.796518l-245.910404 54.273481a188.619917 188.619917 0 0 1-70.973015 1.956977l-25.848397-4.240116a322.11833 322.11833 0 0 1-114.825596-42.303308q-247.492293-149.627161-275.949993-165.706985c15.003486-5.039214 26.565956-18.460812 40.150634-31.963949 86.971297-113.357863 81.524379-247.541218 175.410326-279.863946z" p-id="2639"></path><path d="M615.599571 412.003451q70.989322 114.303735 215.0391 114.303735t420.749945-112.526148L615.599571 729.816433 185.374598 443.054145q82.992111 41.357436 219.246599 41.357436t210.978374-72.40813z" p-id="2640"></path></svg>',
-        unit: undefined,
-        unitOptions: [],
-        action: _stickAreaMeasure
-      },
-      {
-        id: 'triangulation',
-        label: '三角',
-        icon: 'mapgis-sanjiaoceliang',
-        unit: undefined,
-        unitOptions: [],
-        action: _triangulationMeasure
-      },
-      {
-        id: 'slope',
-        label: '坡度',
-        icon: '<svg t="1748423522183" class="icon" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="13019" width="14" height="14"><path d="M89.6 977.6c-49.6 0-89.6-38.4-89.6-88v-1.6c0-24 9.6-46.4 25.6-64L788.8 60.8c19.2-20.8 52.8-20.8 73.6-1.6l1.6 1.6c20.8 19.2 20.8 52.8 1.6 73.6l-1.6 1.6-340.8 342.4c12.8 3.2 22.4 11.2 28.8 22.4l196.8 340.8c4.8 8 8 19.2 8 28.8h214.4c28.8 0 52.8 24 54.4 54.4 0 28.8-24 52.8-54.4 54.4l-881.6-1.6z m43.2-107.2h512L462.4 555.2c-3.2-3.2-4.8-6.4-6.4-9.6L132.8 870.4z" p-id="13020"></path></svg>',
-        unit: undefined,
-        unitOptions: [],
-        action: _slopeMeasure
-      },
-      {
-        id: 'azimuth',
-        label: '方位角',
-        icon: '<svg t="1748423819498" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="14223" width="14" height="14"><path d="M904.3 316.7L315.5 905.6c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L949.6 362c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0zM351.5 95.9v772.8c0 17.7 14.3 32 32 32s32-14.3 32-32V95.9c0-17.7-14.3-32-32-32s-32 14.3-32 32z m9.3 22.5l90.4 90.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-90.4-90.4c-12.5-12.5-32.8-12.5-45.3 0-12.5 12.6-12.5 32.8 0 45.3z m0-45.2l-90.4 90.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l90.4-90.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0z m281.6 519.9c-0.4-0.6-46.1-65.3-100.7-87.5l-0.2-0.1c-62.8-26.4-132.9-10.8-133.6-10.7l-7.1-31.2c3.3-0.7 80.9-18 153.1 12.3 63.4 25.8 112.7 95.9 114.8 98.8l-26.3 18.4z" p-id="14224"></path></svg>',
-        unit: undefined,
-        unitOptions: [],
-        action: _azimuthMeasure
-      },
-      {
-        id: 'intersection',
-        label: '夹角',
-        icon: '<svg t="1748423933468" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="15297" width="14" height="14"><path d="M934.186667 548.522667c-10.154667-20.266667-32.981333-30.421333-55.808-20.266667l-210.602667 96.426667c-73.557333-126.890667-205.482667-215.68-360.277333-228.394667V246.613333l45.653333 45.653334c12.714667 7.637333 20.309333 10.154667 27.946667 10.154666 7.594667 0 17.749333-2.56 22.826666-10.154666a32.170667 32.170667 0 0 0 0-45.653334L294.826667 137.514667a32.170667 32.170667 0 0 0-45.653334 0L137.472 246.613333a32.170667 32.170667 0 0 0 0 45.653334 32.170667 32.170667 0 0 0 45.653333 0l45.653334-45.653334v608.938667c0 15.232 7.68 27.904 17.792 35.498667a40.96 40.96 0 0 0 22.826666 7.637333c5.12 0 12.714667-2.56 17.749334-5.12l357.76-164.906667 60.885333-27.904 210.602667-96.426666c20.309333-10.112 27.904-32.938667 17.749333-55.808zM312.576 794.624v-329.813333c126.848 12.672 235.946667 86.272 299.392 190.293333l-299.392 139.52z" p-id="15298"></path></svg>',
-        unit: undefined,
-        unitOptions: [],
-        action: _intersectionMeasure
-      }
-    ]
+    state.measureItems = [...defaultMeasureItems]
+  } else {
+    // 如果存在传入的内置ID，则完整填充默认的测量功能项
+    state.measureItems = state.measureItems.map(item => {
+      const defaultItem = defaultMeasureItems.find(defaultItem => defaultItem.id === item.id)
+      return defaultItem ? { ...defaultItem, ...item } : item
+    })
   }
 
   /**
@@ -104,7 +116,7 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
 
     return {
       // 是否连续绘制，true：是，false：否
-      isContinueDraw: state.isContinueDraw,
+      isContinueDraw: state.continueDrawing,
       // 是否显示多个量算结果
       isMultiple: state.multiple,
       // 是否显示实时距离量算结果
@@ -184,7 +196,9 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       // 量测结果单位，可选"meters" | "kilometers"
       unit: 'meters',
       // 回调函数，返回量测结果
-      callBack(_result, _positions) {},
+      callBack(_result, _positions) {
+        _resetActiveMeasureItem()
+      },
       // 量算完毕后提示框的回调函数，可以覆盖提示内容
       labelCallBack(currentLength, totalLength, label) {
         label.text =
@@ -198,8 +212,8 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       }
     }
 
-    currentTool = new MeasureLengthTool(viewer, options)
-    currentTool.startTool()
+    currentMeasureTool = new MeasureLengthTool(viewer, options)
+    currentMeasureTool.startTool()
   }
 
   /**
@@ -238,7 +252,9 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       classificationType: 2,
       lineStyle,
       // 回调函数，返回量测结果
-      callBack(_result, _positions) {},
+      callBack(_result, _positions) {
+        _resetActiveMeasureItem()
+      },
       // 量算完毕后提示框的回调函数，可以覆盖提示内容
       labelCallBack(result, label) {
         label.text = '当前面积：' + result.toFixed(2).toString() + '平方米'
@@ -246,8 +262,8 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
     }
 
     // 参考API: http://10.10.130.72:8086/static/modules/cesium/api/cesium-mapgis/MeasureAreaTool.html
-    currentTool = new MeasureAreaTool(viewer, options)
-    currentTool.startTool()
+    currentMeasureTool = new MeasureAreaTool(viewer, options)
+    currentMeasureTool.startTool()
   }
 
   /**
@@ -284,7 +300,9 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       // 是否显示详细信息。
       showMoreInfo: false,
       // 回调函数，返回量测结果
-      callBack(_result, _positions) {},
+      callBack(_result, _positions) {
+        _resetActiveMeasureItem()
+      },
       // 量算完毕后提示框的回调函数，可以覆盖提示内容
       labelCallBack(result, label) {
         label.verticalLabelEntity.text = '高差：' + result.verticalDiatance.toFixed(2).toString() + '米'
@@ -294,8 +312,8 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       }
     }
     // 参考API: http://10.10.130.72:8086/static/modules/cesium/api/cesium-mapgis/TriangulationTool.html
-    currentTool = new TriangulationTool(viewer, options)
-    currentTool.startTool()
+    currentMeasureTool = new TriangulationTool(viewer, options)
+    currentMeasureTool.startTool()
   }
 
   /**
@@ -328,7 +346,9 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       pointColor,
       pixelOffset: new Cesium.Cartesian2(0, -4),
       // 回调函数，返回量测结果
-      callBack(_result, _positions) {},
+      callBack(_result, _positions) {
+        _resetActiveMeasureItem()
+      },
       // 量算完毕后提示框的回调函数，可以覆盖提示内容
       labelCallBack(result, label) {
         label.text = '当前坡度：' + result.toFixed(2).toString() + '度'
@@ -337,8 +357,8 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
 
     // 创建坡度量算工具
     // 参考API: http://10.10.130.72:8086/static/modules/cesium/api/cesium-mapgis/MeasureSlopeTool.html
-    currentTool = new MeasureSlopeTool(viewer, options)
-    currentTool.startTool()
+    currentMeasureTool = new MeasureSlopeTool(viewer, options)
+    currentMeasureTool.startTool()
   }
 
   /**
@@ -392,7 +412,9 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
       // 是否显示罗盘
       showCompass: true,
       // 回调函数，返回量测结果
-      callBack(_angle, _positions) {},
+      callBack(_angle, _positions) {
+        _resetActiveMeasureItem()
+      },
       // 量算完毕后提示框的回调函数，可以覆盖提示内容
       labelCallBack(angle, label) {
         label.text = '量算角度为：' + angle.toFixed(2).toString() + '度'
@@ -400,8 +422,8 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
     }
 
     // 参考API: http://10.10.130.72:8086/static/modules/cesium/api/cesium-mapgis/AngulationTool.html
-    currentTool = new AngulationTool(viewer, options)
-    currentTool.startTool()
+    currentMeasureTool = new AngulationTool(viewer, options)
+    currentMeasureTool.startTool()
   }
 
   /**
@@ -439,6 +461,15 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
   }
 
   /**
+   * 更新激活的量算功能项
+   *
+   * @param itemId 激活的量算功能项id
+   */
+  function updateActiveMeasureItem(itemId) {
+    basicMeasureRef.value.updateActiveMeasureItem('')
+  }
+
+  /**
    * @description 点击清除按钮事件
    */
   function clear() {
@@ -447,12 +478,18 @@ export const useSceneMeasure = (props: SceneMeasureProps, emit: SetupContext<Sce
 
   // 清除当前激活的量算工具的所有量算结果
   function _clearCurrentTool() {
-    if (currentTool) {
-      currentTool.clear()
+    if (currentMeasureTool) {
+      currentMeasureTool.clear()
       // stopTool方法参数isKeepResult是否保留测量结果。默认为false不保留测量结果。
-      currentTool.stopTool(false)
+      currentMeasureTool.stopTool(false)
     }
   }
 
-  return { ...toRefs(state), handleItemChange, handleStyleChange, clear }
+  function _resetActiveMeasureItem() {
+    if (!state.continueDrawing) {
+      basicMeasureRef.value.updateActiveMeasureItem('')
+    }
+  }
+
+  return { ...toRefs(state), handleItemChange, handleStyleChange, updateActiveMeasureItem, clear }
 }

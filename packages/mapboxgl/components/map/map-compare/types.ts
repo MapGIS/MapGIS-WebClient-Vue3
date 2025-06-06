@@ -1,0 +1,31 @@
+import {} from '@mapgis/webclient-vue3-ui-utils'
+import type { ExtractPropTypes, PropType } from 'vue'
+
+export enum CompareModeEnum {
+  vertical = 'vertical',
+  horizontal = 'horizontal'
+}
+
+export type CompareModeType = 'vertical' | 'horizontal'
+
+export const mapCompareProps = {
+  /**
+   * @description 卷帘模式，vertival：左右结构；horizontal：上下结构
+   */
+  mode: {
+    type: String as PropType<CompareModeType>,
+    default: CompareModeEnum.vertical
+  },
+  /**
+   * @description 屏蔽方向，取值为：1和2，当卷帘模式为'vertical'(左右结构)时，1表示屏蔽左侧，2表示屏蔽右侧；当卷帘模式为'horizontal'(上下结构)时，1表示屏蔽上侧，2表示屏蔽下侧
+   */
+  direction: {
+    type: Number,
+    default: 1
+  }
+}
+
+export const mapCompareEmits = {}
+
+export type MapCompareProps = ExtractPropTypes<typeof mapCompareProps>
+export type MapCompareEmits = typeof mapCompareEmits

@@ -1,0 +1,24 @@
+.mapgis-map-compare {
+  &__container {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    width: 100%;
+    :deep(.mapboxgl-map) {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      height: 100%;
+      width: 100%;
+    }
+    :deep(.mapboxgl-compare) {
+      border: 1px solid var(--mapgis-color-primary);
+      background-color: var(--mapgis-color-border);
+      .compare-swiper-vertical,
+      .compare-swiper-horizontal {
+        background-color: var(--mapgis-color-primary);
+      }
+    }
+  }
+}

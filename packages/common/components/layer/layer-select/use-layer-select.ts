@@ -7,7 +7,7 @@ import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
   const { viewState } = useView()
-  const { layerList, getInnerLayer, getLayerById, getSubLayerById, getInnerLayerByParent, handleLayerChange } =
+  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent, getSubLayerById, handleLayerChange } =
     useLayers(viewState.view)
 
   // 选中的图层id列表,数组格式
@@ -44,14 +44,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
-   * 获取选中的节点的layers
-   */
-  function getSelectLayers() {
-    return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getLayerByRootId)
-  }
-
-  /**
-   *
+   * @description 获取InnerLayer
    * @param rootId 一级父节点layerid
    * @param id 自身layerid
    * @returns innerlayer
@@ -72,17 +65,33 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
-   *
+   * 获取选中的节点的Layers
+   */
+  function getSelectLayers() {
+    return _collectSelectedLayers(treeLayers.value, checkedLayerIdsArray, _getLayerByRootId)
+  }
+
+  /**
+   * 获取所有节点的layers
+   */
+  function getAllLayers() {
+    return _collectAllLayers(treeLayers.value, _getLayerByRootId)
+  }
+
+  /**
+   * @description 获取Layer
    * @param rootId 一级父节点layerid
    * @param id 自身layerid
    * @returns layer
    */
   function _getLayerByRootId(rootId: string, id: string) {
-    let layer = getLayerById(rootId)
-    if (rootId !== id) {
-      layer = getSubLayerById(layer, id)
+    const layer = getLayerById(rootId)
+
+    if (rootId === id) {
+      return layer
     }
-    return layer
+
+    return getSubLayerById(layer, id)
   }
 
   /**
@@ -142,6 +151,32 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
+   * @description 递归处理子节点的工具函数
+   * @param tree 图层列表
+   * @param fn 回调函数，实际处理子节点的函数
+   * @param rootId 第一级父节点id
+   * @returns 回调函数返回值
+   */
+  function _collectAllLayers<T>(
+    tree: Layer[],
+    fn: (rootParentId: string, selectedId: string) => T,
+    rootId?: string
+  ): T[] {
+    const result: T[] = []
+
+    for (const node of tree) {
+      const currentRootId = rootId ?? node.id
+
+      if (node.sublayers?.length) {
+        result.push(..._collectAllLayers(node.sublayers, fn, currentRootId))
+      }
+
+      result.push(fn(currentRootId, node.id))
+    }
+    return result
+  }
+
+  /**
    * 图层列表长度发生改变的时候，当前选中的节点需要同步改变，即删掉图层列表中不存在的节点
    */
   function _handleLayerLengthChange() {
@@ -155,5 +190,28 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     emit('update:value', val)
   }
 
-  return { treeLayers, getSelectInnerLayers, getSelectLayers, onChange, updateLayers }
+  /**
+   * 获取未选中图层的Id集合
+   */
+  function getUnselectedLayerIds() {
+    const unCheckedLayerIds = _collectSelectedLayers<string>(
+      treeLayers.value,
+      checkedLayerIdsArray,
+      (_, id: string) => id,
+      true
+    )
+
+    const val: string[] = unCheckedLayerIds ? unCheckedLayerIds : []
+    return val
+  }
+
+  return {
+    treeLayers,
+    getSelectInnerLayers,
+    getSelectLayers,
+    getAllLayers,
+    onChange,
+    updateLayers,
+    getUnselectedLayerIds
+  }
 }

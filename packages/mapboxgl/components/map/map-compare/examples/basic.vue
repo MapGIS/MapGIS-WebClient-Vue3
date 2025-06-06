@@ -1,0 +1,35 @@
+<template>
+  <mapgis-web-map @load="handLoad">
+    <mapgis-map-compare class="mapgis-component-panel"></mapgis-map-compare>
+  </mapgis-web-map>
+</template>
+
+<script setup lang="ts">
+import { zondy } from '@mapgis/webclient-common'
+
+function handLoad(payload) {
+  const mapView = payload.mapView
+  const map = payload.map
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
+
+  // 添加hubei4326VectorTile
+  const hubei4326VectorTile = globalThis.getServiceURL('hubei4326VectorTile')
+  const hubei4326VectorTileLayer = new zondy.layer.IGSVectorTileLayer({ ...hubei4326VectorTile })
+  map.add(hubei4326VectorTileLayer)
+
+  // 添加hubei4326WMTS
+  const hubei4326WMTS = globalThis.getServiceURL('hubei4326WMTS')
+  const hubei4326WMTSLayer = new zondy.layer.WMTSLayer({ ...hubei4326WMTS })
+  map.add(hubei4326WMTSLayer)
+
+  hubei4326WMTSLayer.on('layerview-created', result => {
+    mapView.flyTo({
+      extent: result.layer.extent
+    })
+  })
+}
+</script>
