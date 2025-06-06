@@ -46,7 +46,9 @@ export const useMapCompare = (
     // 第二个卷帘视图的map对象
     secondMap: undefined,
     // 卷帘视图目标容器的id或者className
-    teleportTo: undefined
+    teleportTo: undefined,
+    // 最后加载的图层是否已加载完成
+    lastLayerLoaded: false
   })
 
   // 参与卷帘的图层类型
@@ -89,12 +91,13 @@ export const useMapCompare = (
     _updateCompareMap(state.secondMap, false)
   })
 
-  watch(
-    () => state.mode,
-    () => {
+  watch([() => state.mode, () => state.lastLayerLoaded], () => {
+    if (state.lastLayerLoaded) {
+      // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
+      // 这里是等最后一个图层加载完成后再去初始化卷帘组件
       _initCompareView()
     }
-  )
+  })
 
   onUnmounted(() => {
     clear()
@@ -108,8 +111,7 @@ export const useMapCompare = (
     state.firstMapView = payload.mapView
     state.firstMap = payload.map
 
-    _updateCompareMap(state.firstMap, true)
-    _initCompareView()
+    _initCompareMap()
   }
 
   /**
@@ -120,8 +122,18 @@ export const useMapCompare = (
     state.secondMapView = payload.mapView
     state.secondMap = payload.map
 
-    _updateCompareMap(state.secondMap, false)
-    _initCompareView()
+    _initCompareMap()
+  }
+
+  /**
+   * @description 初始化地图视图
+   */
+  function _initCompareMap() {
+    if (state.firstMap && state.secondMap) {
+      state.lastLayerLoaded = false
+      _updateCompareMap(state.firstMap, true)
+      _updateCompareMap(state.secondMap, false)
+    }
   }
 
   /**
@@ -171,30 +183,15 @@ export const useMapCompare = (
     }
 
     if (layerIds && layerIds.length) {
-      let extent
-
       for (let i = 0; i < layerIds.length; i++) {
         const layer = map.findLayerById(layerIds[i])
         layers.push(layer)
-        if (layerIds[i] === state.checkedLayerIds[state.checkedLayerIds.length - 1]) {
-          // 将选中的最后一个图层(未被屏蔽那侧，显示在最上面的图层)的范围，设置成卷帘两个视图的范围，保证视图范围一致
-          extent = layer.extent
-        }
       }
-
       // 添加图层
       compareMap.addMany(layers)
-
-      if (extent) {
-        setTimeout(() => {
-          state.firstMapView.flyTo({
-            extent
-          })
-          state.secondMapView.flyTo({
-            extent
-          })
-        }, 100)
-      }
+      layers[layers.length - 1].on('layerview-created', () => {
+        state.lastLayerLoaded = true
+      })
     }
   }
 
