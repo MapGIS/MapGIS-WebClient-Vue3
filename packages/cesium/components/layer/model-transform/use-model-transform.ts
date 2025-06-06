@@ -1,0 +1,347 @@
+import { reactive, toRefs, watch, onMounted, onUnmounted } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ModelTransformProps, ModelTransformEmits } from './types'
+import { ActivedTooolType } from './types'
+import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { getInnerLayerAsync } from '@mapgis/webclient-vue3-common-utils'
+
+export const useModelTransform = (
+  props: ModelTransformProps,
+  emit: SetupContext<ModelTransformEmits>['emit'],
+  layerSelectRef
+) => {
+  void props
+  void emit
+
+  const { sceneView, zondy, viewer, Cesium } = useScene()
+
+  let modelTransformTool
+  let transformInnerLayer
+  let layer
+
+  // 状态数据
+  const state = reactive({
+    selectedLayerId: '',
+    layerId: props.layerId,
+    sublayerId: props.sublayerId,
+    showTransformPanel: false,
+    activedToolType: null,
+    modelCenter: {
+      longitude: 0,
+      latitude: 0,
+      height: 0
+    },
+    modelRotation: {
+      X: 0,
+      Y: 0,
+      Z: 0
+    },
+    prevModelRotation: {
+      X: 0,
+      Y: 0,
+      Z: 0
+    },
+    modelScale: {
+      X: 1,
+      Y: 1,
+      Z: 1
+    },
+    transformString: ''
+  })
+
+  // 监听props.layerId属性发生变化
+  watch(
+    () => props.layerId,
+    () => {
+      state.layerId = props.layerId
+      _init()
+    }
+  )
+
+  // 监听props.sublayerId属性发生变化
+  watch(
+    () => props.sublayerId,
+    () => {
+      state.sublayerId = props.sublayerId
+      _init()
+    }
+  )
+
+  // 监听props.layer属性发生变化
+  watch(
+    () => props.layer,
+    () => {
+      layer = props.layer
+      _init()
+    }
+  )
+
+  // 组件加载完毕事件
+  onMounted(() => {
+    layer = props.layer
+    _init()
+  })
+
+  // 组件销毁事件
+  onUnmounted(() => {
+    _destory()
+  })
+
+  /**
+   * 初始化模型变换工具
+   */
+  const _initModelTransformTool = () => {
+    _destroyTransformTool(modelTransformTool)
+    modelTransformTool = new zondy.cesium.ModelTransformTool(transformInnerLayer, () => {
+      layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      state.transformString = layer.extendProps.transformArray.toString()
+      state.modelCenter = _getModelCenter(transformInnerLayer)
+      state.modelRotation = _getModelRotation(transformInnerLayer)
+      state.prevModelRotation = _getModelRotation(transformInnerLayer)
+      state.modelScale = _getModelScale(transformInnerLayer)
+    })
+    modelTransformTool.initModelEditor(viewer)
+  }
+
+  /**
+   * 销毁模型变换工具
+   * @param {Object} modelTransformTool ModelTransformTool对象
+   */
+  const _destroyTransformTool = modelTransformTool => {
+    if (modelTransformTool) {
+      modelTransformTool.destroy()
+      modelTransformTool = null
+    }
+  }
+
+  /**
+   * 将从模型矩阵中获取的的旋转和缩放参数还原成正确的值
+   * 将旋转和缩放参数设置给模型transform属性后，再反解出来会有精度缺失，例如原本设置按照x轴旋转15度，生效后从transform对象中获取到的值为14.99999999
+   * @param {Number} value 要校验正确的值
+   * @param {Number} [factor = 1000] 辅助校验的校验因子，根据校验数据的最小小数位置来设置该值，例如旋转参数，最小要支持到秒，一秒对应1/360，则校验因子填1000
+   * @return {Number} 正确的值
+   */
+  const _correctNumber = (value: number, factor: number): number => {
+    factor = factor || 1000
+    let _value = value
+    let _lessZero = false
+    if (value < 0) {
+      _lessZero = true
+    }
+    if (_lessZero) {
+      _value = Math.abs(_value)
+    }
+    const _valueCeilEnlarge = Math.ceil(_value) * factor
+    const _valueEnlarge = Math.floor(_value * factor)
+
+    if (_valueCeilEnlarge - _valueEnlarge === 1) {
+      return (_valueCeilEnlarge / factor) * (_lessZero ? -1 : 1)
+    } else {
+      return (_valueEnlarge / factor) * (_lessZero ? -1 : 1)
+    }
+    return value
+  }
+
+  /**
+   * 获取模型中心点
+   * @param {any} transformInnerLayer Cesium的图层对象
+   * @return {any} 模型中心点
+   */
+  const _getModelCenter = (transformInnerLayer: any): any => {
+    const _cartesian3 = Cesium.Matrix4.getTranslation(transformInnerLayer.root.transform, new Cesium.Cartesian3())
+    const _cartographic = Cesium.Cartographic.fromCartesian(_cartesian3)
+    return {
+      longitude: Cesium.Math.toDegrees(_cartographic.longitude),
+      latitude: Cesium.Math.toDegrees(_cartographic.latitude),
+      height: _cartographic.height
+    }
+  }
+
+  /**
+   * 获取模型旋转参数
+   * @param {any} transformInnerLayer Cesium的图层对象
+   * @return {any} 模型旋转参数
+   */
+  const _getModelRotation = (transformInnerLayer: any): any => {
+    const _originalTransformArray = Cesium.Matrix4.fromArray(layer.extendProps.originalTransformArray)
+    const _rotation = modelTransformTool.getEulerFromTransform(_originalTransformArray, transformInnerLayer)
+    _rotation.X = _correctNumber(_rotation.x, 1000)
+    _rotation.Y = _correctNumber(_rotation.y, 1000)
+    _rotation.Z = _correctNumber(_rotation.z, 1000)
+    return _rotation
+  }
+
+  /**
+   * 获取模型缩放参数
+   * @param {any} transformInnerLayer Cesium的图层对象
+   * @return {any} 模型旋转参数
+   */
+  const _getModelScale = (transformInnerLayer: any): any => {
+    const _scale = Cesium.Matrix4.getScale(transformInnerLayer.root.transform, new Cesium.Cartesian3())
+    _scale.X = _correctNumber(_scale.x, 10)
+    _scale.Y = _correctNumber(_scale.y, 10)
+    _scale.Z = _correctNumber(_scale.z, 10)
+    return _scale
+  }
+
+  /**
+   * 根据传入的layerID和parentLayerID来构造组件的必要参数，组件加载完毕或者layerID发生变化都会触发该方法
+   */
+  const _init = () => {
+    getInnerLayerAsync({
+      layerId: props.layerId,
+      sublayerId: props.sublayerId,
+      layer,
+      view: sceneView,
+      zondy,
+      callback: result => {
+        layer = result.layer
+        transformInnerLayer = result.innerLayer
+        // originalTransformArray记录了图层最原始的矩阵信息
+        if (!layer.extendProps.originalTransformArray) {
+          layer.extendProps.originalTransformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+        }
+        if (layer.extendProps && layer.extendProps.transformArray && layer.extendProps.transformArray.length >= 16) {
+          const _transformArray = layer.extendProps.transformArray.slice(0, 16)
+          state.transformString = _transformArray.toString()
+          changeModelTransform(state.transformString)
+        } else {
+          state.transformString = Cesium.Matrix4.pack(transformInnerLayer.root.transform, []).toString()
+        }
+        _initModelTransformTool()
+        state.modelCenter = _getModelCenter(transformInnerLayer)
+        state.modelRotation = _getModelRotation(transformInnerLayer)
+        state.prevModelRotation = _getModelRotation(transformInnerLayer)
+        state.modelScale = _getModelScale(transformInnerLayer)
+      }
+    })
+  }
+
+  /**
+   * 销毁组件方法
+   */
+  const _destory = () => {
+    _destroyTransformTool(modelTransformTool)
+    transformInnerLayer = null
+    layer = null
+  }
+
+  /**
+   * 模型图层选择改变
+   */
+  function handleLayerSelectChange() {
+    layer = layerSelectRef.value.getSelectLayers()[0]
+    _init()
+  }
+
+  /**
+   * 启用平移工具
+   */
+  const enabelTranslateTool = () => {
+    if (modelTransformTool) {
+      modelTransformTool.deactivate()
+      modelTransformTool.activeTranslationEditor()
+      state.activedToolType = ActivedTooolType.translateTool
+    }
+  }
+
+  /**
+   * 启用旋转工具
+   */
+  const enabelRotateTool = () => {
+    if (modelTransformTool) {
+      modelTransformTool.deactivate()
+      modelTransformTool.activeRotationEditor()
+      state.activedToolType = ActivedTooolType.rotateTool
+    }
+  }
+
+  /**
+   * 启用缩放工具
+   */
+  const enabelScaleTool = () => {
+    if (modelTransformTool) {
+      modelTransformTool.deactivate()
+      modelTransformTool.activeScaleEditor()
+      state.activedToolType = ActivedTooolType.scaleTool
+    }
+  }
+
+  /**
+   * 平移模型对象
+   * @param {any} position 模型要平移到的点坐标
+   */
+  const translateModel = (position: any) => {
+    modelTransformTool.setTranslation(position.longitude, position.latitude, position.height)
+    layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+    state.transformString = layer.extendProps.transformArray.toString()
+  }
+
+  /**
+   * 旋转模型对象
+   * @param {Number} degree 旋转角度，单位度
+   * @param {String} axis 旋转轴，X：X轴，Y：Y轴，Z：Z轴
+   */
+  const rotateModel = (degree: number, axis: string) => {
+    modelTransformTool.setRotation(degree - state.prevModelRotation[axis], axis)
+    layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+    state.transformString = layer.extendProps.transformArray.toString()
+    state.prevModelRotation.X = state.modelRotation.X
+    state.prevModelRotation.Y = state.modelRotation.Y
+    state.prevModelRotation.Z = state.modelRotation.Z
+  }
+
+  /**
+   * 缩放模型对象
+   * @param {any} modelScale 模型缩放参数
+   */
+  const scaleModel = (modelScale: any) => {
+    modelTransformTool.setScala(modelScale.X, modelScale.Y, modelScale.Z)
+    layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+    state.transformString = layer.extendProps.transformArray.toString()
+  }
+
+  /**
+   * 通过矩阵字符串来修改模型的矩阵参数
+   * @param {String} transformString 模型矩阵字符串
+   */
+  const changeModelTransform = (transformString: string) => {
+    if (layer && transformInnerLayer) {
+      const _transformArray = transformString.split(',')
+      if (_transformArray.length >= 16 && transformInnerLayer) {
+        const _transformArrayNumber = _transformArray.map(value => {
+          return Number(value)
+        })
+        transformInnerLayer.root.transform = Cesium.Matrix4.fromArray(_transformArrayNumber)
+        layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      }
+    }
+  }
+
+  /**
+   * 还原模型默认的矩阵
+   */
+  const resetModelTransform = () => {
+    if (layer && layer.extendProps && layer.extendProps.originalTransformArray) {
+      changeModelTransform(layer.extendProps.originalTransformArray.toString())
+      modelTransformTool.deactivate()
+      state.modelCenter = _getModelCenter(transformInnerLayer)
+      state.modelRotation = _getModelRotation(transformInnerLayer)
+      state.prevModelRotation = _getModelRotation(transformInnerLayer)
+      state.modelScale = _getModelScale(transformInnerLayer)
+    }
+  }
+
+  return {
+    ...toRefs(state),
+    enabelTranslateTool,
+    enabelRotateTool,
+    enabelScaleTool,
+    translateModel,
+    rotateModel,
+    scaleModel,
+    changeModelTransform,
+    resetModelTransform,
+    handleLayerSelectChange
+  }
+}
