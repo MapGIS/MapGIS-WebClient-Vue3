@@ -36,9 +36,7 @@ export const useSceneMeasure = (
     // 当前激活的量算项id
     activeId: undefined,
     // 量算结果
-    measureResult: undefined,
-    // 是否显示实时量算开关
-    showRuntimeResultSwitch: false
+    measureResult: undefined
   })
 
   // 当前量算工具
@@ -107,6 +105,11 @@ export const useSceneMeasure = (
       return defaultItem ? { ...defaultItem, ...item } : item
     })
   }
+
+  // 是否显示实时量算开关
+  const showRuntimeResultSwitch = computed(() => {
+    return ['stick-length', 'stick-area'].includes(state.activeId)
+  })
 
   /**
    * @description 公共属性
@@ -448,9 +451,6 @@ export const useSceneMeasure = (
 
     // 清除绘制内容，停止绘制工具
     _clearCurrentTool()
-
-    // 是否显示实时量算开关
-    state.showRuntimeResultSwitch = ['stick-length', 'stick-area'].includes(state.activeId)
   }
 
   /**
@@ -474,6 +474,7 @@ export const useSceneMeasure = (
    */
   function clear() {
     _clearCurrentTool()
+    state.activeId = ''
   }
 
   // 清除当前激活的量算工具的所有量算结果
@@ -491,5 +492,12 @@ export const useSceneMeasure = (
     }
   }
 
-  return { ...toRefs(state), handleItemChange, handleStyleChange, updateActiveMeasureItem, clear }
+  return {
+    ...toRefs(state),
+    showRuntimeResultSwitch,
+    handleItemChange,
+    handleStyleChange,
+    updateActiveMeasureItem,
+    clear
+  }
 }

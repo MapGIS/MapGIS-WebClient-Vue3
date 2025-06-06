@@ -1,10 +1,6 @@
 <template>
   <mapgis-web-scene @load="handLoad">
-    <mapgis-3d-model-stretch
-      :parentLayerId="layerId"
-      layerId="0"
-      class="mapgis-component-panel"
-    ></mapgis-3d-model-stretch>
+    <mapgis-3d-model-stretch :layerId="layerId" sublayerId="0" class="mapgis-component-panel"></mapgis-3d-model-stretch>
   </mapgis-web-scene>
 </template>
 

@@ -7,13 +7,8 @@
 <script setup lang="ts">
 import { zondy } from '@mapgis/webclient-common'
 
-// 模型缓存图层ID
-const layerID = 'M3DModelCacheLayer'
-
 function handLoad(payload) {
-  const sceneView = payload.sceneView
-  // 直接从sceneView上获取map对象
-  const { map } = sceneView
+  const map = payload.map
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
