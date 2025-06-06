@@ -23,6 +23,7 @@ export * from './analysis3d/flatten'
 export * from './model-analysis/model-height-limited'
 export * from './model-analysis/model-cutting'
 export * from './model-analysis/model-section'
+export * from './scene/scene-compare'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCesiumComponents from './components'

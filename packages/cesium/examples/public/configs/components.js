@@ -51,6 +51,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dSceneMeasure',
         name: '量算',
         thumbnail: '/images/components/scene/sceneMeasure.png'
+      },
+      {
+        component: 'Mapgis3dSceneCompare',
+        name: '卷帘',
+        thumbnail: '/images/components/scene/sceneMeasure.png'
       }
     ]
   },

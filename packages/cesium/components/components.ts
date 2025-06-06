@@ -25,6 +25,7 @@ import ModelSection from './model-analysis/model-section'
 import ModelStretch from './layer/model-stretch'
 import SceneMeasure from './scene/scene-measure'
 import ModelTransform from './layer/model-transform'
+import SceneCompare from './scene/scene-compare'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -54,7 +55,8 @@ const components: Plugin[] = [
   ModelSection,
   ModelStretch,
   SceneMeasure,
-  ModelTransform
+  ModelTransform,
+  SceneCompare
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -96,7 +98,8 @@ export {
   ModelSection,
   ModelStretch,
   SceneMeasure,
-  ModelTransform
+  ModelTransform,
+  SceneCompare
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
