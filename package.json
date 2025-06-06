@@ -148,6 +148,8 @@
     "@mapgis/webclient-common": "^17.5.23",
     "@mapgis/webclient-leaflet-plugin": "^17.5.23",
     "@mapgis/webclient-mapboxgl-plugin": "^17.5.23",
+    "@mapbox/mapbox-gl-sync-move": "^0.3.1",
+    "events": "^3.3.0",
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.13",
     "echarts": "^5.4.0",

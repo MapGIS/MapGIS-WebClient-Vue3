@@ -39,6 +39,14 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
         state: 0
+      },
+      {
+        id: 'HuBei_4326',
+        title: 'HuBei_4326',
+        type: 'wmts',
+        url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
+        state: 0
       }
     ]
   },
