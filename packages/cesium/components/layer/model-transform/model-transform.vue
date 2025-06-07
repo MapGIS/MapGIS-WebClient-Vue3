@@ -125,7 +125,7 @@
             <a-input-number v-model:value="modelScale.X" @change="scaleModel(modelScale)" :step="0.1" :min="0">
               <template #addonBefore>
                 <a-tooltip title="X轴缩放">
-                  <mapgis-ui-iconfont type="mapgis-scale" />
+                  <mapgis-ui-iconfont type="mapgis-xzhousuofang" />
                 </a-tooltip>
               </template>
             </a-input-number>
@@ -134,7 +134,7 @@
             <a-input-number v-model:value="modelScale.Y" @change="scaleModel(modelScale)" :step="0.1" :min="0">
               <template #addonBefore>
                 <a-tooltip title="Y轴缩放">
-                  <mapgis-ui-iconfont type="mapgis-scale" />
+                  <mapgis-ui-iconfont type="mapgis-yzhousuofang" />
                 </a-tooltip>
               </template>
             </a-input-number>
@@ -143,7 +143,7 @@
             <a-input-number v-model:value="modelScale.Z" @change="scaleModel(modelScale)" :step="0.1" :min="0">
               <template #addonBefore>
                 <a-tooltip title="Z轴缩放">
-                  <mapgis-ui-iconfont type="mapgis-scale" />
+                  <mapgis-ui-iconfont type="mapgis-Zzhousuofang" />
                 </a-tooltip>
               </template>
             </a-input-number>

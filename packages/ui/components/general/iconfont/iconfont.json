@@ -1,10 +1,31 @@
 {
   "id": "2749943",
-  "name": "WebClient-Vue3Icon",
+  "name": "WebClient-Vue-Icon",
   "font_family": "iconfont",
   "css_prefix_text": "mapgis-",
   "description": "",
   "glyphs": [
+    {
+      "icon_id": "44538537",
+      "name": "x轴缩放",
+      "font_class": "xzhousuofang",
+      "unicode": "e6ea",
+      "unicode_decimal": 59114
+    },
+    {
+      "icon_id": "44538536",
+      "name": "Z轴缩放",
+      "font_class": "Zzhousuofang",
+      "unicode": "e6eb",
+      "unicode_decimal": 59115
+    },
+    {
+      "icon_id": "44538535",
+      "name": "y轴缩放",
+      "font_class": "yzhousuofang",
+      "unicode": "e6ec",
+      "unicode_decimal": 59116
+    },
     {
       "icon_id": "41937401",
       "name": "moveto-test",
