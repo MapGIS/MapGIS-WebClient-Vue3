@@ -8,8 +8,7 @@ import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
 export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit'], scaleRef) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { viewState } = useView()
@@ -21,17 +20,6 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
     unit: props.unit || 'metric'
   })
 
-  // 视图容器
-  const viewContainer = computed(() => {
-    let container
-    if (engine === EngineEnum.MapboxGL) {
-      container = view.getInnerView().getContainer()
-    } else if (engine === EngineEnum.Cesium) {
-      container = view.getInnerView().container
-    }
-    return container
-  })
-
   /*
    * Approximate radius of the earth in meters.
    * Uses the WGS-84 approximation. The radius at the equator is ~6378137 and at the poles is ~6356752. https://en.wikipedia.org/wiki/World_Geodetic_System#WGS84
@@ -39,30 +27,43 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
    */
   const earthRadius = 6371008.8
 
+  // 视图容器
+  const viewContainer = computed(() => {
+    let container
+
+    if (engine === EngineEnum.MapboxGL) {
+      container = view.getInnerView().getContainer()
+    } else if (engine === EngineEnum.Cesium) {
+      container = view.getInnerView().container
+    }
+
+    return container
+  })
+
   watch(
     () => state.unit,
     () => {
-      updateScale()
+      _updateScale()
     }
   )
 
   onMounted(() => {
     view.on(ViewEventType.viewChange, () => {
-      updateScale()
+      _updateScale()
     })
-    updateScale()
+    _updateScale()
   })
 
   onUnmounted(() => {
     view.off(ViewEventType.viewChange, () => {
-      updateScale()
+      _updateScale()
     })
   })
 
   /**
    * @description 更新比例尺
    */
-  function updateScale() {
+  function _updateScale() {
     // A horizontal scale is imagined to be present at center of the map container with maximum length (Default) as 100px.
     // Using spherical law of cosines approximation, the real distance is found between the two coordinates.
     // 1、取参考点：

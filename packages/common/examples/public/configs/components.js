@@ -35,7 +35,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisScale',
         name: '比例尺',
-        thumbnail: '/images/components/view/basicMeasure.png'
+        thumbnail: '/images/components/view/scale.png'
       }
     ]
   },
