@@ -345,7 +345,7 @@ export const useModelTransform = (
   }
 
   /**
-   * 根据传入的layerID和parentLayerID来构造组件的必要参数，组件加载完毕或者layerID发生变化都会触发该方法
+   * 根据传入的layerId和sublayerId来构造组件的必要参数，组件加载完毕或者layerId发生变化都会触发该方法
    */
   const _init = () => {
     getInnerLayerAsync({

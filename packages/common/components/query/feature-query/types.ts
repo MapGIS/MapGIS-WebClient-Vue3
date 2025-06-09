@@ -102,8 +102,8 @@ export const featureQueryEmits = {
   // 查询功能项变化，扩展查询可能会基于这个增加特定的配置
   itemChange: (itemId: string, item: QueryItem) => isString(itemId) && isObject(item),
   // 查询参数变化
-  queryParamsChange: (layers: QueryLayerParams[], geometry, options: QueryOtherOptions) =>
-    isArray(layers) && isObject(geometry) && isObject(options),
+  queryParamsChange: (queryLayers: QueryLayerParams[], geometry, options: QueryOtherOptions) =>
+    isArray(queryLayers) && isObject(geometry) && isObject(options),
   // 抛出清除事件，点击清除按钮，需要同步清除扩展查询绘制内容
   clear: () => true
 }

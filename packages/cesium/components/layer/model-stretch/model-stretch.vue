@@ -52,7 +52,6 @@ const layerSelectRef = ref()
 
 const {
   selectedLayerId,
-  layerId,
   stretchFactor,
   stretchReferenceHeight,
   enableModelTextureScale,

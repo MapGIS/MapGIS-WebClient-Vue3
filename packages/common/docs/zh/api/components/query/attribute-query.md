@@ -8,28 +8,29 @@
 
 <preview path="../../../../../components/query/attribute-query/examples/basic.vue"></preview>
 
+## 传入图层ID
+
+<preview path="../../../../../components/query/attribute-query/examples/layer.vue"></preview>
+
 :::api
 
 ## API
 
 ### 属性
 
-| 参数            | 说明         | 类型   | 默认值 | 版本 |
-| --------------- | ------------ | ------ | ------ | ---- |
-| layerId         | 图层id       | string | ''     |      |
-| sublayerId      | 子图层id     | string | ''     |      |
-| layer           | layer对象    | object | null   |      |
-| attributeFilter | 属性过滤条件 | string | ''     |      |
+| 参数            | 说明                                                                 | 类型                                      | 默认值 | 版本 |
+| --------------- | -------------------------------------------------------------------- | ----------------------------------------- | ------ | ---- |
+| layer           | 图层对象，可以是webclient-common库的图层对象或者子图层对象，监听属性 | zondy.layer.Layer \| zondy.layer.Sublayer |        |      |
+| layerId         | 图层Id，传入图层Id来查找图层，监听属性                               | string                                    |        |      |
+| sublayerId      | 子图层Id，通过图层Id和子图层Id来查找子图层，监听属性                 | string                                    |        |      |
+| attributeFilter | 属性过滤条件                                                         | string                                    | ''     |      |
+| maxRecordCount  | 返回的最大记录数                                                     | number                                    |        |      |
+| fieldList       | 返回的字段列表                                                       | string[]                                  |        |      |
 
 ### 事件
 
-| 事件名称          | 说明         | 回调参数      | 版本 |
-| ----------------- | ------------ | ------------- | ---- |
-| queryParamsChange | 查询参数变化 | layer,options |      |
-
-### 方法
-
-| 名称 | 描述 | 版本 |
-| ---- | ---- | ---- |
+| 事件名称          | 说明         | 回调参数                             | 版本 |
+| ----------------- | ------------ | ------------------------------------ | ---- |
+| queryParamsChange | 查询参数变化 | queryLayer: QueryLayerParams,options |      |
 
 :::

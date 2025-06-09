@@ -1,6 +1,8 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
+import Layer from '../examples/layer.vue'
 import basicCode from '../examples/basic.vue?raw'
+import layerCode from '../examples/layer.vue?raw'
 
 const meta: Meta = {
   title: '查询/AttributeQuery 属性查询',
@@ -29,6 +31,28 @@ export const BasicStory: Story = {
     },
     template: `
     <Basic v-bind="args"></Basic>
+    `
+  })
+}
+
+export const LayerStory: Story = {
+  name: '传入图层ID',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: layerCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Layer },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Layer v-bind="args"></Layer>
     `
   })
 }

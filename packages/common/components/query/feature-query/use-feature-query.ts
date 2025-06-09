@@ -2,7 +2,7 @@ import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch } fro
 import type { SetupContext } from 'vue'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
 import { useView, useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
-import { deepClone } from '@mapgis/webclient-vue3-common-utils'
+import { deepClone, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import {
   Geometry,
   SketchStyle,
@@ -399,7 +399,7 @@ export const useFeatureQuery = (
 
     // 遍历后取出真正的layer
     layers.forEach(layer => {
-      if (layer.hasOwnProperty('layer')) {
+      if (isSublayer(layer, zondy)) {
         if (!firstLevelLayers.find(firstLevelLayer => firstLevelLayer.id === layer.layer.id)) {
           firstLevelLayers.push(layer.layer)
         }
@@ -413,7 +413,7 @@ export const useFeatureQuery = (
     return firstLevelLayers.map(firstLevelLayer => {
       const distance = _calcBufferDistance(state.geometry, firstLevelLayer)
       const sublayers = layers.filter(layer => {
-        if (layer.hasOwnProperty('layer') && layer.layer.id === firstLevelLayer.id) {
+        if (isSublayer(layer, zondy) && layer.layer.id === firstLevelLayer.id) {
           return true
         }
 

@@ -1,28 +1,28 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
-import type { ExtractPropTypes } from 'vue'
+import type { ExtractPropTypes, PropType } from 'vue'
 
 export const attributeQueryProps = {
   /**
-   * @description 图层id
+   * @description 图层ID
+   * @type String
    */
   layerId: {
-    type: String,
-    default: ''
+    type: String
   },
   /**
-   * @description 子图层id
+   * @description 子图层ID
+   * @type String
    */
   sublayerId: {
-    type: String,
-    default: ''
+    type: String
   },
   /**
-   * @description layer对象
+   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
+   * @type zondy.layer.Layer | zondy.layer.Sublayer
    */
   layer: {
-    type: Object,
-    default: null
+    type: Object
   },
   /**
    * @description 属性过滤条件
@@ -30,12 +30,25 @@ export const attributeQueryProps = {
   attributeFilter: {
     type: String,
     default: ''
+  },
+  /**
+   * @description 返回的最大记录数
+   */
+  maxRecordCount: {
+    type: Number
+  },
+  /**
+   * @description 返回的字段列表
+   */
+  fieldList: {
+    type: Array as PropType<string[]>
   }
 }
 
 export const attributeQueryEmits = {
   // 查询参数变化
-  queryParamsChange: (layer: QueryLayerParams, options: QueryOtherOptions) => isObject(layer) && isObject(options)
+  queryParamsChange: (queryLayer: QueryLayerParams, options: QueryOtherOptions) =>
+    isObject(queryLayer) && isObject(options)
 }
 
 export type AttributeQueryProps = ExtractPropTypes<typeof attributeQueryProps>

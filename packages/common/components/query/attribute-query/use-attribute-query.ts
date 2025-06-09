@@ -1,33 +1,35 @@
-import { computed, onMounted, reactive, toRefs, watchEffect } from 'vue'
+import { computed, onMounted, reactive, toRefs, watch, watchEffect } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
-import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 
-export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext<AttributeQueryEmits>['emit']) => {
-  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
-  void emit
-
+export const useAttributeQuery = (
+  props: AttributeQueryProps,
+  emit: SetupContext<AttributeQueryEmits>['emit'],
+  layerSelectRef
+) => {
   const { zondy, map } = useView()
 
   const { LayerType, SubLayerType } = zondy.enum
-
   const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
 
   const state = reactive({
-    // 图层id
+    // 选择的图层ID
+    selectedLayerId: '',
+    // 图层ID
     layerId: props.layerId,
-    // 子图层id
+    // 子图层ID
     sublayerId: props.sublayerId,
-    // layer对象
-    layer: props.layer,
     // 属性过滤条件
     attributeFilter: props.attributeFilter,
-    // 是否显示属性查询面板
-    showAttributeQueryPanel: false,
+    // 返回的最大记录数
+    maxRecordCount: props.maxRecordCount,
+    // 返回的字段列表
+    fieldList: props.fieldList,
+    // 是否显示属性过滤条件构造器
+    showAttributeFilterBuilder: false,
     // 属性值查询数量
     fieldValueCount: 300,
     // 字段信息表格数据
@@ -35,8 +37,21 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     // 属性值表格数据
     fieldValueTableData: [],
     // 当前进行属性查询的图层
-    attributeQueryLayer: null
+    attributeQueryLayer: null,
+    // 图层类型列表
+    layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
+    // 场景子图层类型列表
+    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub]
   })
+
+  // 图层对象
+  let layer = props.layer
+  // 当前选中的字段信息表格中的行
+  let fieldCurrentRow
+  // 查询服务对象
+  let queryServer
+  // 查询参数
+  let queryOptions
 
   // 字段信息表头
   const feildTableColumn = [
@@ -49,7 +64,6 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     {
       title: '类型',
       dataIndex: 'type',
-      width: '40%',
       ellipsis: true,
       key: 'type'
     }
@@ -72,9 +86,6 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     DATE: '日期类型'
   }
 
-  // 当前选中的字段信息表格中的行
-  let fieldCurrentRow
-
   // 运算符
   const symbols = ['+', '-', '*', '/', '=', '%', '>=', '<=', '>', '<', '!=', 'like', 'and', 'or', 'not']
 
@@ -88,37 +99,67 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     }
   ]
 
-  // 查询服务对象
-  let queryServer
-
-  // 查询参数
-  let options
-
-  // 属性查询的图层名
-  const attributeQueryLayerTitle = computed(() => {
-    return state.attributeQueryLayer?.title || '暂无图层'
-  })
-
   // 当前是否能够进行属性查询
-  const attributeQueryActive = computed(() => {
+  const attributeQueryEnabled = computed(() => {
     return !!state.attributeQueryLayer
   })
 
-  watchEffect(() => {
-    _getAttributeQueryLayer()
+  // 是否显示图层选择器
+  const showLayerSelect = computed(() => {
+    if (layer) {
+      return false
+    }
+
+    if (state.layerId && state.layerId !== '') {
+      return false
+    }
+
+    return true
   })
+
+  // 监听props.layerId属性发生变化
+  watch(
+    () => props.layerId,
+    () => {
+      state.layerId = props.layerId
+      _getAttributeQueryLayer()
+    }
+  )
+
+  // 监听props.sublayerId属性发生变化
+  watch(
+    () => props.sublayerId,
+    () => {
+      state.sublayerId = props.sublayerId
+      _getAttributeQueryLayer()
+    }
+  )
+
+  // 监听props.layer属性发生变化
+  watch(
+    () => props.layer,
+    () => {
+      layer = props.layer
+      _getAttributeQueryLayer()
+    }
+  )
 
   watchEffect(async () => {
     const { attributeQueryLayer } = state
+
     if (!attributeQueryLayer) {
       // 清除上一次的记录
       _clearLastRecord()
       return
     }
+
     const serviceType = attributeQueryLayer.type
+
     // 清除上一次的记录
     _clearLastRecord()
+
     let result
+
     // SubLayerType.IGSMapImageSub 地图服务子图层
     // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
     // LayerType.IGSFeature 要素服务图层
@@ -134,7 +175,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
         // IGSFeatureLayer自带queryFeatures方法，查询gdbp需要使用queryFeaturesInLayers方法
         _getQuerySeverAndOptions(attributeQueryLayer)
         // attributeQueryLayer中无属性字段，调用接口获取图层展示的属性字段
-        result = await queryServer.queryFeaturesInLayers({ ...options, resultRecordCount: 1 })
+        result = await queryServer.queryFeaturesInLayers({ ...queryOptions, resultRecordCount: 1 })
         _getIGSFeatureLayerFields(result)
         break
       default:
@@ -142,15 +183,21 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     }
   })
 
+  // 组件加载完毕事件
   onMounted(() => {
     _getAttributeQueryLayer()
   })
 
+  function handleLayerSelectChange() {
+    layer = layerSelectRef.value.getSelectLayers()[0]
+    _getAttributeQueryLayer()
+  }
+
   /**
    * 属性查询面板打开/关闭事件
    */
-  function handleShowAttributeQueryPanelChange() {
-    state.showAttributeQueryPanel = !state.showAttributeQueryPanel
+  function handleShowAttributeFilterBuilderChange() {
+    state.showAttributeFilterBuilder = !state.showAttributeFilterBuilder
   }
 
   /**
@@ -161,18 +208,23 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     // 构建查询对象
     let layer
     let sublayers
-    if (attributeQueryLayer.hasOwnProperty('layer')) {
+
+    if (isSublayer(attributeQueryLayer, zondy)) {
       layer = attributeQueryLayer.layer
       sublayers = [attributeQueryLayer]
     } else {
       layer = attributeQueryLayer
     }
+
     const layerParams: QueryLayerParams = {
       layer,
       attributeFilter,
-      sublayers
+      sublayers,
+      maxRecordCount: state.maxRecordCount,
+      fieldList: state.fieldList
     }
     const queryOtherOptions: QueryOtherOptions = {}
+
     emit('queryParamsChange', layerParams, queryOtherOptions)
   }
 
@@ -227,7 +279,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
    * 获取进行属性查询的layer对象
    */
   function _getAttributeQueryLayer() {
-    const { layerId, sublayerId, layer } = state
+    const { layerId, sublayerId } = state
 
     // 如果有layer对象则直接使用
     if (layer) {
@@ -253,7 +305,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     state.fieldValueTableData = []
     fieldCurrentRow = null
     queryServer = null
-    options = null
+    queryOptions = null
   }
 
   /**
@@ -263,6 +315,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
    */
   function _getQuerySeverAndOptions(layer, sublayerId?: string) {
     const { type, url, headers, gdbp } = layer
+
     // LayerType.IGSMapImage 地图服务图层
     // LayerType.ArcGISMapImage ArcGIS地图服务图层
     // LayerType.IGSFeature 要素服务图层
@@ -272,21 +325,21 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
           url,
           headers
         })
-        options = { layerId: sublayerId }
+        queryOptions = { layerId: sublayerId }
         break
       case LayerType.IGSFeature:
         queryServer = new FeatureServer({
           url,
           headers
         })
-        options = { gdbp }
+        queryOptions = { gdbp }
         break
       case LayerType.ArcGISMapImage:
         queryServer = new ArcGISMapServer({
           url,
           headers
         })
-        options = { layerId: sublayerId }
+        queryOptions = { layerId: sublayerId }
         break
       default:
         break
@@ -318,9 +371,11 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
    */
   function _getIGSFeatureLayerFields(result) {
     const featureInfos = result?.data?.featureInfos
+
     if (featureInfos && featureInfos[0]) {
       const { FldAlias, FldName, FldType } = featureInfos[0]
       const fields = []
+
       FldName.forEach((item, index) => {
         fields.push({
           index,
@@ -348,6 +403,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     const isSymbol = symbols.includes(str) && str !== '%'
     const connectSymbol = ['>=', '<=', '>', '<', '=', '!=', 'like']
     const numberType = [DOUBLE, INT, LONG]
+
     if (connectSymbol.includes(str)) {
       if (numberType.includes(lastFieldType)) {
         // 是数值类型
@@ -357,6 +413,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
         str += " ''"
       }
     }
+
     if (!attributeFilter) {
       attributeFilter = str
     } else if (
@@ -370,6 +427,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     } else {
       attributeFilter += ` ${str}`
     }
+
     state.attributeFilter = attributeFilter
   }
 
@@ -380,17 +438,18 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
     const { fieldValueCount, attributeQueryLayer } = state
     const { type } = attributeQueryLayer
     let result
+
     // SubLayerType.IGSMapImageSub 地图服务子图层
     // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
     // LayerType.IGSFeature 要素服务图层
     switch (type) {
       case SubLayerType.IGSMapImageSub:
-        result = await queryServer.queryFeatures({ ...options, resultRecordCount: fieldValueCount })
+        result = await queryServer.queryFeatures({ ...queryOptions, resultRecordCount: fieldValueCount })
         _getFieldValueByQueryFeatures(result)
         break
       case LayerType.IGSFeature:
       case SubLayerType.ArcGISMapImageSub:
-        result = await queryServer.queryFeaturesInLayers({ ...options, resultRecordCount: fieldValueCount })
+        result = await queryServer.queryFeaturesInLayers({ ...queryOptions, resultRecordCount: fieldValueCount })
         _getFieldValueByQueryFeatures(result)
         break
       default:
@@ -405,6 +464,7 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
   function _getFieldValueByQueryFeatures(result) {
     const features = result?.data?.featureSet?.features
     const { value } = fieldCurrentRow
+
     if (features) {
       // 过滤掉空属性值的项
       state.fieldValueTableData = features
@@ -419,12 +479,13 @@ export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext
 
   return {
     ...toRefs(state),
-    attributeQueryLayerTitle,
-    attributeQueryActive,
+    attributeQueryEnabled,
     feildTableColumn,
-    symbols,
     fieldValueTableColumn,
-    handleShowAttributeQueryPanelChange,
+    symbols,
+    showLayerSelect,
+    handleLayerSelectChange,
+    handleShowAttributeFilterBuilderChange,
     handleAttributeQueryClick,
     handleClickFieldTabel,
     handleaddSqlStrClick,

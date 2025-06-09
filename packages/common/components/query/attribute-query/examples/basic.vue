@@ -2,7 +2,6 @@
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
     <mapgis-attribute-query
       class="mapgis-component-panel"
-      v-bind="props"
       @queryParamsChange="handleQueryParamsChange"
     ></mapgis-attribute-query>
     <div class="engine-select-wrapper">
@@ -17,11 +16,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { zondy, Map } from '@mapgis/webclient-common'
-
-const props = {
-  layerId: 'hubei4326MapDoc',
-  sublayerId: '1-0'
-}
 
 const map = new Map()
 
