@@ -60,6 +60,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisFeatureQuery',
         name: '要素查询',
         thumbnail: '/images/components/query/featureQuery.png'
+      },
+      {
+        component: 'MapgisAttributeQuery',
+        name: '属性查询',
+        thumbnail: '/images/components/query/attributeQuery.png'
       }
     ]
   }

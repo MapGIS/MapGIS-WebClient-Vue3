@@ -6,6 +6,7 @@ import Zoom from './view/zoom'
 import Screenshot from './view/screenshot'
 import BasemapManager from './layer/basemap-manager'
 import FeatureQuery from './query/feature-query'
+import AttributeQuery from './query/attribute-query'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -16,7 +17,8 @@ const components: Plugin[] = [
   Zoom,
   Screenshot,
   BasemapManager,
-  FeatureQuery
+  FeatureQuery,
+  AttributeQuery
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -39,7 +41,8 @@ export {
   Zoom,
   Screenshot,
   BasemapManager,
-  FeatureQuery
+  FeatureQuery,
+  AttributeQuery
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

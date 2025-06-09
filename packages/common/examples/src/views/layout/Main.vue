@@ -141,6 +141,7 @@ import {
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
+  ArcGISMapImageLayer,
   WMSLayer,
   WMTSLayer
 } from '@mapgis/webclient-common'
@@ -297,6 +298,9 @@ function _addService(service, flyTo = true) {
       // MapGIS 要素图层
       case 'igs-feature':
         layer = new IGSFeatureLayer({ ...options })
+        break
+      case 'arcgis-map-image':
+        layer = new ArcGISMapImageLayer({ ...options })
         break
       default:
         break
