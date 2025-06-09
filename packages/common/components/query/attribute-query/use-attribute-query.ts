@@ -1,0 +1,435 @@
+import { computed, onMounted, reactive, toRefs, watchEffect } from 'vue'
+import type { SetupContext } from 'vue'
+import type { AttributeQueryProps, AttributeQueryEmits } from './types'
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
+import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
+import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+
+export const useAttributeQuery = (props: AttributeQueryProps, emit: SetupContext<AttributeQueryEmits>['emit']) => {
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  void props
+  void emit
+
+  const { zondy, map } = useView()
+
+  const { LayerType, SubLayerType } = zondy.enum
+
+  const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
+
+  const state = reactive({
+    // 图层id
+    layerId: props.layerId,
+    // 子图层id
+    sublayerId: props.sublayerId,
+    // layer对象
+    layer: props.layer,
+    // 属性过滤条件
+    attributeFilter: props.attributeFilter,
+    // 是否显示属性查询面板
+    showAttributeQueryPanel: false,
+    // 属性值查询数量
+    fieldValueCount: 300,
+    // 字段信息表格数据
+    fieldTableData: [],
+    // 属性值表格数据
+    fieldValueTableData: [],
+    // 当前进行属性查询的图层
+    attributeQueryLayer: null
+  })
+
+  // 字段信息表头
+  const feildTableColumn = [
+    {
+      title: '字段名',
+      dataIndex: 'name',
+      ellipsis: true,
+      key: 'name'
+    },
+    {
+      title: '类型',
+      dataIndex: 'type',
+      width: '40%',
+      ellipsis: true,
+      key: 'type'
+    }
+  ]
+
+  // 字段类型对应关系
+  const fieldTypeCN = {
+    BYTE: '字节数据类型',
+    SHORT: '短整型',
+    INT: '整型',
+    LONG: '长整型',
+    FLOAT: '浮点型',
+    DOUBLE: '双精度型',
+    STRING: '字符串类型',
+    BINARY: '二进制类型',
+    BOOLEAN: '布尔类型',
+    GEOMETRY: '几何类型',
+    TIMESTAMP: '时间戳',
+    TIME: '时间类型',
+    DATE: '日期类型'
+  }
+
+  // 当前选中的字段信息表格中的行
+  let fieldCurrentRow
+
+  // 运算符
+  const symbols = ['+', '-', '*', '/', '=', '%', '>=', '<=', '>', '<', '!=', 'like', 'and', 'or', 'not']
+
+  // 属性值表头
+  const fieldValueTableColumn = [
+    {
+      title: '属性值',
+      dataIndex: 'value',
+      ellipsis: true,
+      key: 'value'
+    }
+  ]
+
+  // 查询服务对象
+  let queryServer
+
+  // 查询参数
+  let options
+
+  // 属性查询的图层名
+  const attributeQueryLayerTitle = computed(() => {
+    return state.attributeQueryLayer?.title || '暂无图层'
+  })
+
+  // 当前是否能够进行属性查询
+  const attributeQueryActive = computed(() => {
+    return !!state.attributeQueryLayer
+  })
+
+  watchEffect(() => {
+    _getAttributeQueryLayer()
+  })
+
+  watchEffect(async () => {
+    const { attributeQueryLayer } = state
+    if (!attributeQueryLayer) {
+      // 清除上一次的记录
+      _clearLastRecord()
+      return
+    }
+    const serviceType = attributeQueryLayer.type
+    // 清除上一次的记录
+    _clearLastRecord()
+    let result
+    // SubLayerType.IGSMapImageSub 地图服务子图层
+    // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
+    // LayerType.IGSFeature 要素服务图层
+    switch (serviceType) {
+      case SubLayerType.IGSMapImageSub:
+      case SubLayerType.ArcGISMapImageSub:
+        // 子图层中已有字段信息，此处只构造queryServer和options对象
+        _getQuerySeverAndOptions(attributeQueryLayer.layer, attributeQueryLayer.id)
+        // 获取图层展示的属性字段
+        _getMapImageLayerFields(attributeQueryLayer.fields)
+        break
+      case LayerType.IGSFeature:
+        // IGSFeatureLayer自带queryFeatures方法，查询gdbp需要使用queryFeaturesInLayers方法
+        _getQuerySeverAndOptions(attributeQueryLayer)
+        // attributeQueryLayer中无属性字段，调用接口获取图层展示的属性字段
+        result = await queryServer.queryFeaturesInLayers({ ...options, resultRecordCount: 1 })
+        _getIGSFeatureLayerFields(result)
+        break
+      default:
+        break
+    }
+  })
+
+  onMounted(() => {
+    _getAttributeQueryLayer()
+  })
+
+  /**
+   * 属性查询面板打开/关闭事件
+   */
+  function handleShowAttributeQueryPanelChange() {
+    state.showAttributeQueryPanel = !state.showAttributeQueryPanel
+  }
+
+  /**
+   * 查询按钮点击事件
+   */
+  function handleAttributeQueryClick() {
+    const { attributeFilter, attributeQueryLayer } = state
+    // 构建查询对象
+    let layer
+    let sublayers
+    if (attributeQueryLayer.hasOwnProperty('layer')) {
+      layer = attributeQueryLayer.layer
+      sublayers = [attributeQueryLayer]
+    } else {
+      layer = attributeQueryLayer
+    }
+    const layerParams: QueryLayerParams = {
+      layer,
+      attributeFilter,
+      sublayers
+    }
+    const queryOtherOptions: QueryOtherOptions = {}
+    emit('queryParamsChange', layerParams, queryOtherOptions)
+  }
+
+  /**
+   * 字段信息表格点击事件
+   * @param row 当前点击的表格行
+   */
+  function handleClickFieldTabel(row) {
+    fieldCurrentRow = row
+    // 组装sql
+    _addSqlStr(row.value)
+    // 获取属性值信息
+    _getFieldValue()
+  }
+
+  /**
+   * 运算符号点击事件
+   * @param symbol 运算符号
+   */
+  function handleaddSqlStrClick(symbol) {
+    _addSqlStr(symbol)
+  }
+
+  /**
+   * 获取属性值信息点击事件
+   */
+  function handleGetFieldValueClick() {
+    // 有选中行的情况下才能查询
+    if (fieldCurrentRow) {
+      // 获取属性值信息
+      _getFieldValue()
+    }
+  }
+
+  /**
+   * 属性值表格点击事件
+   * @param row 当前点击的表格行
+   */
+  function handleClickFieldValueTable(row) {
+    // 组装sql
+    _addSqlStr(row.value)
+  }
+
+  /**
+   * 查询条件清除按钮点击事件
+   */
+  function handleClearAttributeFilterClick() {
+    state.attributeFilter = ''
+  }
+
+  /**
+   * 获取进行属性查询的layer对象
+   */
+  function _getAttributeQueryLayer() {
+    const { layerId, sublayerId, layer } = state
+
+    // 如果有layer对象则直接使用
+    if (layer) {
+      state.attributeQueryLayer = layer
+    } else {
+      findLayerByIdAsync({
+        layerId,
+        sublayerId,
+        map,
+        zondy,
+        callback: layer => {
+          state.attributeQueryLayer = layer || null
+        }
+      })
+    }
+  }
+
+  /**
+   * 清除上一次fieldCurrentRow、queryServer、options
+   */
+  function _clearLastRecord() {
+    state.fieldTableData = []
+    state.fieldValueTableData = []
+    fieldCurrentRow = null
+    queryServer = null
+    options = null
+  }
+
+  /**
+   * 通过layer对象构造查询服务和参数
+   * @param layer layer对象
+   * @param layer 子图层id
+   */
+  function _getQuerySeverAndOptions(layer, sublayerId?: string) {
+    const { type, url, headers, gdbp } = layer
+    // LayerType.IGSMapImage 地图服务图层
+    // LayerType.ArcGISMapImage ArcGIS地图服务图层
+    // LayerType.IGSFeature 要素服务图层
+    switch (type) {
+      case LayerType.IGSMapImage:
+        queryServer = new MapServer({
+          url,
+          headers
+        })
+        options = { layerId: sublayerId }
+        break
+      case LayerType.IGSFeature:
+        queryServer = new FeatureServer({
+          url,
+          headers
+        })
+        options = { gdbp }
+        break
+      case LayerType.ArcGISMapImage:
+        queryServer = new ArcGISMapServer({
+          url,
+          headers
+        })
+        options = { layerId: sublayerId }
+        break
+      default:
+        break
+    }
+  }
+
+  /**
+   * 获取IGSMapImageLayer和ArcGISMapImageLayer图层中的展示字段
+   * @param fields 地图服务要素属性字段
+   */
+  function _getMapImageLayerFields(fields) {
+    if (fields) {
+      state.fieldTableData = fields.map((field, index) => {
+        return {
+          index,
+          name: field.alias || field.name,
+          value: field.name,
+          type: fieldTypeCN[field.type.toUpperCase()] || field.type
+        }
+      })
+    } else {
+      state.fieldTableData = []
+    }
+  }
+
+  /**
+   * 获取IGSFeatureLayer图层中的展示字段
+   * @param result 要素服务要素属性字段
+   */
+  function _getIGSFeatureLayerFields(result) {
+    const featureInfos = result?.data?.featureInfos
+    if (featureInfos && featureInfos[0]) {
+      const { FldAlias, FldName, FldType } = featureInfos[0]
+      const fields = []
+      FldName.forEach((item, index) => {
+        fields.push({
+          index,
+          name: FldAlias[index] || item,
+          value: item,
+          type: fieldTypeCN[FldType[index].toUpperCase()] || FldType[index]
+        })
+      })
+      state.fieldTableData = fields
+    } else {
+      state.fieldTableData = []
+    }
+  }
+
+  /**
+   * 拼接查询条件中的SQL语句
+   * @param str 当前选中的查询参数
+   */
+  function _addSqlStr(str) {
+    let { attributeFilter } = state
+    const { DOUBLE, INT, LONG } = fieldTypeCN
+    const lastFieldType = fieldCurrentRow?.type
+
+    // 是否按照符号处理, %比较特殊m, 是作为值跟在like后面的
+    const isSymbol = symbols.includes(str) && str !== '%'
+    const connectSymbol = ['>=', '<=', '>', '<', '=', '!=', 'like']
+    const numberType = [DOUBLE, INT, LONG]
+    if (connectSymbol.includes(str)) {
+      if (numberType.includes(lastFieldType)) {
+        // 是数值类型
+        str += ' '
+      } else {
+        // 非数值类型添加单引号
+        str += " ''"
+      }
+    }
+    if (!attributeFilter) {
+      attributeFilter = str
+    } else if (
+      attributeFilter.trim().endsWith("'") && // 单引号结尾
+      !isSymbol // 不是符号
+    ) {
+      // 将值添加到单引号之前
+      const arr = attributeFilter.split("'")
+      arr[arr.length - 2] += str
+      attributeFilter = arr.join("'")
+    } else {
+      attributeFilter += ` ${str}`
+    }
+    state.attributeFilter = attributeFilter
+  }
+
+  /**
+   * 获取属性值信息
+   */
+  async function _getFieldValue() {
+    const { fieldValueCount, attributeQueryLayer } = state
+    const { type } = attributeQueryLayer
+    let result
+    // SubLayerType.IGSMapImageSub 地图服务子图层
+    // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
+    // LayerType.IGSFeature 要素服务图层
+    switch (type) {
+      case SubLayerType.IGSMapImageSub:
+        result = await queryServer.queryFeatures({ ...options, resultRecordCount: fieldValueCount })
+        _getFieldValueByQueryFeatures(result)
+        break
+      case LayerType.IGSFeature:
+      case SubLayerType.ArcGISMapImageSub:
+        result = await queryServer.queryFeaturesInLayers({ ...options, resultRecordCount: fieldValueCount })
+        _getFieldValueByQueryFeatures(result)
+        break
+      default:
+        break
+    }
+  }
+
+  /**
+   * 获取当前展示的属性值数据
+   * @param result 查询返回结果
+   */
+  function _getFieldValueByQueryFeatures(result) {
+    const features = result?.data?.featureSet?.features
+    const { value } = fieldCurrentRow
+    if (features) {
+      // 过滤掉空属性值的项
+      state.fieldValueTableData = features
+        .map((feature, index) => {
+          return feature.attributes[value] ? { value: feature.attributes[value], index } : null
+        })
+        .filter(feature => feature)
+    } else {
+      state.fieldValueTableData = []
+    }
+  }
+
+  return {
+    ...toRefs(state),
+    attributeQueryLayerTitle,
+    attributeQueryActive,
+    feildTableColumn,
+    symbols,
+    fieldValueTableColumn,
+    handleShowAttributeQueryPanelChange,
+    handleAttributeQueryClick,
+    handleClickFieldTabel,
+    handleaddSqlStrClick,
+    handleGetFieldValueClick,
+    handleClickFieldValueTable,
+    handleClearAttributeFilterClick
+  }
+}

@@ -41,6 +41,10 @@
       {
         "text": "FeatureQuery 要素查询",
         "link": "feature-query"
+      },
+      {
+        "text": "AttributeQuery 属性查询",
+        "link": "attribute-query"
       }
     ]
   }

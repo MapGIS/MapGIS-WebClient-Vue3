@@ -57,6 +57,14 @@ window.SERVICES_CONFIG = [
         renderMode: 'server',
         thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
         state: 0
+      },
+      {
+        id: 'hubei4326ArcGISMapDoc',
+        title: '湖北省4326ArcGIS地图文档',
+        type: 'arcgis-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        state: 0
       }
     ]
   },
