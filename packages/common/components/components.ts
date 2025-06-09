@@ -7,6 +7,7 @@ import Screenshot from './view/screenshot'
 import BasemapManager from './layer/basemap-manager'
 import FeatureQuery from './query/feature-query'
 import AttributeQuery from './query/attribute-query'
+import Scale from './view/scale'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -18,7 +19,8 @@ const components: Plugin[] = [
   Screenshot,
   BasemapManager,
   FeatureQuery,
-  AttributeQuery
+  AttributeQuery,
+  Scale
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -42,7 +44,8 @@ export {
   Screenshot,
   BasemapManager,
   FeatureQuery,
-  AttributeQuery
+  AttributeQuery,
+  Scale
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

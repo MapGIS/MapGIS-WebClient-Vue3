@@ -15,6 +15,10 @@
       {
         "text": "BasicMeasure 量算",
         "link": "basic-measure"
+      },
+      {
+        "text": "Scale 比例尺",
+        "link": "scale"
       }
     ]
   },

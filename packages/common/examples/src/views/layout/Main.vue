@@ -167,7 +167,7 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref([])
 // 无面板基于位置的组件名称列表
-let positionComponentNames = ['MapgisZoom']
+let positionComponentNames = ['MapgisZoom', 'MapgisScale']
 // 引擎类型
 let engine = ref('cesium')
 

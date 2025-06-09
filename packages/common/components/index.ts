@@ -5,6 +5,7 @@ export * from './view/screenshot'
 export * from './layer/basemap-manager'
 export * from './query/feature-query'
 export * from './query/attribute-query'
+export * from './view/scale'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCommonComponents from './components'
