@@ -96,7 +96,7 @@
           <b>运算符</b>
         </a-col>
       </a-row>
-      <a-row>
+      <a-row :class="ns.e('row-content')">
         <a-col :span="24">
           <a-flex wrap="wrap" align="center">
             <div v-for="symbol in symbols" :key="symbol" :class="ns.e('symbol-container')">
