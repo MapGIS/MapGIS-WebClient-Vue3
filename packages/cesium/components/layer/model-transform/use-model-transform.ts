@@ -228,6 +228,7 @@ export const useModelTransform = (
     if (layer && layer.extendProps && layer.extendProps.originalTransformArray) {
       changeModelTransform(layer.extendProps.originalTransformArray.toString())
       modelTransformTool.deactivate()
+      state.activedToolType = null
 
       state.modelCenter = _getModelCenter(transformInnerLayer)
       state.modelRotation = _getModelRotation(transformInnerLayer)
