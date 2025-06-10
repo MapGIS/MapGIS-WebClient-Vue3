@@ -466,7 +466,7 @@ export const useSceneMeasure = (
    * @param itemId 激活的量算功能项id
    */
   function updateActiveMeasureItem(itemId) {
-    basicMeasureRef.value.updateActiveMeasureItem('')
+    basicMeasureRef.value.updateActiveMeasureItem(itemId)
   }
 
   /**

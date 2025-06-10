@@ -99,6 +99,27 @@ export const useAttributeQuery = (
     }
   ]
 
+  // 属性查询的图层名
+  const attributeQueryLayerTitlePair = computed(() => {
+    const { attributeQueryLayer } = state
+
+    if (attributeQueryLayer) {
+      if (isSublayer(attributeQueryLayer, zondy)) {
+        return {
+          title: attributeQueryLayer.title,
+          tip: `${attributeQueryLayer.layer.title}/${attributeQueryLayer.title}`
+        }
+      } else {
+        return {
+          title: attributeQueryLayer.title,
+          tip: attributeQueryLayer.title
+        }
+      }
+    }
+
+    return null
+  })
+
   // 当前是否能够进行属性查询
   const attributeQueryEnabled = computed(() => {
     return !!state.attributeQueryLayer
@@ -479,6 +500,7 @@ export const useAttributeQuery = (
 
   return {
     ...toRefs(state),
+    attributeQueryLayerTitlePair,
     attributeQueryEnabled,
     feildTableColumn,
     fieldValueTableColumn,

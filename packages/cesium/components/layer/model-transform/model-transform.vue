@@ -11,6 +11,11 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
+      <a-form-item label="M3D模型" v-else>
+        <div v-if="transformLayerTitlePair" :title="transformLayerTitlePair.tip" :class="ns.e('layer-name')">
+          {{ transformLayerTitlePair.title }}
+        </div>
+      </a-form-item>
       <mapgis-ui-group-tab title="位置" :isTitleBold="false">
         <template #handle>
           <mapgis-ui-iconfont
@@ -207,6 +212,7 @@ const {
   modelRotation,
   modelScale,
   showLayerSelect,
+  transformLayerTitlePair,
   enableTranslateTool,
   enableRotateTool,
   enableScaleTool,

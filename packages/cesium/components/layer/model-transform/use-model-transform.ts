@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { ModelTransformProps, ModelTransformEmits } from './types'
 import { ModelTransformType } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import { getInnerLayerAsync } from '@mapgis/webclient-vue3-common-utils'
+import { getInnerLayerAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useModelTransform = (
   props: ModelTransformProps,
@@ -51,7 +51,7 @@ export const useModelTransform = (
   let layer = props.layer
   // 模型变换对象
   let modelTransformTool
-  // 模型变换的对象图层
+  // 模型变换Inner图层
   let transformInnerLayer
 
   // 是否显示图层选择器
@@ -65,6 +65,25 @@ export const useModelTransform = (
     }
 
     return true
+  })
+
+  // 模型变换图层名
+  const transformLayerTitlePair = computed(() => {
+    if (layer) {
+      if (isSublayer(layer, zondy)) {
+        return {
+          title: layer.title,
+          tip: `${layer.layer.title}/${layer.title}`
+        }
+      } else {
+        return {
+          title: layer.title,
+          tip: layer.title
+        }
+      }
+    }
+
+    return null
   })
 
   // 监听props.layerId属性发生变化
@@ -392,6 +411,7 @@ export const useModelTransform = (
   return {
     ...toRefs(state),
     showLayerSelect,
+    transformLayerTitlePair,
     enableTranslateTool,
     enableRotateTool,
     enableScaleTool,

@@ -32,3 +32,5 @@ pnpm-debug.log*
 
 /**/public/Cesium
 /**/public/webclient-cesium-plugin-resource
+
+stats.html

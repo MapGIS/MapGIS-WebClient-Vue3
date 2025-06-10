@@ -13,6 +13,15 @@
             @change="handleLayerSelectChange"
           />
         </a-form-item>
+        <a-form-item label="查询图层" v-else>
+          <div
+            v-if="attributeQueryLayerTitlePair"
+            :title="attributeQueryLayerTitlePair.tip"
+            :class="ns.e('layer-name')"
+          >
+            {{ attributeQueryLayerTitlePair.title }}
+          </div>
+        </a-form-item>
         <mapgis-ui-group-tab title="查询条件">
           <template #handle>
             <mapgis-ui-iconfont
@@ -162,6 +171,7 @@ const {
   fieldValueCount,
   fieldValueTableData,
   showAttributeFilterBuilder,
+  attributeQueryLayerTitlePair,
   attributeQueryEnabled,
   feildTableColumn,
   fieldValueTableColumn,

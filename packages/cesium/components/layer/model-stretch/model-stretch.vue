@@ -11,6 +11,11 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
+      <a-form-item label="M3D模型" v-else>
+        <div v-if="stretchLayerTitlePair" :title="stretchLayerTitlePair.tip" :class="ns.e('layer-name')">
+          {{ stretchLayerTitlePair.title }}
+        </div>
+      </a-form-item>
       <a-form-item label="拉伸系数">
         <mapgis-ui-input-number-panel
           v-model:value="stretchFactor"
@@ -56,6 +61,7 @@ const {
   stretchReferenceHeight,
   enableModelTextureScale,
   showLayerSelect,
+  stretchLayerTitlePair,
   handleLayerSelectChange,
   stretch
 } = useModelStretch(props, emit, layerSelectRef)

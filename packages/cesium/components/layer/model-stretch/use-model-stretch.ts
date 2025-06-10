@@ -2,7 +2,7 @@ import { reactive, toRefs, onMounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelStretchProps, ModelStretchEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import { getInnerLayerAsync } from '@mapgis/webclient-vue3-common-utils'
+import { getInnerLayerAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useModelStretch = (
   props: ModelStretchProps,
@@ -28,6 +28,8 @@ export const useModelStretch = (
   // 图层对象
   let layer = props.layer
   // 模型拉伸图层
+  let stretchLayer
+  // 模型拉伸Inner图层
   let stretchInnerLayer
 
   // 是否显示图层选择器
@@ -41,6 +43,25 @@ export const useModelStretch = (
     }
 
     return true
+  })
+
+  // 模型拉伸图层名
+  const stretchLayerTitlePair = computed(() => {
+    if (stretchLayer) {
+      if (isSublayer(stretchLayer, zondy)) {
+        return {
+          title: stretchLayer.title,
+          tip: `${stretchLayer.layer.title}/${stretchLayer.title}`
+        }
+      } else {
+        return {
+          title: stretchLayer.title,
+          tip: stretchLayer.title
+        }
+      }
+    }
+
+    return null
   })
 
   // 监听props.layerId属性发生变化
@@ -176,12 +197,14 @@ export const useModelStretch = (
       layer,
       view: sceneView,
       zondy,
-      callback: (result: { innerLayer }) => {
+      callback: result => {
+        stretchLayer = result.layer
         stretchInnerLayer = result.innerLayer
+
         stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
       }
     })
   }
 
-  return { ...toRefs(state), showLayerSelect, handleLayerSelectChange, stretch }
+  return { ...toRefs(state), showLayerSelect, stretchLayerTitlePair, handleLayerSelectChange, stretch }
 }
