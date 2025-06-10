@@ -7,6 +7,7 @@ import shell from 'shelljs'
 import { default as hooks } from '../hooksPlugin'
 
 import vue from '@vitejs/plugin-vue'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 const TRY_MOVE_STYLES_DELAY = 800 as const
 
@@ -29,6 +30,12 @@ export default defineConfig({
     hooks({
       rmFiles: ['./dist/umd', './dist/index.css'],
       afterBuild: moveStyles
+    }),
+    visualizer({
+      open: false,
+      filename: 'stats.html',
+      gzipSize: true,
+      brotliSize: true
     })
   ],
   build: {
@@ -45,7 +52,7 @@ export default defineConfig({
         'ant-design-vue',
         '@ant-design/icons-vue',
         '@mapgis/webclient-common',
-        '@mapgis/webclient-vue3-ui'
+        '@mapgis/webclient-vue3-ui-components'
       ],
       output: {
         exports: 'named',

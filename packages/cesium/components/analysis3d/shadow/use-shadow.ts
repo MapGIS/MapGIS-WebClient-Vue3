@@ -5,6 +5,9 @@ import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import dayjs from 'dayjs'
 import ShadowPopup from './shadow-popup.vue'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
+
+dayjs.extend(customParseFormat)
 
 export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -27,7 +30,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     pointSize: props.pointSize,
     colorScheme: props.colorScheme,
     date: dayjs(dayjs().format('YYYY-MM-DD'), dateFormat),
-    startEndTime: [dayjs('6:00:00', timeFormat), dayjs('18:00:00', timeFormat)]
+    startEndTime: [dayjs('06:00:00', timeFormat), dayjs('18:00:00', timeFormat)]
   })
 
   // 当前的阴影分析对象

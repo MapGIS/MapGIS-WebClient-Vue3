@@ -7,6 +7,7 @@ import { default as hooks } from '../hooksPlugin'
 
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 const TRY_MOVE_STYLES_DELAY = 800 as const
 
@@ -46,6 +47,12 @@ export default defineConfig({
     hooks({
       rmFiles: ['./dist/es', './dist/theme', './dist/types'],
       afterBuild: moveStyles
+    }),
+    visualizer({
+      open: false,
+      filename: 'stats.html',
+      gzipSize: true,
+      brotliSize: true
     })
   ],
   build: {
@@ -63,7 +70,7 @@ export default defineConfig({
         'ant-design-vue',
         '@ant-design/icons-vue',
         '@mapgis/webclient-common',
-        '@mapgis/webclient-vue3-ui'
+        '@mapgis/webclient-vue3-ui-components'
       ],
       output: {
         assetFileNames: assetInfo => {
@@ -74,6 +81,15 @@ export default defineConfig({
           return assetInfo.name as string
         },
         manualChunks(id) {
+          if (id.includes('jspdf')) {
+            return 'jspdf'
+          }
+          if (id.includes('canvg')) {
+            return 'canvg'
+          }
+          if (id.includes('html2canvas')) {
+            return 'html2canvas'
+          }
           if (id.includes('node_modules')) {
             return 'vendor'
           }

@@ -7,6 +7,7 @@ import { default as hooks } from '../hooksPlugin'
 
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 const TRY_MOVE_STYLES_DELAY = 800 as const
 
@@ -46,6 +47,12 @@ export default defineConfig({
     hooks({
       rmFiles: ['./dist/es', './dist/theme', './dist/types'],
       afterBuild: moveStyles
+    }),
+    visualizer({
+      open: false,
+      filename: 'stats.html',
+      gzipSize: true,
+      brotliSize: true
     })
   ],
   build: {
