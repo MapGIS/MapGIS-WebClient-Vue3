@@ -38,6 +38,10 @@
       {
         "text": "LayerManager 图层管理",
         "link": "layer-manager"
+      },
+      {
+        "text": "LayerAttribute 图层属性",
+        "link": "layer-attribute"
       }
     ]
   },

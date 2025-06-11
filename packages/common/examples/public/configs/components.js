@@ -53,6 +53,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisBasemapManager',
         name: '底图管理',
         thumbnail: '/images/components/layer/basemapManager.png'
+      },
+      {
+        component: 'MapgisLayerAttribute',
+        name: '图层属性',
+        thumbnail: '/images/components/layer/layerAttribute.png'
       }
     ]
   },

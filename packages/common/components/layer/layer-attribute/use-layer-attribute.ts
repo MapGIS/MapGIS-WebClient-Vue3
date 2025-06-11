@@ -1,0 +1,1177 @@
+import { computed, reactive, toRefs, watch } from 'vue'
+import type { SetupContext } from 'vue'
+import type { LayerAttributeProps, LayerAttributeEmits } from './types'
+import { LayerAttributeTitle, LayerAttributeType } from './types'
+import { useView } from '@mapgis/webClient-vue3-common-hooks'
+import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+import { LayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
+
+export const useLayerAttribute = (
+  props: LayerAttributeProps,
+  emit: SetupContext<LayerAttributeEmits>['emit'],
+  layerSelectRef
+) => {
+  void props
+  void emit
+  const { map, zondy } = useView()
+
+  // 状态数据
+  const state = reactive({
+    // 图层信息,这里先定义为undefined，不然_init方法中报类型错误
+    layerInfo: undefined,
+    // 子域名数据源
+    subDomainsDataSource: [],
+    // 波段号数据源
+    bandIdsDataSource: [],
+    // lods数据源
+    lodsDataSource: [],
+    // 请求头数据源
+    headersDataSource: [],
+    // 返回字段数据源
+    outFieldsDataSource: [],
+    // 扩展属性(非引擎)数据源
+    extendPropsDataSource: [],
+    // 扩展属性(引擎)数据源
+    extensionOptionsDataSource: [],
+    // 当前选中图层的id
+    checkedLayerId: ''
+  })
+
+  // 这里必须赋值，不然ui渲染报错
+  state.layerInfo = {}
+
+  let layer
+
+  // 图层类型
+  const layerTypes = [
+    LayerType.ArcGISMapImage,
+    LayerType.ArcGISTile,
+    LayerType.ArcGISVectorTile,
+    LayerType.IGSFeature,
+    LayerType.GeoJSON,
+    LayerType.IGSImage,
+    LayerType.IGSImageTile,
+    LayerType.IGSMapImage,
+    LayerType.IGSTile,
+    LayerType.IGSVectorTile,
+    LayerType.WMS,
+    LayerType.WMTS,
+    LayerType.WFS,
+    LayerType.webTile,
+    LayerType.IGSScene,
+    LayerType.M3DModelCache,
+    LayerType.cesium3DTilesModelCache,
+    LayerType.GeoJSON,
+    LayerType.IGSFeature
+  ]
+
+  // 长度单位选择项
+  const lengthUnitOptions = [
+    {
+      key: '千米',
+      value: LengthUnit.kilometer
+    },
+    {
+      key: '英里',
+      value: LengthUnit.mile
+    },
+    {
+      key: '米',
+      value: LengthUnit.meter
+    }
+  ]
+
+  // 图片格式选择项
+  const pictureFormatOptions = [
+    {
+      key: 'PNG',
+      value: PictureFormat.png
+    },
+    {
+      key: 'JPEG',
+      value: PictureFormat.jpeg
+    },
+    {
+      key: 'SVG',
+      value: PictureFormat.svg
+    }
+  ]
+
+  // 高层模式选择项
+  const elevationInfoModeOptions = [
+    {
+      key: '贴地形表面',
+      value: ElevationMode.OnTheGround
+    },
+    {
+      key: '相对于地形表面',
+      value: ElevationMode.RelativeToGround
+    },
+    {
+      key: '相对于场景',
+      value: ElevationMode.RelativeToScene
+    },
+    {
+      key: '贴场景表面',
+      value: ElevationMode.OnTheScene
+    },
+    {
+      key: '绝对高度',
+      value: ElevationMode.AbsoluteHeight
+    }
+  ]
+
+  // 子域名表格列
+  const subDomainColumns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      key: 'index',
+      align: 'center',
+      width: '20%'
+    },
+    {
+      title: '子域名',
+      dataIndex: 'subDomain',
+      key: 'subDomain',
+      align: 'center',
+      width: '60%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 波段号表格列
+  const bandIdsColumns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      key: 'index',
+      align: 'center',
+      width: '20%'
+    },
+    {
+      title: '波段号',
+      dataIndex: 'bandId',
+      key: 'bandId',
+      align: 'center',
+      width: '60%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // lods表格列
+  const lodsColumns = [
+    {
+      title: '层级',
+      dataIndex: 'levelValue',
+      key: 'levelValue',
+      align: 'center',
+      width: '20%'
+    },
+    {
+      title: '分辨率',
+      dataIndex: 'resolution',
+      key: 'resolution',
+      align: 'center',
+      width: '60%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 请求头表格列
+  const headersColumns = [
+    {
+      title: '名称',
+      dataIndex: 'name',
+      key: 'name',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '值',
+      dataIndex: 'value',
+      key: 'value',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 返回字段表格列
+  const outFieldsColumns = [
+    {
+      title: '返回字段名',
+      dataIndex: 'field',
+      key: 'field',
+      align: 'center',
+      width: '80%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 扩展属性(非引擎)表格列
+  const extendPropsColumns = [
+    {
+      title: '属性名',
+      dataIndex: 'name',
+      key: 'name',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '属性值',
+      dataIndex: 'value',
+      key: 'value',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 扩展属性(引擎)表格列
+  const extensionOptionsColumns = [
+    {
+      title: '属性名',
+      dataIndex: 'name',
+      key: 'name',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '属性值',
+      dataIndex: 'value',
+      key: 'value',
+      align: 'center',
+      width: '40%'
+    },
+    {
+      title: '操作',
+      dataIndex: 'action',
+      key: 'action',
+      align: 'center',
+      width: '20%'
+    }
+  ]
+
+  // 文本类型的配置
+  const labelUIConfig = {
+    id: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.id,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'id'
+    },
+    description: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.description,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'description'
+    },
+    copyright: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.copyright,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'copyright'
+    },
+    url: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.url,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'url'
+    },
+    gdbp: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.gdbp,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'gdbp'
+    },
+    clientId: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.clientId,
+      // 显示类型
+      type: LayerAttributeType.label,
+      // 要显示的字段名
+      field: 'clientId'
+    }
+  }
+
+  // 布尔类型的配置
+  const booleanUIConfig = {
+    visible: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.visible,
+      // 显示类型
+      type: LayerAttributeType.boolean,
+      // 要显示的字段名
+      field: 'visible'
+    },
+    imageTransparency: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.imageTransparency,
+      // 显示类型
+      type: LayerAttributeType.boolean,
+      // 要显示的字段名
+      field: 'imageTransparency'
+    },
+    isAntialiasing: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.isAntialiasing,
+      // 显示类型
+      type: LayerAttributeType.boolean,
+      // 要显示的字段名
+      field: 'isAntialiasing'
+    },
+    requestVertexNormals: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.requestVertexNormals,
+      // 显示类型
+      type: LayerAttributeType.boolean,
+      // 要显示的字段名
+      field: 'requestVertexNormals'
+    },
+    supportArc3: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.supportArc3,
+      // 显示类型
+      type: LayerAttributeType.boolean,
+      // 要显示的字段名
+      field: 'supportArc3'
+    }
+  }
+
+  // 下拉框类型的配置
+  const selectUIConfig = {
+    httpMethod: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.httpMethod,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'httpMethod',
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: () => {
+        const FetchMethod = zondy.enum.FetchMethod
+        return [
+          {
+            key: 'GET请求',
+            value: FetchMethod.get
+          },
+          {
+            key: 'POST请求',
+            value: FetchMethod.post
+          }
+        ]
+      }
+    },
+    renderMode: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.renderMode,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'renderMode',
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: (layerType: string) => {
+        const LayerType = zondy.enum.LayerType
+        if (layerType === LayerType.igsImage) {
+          return [
+            {
+              key: '客户端渲染',
+              value: 'client'
+            },
+            {
+              key: '服务端渲染',
+              value: 'server'
+            }
+          ]
+        } else {
+          return [
+            {
+              key: '出一张图',
+              value: 'image'
+            },
+            {
+              key: '瓦片平铺',
+              value: 'tile'
+            }
+          ]
+        }
+      }
+    },
+    imageFormat: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.imageFormat,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'imageFormat',
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: () => {
+        return pictureFormatOptions
+      }
+    },
+    tileSliceType: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.tileSliceType,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'tileSliceType',
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: () => {
+        return [
+          {
+            key: 'WMTS方式',
+            value: 'wmts'
+          },
+          {
+            key: 'TMS方式',
+            value: 'tms'
+          }
+        ]
+      }
+    },
+    tileMatrixSetId: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.tileMatrixSetId,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'tileMatrixSetId',
+      // 要获取数据的字段名
+      dateField: 'tileMatrixSets',
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: tileMatrixSets => {
+        const _tileMatrixSetIds = []
+        if (tileMatrixSets) {
+          tileMatrixSets.forEach(tileMatrixSet => {
+            _tileMatrixSetIds.push({
+              key: tileMatrixSet.id,
+              value: tileMatrixSet.id
+            })
+          })
+        }
+        return _tileMatrixSetIds
+      }
+    },
+    interpolation: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.interpolation,
+      // 显示类型
+      type: LayerAttributeType.select,
+      // 要显示的字段名
+      field: 'interpolation',
+      // 对下拉框内容进行处理，以满足显示要求
+      // todo: 更新RasterInterpolationType枚举
+      formatFunction: () => {
+        // const RasterInterpolationType = zondy.enum.RasterInterpolationType
+        return [
+          {
+            key: '最近邻插值',
+            value: 'NearestNeighbor'
+          },
+          {
+            key: '双线性插值',
+            value: 'BilinearInterpolation'
+          }
+        ]
+      }
+    }
+  }
+
+  // 当前激活图层的配置
+  const activeLayerUIConfig = {
+    activeLayer: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.activeLayer,
+      // 显示类型
+      type: LayerAttributeType.activeLayer,
+      // 对下拉框内容进行处理，以满足显示要求
+      formatFunction: layerInfo => {
+        const _selectValues = []
+        layerInfo.sublayers.forEach(sublayer => {
+          _selectValues.push({
+            key: sublayer.title,
+            value: sublayer.title
+          })
+        })
+        return _selectValues
+      }
+    }
+  }
+
+  // 透明度类型的配置
+  const opacityUIConfig = {
+    opacity: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.opacity,
+      // 显示类型
+      type: LayerAttributeType.opacity
+    }
+  }
+
+  // 折叠面板类型的配置collapse
+  const collapseUIConfig = {
+    scale: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.scale,
+      // 显示类型
+      type: LayerAttributeType.scale
+    },
+    token: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.token,
+      // 显示类型
+      type: LayerAttributeType.token
+    },
+    headers: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.headers,
+      // 显示类型
+      type: LayerAttributeType.headers
+    },
+    outFields: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.outFields,
+      // 显示类型
+      type: LayerAttributeType.outFields
+    },
+    elevationInfo: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.elevationInfo,
+      // 显示类型
+      type: LayerAttributeType.elevationInfo
+    },
+    imageSize: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.imageSize,
+      // 显示类型
+      type: LayerAttributeType.imageSize
+    },
+    imageMaxSize: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.imageMaxSize,
+      // 显示类型
+      type: LayerAttributeType.imageMaxSize
+    },
+    extent: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.extent,
+      // 显示类型
+      type: LayerAttributeType.extent
+    },
+    tileInfo: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.tileInfo,
+      // 显示类型
+      type: LayerAttributeType.tileInfo
+    },
+    subDomains: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.subDomains,
+      // 显示类型
+      type: LayerAttributeType.subDomains
+    },
+    bandIds: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.bandIds,
+      // 显示类型
+      type: LayerAttributeType.bandIds
+    },
+    replaceStyleURL: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.replaceStyleURL,
+      // 显示类型
+      type: LayerAttributeType.replaceStyleURL
+    },
+    extendProps: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.extendProps,
+      // 显示类型
+      type: LayerAttributeType.extendProps
+    },
+    extensionOptions: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.extensionOptions,
+      // 显示类型
+      type: LayerAttributeType.extensionOptions
+    }
+  }
+
+  // 是否显示图层选择框
+  const showLayerSelect = computed(() => {
+    return !props.layer && !props.layerId
+  })
+
+  // 监听layerId、sublayerId和layer的变化
+  watch(
+    [() => props.layerId, () => props.sublayerId, () => props.layer],
+    async () => {
+      if (props.layer) {
+        layer = props.layer
+      } else {
+        layer = await _findLayerById({
+          layerId: props.layerId,
+          sublayerId: props.sublayerId
+        })
+      }
+      _init()
+    },
+    {
+      immediate: true
+    }
+  )
+
+  // 监听图层选择器选中图层的变化
+  watch(
+    () => state.checkedLayerId,
+    () => {
+      layer = layerSelectRef.value.getSelectLayers()[0]
+      _init()
+    }
+  )
+
+  /**
+   * @description 修改图层属性
+   * @param field 图层属性名
+   */
+  function changeLayerAttribute(field) {
+    if (layer) {
+      if (field === 'opacity') {
+        layer[field] = state.layerInfo[field] / 100
+      } else {
+        layer[field] = state.layerInfo[field]
+      }
+    }
+  }
+
+  /**
+   * @description 修改高程模式信息
+   */
+  function changeElevationInfo() {
+    if (layer) {
+      layer.elevationInfo = new zondy.ElevationInfo(state.layerInfo.elevationInfo)
+    }
+  }
+
+  /**
+   * @description 修改范围
+   */
+  function changeExtent() {
+    if (layer) {
+      layer.extent = new zondy.geometry.Extent(state.layerInfo.extent)
+    }
+  }
+
+  /**
+   * @description 修改子域名
+   */
+  function changeSubDomains() {
+    if (layer) {
+      const _subDomains = []
+      state.subDomainsDataSource.forEach(value => {
+        _subDomains.push(value)
+      })
+      layer.subDomains = _subDomains
+    }
+  }
+
+  /**
+   * @description 添加子域名
+   */
+  function addSubDomain() {
+    state.subDomainsDataSource.push({
+      index: state.subDomainsDataSource.length,
+      subDomain: ''
+    })
+    changeSubDomains()
+  }
+
+  /**
+   * @description 删除子域名
+   * @param index
+   */
+  function deleteSubDomain(index) {
+    let _index
+    for (let i = 0; i < state.subDomainsDataSource.length; i++) {
+      if (state.subDomainsDataSource[i].index === index) {
+        _index = index
+        break
+      }
+    }
+    state.subDomainsDataSource.splice(_index, 1)
+    changeSubDomains()
+  }
+
+  /**
+   * @description 修改波段号
+   */
+  function changeBandIds() {
+    if (layer) {
+      const _bandIds = []
+      state.bandIdsDataSource.forEach(bandIdsData => {
+        _bandIds.push(bandIdsData.bandId)
+      })
+      layer.bandIds = _bandIds
+    }
+  }
+
+  /**
+   * @description 添加波段号
+   */
+  function addeBandId() {
+    state.bandIdsDataSource.push({
+      index: state.bandIdsDataSource.length,
+      bandId: ''
+    })
+    changeBandIds()
+  }
+
+  /**
+   * @description 删除波段号
+   * @param index
+   */
+  function deleteBandId(index) {
+    let _index
+    for (let i = 0; i < state.bandIdsDataSource.length; i++) {
+      if (state.bandIdsDataSource[i].index === index) {
+        _index = index
+        break
+      }
+    }
+    state.bandIdsDataSource.splice(_index, 1)
+    changeBandIds()
+  }
+
+  /**
+   * @description 添加lod
+   */
+  function addeLOD() {
+    state.lodsDataSource.push({
+      levelValue: state.lodsDataSource.length,
+      resolution: 0
+    })
+    changeLODs()
+  }
+
+  /**
+   * @description 删除lod
+   * @param levelValue
+   */
+  function deleteLOD(levelValue) {
+    let _index
+    for (let i = 0; i < state.lodsDataSource.length; i++) {
+      if (state.lodsDataSource[i].levelValue === levelValue) {
+        _index = i
+        break
+      }
+    }
+    state.lodsDataSource.splice(_index, 1)
+    changeLODs()
+  }
+
+  /**
+   * @description 修改lod
+   */
+  function changeLODs() {
+    if (layer) {
+      const _lods = []
+      state.lodsDataSource.forEach((lod, index) => {
+        _lods.push(
+          new zondy.layer.LOD({
+            level: index,
+            levelValue: lod.levelValue,
+            resolution: lod.resolution,
+            scale: lod.scale
+          })
+        )
+      })
+      state.layerInfo.tileInfo.lods = _lods
+      layer.tileInfo = new zondy.layer.TileInfo(state.layerInfo.tileInfo)
+    }
+  }
+
+  /**
+   * @description 添加请求头
+   */
+  function addHeader() {
+    state.headersDataSource.push({
+      id: state.headersDataSource.length,
+      name: '',
+      value: ''
+    })
+    changeHeaders()
+  }
+
+  /**
+   * @description 删除请求头
+   * @param id
+   */
+  function deleteHeader(id) {
+    let _index
+    for (let i = 0; i < state.headersDataSource.length; i++) {
+      if (state.headersDataSource[i].id === id) {
+        _index = i
+        break
+      }
+    }
+    state.headersDataSource.splice(_index, 1)
+    changeHeaders()
+  }
+
+  /**
+   * @description 修改请求头
+   */
+  function changeHeaders() {
+    if (layer) {
+      const _headers = {}
+      state.headersDataSource.forEach(header => {
+        _headers[header.name] = header.value
+      })
+      layer.headers = _headers
+    }
+  }
+
+  /**
+   * @description 添加返回字段
+   */
+  function addOutField() {
+    state.outFieldsDataSource.push({
+      id: state.outFieldsDataSource.length,
+      field: ''
+    })
+    changeOutFields()
+  }
+
+  /**
+   * @description 删除返回字段
+   * @param id
+   */
+  function deleteOutField(id) {
+    let _index
+    for (let i = 0; i < state.outFieldsDataSource.length; i++) {
+      if (state.outFieldsDataSource[i].id === id) {
+        _index = i
+        break
+      }
+    }
+    state.outFieldsDataSource.splice(_index, 1)
+    changeOutFields()
+  }
+
+  /**
+   * @description 修改返回字段
+   */
+  function changeOutFields() {
+    if (layer) {
+      const _outFields = []
+      state.outFieldsDataSource.forEach(outField => {
+        _outFields.push(outField.field)
+      })
+      layer.outFields = _outFields
+    }
+  }
+
+  /**
+   * @description 添加扩展属性(非引擎)
+   */
+  function addExtendProp() {
+    state.extendPropsDataSource.push({
+      id: state.extendPropsDataSource.length,
+      name: '',
+      value: ''
+    })
+    changeExtendProps()
+  }
+
+  /**
+   * @description 删除扩展属性(非引擎)
+   * @param id
+   */
+  function deleteExtendProp(id) {
+    let _index
+    for (let i = 0; i < state.extendPropsDataSource.length; i++) {
+      if (state.extendPropsDataSource[i].id === id) {
+        _index = i
+        break
+      }
+    }
+    state.extendPropsDataSource.splice(_index, 1)
+    changeExtendProps()
+  }
+
+  /**
+   * @description 修改扩展属性(非引擎)
+   */
+  function changeExtendProps() {
+    if (layer) {
+      const _extendProps = {}
+      state.extendPropsDataSource.forEach(prop => {
+        _extendProps[prop.name] = prop.value
+      })
+      layer.extendProps = _extendProps
+    }
+  }
+
+  /**
+   * @description 添加扩展属性(引擎)
+   */
+  function addExtensionOption() {
+    state.extensionOptionsDataSource.push({
+      id: state.extensionOptionsDataSource.length,
+      name: '',
+      value: ''
+    })
+    changeExtensionOptions()
+  }
+
+  /**
+   * @description 添加扩展属性(引擎)
+   * @param id
+   */
+  function deleteExtensionOption(id) {
+    let _index
+    for (let i = 0; i < state.extensionOptionsDataSource.length; i++) {
+      if (state.extensionOptionsDataSource[i].id === id) {
+        _index = i
+        break
+      }
+    }
+    state.extensionOptionsDataSource.splice(_index, 1)
+    changeExtensionOptions()
+  }
+
+  /**
+   * @description 删除扩展属性(引擎)
+   */
+  function changeExtensionOptions() {
+    if (layer) {
+      const _extensionOptions = {}
+      state.extensionOptionsDataSource.forEach(prop => {
+        _extensionOptions[prop.name] = prop.value
+      })
+      layer.extensionOptions = _extensionOptions
+    }
+  }
+
+  /**
+   * @description 修改瓦片信息
+   */
+  function changeTileInfo() {
+    if (layer) {
+      layer.tileInfo = new zondy.layer.TileInfo(layer.tileInfo)
+    }
+  }
+
+  /**
+   * @description 修改当前激活图层
+   */
+  function changeActiveLayer(title) {
+    if (layer) {
+      for (let index = 0; index < layer.sublayers.length; index++) {
+        if (layer.sublayers[index].title === title) {
+          layer.activeLayer = layer.sublayers[index]
+          break
+        }
+      }
+    }
+  }
+
+  /**
+   * 获取选择框选项
+   * @param config
+   * @param layerInfo
+   * @returns
+   */
+  function getSelectConfigs(config, layerInfo) {
+    if (config.dateField) {
+      return config.formatFunction(layerInfo[config.dateField])
+    }
+    return config.formatFunction()
+  }
+
+  // 初始化
+  function _init() {
+    if (!layer) {
+      return
+    }
+    state.layerInfo = layer.toJSON()
+    state.layerInfo.opacity *= 100
+    if (state.layerInfo.subDomains) {
+      state.subDomainsDataSource = _getTableDataSourceBySubDomains(state.layerInfo.subDomains)
+    }
+    if (state.layerInfo.bandIds) {
+      state.bandIdsDataSource = _getTableDataSourceByBandIds(state.layerInfo.bandIds)
+    }
+    if (state.layerInfo.tileInfo) {
+      state.lodsDataSource = _getTableDataSourceByLODs(state.layerInfo.tileInfo.lods)
+    }
+  }
+
+  /**
+   * @private
+   * @description 根据图层Id获取图层对象
+   * @param options.layerId 图层ID
+   * @param options.sublayerId 子图层ID
+   * @returns
+   */
+  function _findLayerById({ layerId, sublayerId }) {
+    return new Promise(resolve => {
+      findLayerByIdAsync({
+        layerId,
+        sublayerId,
+        map,
+        callback: result => {
+          resolve(result)
+        }
+      })
+    })
+  }
+
+  /**
+   * @private
+   * @description 根据子域名构造子域名表格数据源
+   * @param subDomains 子域名
+   * @returns
+   */
+  function _getTableDataSourceBySubDomains(subDomains) {
+    const dataSource = []
+    subDomains.forEach((value, index) => {
+      dataSource.push({
+        index,
+        subDomain: value
+      })
+    })
+    return dataSource
+  }
+
+  /**
+   * @private
+   * @description 根据波段号构造波段号表格数据源
+   * @param bandIds 波段号
+   * @returns
+   */
+  function _getTableDataSourceByBandIds(bandIds) {
+    const dataSource = []
+    bandIds.forEach((value, index) => {
+      dataSource.push({
+        index,
+        bandId: value
+      })
+    })
+    return dataSource
+  }
+
+  /**
+   * @private
+   * @description 根据LODs构造LODs表格数据源
+   * @param lods LODs
+   * @returns
+   */
+  function _getTableDataSourceByLODs(lods) {
+    const dataSource = []
+    lods.forEach(lod => {
+      dataSource.push({
+        levelValue: lod.levelValue,
+        resolution: lod.resolution,
+        scale: lod.resolution
+      })
+    })
+    return dataSource
+  }
+
+  return {
+    ...toRefs(state),
+    showLayerSelect,
+    layerTypes,
+    lengthUnitOptions,
+    pictureFormatOptions,
+    elevationInfoModeOptions,
+    subDomainColumns,
+    bandIdsColumns,
+    lodsColumns,
+    headersColumns,
+    outFieldsColumns,
+    extendPropsColumns,
+    extensionOptionsColumns,
+    labelUIConfig,
+    booleanUIConfig,
+    selectUIConfig,
+    activeLayerUIConfig,
+    opacityUIConfig,
+    collapseUIConfig,
+    changeLayerAttribute,
+    changeElevationInfo,
+    changeExtent,
+    changeSubDomains,
+    addSubDomain,
+    deleteSubDomain,
+    changeBandIds,
+    addeBandId,
+    deleteBandId,
+    deleteLOD,
+    addeLOD,
+    changeLODs,
+    addHeader,
+    deleteHeader,
+    changeHeaders,
+    addOutField,
+    deleteOutField,
+    changeOutFields,
+    addExtendProp,
+    deleteExtendProp,
+    changeExtendProps,
+    addExtensionOption,
+    deleteExtensionOption,
+    changeExtensionOptions,
+    changeTileInfo,
+    changeActiveLayer,
+    getSelectConfigs
+  }
+}
