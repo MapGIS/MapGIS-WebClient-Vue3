@@ -1,4 +1,4 @@
-# ModelSetting
+# ModelSetting 模型设置
 
 介绍。
 
@@ -28,18 +28,18 @@
 
 | 事件名称          | 说明                     | 回调参数                                                              | 版本 |
 | ----------------- | ------------------------ | --------------------------------------------------------------------- | ---- |
-| enableModelPopup  | 启用模型缓存拾取功能事件 | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelPopup: 是否启用  | ---- |
-| enableModelSwitch | 启用多模态切换功能事件   | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelSwitch: 是否启用 | ---- |
+| enableModelPopup  | 启用模型缓存拾取功能事件 | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelPopup: 是否启用  |      |
+| enableModelSwitch | 启用多模态切换功能事件   | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelSwitch: 是否启用 |      |
 
 ### 方法
 
 | 名称                           | 描述                     | 版本 |
 | ------------------------------ | ------------------------ | ---- |
-| changeMmaximumScreenSpaceError | 修改模型最大屏幕空间误差 | ---- |
-| changeMaximumMemoryUsage       | 修改模型最大内存使用量   | ---- |
-| changeModelShadowLight         | 修改模型阴影区亮度       | ---- |
-| enableModelBoundingBox         | 是否开启模型外包盒       | ---- |
-| enableModelCoordinateGrid      | 是否开启模型坐标网格     | ---- |
-| changeModelCoordinateGridStyle | 修改模型坐标网风格       | ---- |
+| changeMmaximumScreenSpaceError | 修改模型最大屏幕空间误差 |      |
+| changeMaximumMemoryUsage       | 修改模型最大内存使用量   |      |
+| changeModelShadowLight         | 修改模型阴影区亮度       |      |
+| enableModelBoundingBox         | 是否开启模型外包盒       |      |
+| enableModelCoordinateGrid      | 是否开启模型坐标网格     |      |
+| changeModelCoordinateGridStyle | 修改模型坐标网风格       |      |
 
 :::

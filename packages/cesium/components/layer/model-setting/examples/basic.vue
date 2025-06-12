@@ -2,7 +2,7 @@
   <mapgis-web-scene @load="handLoad">
     <mapgis-3d-model-setting
       class="mapgis-component-panel"
-      :show-pop-up="true"
+      :show-popup="true"
       :show-model-switch="true"
     ></mapgis-3d-model-setting>
   </mapgis-web-scene>
@@ -12,20 +12,19 @@
 import { zondy } from '@mapgis/webclient-common'
 
 function handLoad(payload) {
-  const sceneView = payload.sceneView
-  // 直接从sceneView上获取map对象
-  const { map } = sceneView
+  const map = payload.map
 
-  // 隐藏球体，使得示例显示效果更好
-  viewer.scene.globe.show = false
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
 
-  // 添加地质体模型
-  const dizhiti = globalThis.getServiceURL('dizhiti')
-  dizhiti.extensionOptions = {
-    autoReset: true,
-    hasSectionGeometry: true
+  // 添加中地大楼
+  const zondyBuilding = globalThis.getServiceURL('zondyBuilding')
+  zondyBuilding.extensionOptions = {
+    autoReset: true
   }
-  const dizhitiLayer = new zondy.layer.IGSSceneLayer({ ...dizhiti })
-  map.add(dizhitiLayer)
+  const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
+  map.add(zondyBuildingLayer)
 }
 </script>

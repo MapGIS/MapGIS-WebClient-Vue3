@@ -4,7 +4,7 @@
       :layerId="layerId"
       sublayerId="0"
       class="mapgis-component-panel"
-      :show-pop-up="true"
+      :show-popup="true"
       :show-model-switch="true"
     ></mapgis-3d-model-setting>
   </mapgis-web-scene>

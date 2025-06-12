@@ -9,14 +9,7 @@ export const useModelSetting = (
   emit: SetupContext<ModelSettingEmits>['emit'],
   layerSelectRef
 ) => {
-  void props
-  void emit
-
   const { sceneView, zondy, viewer, Cesium, map } = useScene()
-
-  let innerLayer
-  let layer
-  const graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
 
   // 状态数据
   const state = reactive({
@@ -38,6 +31,10 @@ export const useModelSetting = (
     gridNumZ: 10,
     modelCoordinateGridStyle: 'coordinate'
   })
+
+  let innerLayer
+  let layer
+  const graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
 
   // 监听layerId、sublayerId和layer变化
   watch(

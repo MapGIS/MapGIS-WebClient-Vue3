@@ -27,27 +27,17 @@
         />
       </a-form-item>
       <a-form-item label="阴影亮度">
-        <a-row>
-          <a-col :span="15">
-            <a-slider
-              v-model:value="modelShadowLight"
-              @change="changeModelShadowLight(modelShadowLight)"
-              :min="0"
-              :max="1"
-              :step="0.1"
-            />
-          </a-col>
-          <a-col :span="1"></a-col>
-          <a-col :span="8">
-            <a-input-number
-              v-model:value="modelShadowLight"
-              @change="changeModelShadowLight(modelShadowLight)"
-              :min="0"
-              :max="1"
-              :step="0.1"
-            />
-          </a-col>
-        </a-row>
+        <mapgis-ui-input-number-panel
+          v-model:value="modelShadowLight"
+          size="medium"
+          :range="[0, 1]"
+          :rangeShow="false"
+          :step="0.1"
+          :slider="true"
+          :labelCol="{ span: 0 }"
+          :wrapperCol="{ span: 24 }"
+          @change="changeModelShadowLight(modelShadowLight)"
+        />
       </a-form-item>
       <a-form-item v-show="props.showPopup" label="拾取">
         <a-switch size="small" @change="enableModelPopup" v-model:checked="enableModelPopupFlag" />
