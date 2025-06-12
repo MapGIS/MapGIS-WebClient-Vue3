@@ -1,6 +1,6 @@
-# LayerManager
+# LayerManager 图层管理
 
-介绍。
+可用于管理地图中的图层。
 
 > `<mapgis-layer-manager></mapgis-layer-manager>`
 

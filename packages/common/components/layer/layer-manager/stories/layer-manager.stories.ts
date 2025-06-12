@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/LayerManager',
+  title: '图层/LayerManager 图层管理',
   tags: ['autodocs'],
   argTypes: {}
 }

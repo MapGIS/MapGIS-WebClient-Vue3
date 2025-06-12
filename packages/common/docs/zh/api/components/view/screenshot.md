@@ -1,4 +1,4 @@
-# Screenshot
+# Screenshot 屏幕快照
 
 可用于截取当前视图上的图片，支持tiff、bmp、png、gif、jpg、ico、pdf格式。
 

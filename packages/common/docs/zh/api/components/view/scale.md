@@ -1,6 +1,6 @@
-# Scale
+# Scale 比例尺
 
-介绍。
+可用于显示地图的比例尺。
 
 > `<mapgis-scale></mapgis-scale>`
 
