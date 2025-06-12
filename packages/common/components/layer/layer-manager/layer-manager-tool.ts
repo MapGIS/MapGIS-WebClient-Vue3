@@ -1,14 +1,605 @@
-import EditMenuType from './enum/editMenuType'
-import ShowMode from './enum/showMode'
+import { LayerOperationType, LayerShowMode } from './types'
 
 /**
- * 根据图层类型，获取编辑配置中的图层名称
- * @private
+ * 默认的图层操作集合
+ */
+const defaultLayerOperationSet = {
+  GroupLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSMapImageLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSMapImageSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  ArcGISMapImageLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  ArcGISMapImageSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  IGSTileLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  ArcGISTileLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  WebTileLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSVectorTileLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSVectorTileSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {
+      labelStyle: LayerShowMode.showIn3D
+    }
+  },
+  ArcGISVectorTileLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSImageLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  WMTSLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  WMSLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  WMSSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  WFSLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {
+      labelStyle: LayerShowMode.showIn3D
+    }
+  },
+  IGSFeatureLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {
+      labelStyle: LayerShowMode.showIn3D
+    }
+  },
+  GraphicsLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  GeoJSONLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {
+      labelStyle: LayerShowMode.showIn3D
+    }
+  },
+  IGSSceneLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  IGSSceneSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  IGSSceneM3DCacheSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  IGSSceneMapRefSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  IGSSceneLabelSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.labelStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  IGSSceneTerrianSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
+  M3DModelCacheLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  Cesium3DTilesCacheLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.layerStyle,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  TerrainCacheLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  ISSceneLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  ISSceneSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  S3MTilesCacheLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  EchartsLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  MapVLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  KMLLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  KMZLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  DataFlowLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  UnknownLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  },
+  MultiChooseLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.toTop,
+      LayerOperationType.toBottom,
+      LayerOperationType.layerRaise,
+      LayerOperationType.layerLower,
+      LayerOperationType.divider,
+      LayerOperationType.delete
+    ],
+    showModes: {}
+  }
+}
+
+/**
+ * 根据图层类型获取在图层操作列表配置中的图层类型字符串
+ *
  * @param {String} layerType common的图层类型
  * @param {any} zondy zondy命名空间
- * @return {String} 编辑配置中的图层名称
+ * @return {String} 图层操作中的图层类型字符串
  * */
-export const getLayerNameByType = (layerType: string, zondy: any): string => {
+export const getLayerTypeStringByType = (layerType: string, zondy: any): string => {
   const { LayerType, SubLayerType } = zondy.enum
   switch (layerType) {
     case LayerType.group:
@@ -26,7 +617,7 @@ export const getLayerNameByType = (layerType: string, zondy: any): string => {
     case LayerType.arcgisTile:
       return 'ArcGISTileLayer'
     case LayerType.webTileLayer:
-      return 'WebTileLayer'
+      return 'webTile'
     case LayerType.igsVectorTile:
       return 'IGSVectorTileLayer'
     case SubLayerType.IGSVectorTileSub:
@@ -49,6 +640,8 @@ export const getLayerNameByType = (layerType: string, zondy: any): string => {
       return 'IGSFeatureLayer'
     case LayerType.geojson:
       return 'GeoJSONLayer'
+    case LayerType.graphics:
+      return 'GraphicsLayer'
     case LayerType.IGSScene:
       return 'IGSSceneLayer'
     case SubLayerType.IGSSceneSub:
@@ -63,7 +656,7 @@ export const getLayerNameByType = (layerType: string, zondy: any): string => {
       return 'IGSSceneTerrianSublayer'
     case LayerType.m3dCache:
       return 'M3DModelCacheLayer'
-    case LayerType.cesium3DTiles:
+    case LayerType.cesium3DTilesModelCache:
       return 'Cesium3DTilesCacheLayer'
     case LayerType.terrain:
       return 'TerrainCacheLayer'
@@ -93,674 +686,228 @@ export const getLayerNameByType = (layerType: string, zondy: any): string => {
 }
 
 /**
- * 根据图层类型，获取单个图层对应的编辑菜单的配置文件
- * @private
- * @param {Object} config 所以图层对应的编辑菜单的配置文件对象
+ * 根据图层类型字符串获取该类图层操作配置
+ *
+ * @param {Object} layerOperations 图层操作列表配置
  * @param {String} layerType common的图层类型
  * @param {any} zondy zondy命名空间
  * @return {Array} 图层对应的编辑菜单的配置文件
  * */
-export const getMenuConfigByLayerName = (config: object, layerType: string, zondy: any): object => {
-  return config[getLayerNameByType(layerType, zondy)]
+export const getLayerOperationConfigByLayerTypeString = (
+  layerOperations: object,
+  layerType: string,
+  zondy: any
+): object => {
+  return layerOperations[getLayerTypeStringByType(layerType, zondy)]
 }
 
 /**
- * 根据编辑菜单类型，获取编辑菜单名称
- * @private
- * @param {EditMenuType} editMenuType 编辑菜单类型
- * @return {String} 编辑菜单名称
+ * 获取图层操作对应的标签
+ 
+ * @param {LayerOperationType} layerOperationType 图层操作类型
+ * @return {String} 操作标签
  * */
-export const getEditMenuName = (editMenuType: EditMenuType): string => {
-  switch (editMenuType) {
-    case EditMenuType.zoomTo:
+export const getLayerOperationLabel = (layerOperationType: LayerOperationType): string => {
+  switch (layerOperationType) {
+    case LayerOperationType.zoomTo:
       return '缩放至'
-    case EditMenuType.rename:
+    case LayerOperationType.rename:
       return '重命名'
-    case EditMenuType.opacity:
+    case LayerOperationType.opacity:
       return '透明度'
-    case EditMenuType.visible:
+    case LayerOperationType.visible:
       return '图层显隐'
-    case EditMenuType.delete:
+    case LayerOperationType.delete:
       return '删除'
-    case EditMenuType.attribute:
+    case LayerOperationType.attribute:
       return '图层属性'
-    case EditMenuType.info:
+    case LayerOperationType.info:
       return '图层信息'
-    case EditMenuType.layerStyle:
+    case LayerOperationType.layerStyle:
       return '图层样式'
-    case EditMenuType.labelStyle:
+    case LayerOperationType.labelStyle:
       return '注记样式'
-    case EditMenuType.toTop:
+    case LayerOperationType.toTop:
       return '置顶'
-    case EditMenuType.toBottom:
+    case LayerOperationType.toBottom:
       return '置底'
-    case EditMenuType.layerRaise:
+    case LayerOperationType.layerRaise:
       return '上移一层'
-    case EditMenuType.layerLower:
+    case LayerOperationType.layerLower:
       return '下移一层'
     default:
-      return '无名对应名称'
+      return ''
   }
 }
 
 /**
- * 根据编辑菜单类型，获取编辑菜单图标名称
- * @private
- * @param {EditMenuType} editMenuType 编辑菜单类型
- * @return {String} 编辑菜单图标名称
+ * 获取图层操作对应的标签
+ 
+ * @param {LayerOperationType} layerOperationType 图层操作类型
+ * @return {String} 操作标签
  * */
-export const getEditMenuIcon = (editMenuType: EditMenuType): string => {
-  switch (editMenuType) {
-    case EditMenuType.zoomTo:
+export const getLayerOperationTip = (layerOperationType: LayerOperationType): string => {
+  switch (layerOperationType) {
+    case LayerOperationType.toTop:
+      return '在图层树中移动到最顶部，但在显示顺序中位于最底部'
+    case LayerOperationType.toBottom:
+      return '在图层树中移动到最底部，但在显示顺序中位于最顶部'
+    case LayerOperationType.layerRaise:
+      return '在图层树中向上移动一层，但在显示顺序中向下移动一层'
+    case LayerOperationType.layerLower:
+      return '在图层树中向下移动一层，但在显示顺序中向上移动一层'
+    default:
+      return ''
+  }
+}
+
+/**
+ * 获取图层操作对应的图标
+ 
+ * @param {LayerOperationType} layerOperationType 图层操作类型
+ * @return {String} 操作图标
+ * */
+export const getLayerOperationIcon = (layerOperationType: LayerOperationType): string => {
+  switch (layerOperationType) {
+    case LayerOperationType.zoomTo:
       return 'mapgis-navigation'
-    case EditMenuType.rename:
+    case LayerOperationType.rename:
       return 'mapgis-edit'
-    case EditMenuType.opacity:
+    case LayerOperationType.opacity:
       return 'mapgis-opacity'
-    case EditMenuType.visible:
+    case LayerOperationType.visible:
       return 'mapgis-kejian'
-    case EditMenuType.delete:
+    case LayerOperationType.delete:
       return 'mapgis-delete'
-    case EditMenuType.attribute:
+    case LayerOperationType.attribute:
       return 'mapgis-fenleiguanli'
-    case EditMenuType.info:
+    case LayerOperationType.info:
       return 'mapgis-info'
-    case EditMenuType.layerStyle:
+    case LayerOperationType.layerStyle:
       return 'mapgis-color'
-    case EditMenuType.labelStyle:
+    case LayerOperationType.labelStyle:
       return 'mapgis-font-size'
-    case EditMenuType.toTop:
+    case LayerOperationType.toTop:
       return 'mapgis-shang'
-    case EditMenuType.toBottom:
+    case LayerOperationType.toBottom:
       return 'mapgis-xia'
-    case EditMenuType.layerRaise:
+    case LayerOperationType.layerRaise:
       return 'mapgis-arrowup'
-    case EditMenuType.layerLower:
+    case LayerOperationType.layerLower:
       return 'mapgis-arrowdown'
     default:
-      return '暂无图标'
+      return ''
+  }
+}
+
+export const getLayerOperationComponent = (layerOperationType: LayerOperationType): string => {
+  switch (layerOperationType) {
+    case LayerOperationType.info:
+      return 'MapgisLayerInfo'
+    case LayerOperationType.attribute:
+      return 'MapgisLayerAttribute'
+    case LayerOperationType.layerStyle:
+      return 'MapgisLayerStyle'
+    case LayerOperationType.labelStyle:
+      return 'MapgisLabelStyle'
+    default:
+      return null
   }
 }
 
 /**
- * 生成每个图层对应的编辑菜单的配置文件
- * @private
- * @param {Object} layerOpertions props传入的编辑菜单的配置文件
- * @param {Function} getActionFunction 获取操作项对应的操作函数的方法，没有则不执行
- * @return {Object} 图层对应的编辑菜单的配置文件
+ * 生成处理后的图层操作列表配置，props传入的可以覆盖默认的配置
+ *
+ * @param {Object} layerOperations props传入的图层操作列表配置
+ * @param {Function} getActionFunction 操作项动作的方法
+ * @return {Object} 处理后的图层操作列表配置
  * */
-export const getEditMenuConfig = (layerOpertions: object, getActionFunction: Function): object => {
-  const config = {
-    GroupLayer: [],
-    IGSMapImageLayer: [],
-    IGSMapImageSublayer: [],
-    ArcGISMapImageLayer: [],
-    ArcGISMapImageSublayer: [],
-    IGSTileLayer: [],
-    ArcGISTileLayer: [],
-    WebTileLayer: [],
-    IGSVectorTileLayer: [],
-    IGSVectorTileSublayer: [],
-    ArcGISVectorTileLayer: [],
-    IGSImageLayer: [],
-    WMTSLayer: [],
-    WMSLayer: [],
-    WMSSublayer: [],
-    WFSLayer: [],
-    IGSFeatureLayer: [],
-    GeoJSONLayer: [],
-    GraphicsLayer: [],
-    IGSSceneLayer: [],
-    IGSSceneSublayer: [],
-    IGSSceneM3DCacheSublayer: [],
-    IGSSceneMapRefSublayer: [],
-    IGSSceneLabelSublayer: [],
-    IGSSceneTerrianSublayer: [],
-    M3DModelCacheLayer: [],
-    Cesium3DTilesCacheLayer: [],
-    TerrainCacheLayer: [],
-    ISSceneLayer: [],
-    ISSceneSublayer: [],
-    S3MTilesCacheLayer: [],
-    EchartsLayer: [],
-    MapVLayer: [],
-    KMLLayer: [],
-    KMZLayer: [],
-    DataFlowLayer: [],
-    UnknownLayer: [],
-    MultiChooseLayer: []
-  }
-  const editMenuTypeRule = {
-    GroupLayer: {
-      menus: [EditMenuType.rename, EditMenuType.delete, EditMenuType.opacity, EditMenuType.visible],
-      showModes: {}
-    },
-    IGSMapImageLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.layerStyle,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    IGSMapImageSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.visible,
-        EditMenuType.zoomTo,
-        EditMenuType.rename,
-        EditMenuType.layerStyle,
-        EditMenuType.attribute,
-        EditMenuType.info
-      ],
-      showModes: {}
-    },
-    ArcGISMapImageLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    ArcGISMapImageSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info
-      ],
-      showModes: {}
-    },
-    IGSTileLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    ArcGISTileLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    WebTileLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.visible,
-        EditMenuType.zoomTo,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    IGSVectorTileLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    IGSVectorTileSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.labelStyle
-      ],
-      showModes: {
-        labelStyle: ShowMode.showIn3D
-      }
-    },
-    ArcGISVectorTileLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower
-      ],
-      showModes: {}
-    },
-    IGSImageLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    WMTSLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    WMSLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    WMSSublayer: {
-      menus: [
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info
-      ],
-      showModes: {}
-    },
-    WFSLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.labelStyle,
-        EditMenuType.delete
-      ],
-      showModes: {
-        labelStyle: ShowMode.showIn3D
-      }
-    },
-    IGSFeatureLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.labelStyle,
-        EditMenuType.delete
-      ],
-      showModes: {
-        labelStyle: ShowMode.showIn3D
-      }
-    },
-    GeoJSONLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.labelStyle,
-        EditMenuType.delete
-      ],
-      showModes: {
-        labelStyle: ShowMode.showIn3D
-      }
-    },
-    IGSSceneLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    IGSSceneSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info
-      ],
-      showModes: {}
-    },
-    IGSSceneM3DCacheSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.labelStyle
-      ],
-      showModes: {}
-    },
-    IGSSceneMapRefSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.labelStyle
-      ],
-      showModes: {}
-    },
-    IGSSceneLabelSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.labelStyle
-      ],
-      showModes: {}
-    },
-    IGSSceneTerrianSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.labelStyle
-      ],
-      showModes: {}
-    },
-    M3DModelCacheLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    Cesium3DTilesCacheLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.layerStyle,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    TerrainCacheLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    ISSceneLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    ISSceneSublayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    S3MTilesCacheLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    EchartsLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    MapVLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    KMLLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    KMZLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    DataFlowLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.attribute,
-        EditMenuType.info,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    UnknownLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.zoomTo,
-        EditMenuType.visible,
-        EditMenuType.rename,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    },
-    MultiChooseLayer: {
-      menus: [
-        EditMenuType.opacity,
-        EditMenuType.visible,
-        EditMenuType.toTop,
-        EditMenuType.toBottom,
-        EditMenuType.layerRaise,
-        EditMenuType.layerLower,
-        EditMenuType.delete
-      ],
-      showModes: {}
-    }
-  }
-  Object.keys(editMenuTypeRule).forEach(key => {
-    editMenuTypeRule[key].menus.forEach(editMenuType => {
-      const mode = editMenuTypeRule[key].showModes[editMenuType]
-      config[key].push({
+export const getLayerOperations = (layerOperations: object, getActionFunction: Function): object => {
+  const defaultLayerOperations = {}
+
+  Object.keys(defaultLayerOperationSet).forEach(opertionKey => {
+    defaultLayerOperationSet[opertionKey].operations.forEach(operation => {
+      const mode = defaultLayerOperationSet[opertionKey].showModes[operation]
+
+      defaultLayerOperations[opertionKey] = defaultLayerOperations[opertionKey] ?? []
+      defaultLayerOperations[opertionKey].push({
         // 操作项ID
-        id: editMenuType,
+        id: operation,
         // 操作项名称
-        label: getEditMenuName(editMenuType),
+        label: getLayerOperationLabel(operation),
+        // 操作项提示
+        tip: getLayerOperationTip(operation),
         // 操作项图标
-        icon: getEditMenuIcon(editMenuType),
-        // 替换当前操作项的默认行为
-        action: getActionFunction(editMenuType),
-        // 操作项是否在地图视图或场景视图中显示，参考ShowMode枚举
-        mode: mode ? mode : ShowMode.all,
-        // 设置当前操作项要打开的组件，不设置则打开默认组件，没有对应的组件，则不打开
-        component: null
+        icon: getLayerOperationIcon(operation),
+        // 操作项动作
+        action: getActionFunction ? getActionFunction(operation) : null,
+        // 操作项显示模式
+        mode: mode ? mode : LayerShowMode.all,
+        // 操作项打开的组件
+        component: getLayerOperationComponent(operation)
       })
     })
   })
-  Object.keys(layerOpertions).forEach(key => {
-    if (config[key]) {
-      config[key] = Object.assign(config[key], layerOpertions[key])
-    } else {
-      config[key] = layerOpertions[key]
-    }
-  })
-  return config
+
+  // 如果传入的layerOperations为空，则使用默认的layerOperations
+  if (!layerOperations || Object.keys(defaultLayerOperationSet).length === 0) {
+    return defaultLayerOperations
+  } else {
+    Object.keys(defaultLayerOperations).forEach(opertionKey => {
+      // 需要覆盖或填充
+      if (layerOperations[opertionKey]) {
+        defaultLayerOperations[opertionKey] = layerOperations[opertionKey].map(operation => {
+          const defaultOperation = defaultLayerOperations[opertionKey].find(
+            defaultOperation => defaultOperation.id === operation.id
+          )
+          return defaultOperation ? { ...defaultOperation, ...operation } : operation
+        })
+      }
+    })
+    return defaultLayerOperations
+  }
 }
 
 /**
- * 根据操作类型获取操作函数
- * @param {Array<any>} configs 操作配置数组
- * @param {EditMenuType} type 操作类型
+ * 根据操作类型获取对应的操作函数
+ *
+ * @param {Array<any>} layerOpertionConfig 单个图层的操作配置
+ * @param {LayerOperationType} layerOperationType 操作类型
  * @return {Function} 操作函数
  */
-export const getActionByType = (configs: Array<any>, type: EditMenuType): Function => {
+export const getLayerOperationActionByOperationType = (
+  layerOpertionConfig: Array<any>,
+  layerOperationType: LayerOperationType
+): Function => {
   let action: Function
-  for (let index = 0; index < configs.length; index++) {
-    if (configs[index].id === type) {
-      action = configs[index].action
+
+  for (let index = 0; index < layerOpertionConfig.length; index++) {
+    if (layerOpertionConfig[index].id === layerOperationType) {
+      action = layerOpertionConfig[index].action
       break
     }
   }
   return action
+}
+
+/**
+ * 根据操作类型获取对应的组件
+ *
+ * @param {Array<any>} layerOpertionConfig 单个图层的操作配置
+ * @param {LayerOperationType} layerOperationType 操作类型
+ * @return {Function} 操作函数
+ */
+export const getLayerOperationComponentByOperationType = (
+  layerOpertionConfig: Array<any>,
+  layerOperationType: LayerOperationType
+): Function => {
+  let component
+
+  for (let index = 0; index < layerOpertionConfig.length; index++) {
+    if (layerOpertionConfig[index].id === layerOperationType) {
+      component = layerOpertionConfig[index].component
+      break
+    }
+  }
+  return component
 }

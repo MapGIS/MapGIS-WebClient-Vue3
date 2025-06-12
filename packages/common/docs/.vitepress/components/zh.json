@@ -32,16 +32,20 @@
         "link": "layer-select"
       },
       {
-        "text": "BasemapManager 底图管理",
-        "link": "basemap-manager"
-      },
-      {
         "text": "LayerManager 图层管理",
         "link": "layer-manager"
       },
       {
         "text": "LayerInfo 图层信息",
         "link": "layer-info"
+      },
+      {
+        "text": "LayerAttribute 图层属性",
+        "link": "layer-attribute"
+      },
+      {
+        "text": "BasemapManager 底图管理",
+        "link": "basemap-manager"
       }
     ]
   },

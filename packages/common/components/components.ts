@@ -8,6 +8,8 @@ import BasemapManager from './layer/basemap-manager'
 import FeatureQuery from './query/feature-query'
 import AttributeQuery from './query/attribute-query'
 import Scale from './view/scale'
+import LayerManager from './layer/layer-manager'
+import LayerAttribute from './layer/layer-attribute'
 import LayerInfo from './layer/layer-info'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
@@ -22,6 +24,8 @@ const components: Plugin[] = [
   FeatureQuery,
   AttributeQuery,
   Scale,
+  LayerManager,
+  LayerAttribute,
   LayerInfo
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
@@ -48,7 +52,9 @@ export {
   FeatureQuery,
   AttributeQuery,
   Scale,
-  LayerInfo
+  LayerManager,
+  LayerAttribute,
+  LayerInfo,
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
