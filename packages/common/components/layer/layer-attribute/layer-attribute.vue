@@ -101,7 +101,6 @@
       </template>
 
       <!-- 折叠面板类型 -->
-
       <a-collapse expandIconPosition="end">
         <template v-for="(config, key) in collapseUIConfig" :key="key">
           <!-- 可见比例尺类型 -->
@@ -390,7 +389,7 @@
               </template>
             </a-table>
             <div style="width: inherit; text-align: right">
-              <a-button type="primary" :class="ns.e('add_subDomain')" @click="addeBandId()">添加BandID</a-button>
+              <a-button type="primary" :class="ns.e('add_subDomain')" @click="addeBandId()">添加</a-button>
             </div>
           </a-collapse-panel>
 

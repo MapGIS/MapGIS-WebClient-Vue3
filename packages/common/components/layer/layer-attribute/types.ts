@@ -1,58 +1,6 @@
 import {} from '@mapgis/webClient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
-export const layerAttributeProps = {
-  /**
-   * @description 图层ID
-   * @type String | Number
-   */
-  layerId: {
-    type: [String, Number]
-  },
-  /**
-   * @description 子图层ID
-   * @type String | Number
-   */
-  sublayerId: {
-    type: [String, Number]
-  },
-  /**
-   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
-   * @type zondy.layer.Layer | zondy.layer.Sublayer
-   */
-  layer: {
-    type: Object
-  }
-}
-
-export const layerAttributeCollapseIconProps = {
-  /**
-   * @description 配置对象
-   * @type Object
-   */
-  config: {
-    type: Object,
-    default: null
-  }
-}
-
-export const layerAttributeEmits = {
-  /**
-   * @description 编辑面板关闭事件
-   * @type closed
-   */
-  closed: (payload: {}) => payload,
-  /**
-   * @description 打开模型变换面板事件
-   * @type openModelTransformPanel
-   */
-  openModelTransformPanel: (payload: {}) => payload
-}
-
-export type LayerAttributeProps = ExtractPropTypes<typeof layerAttributeProps>
-export type LayerAttributeCollapseIconProps = ExtractPropTypes<typeof layerAttributeCollapseIconProps>
-export type LayerAttributeEmits = typeof layerAttributeEmits
-
 export enum LayerAttributeType {
   label = 'label',
   select = 'select',
@@ -128,3 +76,32 @@ export enum LayerAttributeTitle {
   modelSetting = '模型设置',
   modelTransform = '模型变换'
 }
+
+export const layerAttributeProps = {
+  /**
+   * @description 图层ID
+   * @type String
+   */
+  layerId: {
+    type: String
+  },
+  /**
+   * @description 子图层ID
+   * @type String
+   */
+  sublayerId: {
+    type: String
+  },
+  /**
+   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
+   * @type zondy.layer.Layer | zondy.layer.Sublayer
+   */
+  layer: {
+    type: Object
+  }
+}
+
+export const layerAttributeEmits = {}
+
+export type LayerAttributeProps = ExtractPropTypes<typeof layerAttributeProps>
+export type LayerAttributeEmits = typeof layerAttributeEmits

@@ -11,8 +11,10 @@ export const useLayerAttribute = (
   emit: SetupContext<LayerAttributeEmits>['emit'],
   layerSelectRef
 ) => {
-  void props
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
+
   const { map, zondy } = useView()
 
   // 状态数据

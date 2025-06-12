@@ -12,10 +12,13 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Map } from '@mapgis/webclient-common'
+import { zondy, Map } from '@mapgis/webclient-common'
 
 const map = new Map()
+
 let engine = ref('cesium')
+
+const layerId = 'hubei4326Feature'
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
@@ -28,29 +31,34 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-// 添加天地图
-const tiandituImg = globalThis.getServiceURL('tiandituImg')
-const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
-map.add(baseLayer)
-
-const layerId = 'hubei4326Feature'
-// 添加中地大楼
-const hubei4326Feature = globalThis.getServiceURL('hubei4326Feature')
-const hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326Feature })
-map.add(hubei4326FeatureLayer)
-
 function handLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  let tiandituImgLayer = map.findLayerById(tiandituImg.id)
+  if (!tiandituImgLayer) {
+    tiandituImgLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+    map.add(tiandituImgLayer)
+  }
+
+  // 添加湖北省4326要素服务
+  const hubei4326Feature = globalThis.getServiceURL('hubei4326Feature')
+  let hubei4326FeatureLayer = map.findLayerById(hubei4326Feature.id)
+  if (!hubei4326FeatureLayer) {
+    hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326Feature })
+    map.add(hubei4326FeatureLayer)
+  }
+
   if (sceneView) {
     sceneView.flyTo({
-      center: [112, 31, 1000000]
+      center: [113, 30, 20000000]
     })
   } else if (mapView) {
     mapView.flyTo({
-      center: [112, 31],
-      zoom: 6
+      center: [113, 30],
+      zoom: 8
     })
   }
 }
