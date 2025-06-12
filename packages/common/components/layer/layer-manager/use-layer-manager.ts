@@ -676,7 +676,6 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           layerId: layerId[index],
           sublayerId: sublayerId[index],
           map,
-          zondy,
           callback: layer => {
             if (callback && layer) {
               callback(layer)
@@ -689,7 +688,6 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         layerId,
         sublayerId,
         map,
-        zondy,
         callback: layer => {
           if (callback && layer) {
             callback(layer)

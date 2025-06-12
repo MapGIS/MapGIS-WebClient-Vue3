@@ -310,7 +310,6 @@ export const useAttributeQuery = (
         layerId,
         sublayerId,
         map,
-        zondy,
         callback: layer => {
           state.attributeQueryLayer = layer || null
         }

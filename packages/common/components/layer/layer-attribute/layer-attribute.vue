@@ -18,7 +18,7 @@
       </a-form-item>
       <!-- 文本类型 -->
       <template v-for="(config, key) in labelUIConfig" :key="key">
-        <a-form-item :label="config.label" v-if="config.type === LayerAttributeType.label">
+        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.label">
           <a-input
             v-model:value="layerInfo[config.field]"
             @change="changeLayerAttribute(config.field)"
@@ -29,7 +29,7 @@
 
       <!-- 布尔类型 -->
       <template v-for="(config, key) in booleanUIConfig" :key="key">
-        <a-form-item :label="config.label" v-if="config.type === LayerAttributeType.boolean">
+        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.boolean">
           <a-switch
             size="small"
             v-model:checked="layerInfo[config.field]"
@@ -40,7 +40,7 @@
 
       <!-- 下拉框类型 -->
       <template v-for="(config, key) in selectUIConfig" :key="key">
-        <a-form-item :label="config.label" v-if="config.type === LayerAttributeType.select">
+        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.select">
           <a-select v-model:value="layerInfo[config.field]" @change="changeLayerAttribute(config.field)">
             <a-select-option
               v-for="selectConfig in getSelectConfigs(config, layerInfo)"
@@ -56,6 +56,7 @@
       <template v-for="(config, key) in activeLayerUIConfig" :key="key">
         <!-- 当前激活的子图层 -->
         <a-form-item
+          :key="key"
           :label="config.label"
           v-if="config.type === LayerAttributeType.activeLayer && layerInfo.activeLayer"
         >
@@ -75,7 +76,7 @@
 
       <!-- 透明度类型 -->
       <template v-for="(config, key) in opacityUIConfig" :key="key">
-        <a-form-item :label="config.label" v-if="config.type === LayerAttributeType.opacity">
+        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.opacity">
           <a-row>
             <a-col :span="11" :class="ns.e('opacity_slider')">
               <a-slider
