@@ -28,16 +28,16 @@
     "base": "/zh/api/components/layer/",
     "items": [
       {
+        "text": "LayerManager 图层管理",
+        "link": "layer-manager"
+      },
+      {
         "text": "LayerSelect 图层选择",
         "link": "layer-select"
       },
       {
         "text": "BasemapManager 底图管理",
         "link": "basemap-manager"
-      },
-      {
-        "text": "LayerManager 图层管理",
-        "link": "layer-manager"
       }
     ]
   },

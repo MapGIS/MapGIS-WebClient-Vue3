@@ -59,14 +59,12 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
-        id: 'zondyBuilding',
-        name: '中地大楼',
-        type: 'm3d-cache',
-        url: '/3DData/ModelCache/M3D/1.0/ZondyFaceModels/ZondyFaceModels.mcj',
-        sourceType: 'file',
-        thumbnail: '/images/services/commonLayers/zondyBuilding.png',
-        state: 0,
-        jump: true
+        id: 'hubei4326ArcGISMapDoc',
+        title: '湖北省4326ArcGIS地图文档',
+        type: 'arcgis-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        state: 0
       }
     ]
   },
