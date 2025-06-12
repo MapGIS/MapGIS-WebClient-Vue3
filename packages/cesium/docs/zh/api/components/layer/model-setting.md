@@ -28,7 +28,7 @@
 
 | 事件名称          | 说明                     | 回调参数                                                              | 版本 |
 | ----------------- | ------------------------ | --------------------------------------------------------------------- | ---- |
-| enableModelPopUp  | 启用模型缓存拾取功能事件 | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelPopUp: 是否启用  | ---- |
+| enableModelPopup  | 启用模型缓存拾取功能事件 | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelPopup: 是否启用  | ---- |
 | enableModelSwitch | 启用多模态切换功能事件   | layerId: 图层Id<br>sublayerId:子图层Id<br>enableModelSwitch: 是否启用 | ---- |
 
 ### 方法

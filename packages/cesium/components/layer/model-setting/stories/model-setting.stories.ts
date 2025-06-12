@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/ModelSetting',
+  title: '图层/ModelSetting 模型设置',
   tags: ['autodocs'],
   argTypes: {}
 }

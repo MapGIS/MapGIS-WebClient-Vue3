@@ -26,10 +26,10 @@ export const modelSettingProps = {
     default: null
   },
   /**
-   * @description 是否显示启用PopUp按钮
+   * @description 是否显示启用Popup按钮
    * @type Boolean
    */
-  showPopUp: {
+  showPopup: {
     type: Boolean,
     default: false
   },
@@ -46,9 +46,9 @@ export const modelSettingProps = {
 export const modelSettingEmits = {
   /**
    * @description 是否启用模型缓存的拾取功能
-   * @type enableModelPopUP
+   * @type enableModelPopup
    */
-  enableModelPopUp: (payload: {
+  enableModelPopup: (payload: {
     /**
      * @description 图层ID
      * @type String
@@ -63,7 +63,7 @@ export const modelSettingEmits = {
      * @description 是否启用模型缓存的拾取功能
      * @type Boolean
      */
-    enableModelPopUp: boolean
+    enableModelPopup: boolean
   }) => payload,
   /**
    * @description 是否启用模型多模态切换

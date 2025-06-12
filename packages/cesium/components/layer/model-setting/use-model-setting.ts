@@ -1,8 +1,8 @@
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelSettingProps, ModelSettingEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import { getInnerLayerAsync } from '@mapgis/webclient-vue3-common-utils'
+import { getInnerLayerAsync, findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
 
 export const useModelSetting = (
   props: ModelSettingProps,
@@ -12,7 +12,7 @@ export const useModelSetting = (
   void props
   void emit
 
-  const { sceneView, zondy, viewer, Cesium } = useScene()
+  const { sceneView, zondy, viewer, Cesium, map } = useScene()
 
   let innerLayer
   let layer
@@ -27,7 +27,7 @@ export const useModelSetting = (
     maximumScreenSpaceError: 16,
     maximumMemoryUsage: 512,
     modelShadowLight: 0.2,
-    enableModelPopUpFlag: false,
+    enableModelPopupFlag: false,
     enableModelSwitchFlag: false,
     enableModelBoundingBoxFlag: false,
     enableModelCoordinateGridFlag: false,
@@ -39,79 +39,38 @@ export const useModelSetting = (
     modelCoordinateGridStyle: 'coordinate'
   })
 
-  // 监听layerID属性发生变换
+  // 监听layerId、sublayerId和layer变化
   watch(
-    () => props.layerId,
-    () => {
-      state.layerId = props.layerId
-      _init()
-    }
-  )
-
-  // 监听sublayerId属性发生变换
-  watch(
-    () => props.sublayerId,
-    () => {
-      state.sublayerId = props.sublayerId
-      _init()
-    }
-  )
-
-  // 监听props.layer属性发生变化
-  watch(
-    () => props.layer,
-    () => {
-      layer = props.layer
-      _init()
-    }
-  )
-
-  // 组件加载完毕事件
-  onMounted(() => {
-    layer = props.layer
-    _init()
-  })
-
-  /**
-   * 根据传入的layerID和parentLayerID来构造组件的必要参数，组件加载完毕或者layerID发生变化都会触发该方法
-   */
-  const _init = () => {
-    getInnerLayerAsync({
-      layerId: props.layerId,
-      sublayerId: props.sublayerId,
-      layer,
-      view: sceneView,
-      zondy,
-      callback: result => {
-        innerLayer = result.innerLayer
+    [() => props.layerId, () => props.sublayerId, () => props.layer],
+    async () => {
+      if (props.layer) {
+        layer = props.layer
+      } else {
+        layer = await _findLayerById({
+          layerId: props.layerId,
+          sublayerId: props.sublayerId
+        })
       }
-    })
-  }
-
-  /**
-   * 模型图层选择改变
-   */
-  function handleLayerSelectChange() {
-    layer = layerSelectRef.value.getSelectLayers()[0]
-    _init()
-  }
-
-  /**
-   * 更新图层对象的extendProps属性
-   * @param {String} key 属性名称
-   * @param {any} value 属性值
-   */
-  const _updateExtendProps = (key: string, value: any) => {
-    if (layer && layer.extendProps) {
-      layer.extendProps[key] = value
+      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
+    },
+    {
+      immediate: true
     }
-  }
+  )
 
+  // 监听图层选择器选中图层的变化
+  watch(
+    () => state.selectedLayerId,
+    async () => {
+      layer = layerSelectRef.value.getSelectLayers()[0]
+      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
+    }
+  )
   /**
-   * 修改模型的最大屏幕空间误差参数
+   * @description 修改模型的最大屏幕空间误差参数
    * @param {Number} maximumScreenSpaceError 最大屏幕空间误差参数
    */
-  const changeMmaximumScreenSpaceError = (maximumScreenSpaceError: number) => {
+  function changeMmaximumScreenSpaceError(maximumScreenSpaceError: number) {
     if (innerLayer) {
       innerLayer.maximumScreenSpaceError = maximumScreenSpaceError
     }
@@ -119,10 +78,10 @@ export const useModelSetting = (
   }
 
   /**
-   * 修改模型的最大内存使用量
+   * @description 修改模型的最大内存使用量
    * @param {Number} maximumMemoryUsage 最大内存使用量
    */
-  const changeMaximumMemoryUsage = (maximumMemoryUsage: number) => {
+  function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
     if (innerLayer) {
       innerLayer.cacheBytes = maximumMemoryUsage
     }
@@ -130,10 +89,10 @@ export const useModelSetting = (
   }
 
   /**
-   * 修改模型的阴影区域亮度
+   * @description 修改模型的阴影区域亮度
    * @param {Number} modelShadowLight 模型的阴影区域亮度
    */
-  const changeModelShadowLight = (modelShadowLight: number) => {
+  function changeModelShadowLight(modelShadowLight: number) {
     if (innerLayer) {
       innerLayer.imageBasedLighting.luminanceAtZenith = modelShadowLight
     }
@@ -141,21 +100,21 @@ export const useModelSetting = (
   }
 
   /**
-   * 是否启用模型拾取
+   * @description 是否启用模型拾取
    */
-  const enableModelPopUp = () => {
-    _updateExtendProps('enableModelPopUp', state.enableModelPopUpFlag)
-    emit('enableModelPopUp', {
+  function enableModelPopup() {
+    _updateExtendProps('enableModelPopup', state.enableModelPopupFlag)
+    emit('enableModelPopup', {
       layerId: props.layerId,
       sublayerId: props.sublayerId,
-      enableModelPopUp: state.enableModelPopUpFlag
+      enableModelPopup: state.enableModelPopupFlag
     })
   }
 
   /**
-   * 是否启用模型多模态切换
+   * @description 是否启用模型多模态切换
    */
-  const enableModelSwitch = () => {
+  function enableModelSwitch() {
     _updateExtendProps('enableModelSwitch', state.enableModelSwitchFlag)
     emit('enableModelSwitch', {
       layerId: props.layerId,
@@ -165,9 +124,9 @@ export const useModelSetting = (
   }
 
   /**
-   * 是否开启模型外包盒
+   * @description 是否开启模型外包盒
    */
-  const enableModelBoundingBox = () => {
+  function enableModelBoundingBox() {
     if (innerLayer) {
       innerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
     }
@@ -175,10 +134,85 @@ export const useModelSetting = (
   }
 
   /**
+   * @description 是否开启坐标网格
+   */
+  function enableModelCoordinateGrid() {
+    if (!state.enableModelCoordinateGridFlag) {
+      graphicsLayer.removeAllGraphic()
+      return
+    }
+    const gridConfig = _getCoordinateGridConfig()
+    _drawCoordinateGrid(gridConfig, state.modelCoordinateGridStyle)
+  }
+
+  /**
+   * @description 修改坐标网格样式
+   */
+  function changeModelCoordinateGridStyle(modelCoordinateGridStyle) {
+    state.modelCoordinateGridStyle = modelCoordinateGridStyle
+    graphicsLayer.removeAllGraphic()
+    enableModelCoordinateGrid()
+  }
+
+  /**
+   * @private
+   * @description 获取引擎图层对象
+   * @param options.layerId 图层ID
+   * @param options.sublayerId 子图层ID
+   * @param options.layer common图层对象
+   * @returns
+   */
+  function _getInnerLayer({ layerId, sublayerId, layer }) {
+    return new Promise(resolve => {
+      getInnerLayerAsync({
+        layerId,
+        sublayerId,
+        layer,
+        view: sceneView,
+        zondy,
+        callback: result => {
+          resolve(result.innerLayer)
+        }
+      })
+    })
+  }
+
+  /**
+   * @private
+   * @description 根据图层Id获取图层对象
+   * @param options.layerId 图层ID
+   * @param options.sublayerId 子图层ID
+   * @returns
+   */
+  function _findLayerById({ layerId, sublayerId }) {
+    return new Promise(resolve => {
+      findLayerByIdAsync({
+        layerId,
+        sublayerId,
+        map,
+        callback: result => {
+          resolve(result)
+        }
+      })
+    })
+  }
+
+  /**
+   * 更新图层对象的extendProps属性
+   * @param {String} key 属性名称
+   * @param {any} value 属性值
+   */
+  function _updateExtendProps(key: string, value: any) {
+    if (layer && layer.extendProps) {
+      layer.extendProps[key] = value
+    }
+  }
+
+  /**
    * 获取模型网格点绘制参数
    * @return {Object} 模型网格点绘制参数
    */
-  const _getCoordinateGridConfig = (): object => {
+  function _getCoordinateGridConfig() {
     if (innerLayer) {
       // 获取模型原点坐标和其他三个方向坐标
       const center = innerLayer.root.boundingVolume.boundingVolume.center
@@ -231,7 +265,7 @@ export const useModelSetting = (
    * @param {Object} drawConfig 模型网格点绘制参数
    * @param {String} type 绘制类型，'coordinate': 坐标轴风格，'grid': 棋盘网格风格
    */
-  const _drawCoordinateGrid = (drawConfig, type) => {
+  function _drawCoordinateGrid(drawConfig, type) {
     switch (type) {
       case 'coordinate':
       default:
@@ -245,7 +279,7 @@ export const useModelSetting = (
     }
   }
 
-  const _drawGridStyle = (centerPosition, position1, position2, gridNum1, gridNum2) => {
+  function _drawGridStyle(centerPosition, position1, position2, gridNum1, gridNum2) {
     // position1每一份坐标向量
     const averagePosition1 = Cesium.Cartesian3.divideByScalar(
       Cesium.Cartesian3.subtract(position1, centerPosition, new Cesium.Cartesian3()),
@@ -288,7 +322,7 @@ export const useModelSetting = (
     }
   }
 
-  const _drawGridStyleForCoordinate = drawConfig => {
+  function _drawGridStyleForCoordinate(drawConfig) {
     const {
       boundaryCoordinates: { southWestBottom, southWestTop, southEastBottom, northWestBottom },
       unitVector
@@ -331,7 +365,7 @@ export const useModelSetting = (
     _addOriginalPoint(southWestBottom, unitVector)
   }
 
-  const _drawGridStyleForGrid = drawConfig => {
+  function _drawGridStyleForGrid(drawConfig) {
     const { gridNumX, gridNumY, gridNumZ } = state
     const {
       boundaryCoordinates: { southWestBottom, southWestTop, southEastBottom, northWestBottom }
@@ -341,7 +375,7 @@ export const useModelSetting = (
     _drawGridStyle(southWestBottom, northWestBottom, southWestTop, gridNumY, gridNumZ)
   }
 
-  const _drawCoordinateGridStyle = (startPosition, endPosition, direction, gridLength, unitVector) => {
+  function _drawCoordinateGridStyle(startPosition, endPosition, direction, gridLength, unitVector) {
     // 绘制轴线
     const end = Cesium.Cartesian3.add(
       endPosition,
@@ -396,7 +430,7 @@ export const useModelSetting = (
     }
   }
 
-  const _addGraphicPolylineArrow = positions => {
+  function _addGraphicPolylineArrow(positions) {
     const polylineGraphic = new zondy.cesium.Graphic({
       // 类型
       type: 'polyline',
@@ -419,7 +453,7 @@ export const useModelSetting = (
     graphicsLayer.addGraphic(polylineGraphic)
   }
 
-  const _addOriginalPoint = (southWestBottom, unitVector) => {
+  function _addOriginalPoint(southWestBottom, unitVector) {
     const { extrudedHeight } = state
     const { normalizeX, normalizeZ } = unitVector
     const OriginalPointPosition1 = southWestBottom
@@ -435,7 +469,7 @@ export const useModelSetting = (
     _addGraphicText([OriginalPointPosition1, OriginalPointPosition2], '(0,0,0)')
   }
 
-  const _addGraphicText = (positions, text) => {
+  function _addGraphicText(positions, text) {
     const { extrudedHeight } = state
     const textGraphic = new zondy.cesium.Graphic({
       // 类型
@@ -463,7 +497,7 @@ export const useModelSetting = (
   }
 
   // 通过原点坐标和偏移量添加X方向刻度线和刻度值
-  const _addLineAndTextX = (startPosition, value, unitVector) => {
+  function _addLineAndTextX(startPosition, value, unitVector) {
     const { scaleLength, extrudedHeight } = state
     const { normalizeX, normalizeZ } = unitVector
     // 计算刻度线两点坐标
@@ -496,7 +530,7 @@ export const useModelSetting = (
     _addGraphicText([textPosition1, textPosition2], value)
   }
 
-  const _addGraphicPolyline = positions => {
+  function _addGraphicPolyline(positions) {
     const polylineGraphic = new zondy.cesium.Graphic({
       // 类型
       type: 'polyline',
@@ -517,7 +551,7 @@ export const useModelSetting = (
   }
 
   // 通过原点坐标和偏移量添加Y方向刻度线和刻度值
-  const _addLineAndTextY = (startPosition, value, unitVector) => {
+  function _addLineAndTextY(startPosition, value, unitVector) {
     const { scaleLength, extrudedHeight } = state
     const { normalizeX, normalizeY, normalizeZ } = unitVector
     // 计算刻度线两点坐标
@@ -555,7 +589,7 @@ export const useModelSetting = (
   }
 
   // 通过原点坐标和偏移量添加Z方向刻度线和刻度值
-  const _addLineAndTextZ = (startPosition, value, unitVector) => {
+  function _addLineAndTextZ(startPosition, value, unitVector) {
     const { scaleLength, extrudedHeight } = state
     const { normalizeX, normalizeZ } = unitVector
     // 计算刻度线两点坐标
@@ -588,27 +622,15 @@ export const useModelSetting = (
     _addGraphicText([textPosition1, textPosition2], value)
   }
 
-  const enableModelCoordinateGrid = () => {
-    const gridConfig = _getCoordinateGridConfig()
-    _drawCoordinateGrid(gridConfig, state.modelCoordinateGridStyle)
-  }
-
-  const changeModelCoordinateGridStyle = modelCoordinateGridStyle => {
-    state.modelCoordinateGridStyle = modelCoordinateGridStyle
-    graphicsLayer.removeAllGraphic()
-    enableModelCoordinateGrid()
-  }
-
   return {
     ...toRefs(state),
     changeMmaximumScreenSpaceError,
     changeMaximumMemoryUsage,
     changeModelShadowLight,
-    enableModelPopUp,
+    enableModelPopup,
     enableModelSwitch,
     enableModelBoundingBox,
     enableModelCoordinateGrid,
-    changeModelCoordinateGridStyle,
-    handleLayerSelectChange
+    changeModelCoordinateGridStyle
   }
 }

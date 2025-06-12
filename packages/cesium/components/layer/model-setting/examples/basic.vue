@@ -16,17 +16,16 @@ function handLoad(payload) {
   // 直接从sceneView上获取map对象
   const { map } = sceneView
 
-  // 添加天地图
-  const tiandituImg = globalThis.getServiceURL('tiandituImg')
-  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
-  map.add(baseLayer)
+  // 隐藏球体，使得示例显示效果更好
+  viewer.scene.globe.show = false
 
-  // 添加中地大楼
-  const zondyBuilding = globalThis.getServiceURL('zondyBuilding')
-  zondyBuilding.extensionOptions = {
-    autoReset: true
+  // 添加地质体模型
+  const dizhiti = globalThis.getServiceURL('dizhiti')
+  dizhiti.extensionOptions = {
+    autoReset: true,
+    hasSectionGeometry: true
   }
-  const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
-  map.add(zondyBuildingLayer)
+  const dizhitiLayer = new zondy.layer.IGSSceneLayer({ ...dizhiti })
+  map.add(dizhitiLayer)
 }
 </script>

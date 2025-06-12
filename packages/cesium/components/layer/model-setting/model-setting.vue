@@ -8,7 +8,6 @@
           :layerTypes="['m3d-cache']"
           :multiple="false"
           treeDefaultExpandAll
-          @change="handleLayerSelectChange"
         />
       </a-form-item>
       <a-form-item label="空间误差">
@@ -50,8 +49,8 @@
           </a-col>
         </a-row>
       </a-form-item>
-      <a-form-item v-show="props.showPopUp" label="拾取">
-        <a-switch size="small" @change="enableModelPopUp" v-model:checked="enableModelPopUpFlag" />
+      <a-form-item v-show="props.showPopup" label="拾取">
+        <a-switch size="small" @change="enableModelPopup" v-model:checked="enableModelPopupFlag" />
       </a-form-item>
       <a-form-item v-show="props.showModelSwitch" label="多模态切换">
         <a-switch size="small" @change="enableModelSwitch" v-model:checked="enableModelSwitchFlag" />
@@ -98,7 +97,7 @@ const {
   maximumScreenSpaceError,
   maximumMemoryUsage,
   modelShadowLight,
-  enableModelPopUpFlag,
+  enableModelPopupFlag,
   enableModelSwitchFlag,
   enableModelBoundingBoxFlag,
   enableModelCoordinateGridFlag,
@@ -106,12 +105,11 @@ const {
   changeMmaximumScreenSpaceError,
   changeMaximumMemoryUsage,
   changeModelShadowLight,
-  enableModelPopUp,
+  enableModelPopup,
   enableModelSwitch,
   enableModelBoundingBox,
   enableModelCoordinateGrid,
-  changeModelCoordinateGridStyle,
-  handleLayerSelectChange
+  changeModelCoordinateGridStyle
 } = useModelSetting(props, emit, layerSelectRef)
 
 defineExpose({
