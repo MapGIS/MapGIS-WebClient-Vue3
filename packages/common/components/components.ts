@@ -9,6 +9,7 @@ import FeatureQuery from './query/feature-query'
 import AttributeQuery from './query/attribute-query'
 import Scale from './view/scale'
 import LayerManager from './layer/layer-manager'
+import LayerAttribute from './layer/layer-attribute'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -22,7 +23,8 @@ const components: Plugin[] = [
   FeatureQuery,
   AttributeQuery,
   Scale,
-  LayerManager
+  LayerManager,
+  LayerAttribute
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -48,7 +50,8 @@ export {
   FeatureQuery,
   AttributeQuery,
   Scale,
-  LayerManager
+  LayerManager,
+  LayerAttribute
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

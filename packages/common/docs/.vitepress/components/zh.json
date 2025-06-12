@@ -38,6 +38,10 @@
       {
         "text": "BasemapManager 底图管理",
         "link": "basemap-manager"
+      },
+      {
+        "text": "LayerAttribute 图层属性",
+        "link": "layer-attribute"
       }
     ]
   },
