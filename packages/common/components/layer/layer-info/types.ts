@@ -1,35 +1,6 @@
 import {} from '@mapgis/webClient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
 
-export const layerInfoProps = {
-  /**
-   * @description 图层ID
-   * @type String | Number
-   */
-  layerId: {
-    type: [String, Number]
-  },
-  /**
-   * @description 子图层ID
-   * @type String | Number
-   */
-  sublayerId: {
-    type: [String, Number]
-  },
-  /**
-   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
-   * @type zondy.layer.Layer | zondy.layer.Sublayer
-   */
-  layer: {
-    type: Object
-  }
-}
-
-export const layerInfoEmits = {}
-
-export type LayerInfoProps = ExtractPropTypes<typeof layerInfoProps>
-export type LayerInfoEmits = typeof layerInfoEmits
-
 export enum LayerInfoShowType {
   label = 'label',
   tileInfo = 'tileInfo',
@@ -86,3 +57,32 @@ export enum LayerIndoShowTitle {
   endLevel = '结束级别',
   layerIndex = '图层索引'
 }
+
+export const layerInfoProps = {
+  /**
+   * @description 图层ID
+   * @type String
+   */
+  layerId: {
+    type: String
+  },
+  /**
+   * @description 子图层ID
+   * @type String
+   */
+  sublayerId: {
+    type: String
+  },
+  /**
+   * @description 图层对象，可以是webclient-common库的图层对象或者子图层对象
+   * @type zondy.layer.Layer | zondy.layer.Sublayer
+   */
+  layer: {
+    type: Object
+  }
+}
+
+export const layerInfoEmits = {}
+
+export type LayerInfoProps = ExtractPropTypes<typeof layerInfoProps>
+export type LayerInfoEmits = typeof layerInfoEmits

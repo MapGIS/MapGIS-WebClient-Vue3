@@ -12,9 +12,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Map } from '@mapgis/webclient-common'
+import { zondy, Map } from '@mapgis/webclient-common'
 
 const map = new Map()
+
 let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
@@ -28,28 +29,34 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-// 添加天地图
-const tiandituImg = globalThis.getServiceURL('tiandituImg')
-const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
-map.add(baseLayer)
-
-// 添加中地大楼
-const hubei4326Tile = globalThis.getServiceURL('hubei4326Tile')
-const hubei4326TileLayer = new zondy.layer.IGSTileLayer({ ...hubei4326Tile })
-map.add(hubei4326TileLayer)
-
 function handLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  let tiandituImgLayer = map.findLayerById(tiandituImg.id)
+  if (!tiandituImgLayer) {
+    tiandituImgLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+    map.add(tiandituImgLayer)
+  }
+
+  // 添加湖北省4326瓦片服务
+  const hubei4326Tile = globalThis.getServiceURL('hubei4326Tile')
+  let hubei4326TileLayer = map.findLayerById(hubei4326Tile.id)
+  if (!hubei4326TileLayer) {
+    hubei4326TileLayer = new zondy.layer.IGSTileLayer({ ...hubei4326Tile })
+    map.add(hubei4326TileLayer)
+  }
+
   if (sceneView) {
     sceneView.flyTo({
-      center: [112, 31, 1000000]
+      center: [113, 30, 20000000]
     })
   } else if (mapView) {
     mapView.flyTo({
-      center: [112, 31],
-      zoom: 6
+      center: [113, 30],
+      zoom: 8
     })
   }
 }

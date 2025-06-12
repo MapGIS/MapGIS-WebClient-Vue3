@@ -1,6 +1,6 @@
-# LayerInfo
+# LayerInfo 图层信息
 
-介绍。
+可用于查看图层的信息。
 
 > `<mapgis-layer-info></mapgis-layer-info>`
 
@@ -21,7 +21,7 @@
 | 参数       | 说明                                                                 | 类型                                      | 默认值 | 版本 |
 | ---------- | -------------------------------------------------------------------- | ----------------------------------------- | ------ | ---- |
 | layer      | 图层对象，可以是webclient-common库的图层对象或者子图层对象，监听属性 | zondy.layer.Layer \| zondy.layer.Sublayer |        |      |
-| layerId    | 图层Id，传入图层Id来查找图层，监听属性                               | string\|number                            |        |      |
-| sublayerId | 子图层Id，通过图层Id和子图层Id来查找子图层，监听属性                 | string\|number                            |        |      |
+| layerId    | 图层Id，传入图层Id来查找图层，监听属性                               | string                                    |        |      |
+| sublayerId | 子图层Id，通过图层Id和子图层Id来查找子图层，监听属性                 | string                                    |        |      |
 
 :::

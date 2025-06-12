@@ -8,7 +8,8 @@ import { message } from 'ant-design-vue'
 import { LayerType } from '@mapgis/webclient-common'
 
 export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfoEmits>['emit'], layerSelectRef) => {
-  void props
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { map, zondy } = useView()

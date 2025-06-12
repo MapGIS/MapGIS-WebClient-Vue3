@@ -63,7 +63,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326瓦片服务',
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/湖北省_4326_normal_3-10/TileServer',
-        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        thumbnail: '/images/services/commonLayers/hubei4326Tile.png',
         state: 0
       },
       {
