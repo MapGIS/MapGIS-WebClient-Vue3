@@ -1,47 +1,446 @@
-import { reactive, toRefs, onBeforeMount, watch } from 'vue'
+import { reactive, toRefs, watch, onMounted, onBeforeMount, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { LayerManagerProps, LayerManagerEmits } from './types'
-import EditMenuType from './enum/editMenuType'
-import { EidtTabType } from './types'
+import { LayerOperationType } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
-import { getMenuConfigByLayerName, getEditMenuConfig, getLayerNameByType, getActionByType } from './layer-manager-tool'
+import { findLayerById, findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
+import {
+  getLayerOperations,
+  getLayerOperationConfigByLayerTypeString,
+  getLayerTypeStringByType,
+  getLayerOperationActionByOperationType,
+  getLayerOperationComponentByOperationType
+} from './layer-manager-tool'
 
 export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<LayerManagerEmits>['emit']) => {
-  void props
+  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { viewState, zondy, map } = useView()
   const { view, viewMode } = viewState
   const { LayerType, SubLayerType } = zondy.enum
 
+  const state = reactive({
+    // 搜索值
+    searchValue: '',
+    // 展开的节点的key列表
+    expandedKeys: [],
+    // 是否自动展开父节点
+    autoExpandParent: true,
+    // 图层操作列表
+    layerOperations: {},
+    // 图层树高度
+    layerTreeHeight: props.layerTreeHeight,
+    // 图层树数据
+    layerTreeData: [],
+    // 是否允许拖拽，多选不允许，只有单选才可以
+    draggable: true,
+    // 选择的图层的key列表
+    choosedLayerKeyList: [],
+    // 图层操作组件
+    layerOperationComponent: null,
+    // 图层操作组件属性
+    layerOperationComponentProps: null
+  })
+
+  // 是否进入多选模式，按住control开始多选
+  let isControlKeyDown = false
+  // 选择的图层项列表
+  let choosedLayerItemList = []
+  // 前一个选择的图层项
+  let prechoosedLayerItem = null
+
   // 注册图层改变事件，监听图层改变顺序事件，同步图层管理UI
   map.on('map-layer-change', event => {
-    if (event.moved.length > 0) {
-      state.treeData = _generateTreeData(map.layers)
+    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
+      state.layerTreeData = _generateLayerTreeData(map.layers)
     }
   })
 
   // 注册图层加载完毕事件，同步图层管理UI
   map.on('map-layer-loaded', () => {
-    state.treeData = _generateTreeData(map.layers)
+    state.layerTreeData = _generateLayerTreeData(map.layers)
   })
 
-  // 初始化图层管理组件
-  const _init = () => {
-    state.layerOpertions = getEditMenuConfig(props.layerOpertions, _getActionByEditMenuType)
-    state.treeData = _generateTreeData(map.layers)
+  // 图层操作组件是否有效
+  const isLayerOperationComponentValid = computed(() => {
+    if (!state.layerOperationComponent) {
+      return false
+    }
+
+    if (state.layerOperationComponent === '') {
+      return false
+    }
+
+    return true
+  })
+
+  // 图层列表数据
+  const layerListData = computed(() => {
+    const listData = []
+
+    _flattenTree(state.layerTreeData, listData)
+
+    return listData
+  })
+
+  // 监听搜索值变化
+  watch(
+    () => state.searchValue,
+    value => {
+      const expanded = layerListData.value
+        .map(item => {
+          if (item.title.indexOf(value) > -1) {
+            return _getLayerParentKey(item.key, state.layerTreeData)
+          }
+          return null
+        })
+        .filter((item, i, self) => item && self.indexOf(item) === i)
+      state.expandedKeys = expanded
+      state.autoExpandParent = true
+    }
+  )
+
+  // 监听layerOpertions的变化
+  watch(
+    () => props.layerOperations,
+    () => {
+      _initLayerOperations()
+    }
+  )
+
+  // 组件加载生命周期函数
+  onMounted(() => {
+    // 注册图层多选事件
+    _registerChooseLayerEvents()
+  })
+
+  // 组件未加载生命周期函数
+  onBeforeMount(() => {
+    // 初始化图层操作列表
+    _initLayerOperations()
+    // 生成图层树数据
+    state.layerTreeData = _generateLayerTreeData(map.layers)
+    // 销毁图层多选事件
+    _unregisterChooseLayerEvents()
+  })
+
+  /**
+   * 图层点击
+   *
+   * @param {any} layerTreeItem 图层项
+   * @param {any} event 点击事件对象
+   */
+  function handleLayerClick(layerTreeItem: any, event) {
+    if (isControlKeyDown) {
+      if (prechoosedLayerItem) {
+        prechoosedLayerItem.operationConfig = getLayerOperationConfigByLayerTypeString(
+          state.layerOperations,
+          'multiChooseLayer',
+          zondy
+        )
+        state.choosedLayerKeyList.push(prechoosedLayerItem.key)
+        choosedLayerItemList.push(prechoosedLayerItem)
+        prechoosedLayerItem = null
+      }
+
+      const chooseIdIndex = state.choosedLayerKeyList.indexOf(layerTreeItem.key)
+
+      if (chooseIdIndex > -1) {
+        // 反选
+        layerTreeItem.isMultiChoosed = false
+        layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
+          state.layerOperations,
+          layerTreeItem.type,
+          zondy
+        )
+        state.choosedLayerKeyList.splice(chooseIdIndex, 1)
+        choosedLayerItemList.splice(chooseIdIndex, 1)
+      } else {
+        // 正选
+        layerTreeItem.isMultiChoosed = true
+        layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
+          state.layerOperations,
+          'multiChooseLayer',
+          zondy
+        )
+        state.choosedLayerKeyList.push(layerTreeItem.key)
+        choosedLayerItemList.push(layerTreeItem)
+      }
+      // 多选图层时禁止拖拽
+      state.draggable = false
+    } else {
+      // 只有当鼠标左键点击时才取消多选，否则还是执行多选逻辑
+      if (event.button === 0) {
+        // 取消之前的多选
+        state.choosedLayerKeyList = []
+        choosedLayerItemList = []
+        _cancelMultiChooseLayer(state.layerTreeData)
+        // 关闭重命名和透明度调整面板
+        handleTitlePanelCloseClick(state.layerTreeData)
+        handleOpacityPanelCloseClick(state.layerTreeData)
+
+        // 单选当前的图层项
+        layerTreeItem.isMultiChoosed = true
+        if (!prechoosedLayerItem) {
+          prechoosedLayerItem = layerTreeItem
+        } else {
+          if (prechoosedLayerItem.key === layerTreeItem.key) {
+            // 如果仍然是点击的自己，则不修改选择状态
+            return
+          }
+
+          prechoosedLayerItem.isMultiChoosed = false
+          prechoosedLayerItem = layerTreeItem
+        }
+
+        // 单选图层时允许拖拽
+        state.draggable = true
+      }
+    }
   }
 
   /**
-   * 生成图层树需要的数据
+   * 图层工具点击
+   *
+   * @param {any} layerTreeItem 图层项
+   * @param {any} event 点击事件对象
+   */
+  function handleLayerToolClick(layerTreeItem: any, event) {
+    // 如果在多选列表中，阻止事件冒泡
+    if (state.choosedLayerKeyList.indexOf(layerTreeItem.key) > -1) {
+      event.stopPropagation()
+    }
+  }
+
+  /**
+   * 图层展开事件
+
+   */
+  function handleLayerExpand(keys: string[]) {
+    state.expandedKeys = keys
+    state.autoExpandParent = false
+  }
+
+  /**
+   * 图层顺序变化事件
+   *
+   * @param payload 图层顺序变化事件对象
+   */
+  function handleLayerDrop({ dragNode, node, dropPosition, dropToGap }) {
+    const dropKey = node.key
+    const dragKey = dragNode.key
+    const dropPos = node.pos.split('-')
+    const realDropPosition = dropPosition - Number(dropPos[dropPos.length - 1])
+
+    const loop = (layerTreeData, key, callback) => {
+      layerTreeData.forEach((item, index) => {
+        if (item.key === key) {
+          return callback(item, index, layerTreeData)
+        }
+        // 不递归，只处理第一级，只允许map下面的直接子图层顺序调整
+        // if (item.children) {
+        //   return loop(item.children, key, callback)
+        // }
+      })
+    }
+
+    // 只处理插入为兄弟节点的情况
+    if (dropToGap) {
+      const treeData = [...state.layerTreeData]
+
+      let dragObj
+      loop(treeData, dragKey, (item, index, data) => {
+        data.splice(index, 1)
+        dragObj = item
+      })
+
+      // 如果找不到拖拽节点，直接返回
+      if (!dragObj) {
+        return
+      }
+
+      const dragLayer = findLayerById({
+        layerId: dragObj.layerId,
+        sublayerId: dragObj.sublayerId,
+        map
+      })
+
+      let layerTreeData
+      let dropObjIndex
+
+      loop(treeData, dropKey, (_item, index: number, data) => {
+        layerTreeData = data
+        dropObjIndex = index
+      })
+
+      if (layerTreeData) {
+        if (realDropPosition === -1) {
+          layerTreeData.splice(dropObjIndex, 0, dragObj)
+
+          map.reorder(dragLayer, dropObjIndex)
+        } else {
+          layerTreeData.splice(dropObjIndex + 1, 0, dragObj)
+
+          map.reorder(dragLayer, dropObjIndex + 1)
+        }
+
+        state.layerTreeData = treeData
+      }
+    }
+  }
+
+  /**
+   * 图层操作点击事件
+   *
+   * @param {any} event 点击事件对象
+   * @param {any} layerTreeItem 图层项
+   */
+  function handleLayerOperationClick({ layerOperationType }, layerTreeItem: any) {
+    let payload
+    let action
+    let component
+
+    switch (layerOperationType) {
+      case LayerOperationType.visible:
+        layerTreeItem.visible = !layerTreeItem.visible
+        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        payload.visible = layerTreeItem.visible
+        action = getLayerOperationActionByOperationType(
+          state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
+          LayerOperationType.visible
+        )
+        action(payload)
+        break
+      case LayerOperationType.opacity:
+        for (let index = 0; index < choosedLayerItemList.length; index++) {
+          if (choosedLayerItemList[index].type === SubLayerType.IGSMapImageSub) {
+            message.warning('图层中包含地图图片子图层，无法设置其透明度')
+            break
+          } else if (choosedLayerItemList[index].type === SubLayerType.WMSSub) {
+            message.warning('图层中包含WMS子图层，无法设置其透明度')
+            break
+          } else if (choosedLayerItemList[index].type === SubLayerType.IGSSceneSubTerrian) {
+            message.warning('图层中包含地形子图层，无法设置其透明度')
+            break
+          }
+        }
+        if (layerTreeItem.type !== SubLayerType.IGSMapImageSub) {
+          _showOpacityPanel(layerTreeItem.key, state.layerTreeData)
+        }
+        break
+      case LayerOperationType.rename:
+        _showTitlePanel(layerTreeItem.key, state.layerTreeData)
+        break
+      default:
+        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        action = getLayerOperationActionByOperationType(
+          state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
+          layerOperationType
+        )
+        if (action) {
+          action(payload)
+        } else {
+          component = getLayerOperationComponentByOperationType(
+            state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
+            layerOperationType
+          )
+          if (component) {
+            state.layerOperationComponent = component
+            state.layerOperationComponentProps = { ...payload }
+          }
+        }
+
+        break
+    }
+  }
+
+  /**
+   * 图层透明度变化事件
+   * @param {any} layerTreeItem 图层项
+   */
+  function handleLayerOpacityChange(layerTreeItem: any) {
+    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+
+    payload.opacity = layerTreeItem.opacity
+
+    const action = getLayerOperationActionByOperationType(
+      state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
+      LayerOperationType.opacity
+    )
+
+    action(payload)
+  }
+
+  /**
+   * 图层标题变化事件
+   *
+   * @param {any} layerTreeItem 图层项
+   */
+  function handleLayerTitleChange(layerTreeItem: any) {
+    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+
+    payload.title = layerTreeItem.title
+
+    const action = getLayerOperationActionByOperationType(
+      state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
+      LayerOperationType.rename
+    )
+
+    action(payload)
+  }
+
+  /**
+   * 关闭透明度面板事件
+   *
+   * @param {Array<any>} layers 图层树对象数组
+   */
+  function handleOpacityPanelCloseClick(layers: Array<any>) {
+    for (let index = 0; index < layers.length; index++) {
+      layers[index].showOpacity = false
+
+      if (layers[index].children.length > 0) {
+        handleOpacityPanelCloseClick(layers[index].children)
+      }
+    }
+  }
+
+  /**
+   * 关闭修改标题面板事件
+   *
+   * @param {Array<any>} layers 图层树对象数组
+   */
+  function handleTitlePanelCloseClick(layers) {
+    for (let index = 0; index < layers.length; index++) {
+      layers[index].showTitle = false
+
+      if (layers[index].children.length > 0) {
+        handleTitlePanelCloseClick(layers[index].children)
+      }
+    }
+  }
+
+  /**
+   * 返回图层管理
+   */
+  function handleReturnLayerManager() {
+    state.layerOperationComponent = null
+    state.layerOperationComponentProps = null
+  }
+
+  /**
+   * 生成图层树数据
+   *
    * @param {Array<any>} layers 图层对象数组
-   * */
-  const _generateTreeData = (layers: Array<any>) => {
+   */
+  function _generateLayerTreeData(layers: Array<any>) {
     const treeData = []
+
     layers.forEach(layer => {
-      let _layerJSON = null
       const isSublayerType = isSublayer(layer, zondy)
+
       if (layer.loadStatus === 'loaded' || isSublayerType) {
         // 2D模式下不展示如下图层
         if (viewMode === '2D') {
@@ -65,35 +464,47 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
               break
           }
         }
-        if (layer.toJSON) {
-          _layerJSON = layer.toJSON()
-        } else {
-          _layerJSON = layer
-        }
-        const _layerTreeItem = {
-          title: _layerJSON.title,
-          key: _layerJSON.id,
+
+        const layerTreeItem = {
+          title: layer.title,
+          key: layer.id,
           layerId: null,
           sublayerId: null,
-          type: _layerJSON.type,
-          visible: _layerJSON.visible,
+          type: layer.type,
+          visible: layer.visible,
           isMultiChoosed: false,
-          showOpacity: false,
-          opacity: _layerJSON.opacity * 100,
           showTitle: false,
-          menuConfig: getMenuConfigByLayerName(state.layerOpertions, _layerJSON.type, zondy),
+          showOpacity: false,
+          opacity: layer.opacity * 100,
+          operationConfig: getLayerOperationConfigByLayerTypeString(state.layerOperations, layer.type, zondy),
           children: []
         }
+
         if (isSublayerType) {
-          _layerTreeItem.layerId = layer.layer.id
-          _layerTreeItem.sublayerId = layer.id
+          layerTreeItem.layerId = layer.layer.id
+          layerTreeItem.sublayerId = layer.id
+          layerTreeItem.key = `${layer.layer.id}/${layer.id}`
         } else {
-          _layerTreeItem.layerId = layer.id
+          layerTreeItem.layerId = layer.id
         }
+
+        // 如果还在多选列表中
+        if (state.choosedLayerKeyList.indexOf(layerTreeItem.key) > -1) {
+          layerTreeItem.isMultiChoosed = true
+          layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
+            state.layerOperations,
+            'multiChooseLayer',
+            zondy
+          )
+        }
+
         if (layer.sublayers) {
-          _layerTreeItem.children = _generateTreeData(layer.sublayers)
+          layerTreeItem.children = _generateLayerTreeData(layer.sublayers)
+        } else if (layer.activeScene) {
+          layerTreeItem.children = _generateLayerTreeData(layer.activeScene.sublayers)
         }
-        treeData.push(_layerTreeItem)
+
+        treeData.push(layerTreeItem)
       }
     })
 
@@ -101,346 +512,367 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   }
 
   /**
+   * 初始化各类图层操作列表
+   */
+  function _initLayerOperations() {
+    state.layerOperations = getLayerOperations(props.layerOperations, _getActionByOperationType)
+  }
+
+  /**
    * 根据编辑项类型，获取编辑项对应的操作函数
-   * @private
-   * @param {EditMenuType} editMenuType common的图层类型
+   *
+   * @param {LayerOperationType} layerOperationType 操作类型
    * @return {Function} 编辑项对应的操作函数
-   * */
-  const _getActionByEditMenuType = (editMenuType: EditMenuType): Function => {
-    switch (editMenuType) {
-      case EditMenuType.zoomTo:
+   */
+  function _getActionByOperationType(layerOperationType: LayerOperationType): Function {
+    switch (layerOperationType) {
+      case LayerOperationType.zoomTo:
+        // 缩放至
         return payload => {
           const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                view.goTo({
-                  target: layer.extent
-                })
-              }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            if (layer.extent) {
+              view.goTo({
+                target: layer.extent
+              })
+            } else {
+              message.warning(layer.title + '没有范围参数无法跳转')
             }
           })
         }
-      case EditMenuType.rename:
+      case LayerOperationType.rename:
+        // 重命名
         return payload => {
           const { layerId, sublayerId, title } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                layer.title = title
-              }
-            }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            layer.title = title
           })
         }
-      case EditMenuType.opacity:
+      case LayerOperationType.opacity:
+        // 透明度
         return payload => {
           const { layerId, sublayerId, opacity } = payload
-          if (Array.isArray(layerId)) {
-            for (let index = 0; index < layerId.length; index++) {
-              findLayerByIdAsync({
-                layerId: layerId[index],
-                sublayerId: sublayerId[index],
-                map,
-                zondy,
-                callback: layer => {
-                  if (layer) {
-                    layer.opacity = opacity / 100
-                  }
-                }
-              })
-            }
-          } else {
-            findLayerByIdAsync({
-              layerId,
-              sublayerId,
-              map,
-              zondy,
-              callback: layer => {
-                if (layer) {
-                  layer.opacity = opacity / 100
-                }
+
+          let showMessageOnce = false
+          _updateLayers(layerId, sublayerId, layer => {
+            if (layer.type === SubLayerType.IGSMapImageSub) {
+              if (showMessageOnce) {
+                showMessageOnce = false
+                message.warning('图层中包含地图图片子图层，无法设置其透明度')
               }
-            })
+            }
+            layer.opacity = opacity / 100
+          })
+        }
+      case LayerOperationType.visible:
+        // 图层显隐
+        return payload => {
+          const { layerId, sublayerId } = payload
+
+          _updateLayers(layerId, sublayerId, layer => {
+            layer.visible = !layer.visible
+            state.layerTreeData = _generateLayerTreeData(map.layers)
+          })
+        }
+      case LayerOperationType.delete:
+        // 删除
+        return payload => {
+          const { layerId, sublayerId } = payload
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，目前子图层无法删除')
           }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            map.remove(layer)
+            state.layerTreeData = _generateLayerTreeData(map.layers)
+          })
         }
-      case EditMenuType.visible:
+      case LayerOperationType.layerRaise:
+        // 上移一层
         return payload => {
           const { layerId, sublayerId } = payload
-          if (Array.isArray(layerId)) {
-            for (let index = 0; index < layerId.length; index++) {
-              findLayerByIdAsync({
-                layerId: layerId[index],
-                sublayerId: sublayerId[index],
-                map,
-                zondy,
-                callback: layer => {
-                  if (layer) {
-                    layer.visible = !layer.visible
-                  }
-                }
-              })
-            }
-          } else {
-            findLayerByIdAsync({
-              layerId,
-              sublayerId,
-              map,
-              zondy,
-              callback: layer => {
-                if (layer) {
-                  layer.visible = !layer.visible
-                }
-              }
-            })
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，子图层无法调整顺序')
           }
-        }
-      case EditMenuType.delete:
-        return payload => {
-          const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                map.remove(layer)
-                state.treeData = _generateTreeData(map.layers)
-              }
-            }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            const index = map.layers.indexOf(layer)
+            map.reorder(layer, index - 1)
           })
         }
-      case EditMenuType.attribute:
-        return payload => {
-          state.showEditTabType = EidtTabType.layerAttribute
-          state.layerId = payload.layerId
-          state.sublayerId = payload.sublayerId
-          state.layerType = payload.layerType
-        }
-      case EditMenuType.info:
-        return payload => {
-          state.showEditTabType = EidtTabType.layerInfo
-          state.layerId = payload.layerId
-          state.sublayerId = payload.sublayerId
-          state.layerType = payload.layerType
-        }
-      case EditMenuType.labelStyle:
-        return payload => {
-          state.showEditTabType = EidtTabType.labelStyle
-          state.layerId = payload.layerId
-          state.sublayerId = payload.sublayerId
-        }
-      case EditMenuType.layerStyle:
-        return payload => {
-          state.showEditTabType = EidtTabType.layerStyle
-          state.layerId = payload.layerId
-          state.sublayerId = payload.sublayerId
-          state.layerType = payload.layerType
-        }
-      case EditMenuType.layerRaise:
+      case LayerOperationType.layerLower:
+        // 下移一层
         return payload => {
           const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                const index = map.layers.indexOf(layer)
-                map.reorder(layer, index + 1)
-              }
-            }
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，子图层无法调整顺序')
+          }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            const index = map.layers.indexOf(layer)
+            map.reorder(layer, index + 1)
           })
         }
-      case EditMenuType.layerLower:
+      case LayerOperationType.toTop:
+        // 置顶
         return payload => {
           const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                const index = map.layers.indexOf(layer)
-                map.reorder(layer, index - 1)
-              }
-            }
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，子图层无法调整顺序')
+          }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            map.reorder(layer, 0)
           })
         }
-      case EditMenuType.toTop:
+      case LayerOperationType.toBottom:
+        // 置底
         return payload => {
           const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                map.reorder(layer, map.layers.length + 1)
-              }
-            }
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，子图层无法调整顺序')
+          }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            map.reorder(layer, map.layers.length + 1)
           })
         }
-      case EditMenuType.toBottom:
-        return payload => {
-          const { layerId, sublayerId } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                map.reorder(layer, 0)
-              }
-            }
-          })
-        }
-      case EditMenuType.reorder:
+      case LayerOperationType.reorder:
+        // 调序
         return payload => {
           const { layerId, sublayerId, index } = payload
-          findLayerByIdAsync({
-            layerId,
-            sublayerId,
-            map,
-            zondy,
-            callback: layer => {
-              if (layer) {
-                map.reorder(layer, index)
-              }
-            }
+
+          if (sublayerId && sublayerId.length > 0) {
+            message.warning('图层中包含子图层，子图层无法调整顺序')
+          }
+
+          _updateLayers(layerId, sublayerId, layer => {
+            map.reorder(layer, index)
           })
         }
       default:
-        return () => {}
+        return null
     }
   }
 
   /**
-   * 判断一个面板是否能显示
-   * @private
-   * @param {EidtTabType} showEditTabType 当前要显示的编辑面板类型
-   * @param {EidtTabType} type 被比较的编辑面板类型，如果其值等于showEditTabType，则显示面板
-   * @return {Boolean} 是否显示编辑面板
-   * */
-  const _showTab = (showEditTabType: EidtTabType, type: EidtTabType): boolean => {
-    return showEditTabType === type
-  }
-
-  /**
-   * 图层透明度改变事件，从图层配置中获取执行方法
-   * @param {any} payload 回调事件对象
+   * 批量更新图层属性
+   *
+   * @param {String} layerId 图层Id
+   * @param {String} sublayerId 子图层Id
+   * @param {Function} callback 找到图层后执行的回调函数
    */
-  const _layerOpacityChanged = (payload: any) => {
-    const action = getActionByType(
-      state.layerOpertions[getLayerNameByType(payload.layerType, zondy)],
-      EditMenuType.opacity
-    )
-    action(payload)
-  }
-
-  /**
-   * 图层标题改变事件，从图层配置中获取执行方法
-   * @param {any} payload 回调事件对象
-   */
-  const _layerTitleChanged = payload => {
-    const action = getActionByType(
-      state.layerOpertions[getLayerNameByType(payload.layerType, zondy)],
-      EditMenuType.rename
-    )
-    action(payload)
-  }
-
-  /**
-   * 图层顺序改变事件，未对外该操作，从默认配置中获取执行方法
-   * @param {any} payload 回调事件对象
-   * */
-  const _layerIndexChanged = (payload: any) => {
-    const action = _getActionByEditMenuType(EditMenuType.reorder)
-    action(payload)
-  }
-
-  /**
-   * 图层显隐发生变化的回调函数，从图层配置中获取执行方法
-   * @private
-   * @param {any} payload 返回的事件对象
-   * */
-  const _layerVisibleChanged = (payload: any) => {
-    const action = getActionByType(
-      state.layerOpertions[getLayerNameByType(payload.layerType, zondy)],
-      EditMenuType.visible
-    )
-    action(payload)
-  }
-
-  // 关闭当前编辑的面板
-  const _closePanel = () => {
-    state.showEditTabType = EidtTabType.layerTree
-  }
-
-  /**
-   * 搜索内容发生变化的回调函数
-   * @param {any} payload 返回的事件对象
-   * */
-  const _searchChanged = (payload: any) => {
-    const { searchValue } = payload
-    const _treeData = []
-    if (!searchValue) {
-      state.treeData = _generateTreeData(map.layers)
+  function _updateLayers(layerId: string, sublayerId: string, callback: Function) {
+    if (Array.isArray(layerId)) {
+      for (let index = 0; index < layerId.length; index++) {
+        findLayerByIdAsync({
+          layerId: layerId[index],
+          sublayerId: sublayerId[index],
+          map,
+          zondy,
+          callback: layer => {
+            if (callback && layer) {
+              callback(layer)
+            }
+          }
+        })
+      }
     } else {
-      state.treeData.forEach(treeItem => {
-        if (treeItem.title.indexOf(searchValue) > -1) {
-          _treeData.push(treeItem)
+      findLayerByIdAsync({
+        layerId,
+        sublayerId,
+        map,
+        zondy,
+        callback: layer => {
+          if (callback && layer) {
+            callback(layer)
+          }
         }
       })
-      state.treeData = _treeData
     }
   }
 
-  // 状态数据
-  const state = reactive({
-    treeData: null,
-    layerOpertions: null,
-    showEditTabType: EidtTabType.layerTree,
-    layerId: null,
-    sublayerId: null,
-    layerType: null,
-    layerTreeHeight: props.layerTreeHeight
-  })
+  /**
+   * 注册多选图层的鼠标和键盘事件
+   */
+  function _registerChooseLayerEvents() {
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'Control') {
+        isControlKeyDown = true
+      }
+    })
+    window.addEventListener('keyup', function (event) {
+      if (event.key === 'Control') {
+        isControlKeyDown = false
+      }
+    })
+  }
 
-  // 监听layerOpertions的变化
-  watch(
-    () => props.layerOpertions,
-    () => {
-      _init()
+  /**
+   * 注销多选图层的鼠标和键盘事件
+   */
+  function _unregisterChooseLayerEvents() {
+    window.removeEventListener('keydown', function (event) {
+      if (event.key === 'Control') {
+        isControlKeyDown = true
+      }
+    })
+    window.removeEventListener('keyup', function (event) {
+      if (event.key === 'Control') {
+        isControlKeyDown = false
+      }
+    })
+  }
+
+  /**
+   * 取消多选图层
+   *
+   * @param layerItems 图层项列表
+   */
+  function _cancelMultiChooseLayer(layerItems) {
+    layerItems.forEach(layerItem => {
+      layerItem.isMultiChoosed = false
+      layerItem.operationConfig = getLayerOperationConfigByLayerTypeString(state.layerOperations, layerItem.type, zondy)
+      if (layerItem.children.length > 0) {
+        _cancelMultiChooseLayer(layerItem.children)
+      }
+    })
+  }
+
+  /**
+   * 获取多选图层事件对象
+   *
+   * @param {any} layerTreeItem 图层树中一个图层对应的JSON对象
+   * @return {any} 多选图层事件对象
+   */
+  function _getMultiChooseLayerPayload(layerTreeItem: any): any {
+    const payload = {
+      layerId: layerTreeItem.layerId,
+      sublayerId: layerTreeItem.sublayerId,
+      layerType: layerTreeItem.type
     }
-  )
 
-  // 组件未加载周期函数
-  onBeforeMount(() => {
-    _init()
-  })
+    if (choosedLayerItemList.length > 0) {
+      const layerIds = []
+      const sublayerIds = []
+
+      for (let index = 0; index < choosedLayerItemList.length; index++) {
+        layerIds.push(choosedLayerItemList[index].layerId)
+        sublayerIds.push(choosedLayerItemList[index].sublayerId)
+      }
+
+      payload.layerId = layerIds
+      payload.sublayerId = sublayerIds
+      payload.layerType = 'multiChooseLayer'
+    }
+    return payload
+  }
+
+  /**
+   * 显示图层标题修改面板
+   *
+   * @param {String} layerId 图层Id
+   * @param {Array<any>} layerTreeData 图层树对象数组
+   */
+  function _showTitlePanel(layerId: String, layerTreeData: Array<any>) {
+    layerTreeData.forEach(layerDataItem => {
+      if (layerDataItem.key === layerId) {
+        layerDataItem.showTitle = true
+      } else {
+        layerDataItem.showTitle = false
+      }
+
+      if (layerDataItem.children.length > 0) {
+        _showTitlePanel(layerId, layerDataItem.children)
+      }
+    })
+
+    handleOpacityPanelCloseClick(layerTreeData)
+  }
+
+  /**
+   * 显示图层透明度修改面板
+   *
+   * @param {String} layerId 图层Id或子图层Id
+   * @param {Array<any>} layerTreeData 图层树对象数组
+   */
+  function _showOpacityPanel(layerId: String, layerTreeData: Array<any>) {
+    layerTreeData.forEach(layerDataItem => {
+      if (layerDataItem.key === layerId) {
+        layerDataItem.showOpacity = true
+      } else {
+        layerDataItem.showOpacity = false
+      }
+
+      if (layerDataItem.children.length > 0) {
+        _showOpacityPanel(layerId, layerDataItem.children)
+      }
+    })
+
+    handleTitlePanelCloseClick(layerTreeData)
+  }
+
+  /**
+   * 获取父节点的key
+   *
+   * @param key 图层树节点的key
+   * @param treeData 树数据
+   * @returns 父节点的key
+   */
+  function _getLayerParentKey(key, treeData) {
+    let parentKey
+    for (let i = 0; i < treeData.length; i++) {
+      const node = treeData[i]
+      if (node.children) {
+        if (node.children.some(item => item.key === key)) {
+          parentKey = node.key
+        } else if (_getLayerParentKey(key, node.children)) {
+          parentKey = _getLayerParentKey(key, node.children)
+        }
+      }
+    }
+    return parentKey
+  }
+
+  /**
+   * 平铺后的列表
+   *
+   * @param tree 树
+   * @param list 列表
+   * @returns 平铺后的列表
+   */
+  function _flattenTree(tree, list = []) {
+    tree.forEach(node => {
+      // 将当前节点添加到列表中
+      list.push(node)
+
+      // 如果当前节点有子节点，则递归处理
+      if (node.children) {
+        _flattenTree(node.children, list)
+      }
+    })
+    return list
+  }
 
   return {
     ...toRefs(state),
-    EidtTabType,
-    _searchChanged,
-    _layerIndexChanged,
-    _layerVisibleChanged,
-    _showTab,
-    _closePanel,
-    _layerOpacityChanged,
-    _layerTitleChanged
+    isLayerOperationComponentValid,
+    handleLayerExpand,
+    handleLayerDrop,
+    handleLayerClick,
+    handleLayerToolClick,
+    handleLayerOpacityChange,
+    handleLayerTitleChange,
+    handleLayerOperationClick,
+    handleOpacityPanelCloseClick,
+    handleTitlePanelCloseClick,
+    handleReturnLayerManager
   }
 }

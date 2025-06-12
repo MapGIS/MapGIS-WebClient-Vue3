@@ -1,4 +1,4 @@
-# BasemapManager
+# BasemapManager 底图管理
 
 可用于往地图中添加底图图层。
 
