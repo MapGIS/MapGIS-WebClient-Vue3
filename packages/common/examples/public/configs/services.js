@@ -59,6 +59,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'hubei4326Tile',
+        title: '湖北省4326瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/湖北省_4326_normal_3-10/TileServer',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        state: 0
+      },
+      {
         id: 'hubei4326ArcGISMapDoc',
         title: '湖北省4326ArcGIS地图文档',
         type: 'arcgis-map-image',

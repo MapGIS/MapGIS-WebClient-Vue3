@@ -1,0 +1,60 @@
+.mapgis-layer-info {
+  :deep(.ant-collapse) {
+    background-color: unset;
+    border: unset;
+    border-radius: 0px;
+  }
+  :deep(.ant-collapse-header) {
+    padding: unset;
+    height: 32px;
+    align-items: center;
+  }
+  :deep(.ant-collapse-item) {
+    border-bottom: unset;
+  }
+  :deep(.ant-collapse-content-box) {
+    padding: unset;
+  }
+  :deep(.ant-collapse-content) {
+    background-color: unset;
+    border-top: unset;
+  }
+
+  &__daochu_icon {
+    float: right;
+    margin-right: 6px;
+    margin-top: 3px;
+    cursor: pointer;
+  }
+
+  &__copy_icon {
+    float: right;
+    margin-right: 6px;
+    margin-top: 3px;
+    cursor: pointer;
+    position: absolute;
+    right: 4px;
+  }
+
+  &__item_label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 144px;
+    text-align: left;
+    font-size: 12px;
+  }
+
+  &__table_item_text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 70px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  &__lods {
+    margin-bottom: 10px;
+  }
+}

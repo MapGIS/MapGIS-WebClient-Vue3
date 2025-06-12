@@ -45,24 +45,29 @@ window.COMPONENTS_CONFIG = [
     icon: 'layer',
     children: [
       {
-        component: 'MapgisLayerManager',
-        name: '图层管理',
-        thumbnail: '/images/components/layer/layerManager.png'
-      },
-      {
         component: 'MapgisLayerSelect',
         name: '图层选择',
         thumbnail: '/images/components/layer/layerSelect.png'
       },
       {
-        component: 'MapgisBasemapManager',
-        name: '底图管理',
-        thumbnail: '/images/components/layer/basemapManager.png'
+        component: 'MapgisLayerManager',
+        name: '图层管理',
+        thumbnail: '/images/components/layer/layerManager.png'
+      },
+      {
+        component: 'MapgisLayerInfo',
+        name: '图层信息',
+        thumbnail: '/images/components/layer/layerInfo.png'
       },
       {
         component: 'MapgisLayerAttribute',
         name: '图层属性',
         thumbnail: '/images/components/layer/layerAttribute.png'
+      },
+      {
+        component: 'MapgisBasemapManager',
+        name: '底图管理',
+        thumbnail: '/images/components/layer/basemapManager.png'
       }
     ]
   },
