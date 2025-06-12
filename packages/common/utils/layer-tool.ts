@@ -1,5 +1,5 @@
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-
+import { LayerEventType } from '@mapgis/webclient-common'
 /**
  * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
@@ -35,7 +35,6 @@ export const findLayerById = (options: { layerId?: string; sublayerId?: string; 
  * @param {String} [options.layerId] 图层ID，选填，通过图层Id和子图层Id来查找图层
  * @param {String} [options.sublayerId] 子图层ID，选填，通过图层Id和子图层Id来查找图层
  * @param {any} [options.map] 图层管理容器，选填，某些特殊情况下无法从useView()中获取map对象，此时可以从外部传入
- * @param {any} [options.zondy] zondy命名空间，选填，某些特殊情况下无法从useView()中获取zondy对象，此时可以从外部传入
  * @param {any} [options.callback] 查询到innerLayer后执行的回调函数，必填
  * @return {any|null} common图层对象
  */
@@ -43,13 +42,10 @@ export const findLayerByIdAsync = (options: {
   layerId?: string
   sublayerId?: string
   map?: any
-  zondy?: any
   callback?: any
 }): any => {
   options = options || {}
   const map = options.map || useView().map
-  const zondy = options.zondy || useView().zondy
-  const { LayerEventType } = zondy.enum
   const { layerId, sublayerId, callback } = options
 
   let findLayer = findLayerById(options)
@@ -103,7 +99,6 @@ export const findLayerByIdAsync = (options: {
  * @param {Function} callback 查询到innerLayer后执行的回调函数
  */
 const _getInnerLayer = (findLayer: any, view: any, zondy: any, callback: Function) => {
-  const { LayerEventType } = zondy.enum
   let innerLayer
   // 2 图层存在，开始获取innerLayer
   if (findLayer) {

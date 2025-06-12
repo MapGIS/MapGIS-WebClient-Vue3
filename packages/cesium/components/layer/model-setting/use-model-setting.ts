@@ -1,0 +1,636 @@
+import { reactive, toRefs, watch } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ModelSettingProps, ModelSettingEmits } from './types'
+import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { getInnerLayerAsync, findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+
+export const useModelSetting = (
+  props: ModelSettingProps,
+  emit: SetupContext<ModelSettingEmits>['emit'],
+  layerSelectRef
+) => {
+  void props
+  void emit
+
+  const { sceneView, zondy, viewer, Cesium, map } = useScene()
+
+  let innerLayer
+  let layer
+  const graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
+
+  // 状态数据
+  const state = reactive({
+    selectedLayerId: '',
+    layerId: props.layerId,
+    sublayerId: props.sublayerId,
+    isRegisterLayerAddEvent: false,
+    maximumScreenSpaceError: 16,
+    maximumMemoryUsage: 512,
+    modelShadowLight: 0.2,
+    enableModelPopupFlag: false,
+    enableModelSwitchFlag: false,
+    enableModelBoundingBoxFlag: false,
+    enableModelCoordinateGridFlag: false,
+    scaleLength: 15,
+    extrudedHeight: 25,
+    gridNumX: 15,
+    gridNumY: 6,
+    gridNumZ: 10,
+    modelCoordinateGridStyle: 'coordinate'
+  })
+
+  // 监听layerId、sublayerId和layer变化
+  watch(
+    [() => props.layerId, () => props.sublayerId, () => props.layer],
+    async () => {
+      if (props.layer) {
+        layer = props.layer
+      } else {
+        layer = await _findLayerById({
+          layerId: props.layerId,
+          sublayerId: props.sublayerId
+        })
+      }
+      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
+    },
+    {
+      immediate: true
+    }
+  )
+
+  // 监听图层选择器选中图层的变化
+  watch(
+    () => state.selectedLayerId,
+    async () => {
+      layer = layerSelectRef.value.getSelectLayers()[0]
+      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
+    }
+  )
+  /**
+   * @description 修改模型的最大屏幕空间误差参数
+   * @param {Number} maximumScreenSpaceError 最大屏幕空间误差参数
+   */
+  function changeMmaximumScreenSpaceError(maximumScreenSpaceError: number) {
+    if (innerLayer) {
+      innerLayer.maximumScreenSpaceError = maximumScreenSpaceError
+    }
+    _updateExtendProps('maximumScreenSpaceError', maximumScreenSpaceError)
+  }
+
+  /**
+   * @description 修改模型的最大内存使用量
+   * @param {Number} maximumMemoryUsage 最大内存使用量
+   */
+  function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
+    if (innerLayer) {
+      innerLayer.cacheBytes = maximumMemoryUsage
+    }
+    _updateExtendProps('cacheBytes', maximumMemoryUsage)
+  }
+
+  /**
+   * @description 修改模型的阴影区域亮度
+   * @param {Number} modelShadowLight 模型的阴影区域亮度
+   */
+  function changeModelShadowLight(modelShadowLight: number) {
+    if (innerLayer) {
+      innerLayer.imageBasedLighting.luminanceAtZenith = modelShadowLight
+    }
+    _updateExtendProps('luminanceAtZenith', modelShadowLight)
+  }
+
+  /**
+   * @description 是否启用模型拾取
+   */
+  function enableModelPopup() {
+    _updateExtendProps('enableModelPopup', state.enableModelPopupFlag)
+    emit('enableModelPopup', {
+      layerId: props.layerId,
+      sublayerId: props.sublayerId,
+      enableModelPopup: state.enableModelPopupFlag
+    })
+  }
+
+  /**
+   * @description 是否启用模型多模态切换
+   */
+  function enableModelSwitch() {
+    _updateExtendProps('enableModelSwitch', state.enableModelSwitchFlag)
+    emit('enableModelSwitch', {
+      layerId: props.layerId,
+      sublayerId: props.sublayerId,
+      enableModelSwitch: state.enableModelSwitchFlag
+    })
+  }
+
+  /**
+   * @description 是否开启模型外包盒
+   */
+  function enableModelBoundingBox() {
+    if (innerLayer) {
+      innerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
+    }
+    _updateExtendProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
+  }
+
+  /**
+   * @description 是否开启坐标网格
+   */
+  function enableModelCoordinateGrid() {
+    if (!state.enableModelCoordinateGridFlag) {
+      graphicsLayer.removeAllGraphic()
+      return
+    }
+    const gridConfig = _getCoordinateGridConfig()
+    _drawCoordinateGrid(gridConfig, state.modelCoordinateGridStyle)
+  }
+
+  /**
+   * @description 修改坐标网格样式
+   */
+  function changeModelCoordinateGridStyle(modelCoordinateGridStyle) {
+    state.modelCoordinateGridStyle = modelCoordinateGridStyle
+    graphicsLayer.removeAllGraphic()
+    enableModelCoordinateGrid()
+  }
+
+  /**
+   * @private
+   * @description 获取引擎图层对象
+   * @param options.layerId 图层ID
+   * @param options.sublayerId 子图层ID
+   * @param options.layer common图层对象
+   * @returns
+   */
+  function _getInnerLayer({ layerId, sublayerId, layer }) {
+    return new Promise(resolve => {
+      getInnerLayerAsync({
+        layerId,
+        sublayerId,
+        layer,
+        view: sceneView,
+        zondy,
+        callback: result => {
+          resolve(result.innerLayer)
+        }
+      })
+    })
+  }
+
+  /**
+   * @private
+   * @description 根据图层Id获取图层对象
+   * @param options.layerId 图层ID
+   * @param options.sublayerId 子图层ID
+   * @returns
+   */
+  function _findLayerById({ layerId, sublayerId }) {
+    return new Promise(resolve => {
+      findLayerByIdAsync({
+        layerId,
+        sublayerId,
+        map,
+        callback: result => {
+          resolve(result)
+        }
+      })
+    })
+  }
+
+  /**
+   * 更新图层对象的extendProps属性
+   * @param {String} key 属性名称
+   * @param {any} value 属性值
+   */
+  function _updateExtendProps(key: string, value: any) {
+    if (layer && layer.extendProps) {
+      layer.extendProps[key] = value
+    }
+  }
+
+  /**
+   * 获取模型网格点绘制参数
+   * @return {Object} 模型网格点绘制参数
+   */
+  function _getCoordinateGridConfig() {
+    if (innerLayer) {
+      // 获取模型原点坐标和其他三个方向坐标
+      const center = innerLayer.root.boundingVolume.boundingVolume.center
+      const halfAxes = innerLayer.root.boundingVolume.boundingVolume.halfAxes
+
+      const halfAxesX = Cesium.Matrix3.getColumn(halfAxes, 0, new Cesium.Cartesian3())
+      const halfAxesY = Cesium.Matrix3.getColumn(halfAxes, 1, new Cesium.Cartesian3())
+      const halfAxesZ = Cesium.Matrix3.getColumn(halfAxes, 2, new Cesium.Cartesian3())
+
+      // 单位法向量
+      const normalizeX = Cesium.Cartesian3.normalize(halfAxesX, new Cesium.Cartesian3())
+      const normalizeY = Cesium.Cartesian3.normalize(halfAxesY, new Cesium.Cartesian3())
+      const normalizeZ = Cesium.Cartesian3.normalize(halfAxesZ, new Cesium.Cartesian3())
+
+      // 模型网格边界四个点坐标
+      const southWestBottom = Cesium.Cartesian3.subtract(center, halfAxesX, new Cesium.Cartesian3())
+      Cesium.Cartesian3.subtract(southWestBottom, halfAxesY, southWestBottom)
+      Cesium.Cartesian3.subtract(southWestBottom, halfAxesZ, southWestBottom)
+
+      const southWestTop = Cesium.Cartesian3.subtract(center, halfAxesX, new Cesium.Cartesian3())
+      Cesium.Cartesian3.subtract(southWestTop, halfAxesY, southWestTop)
+      Cesium.Cartesian3.add(southWestTop, halfAxesZ, southWestTop)
+
+      const southEastBottom = Cesium.Cartesian3.add(center, halfAxesX, new Cesium.Cartesian3())
+      Cesium.Cartesian3.subtract(southEastBottom, halfAxesY, southEastBottom)
+      Cesium.Cartesian3.subtract(southEastBottom, halfAxesZ, southEastBottom)
+
+      const northWestBottom = Cesium.Cartesian3.subtract(center, halfAxesX, new Cesium.Cartesian3())
+      Cesium.Cartesian3.add(northWestBottom, halfAxesY, northWestBottom)
+      Cesium.Cartesian3.subtract(northWestBottom, halfAxesZ, northWestBottom)
+      return {
+        boundaryCoordinates: {
+          southWestBottom,
+          southWestTop,
+          southEastBottom,
+          northWestBottom
+        },
+        unitVector: {
+          normalizeX,
+          normalizeY,
+          normalizeZ
+        }
+      }
+    }
+    return null
+  }
+
+  /**
+   * 绘制模型坐标网格
+   * @param {Object} drawConfig 模型网格点绘制参数
+   * @param {String} type 绘制类型，'coordinate': 坐标轴风格，'grid': 棋盘网格风格
+   */
+  function _drawCoordinateGrid(drawConfig, type) {
+    switch (type) {
+      case 'coordinate':
+      default:
+        // 坐标网格风格1，通过两个点和线段数，绘制坐标网格
+        _drawGridStyleForCoordinate(drawConfig)
+        break
+      case 'grid':
+        // 坐标网格风格2，绘制平面网格
+        _drawGridStyleForGrid(drawConfig)
+        break
+    }
+  }
+
+  function _drawGridStyle(centerPosition, position1, position2, gridNum1, gridNum2) {
+    // position1每一份坐标向量
+    const averagePosition1 = Cesium.Cartesian3.divideByScalar(
+      Cesium.Cartesian3.subtract(position1, centerPosition, new Cesium.Cartesian3()),
+      gridNum1,
+      new Cesium.Cartesian3()
+    )
+    // position2每一份坐标向量
+    const averagePosition2 = Cesium.Cartesian3.divideByScalar(
+      Cesium.Cartesian3.subtract(position2, centerPosition, new Cesium.Cartesian3()),
+      gridNum2,
+      new Cesium.Cartesian3()
+    )
+    for (let i = 0; i <= gridNum1; i++) {
+      const linePosition1 = Cesium.Cartesian3.add(
+        centerPosition,
+        Cesium.Cartesian3.multiplyByScalar(averagePosition1, i, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      )
+      for (let j = 0; j <= gridNum2; j++) {
+        const linePosition2 = Cesium.Cartesian3.add(
+          position2,
+          Cesium.Cartesian3.multiplyByScalar(averagePosition1, i, new Cesium.Cartesian3()),
+          new Cesium.Cartesian3()
+        )
+        // 绘制线
+        _addGraphicPolyline([linePosition1, linePosition2])
+        const linePositionNew1 = Cesium.Cartesian3.add(
+          centerPosition,
+          Cesium.Cartesian3.multiplyByScalar(averagePosition2, j, new Cesium.Cartesian3()),
+          new Cesium.Cartesian3()
+        )
+        const linePositionNew2 = Cesium.Cartesian3.add(
+          position1,
+          Cesium.Cartesian3.multiplyByScalar(averagePosition2, j, new Cesium.Cartesian3()),
+          new Cesium.Cartesian3()
+        )
+        // 绘制线
+        _addGraphicPolyline([linePositionNew1, linePositionNew2])
+      }
+    }
+  }
+
+  function _drawGridStyleForCoordinate(drawConfig) {
+    const {
+      boundaryCoordinates: { southWestBottom, southWestTop, southEastBottom, northWestBottom },
+      unitVector
+    } = drawConfig
+    // 获取两点之间的距离计算刻度
+    const distanceX = Cesium.Cartesian3.distance(southWestBottom, southEastBottom)
+    const distanceY = Cesium.Cartesian3.distance(southWestBottom, northWestBottom)
+    const distanceZ = Cesium.Cartesian3.distance(southWestBottom, southWestTop)
+    // 获取最小值
+    const minDistance = Math.min.apply(null, [distanceX, distanceY, distanceZ])
+    // 获取最大值
+    const maxDistance = Math.max.apply(null, [distanceX, distanceY, distanceZ])
+    // 获取中间值
+    const midDistance = [distanceX, distanceY, distanceZ].find(item => item !== maxDistance && item !== minDistance)
+    let midScale
+    let minScale
+    // 默认绘制10个刻度
+    const maxScale = Math.ceil(maxDistance / 10)
+    // 以最大值作为刻度标准
+    midScale = Math.ceil(midDistance / maxScale)
+    midScale = midScale > 1 ? maxScale : Math.ceil(midDistance)
+    minScale = Math.ceil(minDistance / maxScale)
+    minScale = minScale > 1 ? maxScale : Math.ceil(minDistance)
+    // 获取xyz坐标对应的刻度
+    const scaleX = [maxDistance, midDistance, minDistance].find(item => item === distanceX)
+    const scaleY = [maxDistance, midDistance, minDistance].find(item => item === distanceY)
+    const scaleZ = [maxDistance, midDistance, minDistance].find(item => item === distanceZ)
+    const scaleRelation = {}
+    scaleRelation[maxDistance] = maxScale
+    scaleRelation[midDistance] = midScale
+    scaleRelation[minDistance] = minScale
+
+    // 绘制x线
+    _drawCoordinateGridStyle(southWestBottom, southEastBottom, 'x', scaleRelation[scaleX], unitVector)
+    // 绘制y线
+    _drawCoordinateGridStyle(southWestBottom, northWestBottom, 'y', scaleRelation[scaleY], unitVector)
+    // 绘制z线
+    _drawCoordinateGridStyle(southWestBottom, southWestTop, 'z', scaleRelation[scaleZ], unitVector)
+    // 添加(0,0)text
+    _addOriginalPoint(southWestBottom, unitVector)
+  }
+
+  function _drawGridStyleForGrid(drawConfig) {
+    const { gridNumX, gridNumY, gridNumZ } = state
+    const {
+      boundaryCoordinates: { southWestBottom, southWestTop, southEastBottom, northWestBottom }
+    } = drawConfig
+    _drawGridStyle(southWestBottom, southEastBottom, northWestBottom, gridNumX, gridNumY)
+    _drawGridStyle(southWestBottom, southEastBottom, southWestTop, gridNumX, gridNumZ)
+    _drawGridStyle(southWestBottom, northWestBottom, southWestTop, gridNumY, gridNumZ)
+  }
+
+  function _drawCoordinateGridStyle(startPosition, endPosition, direction, gridLength, unitVector) {
+    // 绘制轴线
+    const end = Cesium.Cartesian3.add(
+      endPosition,
+      Cesium.Cartesian3.multiplyByScalar(
+        Cesium.Cartesian3.normalize(
+          Cesium.Cartesian3.subtract(endPosition, startPosition, new Cesium.Cartesian3()),
+          new Cesium.Cartesian3()
+        ),
+        gridLength,
+        new Cesium.Cartesian3()
+      ),
+      new Cesium.Cartesian3()
+    )
+    _addGraphicPolylineArrow([startPosition, end])
+    // 两点间的距离
+    const distance = Cesium.Cartesian3.distance(endPosition, startPosition)
+    state.extrudedHeight = gridLength
+    // 绘制刻度线和刻度值
+    switch (direction) {
+      case 'x':
+        for (let i = 1; i <= Math.floor(distance / gridLength); i++) {
+          // 绘制X刻度线和刻度值
+          _addLineAndTextX(
+            startPosition,
+            i === Math.floor(distance / gridLength) ? Math.floor(distance) : i * gridLength,
+            unitVector
+          )
+        }
+        break
+      case 'y':
+        for (let i = 1; i <= Math.floor(distance / gridLength); i++) {
+          // 绘制Y刻度线和刻度值
+          _addLineAndTextY(
+            startPosition,
+            i === Math.floor(distance / gridLength) ? Math.floor(distance) : i * gridLength,
+            unitVector
+          )
+        }
+        break
+      case 'z':
+        for (let i = 1; i <= Math.floor(distance / gridLength); i++) {
+          // 绘制Z刻度线和刻度值
+          _addLineAndTextZ(
+            startPosition,
+            i === Math.floor(distance / gridLength) ? Math.floor(distance) : i * gridLength,
+            unitVector
+          )
+        }
+        break
+      default:
+        break
+    }
+  }
+
+  function _addGraphicPolylineArrow(positions) {
+    const polylineGraphic = new zondy.cesium.Graphic({
+      // 类型
+      type: 'polyline',
+      // 几何数组
+      positions,
+      // 样式
+      style: {
+        // 箭头线材质
+        material: Cesium.Material.fromType('PolylineArrow', {
+          // 颜色
+          color: Cesium.Color.AQUA
+        }),
+        // 宽度
+        width: 4,
+        // 深度测试
+        depthTest: true
+      }
+    })
+    // 将标绘添加入标绘图层
+    graphicsLayer.addGraphic(polylineGraphic)
+  }
+
+  function _addOriginalPoint(southWestBottom, unitVector) {
+    const { extrudedHeight } = state
+    const { normalizeX, normalizeZ } = unitVector
+    const OriginalPointPosition1 = southWestBottom
+    const OriginalPointPosition2 = Cesium.Cartesian3.subtract(
+      Cesium.Cartesian3.add(
+        OriginalPointPosition1,
+        Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      ),
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    _addGraphicText([OriginalPointPosition1, OriginalPointPosition2], '(0,0,0)')
+  }
+
+  function _addGraphicText(positions, text) {
+    const { extrudedHeight } = state
+    const textGraphic = new zondy.cesium.Graphic({
+      // 类型
+      type: 'wall',
+      // 几何点数组
+      positions,
+      // 样式
+      style: {
+        extrudedHeight,
+        height: Cesium.Cartographic.fromCartesian(positions[1]).height,
+        // 材质类型
+        materialType: 'text',
+        // 材质
+        material: {
+          // 文字
+          text,
+          // 文字颜色
+          fillColor: Cesium.Color.AQUA,
+          font: 'bolder 10px MicroSoft YaHei'
+        }
+      }
+    })
+    // 将标绘点添加入标绘图层
+    graphicsLayer.addGraphic(textGraphic)
+  }
+
+  // 通过原点坐标和偏移量添加X方向刻度线和刻度值
+  function _addLineAndTextX(startPosition, value, unitVector) {
+    const { scaleLength, extrudedHeight } = state
+    const { normalizeX, normalizeZ } = unitVector
+    // 计算刻度线两点坐标
+    const linePosition1 = Cesium.Cartesian3.add(
+      startPosition,
+      Cesium.Cartesian3.multiplyByScalar(normalizeX, value, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const linePosition2 = Cesium.Cartesian3.subtract(
+      linePosition1,
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, scaleLength, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    // 计算刻度值两点坐标
+    const textPosition1 = Cesium.Cartesian3.subtract(
+      linePosition2,
+      Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight / 2, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const textPosition2 = Cesium.Cartesian3.subtract(
+      Cesium.Cartesian3.add(
+        textPosition1,
+        Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      ),
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    _addGraphicPolyline([linePosition1, linePosition2])
+    _addGraphicText([textPosition1, textPosition2], value)
+  }
+
+  function _addGraphicPolyline(positions) {
+    const polylineGraphic = new zondy.cesium.Graphic({
+      // 类型
+      type: 'polyline',
+      // 几何数组
+      positions,
+      // 样式
+      style: {
+        // 颜色
+        color: Cesium.Color.AQUA,
+        // 宽度
+        width: 1,
+        // 深度测试
+        depthTest: true
+      }
+    })
+    // 将标绘添加入标绘图层
+    graphicsLayer.addGraphic(polylineGraphic)
+  }
+
+  // 通过原点坐标和偏移量添加Y方向刻度线和刻度值
+  function _addLineAndTextY(startPosition, value, unitVector) {
+    const { scaleLength, extrudedHeight } = state
+    const { normalizeX, normalizeY, normalizeZ } = unitVector
+    // 计算刻度线两点坐标
+    const linePosition1 = Cesium.Cartesian3.add(
+      startPosition,
+      Cesium.Cartesian3.multiplyByScalar(normalizeY, value, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const linePosition2 = Cesium.Cartesian3.add(
+      linePosition1,
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, scaleLength, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    // 计算刻度值两点坐标
+    const textPosition1 = Cesium.Cartesian3.add(
+      Cesium.Cartesian3.subtract(
+        linePosition2,
+        Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight / 2, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      ),
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const textPosition2 = Cesium.Cartesian3.subtract(
+      Cesium.Cartesian3.add(
+        textPosition1,
+        Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      ),
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    _addGraphicPolyline([linePosition1, linePosition2])
+    _addGraphicText([textPosition1, textPosition2], value)
+  }
+
+  // 通过原点坐标和偏移量添加Z方向刻度线和刻度值
+  function _addLineAndTextZ(startPosition, value, unitVector) {
+    const { scaleLength, extrudedHeight } = state
+    const { normalizeX, normalizeZ } = unitVector
+    // 计算刻度线两点坐标
+    const linePosition1 = Cesium.Cartesian3.add(
+      startPosition,
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, value, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const linePosition2 = Cesium.Cartesian3.add(
+      linePosition1,
+      Cesium.Cartesian3.multiplyByScalar(normalizeX, scaleLength, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    // 计算刻度值两点坐标
+    const textPosition1 = Cesium.Cartesian3.add(
+      linePosition2,
+      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight / 2, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    const textPosition2 = Cesium.Cartesian3.add(
+      Cesium.Cartesian3.subtract(
+        textPosition1,
+        Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+        new Cesium.Cartesian3()
+      ),
+      Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight, new Cesium.Cartesian3()),
+      new Cesium.Cartesian3()
+    )
+    _addGraphicPolyline([linePosition1, linePosition2])
+    _addGraphicText([textPosition1, textPosition2], value)
+  }
+
+  return {
+    ...toRefs(state),
+    changeMmaximumScreenSpaceError,
+    changeMaximumMemoryUsage,
+    changeModelShadowLight,
+    enableModelPopup,
+    enableModelSwitch,
+    enableModelBoundingBox,
+    enableModelCoordinateGrid,
+    changeModelCoordinateGridStyle
+  }
+}

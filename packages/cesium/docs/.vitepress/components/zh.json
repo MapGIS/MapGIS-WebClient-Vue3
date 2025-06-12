@@ -54,6 +54,10 @@
       {
         "text": "ModelTransform 模型变换",
         "link": "model-transform"
+      },
+      {
+        "text": "ModelSetting 模型设置",
+        "link": "model-setting"
       }
     ]
   },

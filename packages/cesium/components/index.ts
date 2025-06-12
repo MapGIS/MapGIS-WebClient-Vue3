@@ -1,3 +1,4 @@
+export * from './layer/model-setting'
 export * from './web-scene'
 export * from './scene/scene-setting'
 export * from './analysis3d/sightline'

@@ -73,6 +73,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dModelTransform',
         name: '模型变换',
         thumbnail: '/images/components/layer/modelTransform.png'
+      },
+      {
+        component: 'Mapgis3dModelSetting',
+        name: '模型设置',
+        thumbnail: '/images/components/layer/modelSetting.png'
       }
     ]
   },
