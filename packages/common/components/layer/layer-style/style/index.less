@@ -1,0 +1,196 @@
+.mapgis-layer-style {
+  :deep(.ant-collapse) {
+    background-color: unset;
+    border: unset;
+    border-radius: 0px;
+  }
+  :deep(.ant-collapse-header) {
+    padding: unset;
+    height: 32px;
+    align-items: center;
+  }
+  :deep(.ant-collapse-item) {
+    border-bottom: unset;
+  }
+  :deep(.ant-collapse-content-box) {
+    padding: unset;
+  }
+  :deep(.ant-collapse-content) {
+    background-color: unset;
+    border-top: unset;
+  }
+
+  &__title {
+    font-size: 14px;
+    padding-bottom: 10px;
+  }
+
+  &__style_icon {
+    cursor: pointer;
+  }
+
+  &__choose_style {
+    width: calc(100% - 60px);
+    margin-top: 10px;
+  }
+
+  &__choose_icon {
+    font-size: 24px;
+    padding-top: 12px;
+    padding-left: 6px;
+    cursor: pointer;
+  }
+
+  &__style_label {
+    text-align: right;
+    line-height: 40px;
+    padding-right: 10px;
+  }
+
+  &__style_label_divider {
+    margin-top: 6px;
+    margin-bottom: 2px;
+  }
+
+  &__switch {
+    position: absolute;
+    top: 10px;
+    right: 0;
+  }
+
+  &__active_style {
+    border: 3px solid var(--mapgis-color-primary);
+  }
+
+  &__solid_style {
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 10px;
+    border-radius: 4px;
+    background-size: 30px;
+  }
+
+  &__base_fill {
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 13px;
+    border-radius: 4px;
+  }
+
+  &__base_marker {
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 10px;
+    border-radius: 4px;
+    background-size: 30px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  &__base_line {
+    width: 100%;
+    height: 20px;
+    cursor: pointer;
+    margin-top: 5px;
+    border-radius: 4px;
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  &__choose_symbol {
+    width: 100%;
+    height: 32px;
+    border-radius: 4px;
+    background-color: var(--mapgis-color-bg-base);
+    margin-top: 3px;
+    margin-bottom: 3px;
+    padding: 9px 24px 9px 9px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  &__color_picker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 70px;
+  }
+
+  &__color_used {
+    position: absolute;
+    height: 32px;
+    width: 80px;
+    top: 0;
+    left: 70px;
+    border-radius: 3px;
+  }
+
+  &__color_used_item {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-color: aqua;
+    top: 8px;
+    left: 6px;
+  }
+
+  &__symbol_name {
+    position: absolute;
+    top: 6px;
+    left: 36px;
+  }
+
+  &__icon {
+    position: absolute;
+    top: 9px;
+    right: 6px;
+  }
+
+  &__opacity_slider {
+    width: calc(100% - 20px);
+  }
+
+  &__opacity_number {
+    padding-top: 5px;
+  }
+
+  &__style_choosed {
+    width: 15px;
+    height: 15px;
+    background-size: 15px;
+    margin-top: 0;
+    cursor: pointer;
+  }
+
+  &__choose_line_style {
+    padding-top: 4px;
+    width: 100%;
+  }
+
+  &__base_marker_choosed {
+    width: 15px;
+    height: 15px;
+    background-size: 15px;
+    margin-top: 0;
+  }
+
+  &__picture_marker_url {
+    width: 40px;
+    height: 40px;
+    margin: 10px 0;
+    cursor: pointer;
+  }
+
+  &__picture_button {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+}

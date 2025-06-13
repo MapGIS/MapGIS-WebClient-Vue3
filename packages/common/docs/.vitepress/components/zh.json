@@ -46,6 +46,14 @@
       {
         "text": "BasemapManager 底图管理",
         "link": "basemap-manager"
+      },
+      {
+        "text": "LayerStyle 图层样式",
+        "link": "layer-style"
+      },
+      {
+        "text": "Symbol 符号设置",
+        "link": "symbol"
       }
     ]
   },
