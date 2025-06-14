@@ -226,21 +226,11 @@ export const useAttributeQuery = (
    */
   function handleAttributeQueryClick() {
     const { attributeFilter, attributeQueryLayer } = state
+
     // 构建查询对象
-    let layer
-    let sublayers
-
-    if (isSublayer(attributeQueryLayer, zondy)) {
-      layer = attributeQueryLayer.layer
-      sublayers = [attributeQueryLayer]
-    } else {
-      layer = attributeQueryLayer
-    }
-
     const layerParams: QueryLayerParams = {
-      layer,
+      layer: attributeQueryLayer,
       attributeFilter,
-      sublayers,
       maxRecordCount: state.maxRecordCount,
       fieldList: state.fieldList
     }

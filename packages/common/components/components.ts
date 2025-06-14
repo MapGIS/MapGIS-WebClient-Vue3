@@ -12,6 +12,7 @@ import LayerManager from './layer/layer-manager'
 import LayerAttribute from './layer/layer-attribute'
 import LayerInfo from './layer/layer-info'
 import LayerStyle from './layer/layer-style'
+import AttributeTable from './query/attribute-table'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -28,7 +29,8 @@ const components: Plugin[] = [
   LayerManager,
   LayerAttribute,
   LayerInfo,
-  LayerStyle
+  LayerStyle,
+  AttributeTable
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -57,7 +59,8 @@ export {
   LayerManager,
   LayerAttribute,
   LayerInfo,
-  LayerStyle
+  LayerStyle,
+  AttributeTable
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

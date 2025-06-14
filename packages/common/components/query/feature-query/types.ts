@@ -9,7 +9,7 @@ export interface QueryItem {
 }
 
 export interface QueryLayerParams {
-  layer: object // layer对象
+  layer: any // layer对象
   geometry?: object // 查询几何，存在则采用该参数，不存在则采用公共的查询几何
   distance?: number // 查询距离，对点查询和线查询有效
   attributeFilter?: string // 属性过滤条件

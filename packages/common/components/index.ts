@@ -10,6 +10,7 @@ export * from './view/scale'
 export * from './layer/layer-manager'
 export * from './layer/layer-attribute'
 export * from './layer/layer-info'
+export * from './query/attribute-table'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCommonComponents from './components'
