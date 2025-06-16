@@ -66,6 +66,23 @@ export const useLayers = (geoView: any) => {
   }
 
   /**
+   * @description  新增layer
+   */
+  function addLayer(layer: Layer) {
+    map.add(layer)
+  }
+
+  /**
+   * @description  根据id删除layer
+   */
+  function removeLayerById(id: string) {
+    const findLayer = getLayerById(id)
+    if (findLayer) {
+      map.remove(findLayer)
+    }
+  }
+
+  /**
    * @description  根据layer和子图层id获取子图层
    */
   function getSubLayerById(layer: Layer, id: string | number) {
@@ -107,6 +124,8 @@ export const useLayers = (geoView: any) => {
   return {
     layerList,
     allLayers,
+    addLayer,
+    removeLayerById,
     handleLayerChange,
     getAllInnerLayers,
     getLayerById,
