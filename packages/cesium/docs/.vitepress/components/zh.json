@@ -102,7 +102,7 @@
     "base": "/zh/api/components/terrain-analysis/",
     "items": [
       {
-        "text": "TerrainSlope 剖度剖向分析",
+        "text": "TerrainSlope 坡度坡向分析",
         "link": "terrain-slope"
       },
       {

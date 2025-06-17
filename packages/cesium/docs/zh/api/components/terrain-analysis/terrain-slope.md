@@ -1,4 +1,4 @@
-# TerrainSlope 剖度剖向分析
+# TerrainSlope 坡度坡向分析
 
 介绍。
 
