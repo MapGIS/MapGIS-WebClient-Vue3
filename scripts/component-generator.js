@@ -74,7 +74,7 @@ async function generateComponent() {
     const targetDir = path.resolve(projectRoot, answers.targetModule + '/components/' + answers.targetModuleDir.trim())
     const targetZhDocDir = path.resolve(
       projectRoot,
-      answers.targetModule + '/docs/zh/api/components/' + answers.targetModuleDir.trim()
+      answers.targetModule + '/docs/api/components/' + answers.targetModuleDir.trim()
     )
     const indexFilePath = path.resolve(projectRoot, answers.targetModule + '/components/index.ts')
     const componentsFilePath = path.resolve(projectRoot, answers.targetModule + '/components/components.ts')
@@ -337,7 +337,7 @@ function getBasicExampleRelativeDocPath(targetModuleDir, targetModuleDirWithSepa
 
 function getTargetComponentList(lang, curComponentList, paths, curPathIndex, joinPath) {
   const subComponentList = curComponentList.find(node => {
-    return node.hasOwnProperty('items') && node.base === `/zh/api/components/${joinPath}/`
+    return node.hasOwnProperty('items') && node.base === `/api/components/${joinPath}/`
   })
 
   if (subComponentList) {
@@ -357,7 +357,7 @@ function getTargetComponentList(lang, curComponentList, paths, curPathIndex, joi
     curComponentList.push({
       text: toPascalCase(paths[curPathIndex]),
       collapsed: false,
-      base: `/zh/api/components/${joinPath}/`,
+      base: `/api/components/${joinPath}/`,
       items: []
     })
     if (curPathIndex === paths.length - 1) {

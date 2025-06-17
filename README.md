@@ -433,7 +433,7 @@ changelog
       {
         "text": "MyDir",
         "collapsed": false,
-        "base": "/zh/api/components/my-dir/",
+        "base": "/api/components/my-dir/",
         "items": [
           {
             "text": "MyCom",

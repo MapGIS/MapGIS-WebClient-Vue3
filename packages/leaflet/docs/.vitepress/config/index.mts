@@ -12,15 +12,16 @@ export default defineConfigWithTheme({
   ...shared,
   locales: {
     root: {
-      label: 'English',
-      lang: 'en',
-      ...en
-    },
-    zh: {
       label: '简体中文',
       lang: 'zh-CN',
-      link: '/zh/',
+      link: '/',
       ...zh
+    },
+    en: {
+      label: 'English',
+      lang: 'en',
+      link: '/en/',
+      ...en
     }
   },
   vite: {

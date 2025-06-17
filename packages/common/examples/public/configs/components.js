@@ -72,7 +72,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisSymbolStyle',
         name: '符号样式',
-        thumbnail: '/images/components/layer/SymbolStyle.png'
+        thumbnail: '/images/components/layer/symbolStyle.png'
       },
       {
         component: 'MapgisBasemapManager',

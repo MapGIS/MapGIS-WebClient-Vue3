@@ -26,15 +26,15 @@ export const zh = defineConfig({
     nav: [
       {
         text: '组件',
-        link: '/zh/api/guide/quick-start'
+        link: '/api/guide/quick-start'
       }
     ],
     sidebar: {
-      '/zh/api': [
+      '/api': [
         {
           text: '开发指南',
           collapsed: false,
-          base: '/zh/api/guide/',
+          base: '/api/guide/',
           items: [
             {
               text: '介绍',
@@ -53,13 +53,13 @@ export const zh = defineConfig({
         {
           text: '组件',
           collapsed: false,
-          base: '/zh/api/components/',
+          base: '/api/components/',
           items: zhComponents
         },
         {
           text: '其它',
           collapsed: false,
-          base: '/zh/api/other/',
+          base: '/api/other/',
           items: [
             {
               text: '更新日志',

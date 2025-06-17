@@ -6,7 +6,7 @@
   {
     "text": "场景",
     "collapsed": false,
-    "base": "/zh/api/components/scene/",
+    "base": "/api/components/scene/",
     "items": [
       {
         "text": "SceneSetting 场景设置",
@@ -45,7 +45,7 @@
   {
     "text": "图层",
     "collapsed": false,
-    "base": "/zh/api/components/layer/",
+    "base": "/api/components/layer/",
     "items": [
       {
         "text": "ModelStretch 模型拉伸",
@@ -64,7 +64,7 @@
   {
     "text": "三维分析",
     "collapsed": false,
-    "base": "/zh/api/components/analysis3d/",
+    "base": "/api/components/analysis3d/",
     "items": [
       {
         "text": "Sightline 通视分析",
@@ -99,7 +99,7 @@
   {
     "text": "地形分析",
     "collapsed": false,
-    "base": "/zh/api/components/terrain-analysis/",
+    "base": "/api/components/terrain-analysis/",
     "items": [
       {
         "text": "TerrainSlope 坡度坡向分析",
@@ -122,7 +122,7 @@
   {
     "text": "模型分析",
     "collapsed": false,
-    "base": "/zh/api/components/model-analysis/",
+    "base": "/api/components/model-analysis/",
     "items": [
       {
         "text": "ModelHeightLimited 限高分析",
@@ -141,7 +141,7 @@
   {
     "text": "特效",
     "collapsed": false,
-    "base": "/zh/api/components/special-effects/",
+    "base": "/api/components/special-effects/",
     "items": [
       {
         "text": "ParticleSystem 粒子系统",
