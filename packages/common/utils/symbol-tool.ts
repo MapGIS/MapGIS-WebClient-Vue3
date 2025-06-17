@@ -1,3 +1,7 @@
+export const defaultSymbolTransparentColor = 'rgba(255, 255, 255, 0)'
+export const defaultSymbolOutlineColor = 'rgba(255, 0, 0, 1)'
+export const defaultSymbolOutlineWidth = 2
+
 /**
  * 将符号对象转为组件需要的JSON对象
  * @param {any} symbol common库的符号对象，目前支持SimpleMarkerSymbol、PictureMarkerSymbol、SimpleLineSymbol、SimpleFillSymbol、PictureFillSymbol、TextSymbol、MapGISTextSymbol符号
@@ -7,215 +11,197 @@
 export const formatSymbol = (symbol: any, zondy: any): any => {
   const { Symbol } = zondy.symbol
   const { SymbolType } = zondy.enum
-  symbol = symbol ? Symbol.fromJSON(symbol) : Symbol.fromJSON({ type: SymbolType.simpleMarker })
+
+  if (!(symbol instanceof zondy.symbol.Symbol)) {
+    symbol = Symbol.fromJSON(symbol)
+  }
+
   const symbolJSON = symbol.toJSON()
+
   // 修改symbolJSON适配color-picker组件
   switch (symbol.type) {
     case SymbolType.simpleFill:
-      symbolJSON.alpha = symbolJSON.color.alpha * 100
-      symbolJSON.color =
-        'rgb(' + symbolJSON.color.red + ',' + symbolJSON.color.green + ',' + symbolJSON.color.blue + ')'
-      symbolJSON.outline = {
-        width: symbolJSON.outline.width,
-        color:
-          'rgb(' +
-          symbolJSON.outline.color.red +
-          ',' +
-          symbolJSON.outline.color.green +
-          ',' +
-          symbolJSON.outline.color.blue +
-          ')',
-        style: symbolJSON.outline.style,
-        alpha: symbolJSON.outline.color.alpha * 100
+      symbolJSON.color = _translateColor(symbolJSON.color)
+      if (symbolJSON.outline) {
+        symbolJSON.outline = { ...symbolJSON.outline, color: _translateColor(symbolJSON.outline.color) }
       }
       break
     case SymbolType.simpleLine:
-      symbolJSON.alpha = symbolJSON.color.alpha * 100
-      symbolJSON.color =
-        'rgb(' + symbolJSON.color.red + ',' + symbolJSON.color.green + ',' + symbolJSON.color.blue + ')'
+      symbolJSON.color = _translateColor(symbolJSON.color)
       break
     case SymbolType.simpleMarker:
-      symbolJSON.alpha = symbolJSON.color.alpha * 100
-      symbolJSON.color =
-        'rgb(' + symbolJSON.color.red + ',' + symbolJSON.color.green + ',' + symbolJSON.color.blue + ')'
-      symbolJSON.outline = {
-        width: symbol.outline.width,
-        color:
-          'rgb(' + symbol.outline.color.red + ',' + symbol.outline.color.green + ',' + symbol.outline.color.blue + ')',
-        style: symbol.outline.style,
-        alpha: symbol.outline.color.alpha * 100
+      symbolJSON.color = _translateColor(symbolJSON.color)
+      if (symbolJSON.outline) {
+        symbolJSON.outline = { ...symbolJSON.outline, color: _translateColor(symbolJSON.outline.color) }
       }
       break
     case SymbolType.mapgisText:
-      symbolJSON.color =
-        'rgba(' +
-        symbolJSON.color.red +
-        ',' +
-        symbolJSON.color.green +
-        ',' +
-        symbolJSON.color.blue +
-        ',' +
-        symbolJSON.color.alpha +
-        ')'
-      if (symbolJSON.borderLineColor) {
-        symbolJSON.borderLineColor =
-          'rgba(' +
-          symbolJSON.borderLineColor.red +
-          ',' +
-          symbolJSON.borderLineColor.green +
-          ',' +
-          symbolJSON.borderLineColor.blue +
-          ',' +
-          symbolJSON.borderLineColor.alpha +
-          ')'
-      } else {
-        symbolJSON.borderLineColor = 'rgba(255, 255, 255, 0)'
-      }
-      if (symbolJSON.backgroundColor) {
-        symbolJSON.backgroundColor =
-          'rgba(' +
-          symbolJSON.backgroundColor.red +
-          ',' +
-          symbolJSON.backgroundColor.green +
-          ',' +
-          symbolJSON.backgroundColor.blue +
-          ',' +
-          symbolJSON.backgroundColor.alpha +
-          ')'
-      } else {
-        symbolJSON.backgroundColor = 'rgba(255, 255, 255, 0)'
-      }
-      if (symbolJSON.haloColor) {
-        symbolJSON.haloColor =
-          'rgba(' +
-          symbolJSON.haloColor.red +
-          ',' +
-          symbolJSON.haloColor.green +
-          ',' +
-          symbolJSON.haloColor.blue +
-          ',' +
-          symbolJSON.haloColor.alpha +
-          ')'
-      } else {
-        symbolJSON.haloColor = 'rgba(255, 255, 255, 0)'
-      }
-      if (symbolJSON.textShadowColor) {
-        symbolJSON.textShadowColor =
-          'rgba(' +
-          symbolJSON.textShadowColor.red +
-          ',' +
-          symbolJSON.textShadowColor.green +
-          ',' +
-          symbolJSON.textShadowColor.blue +
-          ',' +
-          symbolJSON.textShadowColor.alpha +
-          ')'
-      } else {
-        symbolJSON.textShadowColor = 'rgba(255, 255, 255, 0)'
-      }
+      symbolJSON.color = _translateColor(symbolJSON.color)
+      symbolJSON.borderLineColor = symbolJSON.borderLineColor
+        ? _translateColor(symbolJSON.borderLineColor)
+        : defaultSymbolTransparentColor
+      symbolJSON.backgroundColor = symbolJSON.backgroundColor
+        ? _translateColor(symbolJSON.backgroundColor)
+        : defaultSymbolTransparentColor
+      symbolJSON.haloColor = symbolJSON.haloColor
+        ? _translateColor(symbolJSON.haloColor)
+        : defaultSymbolTransparentColor
+      symbolJSON.textShadowColor = symbolJSON.textShadowColor
+        ? _translateColor(symbolJSON.textShadowColor)
+        : defaultSymbolTransparentColor
       break
     case SymbolType.text:
-      symbolJSON.color =
-        'rgba(' +
-        symbolJSON.color.red +
-        ',' +
-        symbolJSON.color.green +
-        ',' +
-        symbolJSON.color.blue +
-        ',' +
-        symbolJSON.color.alpha +
-        ')'
-      if (symbolJSON.borderLineColor) {
-        symbolJSON.borderLineColor =
-          'rgba(' +
-          symbolJSON.borderLineColor.red +
-          ',' +
-          symbolJSON.borderLineColor.green +
-          ',' +
-          symbolJSON.borderLineColor.blue +
-          ',' +
-          symbolJSON.borderLineColor.alpha +
-          ')'
-      } else {
-        symbolJSON.borderLineColor = 'rgba(255, 255, 255, 0)'
-      }
-      if (symbolJSON.backgroundColor) {
-        symbolJSON.backgroundColor =
-          'rgba(' +
-          symbolJSON.backgroundColor.red +
-          ',' +
-          symbolJSON.backgroundColor.green +
-          ',' +
-          symbolJSON.backgroundColor.blue +
-          ',' +
-          symbolJSON.backgroundColor.alpha +
-          ')'
-      } else {
-        symbolJSON.backgroundColor = 'rgba(255, 255, 255, 0)'
-      }
-      if (symbolJSON.haloColor) {
-        symbolJSON.haloColor =
-          'rgba(' +
-          symbolJSON.haloColor.red +
-          ',' +
-          symbolJSON.haloColor.green +
-          ',' +
-          symbolJSON.haloColor.blue +
-          ',' +
-          symbolJSON.haloColor.alpha +
-          ')'
-      } else {
-        symbolJSON.haloColor = 'rgba(255, 255, 255, 0)'
-      }
+      symbolJSON.color = _translateColor(symbolJSON.color)
+      symbolJSON.borderLineColor = symbolJSON.borderLineColor
+        ? _translateColor(symbolJSON.borderLineColor)
+        : defaultSymbolTransparentColor
+      symbolJSON.backgroundColor = symbolJSON.backgroundColor
+        ? _translateColor(symbolJSON.backgroundColor)
+        : defaultSymbolTransparentColor
+      symbolJSON.haloColor = symbolJSON.haloColor
+        ? _translateColor(symbolJSON.haloColor)
+        : defaultSymbolTransparentColor
       break
     case SymbolType.pictureMarker:
-      symbolJSON.color =
-        'rgba(' +
-        symbolJSON.color.red +
-        ',' +
-        symbolJSON.color.green +
-        ',' +
-        symbolJSON.color.blue +
-        ',' +
-        symbolJSON.color.alpha +
-        ')'
+      symbolJSON.color = _translateColor(symbolJSON.color)
       break
     case SymbolType.pictureFill:
-      if (symbolJSON.color) {
-        symbolJSON.color =
-          'rgba(' +
-          symbolJSON.color.red +
-          ',' +
-          symbolJSON.color.green +
-          ',' +
-          symbolJSON.color.blue +
-          ',' +
-          symbolJSON.color.alpha +
-          ')'
-      } else {
-        symbolJSON.color = 'rgba(255, 255, 255, 0)'
+      if (symbolJSON.outline) {
+        symbolJSON.outline = { ...symbolJSON.outline, color: _translateColor(symbolJSON.outline.color) }
       }
       break
   }
+
   return symbolJSON
 }
 
 /**
- * 获取线样式数组
- * @return {Array<String>} 线样式数组
+ * 获取标记样式数组
+ * @return 标记样式数组
  */
-export const getLineStyles = (): Array<string> => {
+export const getMarkerStyles = () => {
   return [
-    'solid',
-    'dash',
-    'dash_dot',
-    'dot',
-    'long_dash',
-    'long_dash_dot',
-    'long_dash_dot_dot',
-    'short_dash',
-    'short_dash_dot',
-    'short_dash_dot_dot',
-    'short_dot'
+    {
+      label: '圆形',
+      value: 'circle'
+    },
+    {
+      label: '正方形',
+      value: 'square'
+    },
+    {
+      label: '菱形',
+      value: 'diamond'
+    },
+    {
+      label: '三角形',
+      value: 'triangle'
+    },
+    {
+      label: '十字',
+      value: 'cross'
+    },
+    {
+      label: 'X形',
+      value: 'x'
+    }
   ]
+}
+
+/**
+ * 获取线样式数组
+ * @return 线样式数组
+ */
+export const getLineStyles = () => {
+  return [
+    {
+      label: '实线',
+      value: 'solid'
+    },
+    {
+      label: '短点线',
+      value: 'short_dot'
+    },
+    {
+      label: '点线',
+      value: 'dot'
+    },
+    {
+      label: '短虚线',
+      value: 'short_dash'
+    },
+    {
+      label: '虚线',
+      value: 'dash'
+    },
+    {
+      label: '长虚线',
+      value: 'long_dash'
+    },
+    {
+      label: '短点划线',
+      value: 'short_dash_dot'
+    },
+    {
+      label: '点划线',
+      value: 'dash_dot'
+    },
+    {
+      label: '长点划线',
+      value: 'long_dash_dot'
+    },
+    {
+      label: '短双点划线',
+      value: 'short_dash_dot_dot'
+    },
+    {
+      label: '长双点划线',
+      value: 'long_dash_dot_dot'
+    }
+  ]
+}
+
+/**
+ * 获取填充样式数组
+ * @return 填充样式数组
+ */
+export const getFillStyles = () => {
+  return [
+    {
+      label: '无填充',
+      value: 'none'
+    },
+    {
+      label: '实心填充',
+      value: 'solid'
+    },
+    {
+      label: '正斜线',
+      value: 'forward-diagonal'
+    },
+    {
+      label: '反斜线',
+      value: 'backward-diagonal'
+    },
+    {
+      label: '十字交叉',
+      value: 'cross'
+    },
+    {
+      label: '斜十字',
+      value: 'diagonal-cross'
+    },
+    {
+      label: '水平线',
+      value: 'horizontal'
+    },
+    {
+      label: '垂直线',
+      value: 'vertical'
+    }
+  ]
+}
+
+const _translateColor = color => {
+  return 'rgba(' + color.red + ',' + color.green + ',' + color.blue + ',' + color.alpha + ')'
 }

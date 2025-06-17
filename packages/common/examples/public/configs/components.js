@@ -65,6 +65,16 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/layer/layerAttribute.png'
       },
       {
+        component: 'MapgisLayerStyle',
+        name: '图层样式',
+        thumbnail: '/images/components/layer/layerStyle.png'
+      },
+      {
+        component: 'MapgisSymbolStyle',
+        name: '符号样式',
+        thumbnail: '/images/components/layer/SymbolStyle.png'
+      },
+      {
         component: 'MapgisBasemapManager',
         name: '底图管理',
         thumbnail: '/images/components/layer/basemapManager.png'
