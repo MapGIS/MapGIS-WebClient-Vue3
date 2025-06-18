@@ -152,6 +152,7 @@
     "@turf/boolean-contains": "^6.5.0",
     "@turf/boolean-disjoint": "^6.5.0",
     "@turf/helpers": "^6.5.0",
+    "@vueuse/core": "^10.11.1",
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.13",
     "echarts": "^5.4.0",
@@ -165,7 +166,8 @@
     "tinycolor2": "^1.6.0",
     "video.js": "^7.17.0",
     "videojs-contrib-hls": "^5.15.0",
-    "vue-clipboard3": "^2.0.0"
+    "vue-clipboard3": "^2.0.0",
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",

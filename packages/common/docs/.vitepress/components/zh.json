@@ -69,6 +69,10 @@
       {
         "text": "AttributeQuery 属性查询",
         "link": "attribute-query"
+      },
+      {
+        "text": "AttributeTable 属性表",
+        "link": "attribute-table"
       }
     ]
   }
