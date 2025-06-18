@@ -2,7 +2,7 @@
   {
     "text": "基础",
     "collapsed": false,
-    "base": "/zh/api/components/general/",
+    "base": "/api/components/general/",
     "items": [
       {
         "text": "Iconfont 字体图标",
@@ -17,7 +17,7 @@
   {
     "text": "布局",
     "collapsed": false,
-    "base": "/zh/api/components/layout/",
+    "base": "/api/components/layout/",
     "items": [
       {
         "text": "Div 区块",
@@ -36,7 +36,7 @@
   {
     "text": "数据录入",
     "collapsed": false,
-    "base": "/zh/api/components/data-entry/",
+    "base": "/api/components/data-entry/",
     "items": [
       {
         "text": "ClassificationSetting 分类设置",
@@ -87,7 +87,7 @@
   {
     "text": "数据显示",
     "collapsed": false,
-    "base": "/zh/api/components/data-display/",
+    "base": "/api/components/data-display/",
     "items": [
       {
         "text": "CollapseButton 折叠按钮",

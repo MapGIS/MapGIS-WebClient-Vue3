@@ -1,0 +1,49 @@
+.mapgis-symbol-style,
+.mapgis-symbol-style-marker,
+.mapgis-symbol-style-line,
+.mapgis-symbol-style-fill,
+.mapgis-symbol-style-text {
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__style {
+    :deep(.ant-select-selection-item) {
+      display: flex;
+      justify-content: center;
+      margin: 5px;
+      .ant-image {
+        display: flex;
+        .ant-image-img {
+          height: 20px;
+        }
+      }
+    }
+  }
+  :deep(.ant-input-number-group) {
+    .ant-input-number-group-addon {
+      padding: 0 6px;
+    }
+  }
+  :deep(.ant-collapse) {
+    background-color: unset;
+    border: unset;
+    border-radius: 0px;
+  }
+  :deep(.ant-collapse-header) {
+    padding: unset;
+    height: 32px;
+    align-items: center;
+  }
+  :deep(.ant-collapse-item) {
+    border-bottom: unset;
+  }
+  :deep(.ant-collapse-content-box) {
+    padding: unset;
+  }
+  :deep(.ant-collapse-content) {
+    background-color: unset;
+    border-top: unset;
+  }
+}

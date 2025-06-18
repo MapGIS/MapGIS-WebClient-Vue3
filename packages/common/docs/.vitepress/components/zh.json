@@ -2,7 +2,7 @@
   {
     "text": "视图",
     "collapsed": false,
-    "base": "/zh/api/components/view/",
+    "base": "/api/components/view/",
     "items": [
       {
         "text": "Zoom 缩放",
@@ -25,7 +25,7 @@
   {
     "text": "图层",
     "collapsed": false,
-    "base": "/zh/api/components/layer/",
+    "base": "/api/components/layer/",
     "items": [
       {
         "text": "LayerSelect 图层选择",
@@ -44,23 +44,23 @@
         "link": "layer-attribute"
       },
       {
-        "text": "BasemapManager 底图管理",
-        "link": "basemap-manager"
-      },
-      {
         "text": "LayerStyle 图层样式",
         "link": "layer-style"
       },
       {
-        "text": "Symbol 符号设置",
-        "link": "symbol"
+        "text": "SymbolStyle 符号样式",
+        "link": "symbol-style"
+      },
+      {
+        "text": "BasemapManager 底图管理",
+        "link": "basemap-manager"
       }
     ]
   },
   {
     "text": "查询",
     "collapsed": false,
-    "base": "/zh/api/components/query/",
+    "base": "/api/components/query/",
     "items": [
       {
         "text": "FeatureQuery 要素查询",

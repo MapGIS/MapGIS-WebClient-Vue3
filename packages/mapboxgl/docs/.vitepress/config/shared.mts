@@ -21,7 +21,7 @@ export const shared = defineConfig({
       provider: 'local'
     },
     footer: {
-      copyright: 'MIT Licensed | Copyright © 2024-present MapGIS'
+      copyright: 'MIT Licensed | Copyright © 2025-present MapGIS'
     }
   },
   markdown: {

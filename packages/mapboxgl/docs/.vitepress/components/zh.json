@@ -6,7 +6,7 @@
   {
     "text": "地图",
     "collapsed": false,
-    "base": "/zh/api/components/map/",
+    "base": "/api/components/map/",
     "items": [
       {
         "text": "MapSetting 地图设置",

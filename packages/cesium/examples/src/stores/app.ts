@@ -2,6 +2,7 @@ import { ref, reactive } from 'vue'
 import { defineStore } from 'pinia'
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context'
 import { theme as antdTheme } from 'ant-design-vue'
+import tinycolor from 'tinycolor2'
 
 export const useAppStore = defineStore('app', () => {
   const themeList = reactive([
@@ -11,11 +12,11 @@ export const useAppStore = defineStore('app', () => {
       token: {
         colorPrimary: '#1677ff',
         colorTextBase: '#000',
-        colorBgBase: '#ffffffa0',
-        colorBgLayout: '#f5f5f5a0',
-        colorBgContainer: '#ffffffa0',
-        colorBgElevated: '#ffffffa0',
-        colorBgSpotlight: '#000000a0'
+        colorBgBase: '#ffffff',
+        colorBgLayout: '#f5f5f5',
+        colorBgContainer: '#ffffff',
+        colorBgElevated: '#ffffff',
+        colorBgSpotlight: '#000000'
       }
     },
     {
@@ -24,37 +25,11 @@ export const useAppStore = defineStore('app', () => {
       token: {
         colorPrimary: '#1677ff',
         colorTextBase: '#fff',
-        colorBgBase: '#000000a0',
-        colorBgLayout: '#000000a0',
-        colorBgContainer: '#141414a0',
-        colorBgElevated: '#1f1f1fa0',
-        colorBgSpotlight: '#424242a0'
-      }
-    },
-    {
-      name: '蓝绿',
-      isDarkAlgorithm: false,
-      token: {
-        colorPrimary: '#3aa0a8',
-        colorTextBase: '#000',
-        colorBgBase: '#f5fcfda0',
-        colorBgLayout: '#e4f7faa0',
-        colorBgContainer: '#f5fcfda0',
-        colorBgElevated: '#f5fcfda0',
-        colorBgSpotlight: '#000000a0'
-      }
-    },
-    {
-      name: '安全',
-      isDarkAlgorithm: true,
-      token: {
-        colorPrimary: '#00cbf0',
-        colorTextBase: '#fff',
-        colorBgBase: '#0a1a2ba0',
-        colorBgLayout: '#0a1a2ba0',
-        colorBgContainer: '#122e4ca0',
-        colorBgElevated: '#16385da0',
-        colorBgSpotlight: '#235b97a0'
+        colorBgBase: '#000000',
+        colorBgLayout: '#000000',
+        colorBgContainer: '#141414',
+        colorBgElevated: '#1f1f1f',
+        colorBgSpotlight: '#424242'
       }
     },
     {
@@ -63,27 +38,54 @@ export const useAppStore = defineStore('app', () => {
       token: {
         colorPrimary: '#1677ff',
         colorTextBase: '#fff',
-        colorBgBase: '#1f1f1fa0',
-        colorBgLayout: '#1f1f1fa0',
-        colorBgContainer: '#333333a0',
-        colorBgElevated: '#3e3e3ea0',
-        colorBgSpotlight: '#616161a0',
+        colorBgBase: '#1f1f1f',
+        colorBgLayout: '#1f1f1f',
+        colorBgContainer: '#333333',
+        colorBgElevated: '#3e3e3e',
+        colorBgSpotlight: '#616161',
         controlOutline: 'transparent',
         controlTmpOutline: 'transparent',
         colorErrorOutline: 'transparent'
       }
     },
     {
-      name: '青绿',
-      isDarkAlgorithm: false,
+      name: '安全',
+      isDarkAlgorithm: true,
       token: {
-        colorPrimary: '#389e0d',
-        colorTextBase: '#000',
-        colorBgBase: '#f6ffeda0',
-        colorBgLayout: '#ecffd9a0',
-        colorBgContainer: '#f6ffeda0',
-        colorBgElevated: '#f6ffeda0',
-        colorBgSpotlight: '#000000a0'
+        colorPrimary: '#00cbf0',
+        colorTextBase: '#fff',
+        colorBgBase: '#0a1a2b',
+        colorBgLayout: '#0a1a2b',
+        colorBgContainer: '#122e4c',
+        colorBgElevated: '#16385d',
+        colorBgSpotlight: '#235b97'
+      }
+    },
+
+    {
+      name: '科技',
+      isDarkAlgorithm: true,
+      token: {
+        colorPrimary: '#00ffe0',
+        colorTextBase: '#e6f7ff',
+        colorBgBase: '#000b1a',
+        colorBgLayout: '#000b1a',
+        colorBgContainer: '#001c43',
+        colorBgElevated: '#002557',
+        colorBgSpotlight: '#00439f'
+      }
+    },
+    {
+      name: '碧绿',
+      isDarkAlgorithm: true,
+      token: {
+        colorPrimary: '#00b9b4',
+        colorTextBase: '#FFFFFF',
+        colorBgBase: '#003333',
+        colorBgLayout: '#004444',
+        colorBgContainer: '#005555',
+        colorBgElevated: '#006666',
+        colorBgSpotlight: '#007777'
       }
     },
     {
@@ -92,31 +94,46 @@ export const useAppStore = defineStore('app', () => {
       token: {
         colorPrimary: '#ff0080',
         colorTextBase: '#e0e0ff',
-        colorBgBase: '#101020a0',
-        colorBgLayout: '#101020a0',
-        colorBgContainer: '#1e1e3ba0',
-        colorBgElevated: '#242449a0',
-        colorBgSpotlight: '#3c3c78a0'
+        colorBgBase: '#101020',
+        colorBgLayout: '#101020',
+        colorBgContainer: '#1e1e3b',
+        colorBgElevated: '#242449',
+        colorBgSpotlight: '#3c3c78'
       }
     },
     {
-      name: '科技',
-      isDarkAlgorithm: true,
+      name: '蓝绿',
+      isDarkAlgorithm: false,
       token: {
-        colorPrimary: '#00FFE0',
-        colorTextBase: '#e6f7ff',
-        colorBgBase: '#000b1aa0',
-        colorBgLayout: '#000b1aa0',
-        colorBgContainer: '#001c43a0',
-        colorBgElevated: '#002557a0',
-        colorBgSpotlight: '#00439fa0'
+        colorPrimary: '#3aa0a8',
+        colorTextBase: '#000',
+        colorBgBase: '#f5fcfd',
+        colorBgLayout: '#e4f7fa',
+        colorBgContainer: '#f5fcfd',
+        colorBgElevated: '#f5fcfd',
+        colorBgSpotlight: '#000000'
+      }
+    },
+    {
+      name: '青绿',
+      isDarkAlgorithm: false,
+      token: {
+        colorPrimary: '#389e0d',
+        colorTextBase: '#000',
+        colorBgBase: '#f6ffed',
+        colorBgLayout: '#ecffd9',
+        colorBgContainer: '#f6ffed',
+        colorBgElevated: '#f6ffed',
+        colorBgSpotlight: '#000000'
       }
     }
   ])
 
   const { darkAlgorithm, defaultAlgorithm } = antdTheme
   const themeConfig = reactive<ThemeConfig>({})
-  const isDarkAlgorithm = ref(false)
+  const isDarkAlgorithm = ref(Boolean(localStorage.getItem('isDarkAlgorithm') || 'false'))
+  const themeOpacity = ref(Number(localStorage.getItem('themeOpacity') || '0.85'))
+  const themeIndex = ref(Number(localStorage.getItem('themeIndex') || '2'))
 
   const toggleTheme = theme => {
     isDarkAlgorithm.value = theme.isDarkAlgorithm
@@ -127,6 +144,11 @@ export const useAppStore = defineStore('app', () => {
     }
 
     themeConfig.token = { ...theme.token }
+
+    toggleThemeOpacity(theme, themeOpacity.value)
+
+    localStorage.setItem('isDarkAlgorithm', isDarkAlgorithm.value.toString())
+    localStorage.setItem('themeIndex', themeIndex.value.toString())
   }
 
   const toggleAlgorithm = algorithm => {
@@ -136,6 +158,8 @@ export const useAppStore = defineStore('app', () => {
     } else {
       themeConfig.algorithm = darkAlgorithm
     }
+
+    localStorage.setItem('isDarkAlgorithm', isDarkAlgorithm.value.toString())
   }
 
   const toggleColorPrimary = (color: string) => {
@@ -150,16 +174,36 @@ export const useAppStore = defineStore('app', () => {
     if (themeConfig.token) themeConfig.token.colorBgBase = color
   }
 
-  toggleTheme(themeList[4])
+  const toggleThemeOpacity = (theme, opacity: number) => {
+    if (themeConfig.token) {
+      themeOpacity.value = opacity
+
+      themeConfig.token = {
+        ...theme.token,
+        colorBgBase: tinycolor(theme.token.colorBgBase).setAlpha(opacity).toHex8String(),
+        colorBgLayout: tinycolor(theme.token.colorBgLayout).setAlpha(opacity).toHex8String(),
+        colorBgContainer: tinycolor(theme.token.colorBgContainer).setAlpha(opacity).toHex8String(),
+        colorBgElevated: tinycolor(theme.token.colorBgElevated).setAlpha(opacity).toHex8String(),
+        colorBgSpotlight: tinycolor(theme.token.colorBgSpotlight).setAlpha(opacity).toHex8String()
+      }
+
+      localStorage.setItem('themeOpacity', themeOpacity.value.toString())
+    }
+  }
+
+  toggleTheme(themeList[themeIndex.value])
 
   return {
     theme: themeConfig,
     themeList,
+    themeOpacity,
+    themeIndex,
     isDarkAlgorithm,
     toggleAlgorithm,
     toggleTheme,
     toggleColorPrimary,
     toggleColorTextBase,
-    toggleColorBgBase
+    toggleColorBgBase,
+    toggleThemeOpacity
   }
 })

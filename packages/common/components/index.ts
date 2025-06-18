@@ -1,4 +1,3 @@
-export * from './layer/layer-style'
 export * from './layer/layer-select'
 export * from './view/basic-measure'
 export * from './view/zoom'
@@ -10,6 +9,8 @@ export * from './view/scale'
 export * from './layer/layer-manager'
 export * from './layer/layer-attribute'
 export * from './layer/layer-info'
+export * from './layer/layer-style'
+export * from './layer/symbol-style'
 export * from './query/attribute-table'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
