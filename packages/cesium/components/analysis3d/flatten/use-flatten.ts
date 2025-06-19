@@ -32,7 +32,16 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
 
   // 可以进行压平的图层列表
   const flattenLayers = computed(() => {
-    return layerList.value.filter((layer: Layer) => ['m3d-cache'].includes(layer.type))
+    const filterLayerList = layerList.value.filter((layer: Layer) => {
+      if (['m3d-cache'].includes(layer.type)) {
+        const m3dLayer = getLayerById(layer.id)
+        const innerLayer = getInnerLayer(m3dLayer)
+
+        return innerLayer.version !== '2.0'
+      }
+    })
+
+    return filterLayerList
   })
 
   /**
