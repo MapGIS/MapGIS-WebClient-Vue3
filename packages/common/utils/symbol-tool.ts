@@ -120,7 +120,7 @@ export const getLineStyles = () => {
     },
     {
       label: '短点线',
-      value: 'short_dot'
+      value: 'short-dot'
     },
     {
       label: '点线',
@@ -128,7 +128,7 @@ export const getLineStyles = () => {
     },
     {
       label: '短虚线',
-      value: 'short_dash'
+      value: 'short-dash'
     },
     {
       label: '虚线',
@@ -136,27 +136,27 @@ export const getLineStyles = () => {
     },
     {
       label: '长虚线',
-      value: 'long_dash'
+      value: 'long-dash'
     },
     {
       label: '短点划线',
-      value: 'short_dash_dot'
+      value: 'short-dash-dot'
     },
     {
       label: '点划线',
-      value: 'dash_dot'
+      value: 'dash-dot'
     },
     {
       label: '长点划线',
-      value: 'long_dash_dot'
+      value: 'long-dash-dot'
     },
     {
       label: '短双点划线',
-      value: 'short_dash_dot_dot'
+      value: 'short-dash-dot-dot'
     },
     {
       label: '长双点划线',
-      value: 'long_dash_dot_dot'
+      value: 'long-dash-dot-dot'
     }
   ]
 }
