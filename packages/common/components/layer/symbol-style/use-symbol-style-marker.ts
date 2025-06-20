@@ -89,6 +89,35 @@ export const useSymbolStyleMarker = (
     return true
   })
 
+  /**
+   * 是否显示符号样式参数
+   */
+  const isStyleConfigurable = computed(() => {
+    if (isSimpleMarkerSymbol.value) {
+      // 当引擎类型为mapboxgl时，不支持该参数
+      if (viewState.engine === EngineEnum.MapboxGL) {
+        return false
+      }
+    }
+
+    return true
+  })
+
+  /**
+   * 是否显示图片大小参数
+   */
+  const isPictureSizeConfigurable = computed(() => {
+    if (isPictureMarkerSymbol.value) {
+      // 当引擎类型为mapboxgl时，显示调整图片大小的输入框
+      if (viewState.engine === EngineEnum.MapboxGL) {
+        return true
+      }
+    }
+
+    // 当引擎类型为cesium或leaflet时，显示调整图片狂高的输入框
+    return false
+  })
+
   watch(
     () => state.outline,
     () => {
@@ -112,6 +141,8 @@ export const useSymbolStyleMarker = (
     isPictureMarkerSymbol,
     isOffsetConfigurable,
     isAngleConfigurable,
+    isStyleConfigurable,
+    isPictureSizeConfigurable,
     updateSymbol,
     updateSymbolType
   }

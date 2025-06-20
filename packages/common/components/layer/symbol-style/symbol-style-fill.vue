@@ -104,7 +104,7 @@
         :labelCol="{ span: 8 }"
         :wrapperCol="{ span: 16 }"
       >
-        <a-form-item v-if="outline" label="轮廓样式">
+        <a-form-item v-if="outline && isOutlineStyleConfigurable" label="轮廓样式">
           <a-select v-model:value="symbol.outline.style" @change="updateSymbol">
             <a-select-option v-for="style in lineStyles" :value="style.value" :key="style.value" :title="style.label">
               <a-image :src="lineStylePictures[style.value]" :preview="false" :alt="style.label" />
@@ -119,7 +119,7 @@
             @change="updateSymbol"
           />
         </a-form-item>
-        <a-form-item v-if="outline" label="轮廓宽度">
+        <a-form-item v-if="outline && isOutlineWidthConfigurable" label="轮廓宽度">
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
@@ -165,6 +165,8 @@ const {
   isPictureFillSymbol,
   isOffsetConfigurable,
   isSizeConfigurable,
+  isOutlineStyleConfigurable,
+  isOutlineWidthConfigurable,
   updateSymbol,
   updateSymbolType
 } = useSymbolStyleFill(props, emit)
