@@ -27,15 +27,15 @@ export const useSymbolStyleLine = (props: SymbolStyleLineProps, emit: SetupConte
     lineStyles: getLineStyles(),
     stylePictures: {
       dash: dashLine,
-      dash_dot: dashDotLine,
+      'dash-dot': dashDotLine,
       dot: dotLine,
-      long_dash_dot_dot: longDashDotDotLine,
-      long_dash_dot: longDashDotLine,
-      long_dash: longDashLine,
-      short_dash_dot_dot: shortDashDotDotLine,
-      short_dash_dot: shortDashDotLine,
-      short_dash: shortDashLine,
-      short_dot: shortDotLine,
+      'long-dash-dot-dot': longDashDotDotLine,
+      'long-dash-dot': longDashDotLine,
+      'long-dash': longDashLine,
+      'short-dash-dot-dot': shortDashDotDotLine,
+      'short-dash-dot': shortDashDotLine,
+      'short-dash': shortDashLine,
+      'short-dot': shortDotLine,
       solid: solidLine
     }
   })
