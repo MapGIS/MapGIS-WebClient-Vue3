@@ -1,6 +1,6 @@
 import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
-import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
+import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { deepClone, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import {
