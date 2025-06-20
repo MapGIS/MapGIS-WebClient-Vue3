@@ -29,8 +29,8 @@
 
 ### 事件
 
-| 事件名称          | 说明         | 回调参数                             | 版本 |
-| ----------------- | ------------ | ------------------------------------ | ---- |
-| queryParamsChange | 查询参数变化 | queryLayer: QueryLayerParams,options |      |
+| 事件名称          | 说明         | 回调参数                                                                                                                                                                               | 版本 |
+| ----------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| queryParamsChange | 查询参数变化 | {queryLayer: [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams), options: [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions)\} |      |
 
 :::

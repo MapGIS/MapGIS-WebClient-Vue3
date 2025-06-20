@@ -67,6 +67,17 @@
       </template>
       <slot name="config"></slot>
     </mapgis-ui-setting-form>
+    <teleport
+      :to="attributeTableContainerElement"
+      v-if="queryResult.inAttributeTable && attributeTableContainerElement"
+    >
+      <mapgis-attribute-table-group-list
+        :layersParams="layersParams"
+        :queryOtherOptions="queryOtherOptions"
+        :customMaxHeight="getAttributeTableMaxHeight"
+      >
+      </mapgis-attribute-table-group-list>
+    </teleport>
   </div>
 </template>
 
@@ -95,11 +106,19 @@ const {
   geometryVisible,
   bufferDistance,
   bufferUnit,
-  unitArrayOptions,
   activeId,
   layerTypes,
   sceneSubLayerTypes,
+  layersParams,
+  queryOtherOptions,
+  queryResult,
+  attributeTableContainerElement,
+  // 下面是普通数据
+  unitArrayOptions,
+  // 下面是计算属性
   showBufferConfig,
+  // 下面是方法
+  getAttributeTableMaxHeight,
   handleQueryClick,
   updateActiveQueryItem,
   updateGeometry,

@@ -64,8 +64,8 @@ function handLoad(payload) {
   }
 }
 
-function handleQueryParamsChange(layer, options) {
-  console.log('layer', layer)
+function handleQueryParamsChange({ queryLayer, options }) {
+  console.log('queryLayer', queryLayer)
   console.log('options', options)
 }
 </script>

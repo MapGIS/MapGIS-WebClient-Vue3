@@ -4,6 +4,7 @@ export const useView = () => {
   // Cesium
   const zondy = inject('zondy', null)
   const Cesium = inject('Cesium', null)
+  const viewer = inject('viewer', null)
   const sceneView = inject('sceneView', null)
   const map = inject('map', null)
 
@@ -93,5 +94,15 @@ export const useView = () => {
     viewMode: viewMode.value
   })
 
-  return { zondy, map, viewState }
+  function getViewContainer() {
+    if (viewState.engine === EngineEnum.Cesium) {
+      return viewer.container
+    } else if (viewState.engine === EngineEnum.MapboxGL) {
+      return mapView.getInnerView().getContainer()
+    }
+
+    return null
+  }
+
+  return { zondy, map, viewState, getViewContainer }
 }

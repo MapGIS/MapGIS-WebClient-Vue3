@@ -1,21 +1,31 @@
 <template>
-  <div :class="ns.e('list')">
-    <a-tabs type="editable-card" hide-add size="small" :tabBarGutter="0" :destroyInactiveTabPane="true">
+  <div :class="[ns.b()]">
+    <a-tabs type="card" hide-add size="small" :tabBarGutter="0" :destroyInactiveTabPane="true">
       <a-tab-pane
+        v-if="layerParams.sublayers"
         v-for="sublayer in layerParams.sublayers"
-        :key="sublayer.layer.id"
-        :tab="sublayer.layer.title"
+        :key="getLayerProperty(sublayer.layer, 'id')"
+        :tab="getLayerProperty(sublayer.layer, 'title')"
         :closable="false"
       >
-        <attribute-table-normal :layerParams="sublayer" :queryOtherOptions="queryOtherOptions" />
+        <mapgis-attribute-table
+          :layerParams="sublayer"
+          :queryOtherOptions="queryOtherOptions"
+          :customMaxHeight="customMaxHeight"
+        >
+          <template #toolbar>
+            <slot name="toolbar" />
+          </template>
+        </mapgis-attribute-table>
       </a-tab-pane>
       <template #rightExtra>
         <mapgis-ui-icon-identity
           title="导出所有属性表"
-          :class="[ns.e('operation'), ns.em('operation', 'export')]"
+          :class="[ns.e('operation')]"
           icon="mapgis-export"
           :width="16"
           :height="16"
+          @click="handleExport"
         />
       </template>
     </a-tabs>
@@ -23,25 +33,20 @@
 </template>
 
 <script setup lang="ts">
-import type { PropType } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
-import AttributeTableNormal from './attribute-table-normal.vue'
+import { attributeTableListProps, attributeTableListEmits } from './types'
+import { useAttributeTableList } from './use-attribute-table-list'
 
 defineOptions({
-  name: 'AttributeTableList'
+  name: 'MapgisAttributeTableList'
 })
 
-defineProps({
-  layerParams: {
-    type: Object as PropType<QueryLayerParams>
-  },
-  queryOtherOptions: {
-    type: Object as PropType<QueryOtherOptions>
-  }
-})
+const props = defineProps(attributeTableListProps)
+const emit = defineEmits(attributeTableListEmits)
 
-const ns = useNamespace('attribute-table')
+const ns = useNamespace('attribute-table-list')
+
+const { getLayerProperty, handleExport } = useAttributeTableList(props, emit)
 </script>
 
 <style lang="less" scoped>

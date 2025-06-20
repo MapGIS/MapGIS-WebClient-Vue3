@@ -1,15 +1,9 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-feature-query
-      v-if="showQueryPanel"
+    <mapgis-attribute-table-group-list
       class="mapgis-component-panel"
-      @queryParamsChange="handleQueryParamsChange"
-    ></mapgis-feature-query>
-    <mapgis-attribute-table
-      v-if="!showQueryPanel"
-      class="mapgis-component-panel"
-      :layerParams="layerParams"
-    ></mapgis-attribute-table>
+      v-bind="props"
+    ></mapgis-attribute-table-group-list>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -20,12 +14,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { zondy, Map, Layer } from '@mapgis/webclient-common'
+import { ref, computed, reactive } from 'vue'
+import { zondy, Map, LayerEventType } from '@mapgis/webclient-common'
 
-let showQueryPanel = ref(true)
-
-let layerParams = ref()
+const props = reactive({
+  layersParams: null,
+  queryOtherOptions: {},
+  customMaxHeight: () => 180
+})
 
 const map = new Map()
 
@@ -62,6 +58,17 @@ function handLoad(payload) {
     map.add(hubei4326MapDocLayer)
   }
 
+  const layer = map.findLayerById('hubei4326MapDoc')
+  if (layer) {
+    if (layer.loaded) {
+      _buildLayerParams(layer)
+    } else {
+      layer.on(LayerEventType.layerViewCreated, () => {
+        _buildLayerParams(layer)
+      })
+    }
+  }
+
   if (sceneView) {
     sceneView.flyTo({
       center: [113, 30, 20000000]
@@ -74,8 +81,20 @@ function handLoad(payload) {
   }
 }
 
-function handleQueryParamsChange(layers, geometry, options) {
-  layerParams.value = layers
-  showQueryPanel.value = false
+function _buildLayerParams(layer) {
+  const layerParams = {
+    layer,
+    sublayers: layer.allSublayers.items
+      .filter(sublayer => {
+        return sublayer.sublayers.items.length === 0
+      })
+      .map(sublayer => {
+        return {
+          layer: sublayer
+        }
+      })
+  }
+
+  props.layersParams = [layerParams]
 }
 </script>

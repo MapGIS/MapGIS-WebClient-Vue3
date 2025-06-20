@@ -166,8 +166,7 @@
     "tinycolor2": "^1.6.0",
     "video.js": "^7.17.0",
     "videojs-contrib-hls": "^5.15.0",
-    "vue-clipboard3": "^2.0.0",
-    "vuedraggable": "^4.1.0"
+    "vue-clipboard3": "^2.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.7.1",

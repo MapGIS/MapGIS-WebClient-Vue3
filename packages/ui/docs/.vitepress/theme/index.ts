@@ -49,11 +49,11 @@ export default {
               token: {
                 colorPrimary: '#1677ff',
                 colorTextBase: '#fff',
-                colorBgBase: '#1f1f1fa0',
-                colorBgLayout: '#1f1f1fa0',
-                colorBgContainer: '#333333a0',
-                colorBgElevated: '#3e3e3ea0',
-                colorBgSpotlight: '#616161a0',
+                colorBgBase: '#1f1f1fd9',
+                colorBgLayout: '#1f1f1fd9',
+                colorBgContainer: '#333333d9',
+                colorBgElevated: '#3e3e3ed9',
+                colorBgSpotlight: '#616161d9',
                 controlOutline: 'transparent',
                 controlTmpOutline: 'transparent',
                 colorErrorOutline: 'transparent'
@@ -64,11 +64,11 @@ export default {
               token: {
                 colorPrimary: '#1677ff',
                 colorTextBase: '#000',
-                colorBgBase: '#ffffffa0',
-                colorBgLayout: '#f5f5f5a0',
-                colorBgContainer: '#ffffffa0',
-                colorBgElevated: '#ffffffa0',
-                colorBgSpotlight: '#000000a0'
+                colorBgBase: '#ffffffd9',
+                colorBgLayout: '#f5f5f5d9',
+                colorBgContainer: '#ffffffd9',
+                colorBgElevated: '#ffffffd9',
+                colorBgSpotlight: '#000000d9'
               }
             }
       )

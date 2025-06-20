@@ -1,6 +1,6 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
-import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
 import type { ExtractPropTypes, PropType } from 'vue'
+import type { QueryLayerParams, QueryOtherOptions, QueryResultParams } from '@mapgis/webclient-vue3-common-components'
 
 export const attributeQueryProps = {
   /**
@@ -42,12 +42,23 @@ export const attributeQueryProps = {
    */
   fieldList: {
     type: Array as PropType<string[]>
+  },
+  /**
+   * @description 查询结果参数
+   */
+  queryResult: {
+    type: Object as PropType<QueryResultParams>,
+    default: () => ({
+      inAttributeTable: true,
+      style: 'position: absolute; width: 100%; height: 50%;',
+      position: 'bottom-center'
+    })
   }
 }
 
 export const attributeQueryEmits = {
   // 查询参数变化
-  queryParamsChange: (queryLayer: QueryLayerParams, options: QueryOtherOptions) =>
+  queryParamsChange: ({ queryLayer, options }: { queryLayer: QueryLayerParams; options: QueryOtherOptions }) =>
     isObject(queryLayer) && isObject(options)
 }
 

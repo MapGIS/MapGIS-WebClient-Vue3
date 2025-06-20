@@ -1,7 +1,7 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
-import List from '../examples/list.vue'
 import basicCode from '../examples/basic.vue?raw'
+import List from '../examples/list.vue'
 import listCode from '../examples/list.vue?raw'
 
 const meta: Meta = {
@@ -36,7 +36,7 @@ export const BasicStory: Story = {
 }
 
 export const ListStory: Story = {
-  name: '多层级属性表',
+  name: '图层列表',
   args: {},
   parameters: {
     docs: {
@@ -52,7 +52,7 @@ export const ListStory: Story = {
       return { args }
     },
     template: `
-    <list v-bind="args"></list>
+    <List v-bind="args"></List>
     `
   })
 }

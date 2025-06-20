@@ -50,7 +50,6 @@ export default defineConfig({
       external: [
         'vue',
         'ant-design-vue',
-        'vuedraggable',
         '@ant-design/icons-vue',
         '@mapgis/webclient-common',
         '@mapgis/webclient-vue3-ui-components'

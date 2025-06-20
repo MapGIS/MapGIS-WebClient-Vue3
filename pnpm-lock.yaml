@@ -104,6 +104,9 @@ importers:
       '@turf/helpers':
         specifier: ^6.5.0
         version: 6.5.0
+      '@vueuse/core':
+        specifier: ^10.11.1
+        version: 10.11.1(vue@3.5.10(typescript@5.1.6))
       ant-design-vue:
         specifier: ^4.2.6
         version: 4.2.6(vue@3.5.10(typescript@5.1.6))
@@ -302,16 +305,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/cesium/entrance:
     dependencies:
@@ -391,16 +394,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/common/entrance:
     dependencies:
@@ -477,16 +480,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/leaflet/entrance:
     dependencies:
@@ -563,16 +566,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/mapboxgl/entrance:
     dependencies:
@@ -649,16 +652,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/ui/entrance:
     dependencies:
@@ -5881,6 +5884,9 @@ packages:
     resolution: {integrity: sha1-mODRme3kDgfGGoRAPGHWw7KQ+eI=}
     engines: {node: '>=0.10.0'}
 
+  sortablejs@1.14.0:
+    resolution: {integrity: sha512-pBXvQCs5/33fdN1/39pPL0NZF20LeRbLQ5jtnheIPN9JQAaufGjKdWduZn4U7wCtVuzKhmRkI0DFYHYRbB2H1w==}
+
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
@@ -9335,30 +9341,30 @@ snapshots:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
+  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
     dependencies:
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
+  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
     dependencies:
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.13(typescript@5.8.2)
 
-  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
+  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
     dependencies:
       '@flypeng/tool': 5.5.4
       markdown-it: 14.1.0
       markdown-it-container: 3.0.0
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
+  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
     dependencies:
       '@flypeng/tool': 5.5.4
       markdown-it: 14.1.0
       markdown-it-container: 3.0.0
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.13(typescript@5.8.2)
 
   '@vitest/coverage-v8@2.1.2(vitest@2.1.2(@types/node@22.7.5)(jsdom@24.1.3)(less@4.2.0)(msw@2.7.3(@types/node@22.7.5)(typescript@5.1.6))(terser@5.34.1))':
@@ -9987,7 +9993,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
-    optional: true
 
   '@vueuse/core@10.11.1(vue@3.5.10(typescript@5.8.2))':
     dependencies:
@@ -9999,7 +10004,7 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@vueuse/integrations@10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(vue@3.5.10(typescript@5.8.2))':
+  '@vueuse/integrations@10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(sortablejs@1.14.0)(vue@3.5.10(typescript@5.8.2))':
     dependencies:
       '@vueuse/core': 10.11.1(vue@3.5.10(typescript@5.8.2))
       '@vueuse/shared': 10.11.1(vue@3.5.10(typescript@5.8.2))
@@ -10007,6 +10012,7 @@ snapshots:
     optionalDependencies:
       async-validator: 4.2.5
       focus-trap: 7.6.0
+      sortablejs: 1.14.0
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
@@ -10019,7 +10025,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
-    optional: true
 
   '@vueuse/shared@10.11.1(vue@3.5.10(typescript@5.8.2))':
     dependencies:
@@ -13465,6 +13470,9 @@ snapshots:
       sort-asc: 0.1.0
       sort-desc: 0.1.1
 
+  sortablejs@1.14.0:
+    optional: true
+
   source-map-js@1.2.1: {}
 
   source-map-support@0.5.21:
@@ -14119,7 +14127,7 @@ snapshots:
       less: 4.2.0
       terser: 5.34.1
 
-  vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2):
+  vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2):
     dependencies:
       '@docsearch/css': 3.6.2
       '@docsearch/js': 3.6.2(@algolia/client-search@4.24.0)(@types/react@18.3.11)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)
@@ -14129,7 +14137,7 @@ snapshots:
       '@vitejs/plugin-vue': 5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.8.2))
       '@vue/devtools-api': 7.7.2
       '@vueuse/core': 10.11.1(vue@3.5.10(typescript@5.8.2))
-      '@vueuse/integrations': 10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(vue@3.5.10(typescript@5.8.2))
+      '@vueuse/integrations': 10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(sortablejs@1.14.0)(vue@3.5.10(typescript@5.8.2))
       focus-trap: 7.6.0
       mark.js: 8.11.1
       minisearch: 6.3.0
@@ -14236,7 +14244,6 @@ snapshots:
   vue-demi@0.14.10(vue@3.5.10(typescript@5.1.6)):
     dependencies:
       vue: 3.5.10(typescript@5.1.6)
-    optional: true
 
   vue-demi@0.14.10(vue@3.5.10(typescript@5.8.2)):
     dependencies:

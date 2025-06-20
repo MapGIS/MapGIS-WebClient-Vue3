@@ -144,6 +144,17 @@
         </a-col>
       </a-row>
     </a-flex>
+    <teleport
+      :to="attributeTableContainerElement"
+      v-if="queryResult.inAttributeTable && attributeTableContainerElement"
+    >
+      <mapgis-attribute-table
+        :layerParams="layerParams"
+        :queryOtherOptions="queryOtherOptions"
+        :customMaxHeight="getAttributeTableMaxHeight"
+      >
+      </mapgis-attribute-table>
+    </teleport>
   </div>
 </template>
 
@@ -171,14 +182,21 @@ const {
   fieldValueCount,
   fieldValueTableData,
   showAttributeFilterBuilder,
-  attributeQueryLayerTitlePair,
-  attributeQueryEnabled,
+  layerTypes,
+  sceneSubLayerTypes,
+  layerParams,
+  queryOtherOptions,
+  queryResult,
+  attributeTableContainerElement,
+  // 下面是普通数据
   feildTableColumn,
   fieldValueTableColumn,
   symbols,
-  layerTypes,
-  sceneSubLayerTypes,
+  // 下面是计算属性
+  attributeQueryLayerTitlePair,
+  attributeQueryEnabled,
   showLayerSelect,
+  // 下面是方法
   handleLayerSelectChange,
   handleShowAttributeFilterBuilderChange,
   handleAttributeQueryClick,
@@ -186,7 +204,8 @@ const {
   handleaddSqlStrClick,
   handleGetFieldValueClick,
   handleClickFieldValueTable,
-  handleClearAttributeFilterClick
+  handleClearAttributeFilterClick,
+  getAttributeTableMaxHeight
 } = useAttributeQuery(props, emit, layerSelectRef)
 </script>
 

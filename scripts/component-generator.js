@@ -332,7 +332,7 @@ function getBasicExampleRelativeDocPath(targetModuleDir, targetModuleDirWithSepa
   if (targetModuleDir !== '') {
     parentDir = new Array(targetModuleDir.split('/').length).fill('../').join('')
   }
-  return `../../../../${parentDir}components/${targetModuleDirWithSeparator}${kebabCaseName}/examples/basic.vue`
+  return `../../../${parentDir}components/${targetModuleDirWithSeparator}${kebabCaseName}/examples/basic.vue`
 }
 
 function getTargetComponentList(lang, curComponentList, paths, curPathIndex, joinPath) {

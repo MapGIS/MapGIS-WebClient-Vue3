@@ -1,15 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-attribute-query
-      v-if="showQueryPanel"
-      class="mapgis-component-panel"
-      @queryParamsChange="handleQueryParamsChange"
-    ></mapgis-attribute-query>
-    <mapgis-attribute-table
-      v-if="!showQueryPanel"
-      class="mapgis-component-panel"
-      :layerParams="layerParams"
-    ></mapgis-attribute-table>
+    <mapgis-attribute-table class="mapgis-component-panel" v-bind="props"></mapgis-attribute-table>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -20,12 +11,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { zondy, Map, Layer } from '@mapgis/webclient-common'
+import { ref, computed, reactive } from 'vue'
+import { zondy, Map, LayerEventType } from '@mapgis/webclient-common'
 
-let showQueryPanel = ref(true)
-
-let layerParams = ref()
+const props = reactive({
+  layerParams: null,
+  queryOtherOptions: {},
+  customMaxHeight: () => 180
+})
 
 const map = new Map()
 
@@ -55,11 +48,22 @@ function handLoad(payload) {
   }
 
   // 添加湖北省地图服务
-  const hubei4326Feature = globalThis.getServiceURL('hubei4326Feature')
-  let hubei4326FeatureLayer = map.findLayerById(hubei4326Feature.id)
-  if (!hubei4326FeatureLayer) {
-    hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326Feature })
-    map.add(hubei4326FeatureLayer)
+  const hubei4326MapDoc = globalThis.getServiceURL('hubei4326MapDoc')
+  let hubei4326MapDocLayer = map.findLayerById(hubei4326MapDoc.id)
+  if (!hubei4326MapDocLayer) {
+    hubei4326MapDocLayer = new zondy.layer.IGSMapImageLayer({ ...hubei4326MapDoc })
+    map.add(hubei4326MapDocLayer)
+  }
+
+  const layer = map.findLayerById('hubei4326MapDoc')
+  if (layer) {
+    if (layer.loaded) {
+      _buildLayerParams(layer)
+    } else {
+      layer.on(LayerEventType.layerViewCreated, () => {
+        _buildLayerParams(layer)
+      })
+    }
   }
 
   if (sceneView) {
@@ -74,8 +78,10 @@ function handLoad(payload) {
   }
 }
 
-function handleQueryParamsChange(layer, options) {
-  layerParams.value = layer
-  showQueryPanel.value = false
+function _buildLayerParams(layer) {
+  const sublayer = layer.findSublayerById('1-0')
+  if (sublayer) {
+    props.layerParams = { layer: sublayer }
+  }
 }
 </script>

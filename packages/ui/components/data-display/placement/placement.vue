@@ -21,6 +21,6 @@ const ns = useNamespace('ui-placement')
 const { style } = usePlacement(props, emit)
 </script>
 
-<style lang="less" scoped>
+<style lang="less">
 @import './style/index.less';
 </style>

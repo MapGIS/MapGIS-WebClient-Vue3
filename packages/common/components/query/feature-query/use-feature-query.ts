@@ -1,7 +1,7 @@
 import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
-import { useView, useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
+import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { deepClone, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import {
   Geometry,
@@ -24,10 +24,19 @@ export const useFeatureQuery = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const Cesium = inject('Cesium', null)
+
   const { viewState, zondy } = useView()
+  const {
+    queryResult,
+    attributeTableContainerElement,
+    tryOpenAttributeTable,
+    getAttributeTableMaxHeight,
+    destoryAttributeTable
+  } = useQueryResult(props)
+
   const { Feature } = zondy
   const { LayerType, SubLayerType, GeometryType } = zondy.enum
-  const Cesium = inject('Cesium', null)
 
   const {
     getGraphicsLayer,
@@ -68,7 +77,11 @@ export const useFeatureQuery = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 场景子图层类型列表
-    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub]
+    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub],
+    // 构建查询参数
+    layersParams: null,
+    // 构建的其他查询选项
+    queryOtherOptions: null
   })
 
   // 缓冲单位选项
@@ -253,6 +266,8 @@ export const useFeatureQuery = (
     stopDraw()
     // 删除绘制
     removeAllDraw()
+    // 销毁属性表
+    destoryAttributeTable()
     // 触发清除事件
     emit('clear')
   }
@@ -331,7 +346,7 @@ export const useFeatureQuery = (
     const queryRange = _calcGeometryRange(geometry)
 
     // 筛选出在查询范围内的图层
-    layers = layers.filter(layer => {
+    state.layersParams = layers.filter(layer => {
       const {
         extent: { xmax, xmin, ymax, ymin }
       } = layer.layer
@@ -361,9 +376,11 @@ export const useFeatureQuery = (
       }
     })
 
-    const queryOtherOptions: QueryOtherOptions = {}
+    state.queryOtherOptions = {}
 
-    emit('queryParamsChange', layers, geometry, queryOtherOptions)
+    emit('queryParamsChange', { queryLayers: state.layersParams, geometry, options: state.queryOtherOptions })
+
+    tryOpenAttributeTable()
   }
 
   /**
@@ -714,8 +731,14 @@ export const useFeatureQuery = (
 
   return {
     ...toRefs(state),
+    queryResult,
+    attributeTableContainerElement,
+    // 下面是普通数据
     unitArrayOptions,
+    // 下面是计算属性
     showBufferConfig,
+    // 下面是方法
+    getAttributeTableMaxHeight,
     handleQueryClick,
     updateActiveQueryItem,
     updateGeometry,
