@@ -71,12 +71,12 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
-      <mapgis-attribute-table-group-list
+      <mapgis-attribute-table-composer
         :layersParams="layersParams"
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="getAttributeTableMaxHeight"
       >
-      </mapgis-attribute-table-group-list>
+      </mapgis-attribute-table-composer>
     </teleport>
   </div>
 </template>

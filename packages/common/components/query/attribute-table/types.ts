@@ -44,31 +44,17 @@ export const attributeTableListEmits = {}
 export type AttributeTableListProps = ExtractPropTypes<typeof attributeTableListProps>
 export type AttributeTableListEmits = typeof attributeTableListEmits
 
-export const attributeTableGroupListProps = {
+export const attributeTableComposerProps = {
   /**
    * @description 图层列表参数
    */
   layersParams: {
     type: Array as PropType<QueryLayerParams[]>
   },
-  /**
-   * @description 其他查询选项
-   */
-  queryOtherOptions: {
-    type: Object as PropType<QueryOtherOptions>
-  },
-  /**
-   * @description 自定义属性表容器高度
-   */
-  customMaxHeight: {
-    type: Function,
-    default: tableElement => {
-      return document.body.clientHeight - tableElement.getBoundingClientRect().top
-    }
-  }
+  ...attributeTableBaseProps
 }
 
-export const attributeTableGroupListEmits = {}
+export const attributeTableComposerEmits = {}
 
-export type AttributeTableGroupListProps = ExtractPropTypes<typeof attributeTableGroupListProps>
-export type AttributeTableGroupListEmits = typeof attributeTableGroupListEmits
+export type AttributeTableComposerProps = ExtractPropTypes<typeof attributeTableComposerProps>
+export type AttributeTableComposerEmits = typeof attributeTableComposerEmits

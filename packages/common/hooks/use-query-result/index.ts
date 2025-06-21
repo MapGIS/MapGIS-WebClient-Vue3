@@ -18,11 +18,10 @@ export const useQueryResult = props => {
       return
     }
 
-    let containerElement = getAttributeTableElement()
-    if (!containerElement) {
-      createAttributeTableElement(state.queryResult.style, `mapgis-ui-placement--${state.queryResult.position}`)
-      containerElement = getAttributeTableElement()
-    }
+    destoryAttributeTable()
+
+    createAttributeTableElement(state.queryResult.style, `mapgis-ui-placement--${state.queryResult.position}`)
+    const containerElement = getAttributeTableElement()
 
     if (!containerElement) {
       return

@@ -6,7 +6,7 @@
 >
 > `<mapgis-attribute-table-list></mapgis-attribute-table-list>`
 >
-> `<mapgis-attribute-table-group-list></mapgis-attribute-table-group-list>`
+> `<mapgis-attribute-table-composer></mapgis-attribute-table-composer>`
 
 ## 基本用法
 
@@ -36,10 +36,11 @@
 | queryOtherOptions | 其他查询选项         | [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions) |                                                                                                   |      |
 | customMaxHeight   | 自定义属性表容器高度 | function                                                                        | tableElement => { return document.body.clientHeight - tableElement.getBoundingClientRect().top \} |      |
 
-### AttributeTableGroupList 属性
+### AttributeTableComposer 属性
 
 | 参数              | 说明                 | 类型                                                                            | 默认值                                                                                            | 版本 |
 | ----------------- | -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
+| layerParams       | 图层参数             | [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)   |                                                                                                   |      |
 | layersParams      | 图层列表参数         | [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)[] |                                                                                                   |      |
 | queryOtherOptions | 其他查询选项         | [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions) |                                                                                                   |      |
 | customMaxHeight   | 自定义属性表容器高度 | function                                                                        | tableElement => { return document.body.clientHeight - tableElement.getBoundingClientRect().top \} |      |
