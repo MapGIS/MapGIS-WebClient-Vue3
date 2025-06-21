@@ -1,5 +1,6 @@
 import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
+import { defaultQueryDrawStyle } from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { deepClone, isSublayer } from '@mapgis/webclient-vue3-common-utils'
@@ -93,16 +94,7 @@ export const useFeatureQuery = (
   ]
 
   const defaultStyle = {
-    // 点、线、区颜色
-    pointColor: 'rgba(24, 144, 255, 1)',
-    // 点大小
-    pointSize: 10,
-    // 线颜色
-    lineColor: 'rgba(24, 144, 255, 1)',
-    // 线宽度
-    lineWidth: 2,
-    // 面填充颜色
-    fillColor: 'rgba(24, 144, 255, 0.3)'
+    ...defaultQueryDrawStyle
   }
 
   const defaultQueryItems = [

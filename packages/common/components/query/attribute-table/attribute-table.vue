@@ -23,7 +23,6 @@
       <mapgis-ui-toolbar-space />
       <mapgis-ui-toolbar-command-group>
         <slot name="toolbar"></slot>
-        <a-divider v-if="$slots.toolbar" type="vertical" />
         <mapgis-ui-toolbar-command title="刷新" icon="mapgis-redo" @click="handleRefreshClick" />
         <a-popover
           v-if="tableColumns.length"

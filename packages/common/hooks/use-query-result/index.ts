@@ -3,7 +3,8 @@ import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useQueryResult = props => {
   const { getViewContainer } = useView()
-  const { createAttributeTableElement, getAttributeTableElement, destoryAttributeTableElement } = useElement()
+  const { getMapElement, createAttributeTableElement, getAttributeTableElement, destoryAttributeTableElement } =
+    useElement()
 
   const state = reactive({
     // 查询结果参数
@@ -33,6 +34,9 @@ export const useQueryResult = props => {
   function getAttributeTableMaxHeight(tableElement) {
     const viewContainerElement = getViewContainer()
     const tableContainerElement = getAttributeTableElement()
+    // 获取状态栏元素，cesium引擎和mapboxgl引擎，请确保classname与场景视图和地图视图组件中的元素一致
+    const statusbarContainerElement =
+      getMapElement('cesium-viewer-statusbar-container') || getMapElement('mapboxgl-statusbar-container')
 
     if (state.queryResult.customAttributeTableMaxHeight) {
       return state.queryResult.customAttributeTableMaxHeight({
@@ -59,7 +63,8 @@ export const useQueryResult = props => {
       default:
         return (
           viewContainerElement.clientHeight -
-          (tableElement.getBoundingClientRect().top - viewContainerElement.getBoundingClientRect().top)
+          (tableElement.getBoundingClientRect().top - viewContainerElement.getBoundingClientRect().top) -
+          (statusbarContainerElement ? statusbarContainerElement.offsetHeight : 0)
         )
     }
   }

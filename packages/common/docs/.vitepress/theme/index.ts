@@ -24,12 +24,18 @@ export default {
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
     const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
     const WebScene = (await import('@mapgis/webclient-vue3-cesium-components')).WebScene
+    const ModelSetting = (await import('@mapgis/webclient-vue3-cesium-components')).ModelSetting
+    const ModelStretch = (await import('@mapgis/webclient-vue3-cesium-components')).ModelStretch
+    const ModelTransform = (await import('@mapgis/webclient-vue3-cesium-components')).ModelTransform
     const WebMap = (await import('@mapgis/webclient-vue3-mapboxgl-components')).WebMap
 
     app.use(Antd)
     app.use(MapGISUIComponents)
     app.use(MapGISCommonComponents)
     app.use(WebScene)
+    app.use(ModelSetting)
+    app.use(ModelStretch)
+    app.use(ModelTransform)
     app.use(WebMap)
 
     if (typeof window !== 'undefined') {

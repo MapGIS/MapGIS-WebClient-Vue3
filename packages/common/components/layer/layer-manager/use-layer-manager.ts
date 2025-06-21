@@ -2,7 +2,8 @@ import { reactive, toRefs, watch, onMounted, onBeforeMount, computed } from 'vue
 import type { SetupContext } from 'vue'
 import type { LayerManagerProps, LayerManagerEmits } from './types'
 import { LayerOperationType } from './types'
-import { useView } from '@mapgis/webclient-vue3-common-hooks'
+import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
+import { defaultQueryResult } from '../../query/feature-query/types'
 import { findLayerById, findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
 import {
@@ -19,6 +20,9 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   void emit
 
   const { viewState, zondy, map } = useView()
+  const { queryResult, attributeTableContainerElement, tryOpenAttributeTable, getAttributeTableMaxHeight } =
+    useQueryResult({ queryResult: defaultQueryResult, ...props })
+
   const { view, viewMode } = viewState
   const { LayerType, SubLayerType } = zondy.enum
 
@@ -42,7 +46,11 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     // 图层操作组件
     layerOperationComponent: null,
     // 图层操作组件属性
-    layerOperationComponentProps: null
+    layerOperationComponentProps: null,
+    // 属性表构建查询参数
+    attributeTableLayerParams: null,
+    // 属性表构建的其他查询选项
+    attributeTableQueryOtherOptions: null
   })
 
   // 是否进入多选模式，按住control开始多选
@@ -657,6 +665,25 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
             map.reorder(layer, index)
           })
         }
+      case LayerOperationType.table:
+        return payload => {
+          const { layerId, sublayerId } = payload
+          findLayerByIdAsync({
+            layerId,
+            sublayerId,
+            map,
+            callback: layer => {
+              // 构建查询对象
+              state.attributeTableLayerParams = {
+                layer
+              }
+
+              state.attributeTableQueryOtherOptions = {}
+
+              tryOpenAttributeTable()
+            }
+          })
+        }
       default:
         return null
     }
@@ -861,7 +888,11 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
 
   return {
     ...toRefs(state),
+    queryResult,
+    attributeTableContainerElement,
+    // 下面是计算属性
     isLayerOperationComponentValid,
+    // 下面是方法
     handleLayerExpand,
     handleLayerDrop,
     handleLayerClick,
@@ -871,6 +902,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     handleLayerOperationClick,
     handleOpacityPanelCloseClick,
     handleTitlePanelCloseClick,
-    handleReturnLayerManager
+    handleReturnLayerManager,
+    getAttributeTableMaxHeight
   }
 }

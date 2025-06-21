@@ -1,6 +1,24 @@
 import { isArray, isObject, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
+export const defaultQueryResult = {
+  inAttributeTable: true,
+  style: 'position: absolute; width: 100%; height: 50%;',
+  position: 'bottom-center'
+}
+
+export const defaultQueryDrawStyle = {
+  // 点、线、区颜色
+  pointColor: 'rgba(24, 144, 255, 1)',
+  // 点大小
+  pointSize: 10,
+  // 线颜色
+  lineColor: 'rgba(24, 144, 255, 1)',
+  // 线宽度
+  lineWidth: 2,
+  // 面填充颜色
+  fillColor: 'rgba(24, 144, 255, 0.3)'
+}
 export interface QueryItem {
   id: string
   label?: string
@@ -84,16 +102,7 @@ export const featureQueryProps = {
     type: Object,
     default: () => {
       return {
-        // 点、线、区颜色
-        pointColor: 'rgba(24, 144, 255, 1)',
-        // 点大小
-        pointSize: 10,
-        // 线颜色
-        lineColor: 'rgba(24, 144, 255, 1)',
-        // 线宽度
-        lineWidth: 2,
-        // 面填充颜色
-        fillColor: 'rgba(24, 144, 255, 0.3)'
+        ...defaultQueryDrawStyle
       }
     }
   },
@@ -118,9 +127,7 @@ export const featureQueryProps = {
   queryResult: {
     type: Object as PropType<QueryResultParams>,
     default: () => ({
-      inAttributeTable: true,
-      style: 'position: absolute; width: 100%; height: 50%;',
-      position: 'bottom-center'
+      ...defaultQueryResult
     })
   }
 }

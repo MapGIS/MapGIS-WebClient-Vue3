@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, computed } from 'vue'
+import { ref, shallowRef, onMounted, computed, watch } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -158,6 +158,16 @@ let positionComponentNames = ['']
 const hasComponentPanel = computed(() => {
   return !positionComponentNames.includes(featureComponentName.value)
 })
+
+watch(
+  () => collapsed.value,
+  val => {
+    document.documentElement.style.setProperty('--mapgis-attribute-table-container-left-width', val ? '48px' : '240px')
+  },
+  {
+    immediate: true
+  }
+)
 
 onMounted(() => {
   init()
@@ -467,5 +477,18 @@ function _deleteService(service) {
       background-color: var(--mapgis-color-bg-text-hover) !important;
     }
   }
+}
+</style>
+
+<style lang="less">
+:root {
+  --mapgis-attribute-table-container-left-width: 48px;
+}
+
+.map-attribute-table-container {
+  width: calc(100% - var(--mapgis-attribute-table-container-left-width)) !important;
+  left: var(--mapgis-attribute-table-container-left-width) !important;
+  right: 0 !important;
+  transform: unset !important;
 }
 </style>

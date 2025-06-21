@@ -79,7 +79,7 @@ export const useAppStore = defineStore('app', () => {
       name: '碧绿',
       isDarkAlgorithm: true,
       token: {
-        colorPrimary: '#00b9b4',
+        colorPrimary: '#00eded',
         colorTextBase: '#FFFFFF',
         colorBgBase: '#003333',
         colorBgLayout: '#004444',

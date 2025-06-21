@@ -10,6 +10,7 @@
   &__table {
     :deep(.ant-table) {
       margin: 0;
+      background: transparent;
       .ant-table-tbody > tr > td,
       .ant-table-thead > tr > th {
         padding: 3px 4px;
@@ -76,7 +77,8 @@
 .mapgis-attribute-table-group-list {
   width: 100%;
   background: var(--mapgis-color-bg-container);
-  :deep(.mapgis-attribute-table-list) {
+  :deep(.mapgis-attribute-table-list),
+  :deep(.mapgis-attribute-table) {
     background: transparent;
   }
   :deep(.ant-tabs-nav) {
@@ -90,5 +92,13 @@
         padding: 2px 6px;
       }
     }
+  }
+}
+
+.map-attribute-table-container {
+  > .mapgis-attribute-table,
+  .mapgis-attribute-table-list,
+  .mapgis-attribute-table-group-list {
+    height: 100%;
   }
 }

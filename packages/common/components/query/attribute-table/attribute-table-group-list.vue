@@ -7,7 +7,7 @@
         :tab="getLayerProperty(layerParam.layer, 'title')"
       >
         <mapgis-attribute-table-list
-          v-if="layerParam.sublayers && layerParam.sublayers.length"
+          v-if="layerParam.sublayers"
           :layerParams="layerParam"
           :queryOtherOptions="queryOtherOptions"
           :customMaxHeight="customMaxHeight"
@@ -16,6 +16,16 @@
             <slot name="toolbar" />
           </template>
         </mapgis-attribute-table-list>
+        <mapgis-attribute-table
+          v-else
+          :layerParams="layerParam"
+          :queryOtherOptions="queryOtherOptions"
+          :customMaxHeight="customMaxHeight"
+        >
+          <template #toolbar>
+            <slot name="toolbar" />
+          </template>
+        </mapgis-attribute-table>
       </a-tab-pane>
     </a-tabs>
   </div>

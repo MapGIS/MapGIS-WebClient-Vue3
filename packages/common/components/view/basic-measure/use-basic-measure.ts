@@ -1,5 +1,6 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
 import type { SetupContext } from 'vue'
+import { defaultMeasureStyle } from './types'
 import type { BasicMeasureProps, BasicMeasureEmits, MeasureItem } from './types'
 import {
   LinearUnits,
@@ -79,10 +80,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   ]
 
   const defaultStyle = {
-    lineStyle: 'solid', // 线样式
-    lineColor: 'rgba(24, 144, 255, 1)', // 线颜色
-    lineWidth: 2, // 线宽度
-    fillColor: 'rgba(24, 144, 255, 0.3)' // 面填充颜色
+    ...defaultMeasureStyle
   }
 
   const defaultMeasureItems = [

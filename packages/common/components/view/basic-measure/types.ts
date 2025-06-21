@@ -1,6 +1,12 @@
 import { isString, isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
+export const defaultMeasureStyle = {
+  lineStyle: 'solid', // 线样式
+  lineColor: 'rgba(24, 144, 255, 1)', // 线颜色
+  lineWidth: 2, // 线宽度
+  fillColor: 'rgba(24, 144, 255, 0.3)' // 面填充颜色
+}
 export interface MeasureUnitOption {
   label: string
   value: string
@@ -28,10 +34,7 @@ export const basicMeasureProps = {
   style: {
     type: Object,
     default: () => ({
-      lineStyle: 'solid', // 线样式
-      lineColor: 'rgba(24, 144, 255, 1)', // 线颜色
-      lineWidth: 2, // 线宽度
-      fillColor: 'rgba(24, 144, 255, 0.3)' // 面填充颜色
+      ...defaultMeasureStyle
     })
   },
   /**

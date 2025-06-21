@@ -56,6 +56,17 @@ function handLoad(payload) {
     map.add(hubei4326VectorTileLayer)
   }
 
+  // 添加中地大楼
+  const zondyBuilding = globalThis.getServiceURL('zondyBuilding')
+  let zondyBuildingLayer = map.findLayerById(zondyBuilding.id)
+  if (!zondyBuildingLayer) {
+    zondyBuilding.extensionOptions = {
+      autoReset: true
+    }
+    zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...zondyBuilding })
+    map.add(zondyBuildingLayer)
+  }
+
   if (sceneView) {
     sceneView.flyTo({
       center: [113, 30, 20000000]

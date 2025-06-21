@@ -5,7 +5,7 @@ import '@mapgis/webclient-common'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
-import { WebScene } from '@mapgis/webclient-vue3-cesium'
+import { WebScene, ModelSetting, ModelStretch, ModelTransform } from '@mapgis/webclient-vue3-cesium'
 import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
@@ -21,6 +21,9 @@ setup(app => {
   app.use(MapGISUIComponents)
   app.use(MapGISCommonComponents)
   app.use(WebScene)
+  app.use(ModelSetting)
+  app.use(ModelStretch)
+  app.use(ModelTransform)
   app.use(WebMap)
 })
 

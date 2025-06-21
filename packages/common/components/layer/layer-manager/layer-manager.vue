@@ -114,6 +114,17 @@
       </mapgis-ui-group-tab>
       <component :is="layerOperationComponent" v-bind="layerOperationComponentProps"></component>
     </div>
+    <teleport
+      :to="attributeTableContainerElement"
+      v-if="queryResult.inAttributeTable && attributeTableContainerElement"
+    >
+      <mapgis-attribute-table
+        :layerParams="attributeTableLayerParams"
+        :queryOtherOptions="attributeTableQueryOtherOptions"
+        :customMaxHeight="getAttributeTableMaxHeight"
+      >
+      </mapgis-attribute-table>
+    </teleport>
   </div>
 </template>
 
@@ -140,7 +151,13 @@ const {
   draggable,
   layerOperationComponent,
   layerOperationComponentProps,
+  attributeTableLayerParams,
+  attributeTableQueryOtherOptions,
+  queryResult,
+  attributeTableContainerElement,
+  // 下面是计算属性
   isLayerOperationComponentValid,
+  // 下面是方法
   handleLayerExpand,
   handleLayerDrop,
   handleLayerClick,
@@ -149,7 +166,8 @@ const {
   handleLayerTitleChange,
   handleLayerOperationClick,
   handleTitlePanelCloseClick,
-  handleReturnLayerManager
+  handleReturnLayerManager,
+  getAttributeTableMaxHeight
 } = useLayerManager(props, emit)
 </script>
 

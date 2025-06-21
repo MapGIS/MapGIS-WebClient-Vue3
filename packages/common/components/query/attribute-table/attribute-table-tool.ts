@@ -1,4 +1,4 @@
-import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
+import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
 import { zondy } from '@mapgis/webclient-common'
 
 const { LayerType, SubLayerType } = zondy.enum
@@ -117,7 +117,7 @@ const getQueryOptions = layerParams => {
         updateOptions: (options, { geometry, filter, pageNumber, pageSize }) => {
           options.geometry = geometry
           options.layerDefs.where = filter
-          options.page = pageNumber
+          options.page = pageNumber - 1
           options.pageCount = pageSize
         }
       }

@@ -83,9 +83,15 @@ export const useAttributeTable = (
 
   // 勾选行数提示信息
   const selectedDescription = computed(() => {
-    const length = selectedRowKeys.value.length
+    if (props.layerParams && props.layerParams.layer) {
+      const length = selectedRowKeys.value.length
 
-    return `${length} 已选择`
+      const { title } = props.layerParams.layer as any
+
+      return `${title}（${length} 已选择）`
+    }
+
+    return ''
   })
 
   // 属性表选中行的rowKey列表

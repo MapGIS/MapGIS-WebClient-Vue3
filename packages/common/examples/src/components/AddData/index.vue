@@ -137,7 +137,7 @@ async function handleOk() {
   try {
     await formRef.value.validateFields()
 
-    const data = { ...formState, state: 0, id: Date.now(), jump: undefined as boolean | undefined }
+    const data = { ...formState, state: 0, id: Date.now().toString(), jump: undefined as boolean | undefined }
 
     if (formState.type === 'm3d-cache' || formState.type === 'scene' || formState.type === 'cesium3DTiles') {
       data.jump = true

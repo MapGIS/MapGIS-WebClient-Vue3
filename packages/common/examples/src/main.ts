@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
-import { WebScene } from '@mapgis/webclient-vue3-cesium-components'
+import { WebScene, ModelSetting, ModelStretch, ModelTransform } from '@mapgis/webclient-vue3-cesium-components'
 import { WebMap } from '@mapgis/webclient-vue3-mapboxgl-components'
 
 import App from './App.vue'
@@ -21,6 +21,9 @@ function start() {
   app.use(MapGISUIComponents)
   app.use(MapGISCommonComponents)
   app.use(WebScene)
+  app.use(ModelSetting)
+  app.use(ModelStretch)
+  app.use(ModelTransform)
   app.use(WebMap)
 
   dragDirective(app)

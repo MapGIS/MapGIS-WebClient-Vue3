@@ -1,4 +1,4 @@
-import { reactive, computed, inject, watch, isRef } from 'vue'
+import { computed, inject, watch, isRef, shallowReactive } from 'vue'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 export const useView = () => {
   // Cesium
@@ -88,7 +88,7 @@ export const useView = () => {
   )
 
   // 视图状态
-  const viewState = reactive({
+  const viewState = shallowReactive({
     view: view.value,
     engine: engine.value,
     viewMode: viewMode.value

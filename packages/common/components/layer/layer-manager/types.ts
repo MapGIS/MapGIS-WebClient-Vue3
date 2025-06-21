@@ -2,20 +2,25 @@ import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { Component, ExtractPropTypes, PropType } from 'vue'
 
 export enum LayerOperationType {
-  zoomTo = 'zoomTo',
-  rename = 'rename',
-  opacity = 'opacity',
   visible = 'visible',
-  delete = 'delete',
-  attribute = 'attribute',
+  zoomTo = 'zoomTo',
+  opacity = 'opacity',
   info = 'info',
+  attribute = 'attribute',
   layerStyle = 'layerStyle',
   labelStyle = 'labelStyle',
+  modelSetting = 'modelSetting',
+  modelStretch = 'modelStretch',
+  modelTransform = 'modelTransform',
+  query = 'query',
+  table = 'table',
   toTop = 'toTop',
   toBottom = 'toBottom',
   layerRaise = 'layerRaise',
   layerLower = 'layerLower',
   reorder = 'reorder',
+  rename = 'rename',
+  delete = 'delete',
   divider = 'divider'
 }
 

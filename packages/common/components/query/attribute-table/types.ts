@@ -1,6 +1,6 @@
 import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
-import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
+import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
 
 export const attributeTableBaseProps = {
   /**

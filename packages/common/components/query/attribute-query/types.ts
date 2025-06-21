@@ -1,6 +1,7 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
-import type { QueryLayerParams, QueryOtherOptions, QueryResultParams } from '@mapgis/webclient-vue3-common-components'
+import { defaultQueryResult } from '../feature-query/types'
+import type { QueryLayerParams, QueryOtherOptions, QueryResultParams } from '../feature-query/types'
 
 export const attributeQueryProps = {
   /**
@@ -49,9 +50,7 @@ export const attributeQueryProps = {
   queryResult: {
     type: Object as PropType<QueryResultParams>,
     default: () => ({
-      inAttributeTable: true,
-      style: 'position: absolute; width: 100%; height: 50%;',
-      position: 'bottom-center'
+      ...defaultQueryResult
     })
   }
 }
