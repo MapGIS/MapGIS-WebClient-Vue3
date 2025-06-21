@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { LayerAttributeProps, LayerAttributeEmits } from './types'
 import { LayerAttributeTitle, LayerAttributeType } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
-import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import { LayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
 
 export const useLayerAttribute = (
@@ -15,7 +15,7 @@ export const useLayerAttribute = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { map, zondy } = useView()
+  const { map, zondy, viewState } = useView()
 
   // 状态数据
   const state = reactive({
@@ -36,7 +36,19 @@ export const useLayerAttribute = (
     // 扩展属性(引擎)数据源
     extensionOptionsDataSource: [],
     // 当前选中图层的id
-    checkedLayerId: ''
+    checkedLayerId: '',
+    // 文本类型的配置
+    labelUIConfig: {},
+    // 布尔类型的配置
+    booleanUIConfig: {},
+    // 下拉框类型的配置
+    selectUIConfig: {},
+    // 当前激活图层的配置
+    activeLayerUIConfig: {},
+    // 透明度类型的配置
+    opacityUIConfig: {},
+    // 折叠面板类型的配置
+    collapseUIConfig: {}
   })
 
   // 这里必须赋值，不然ui渲染报错
@@ -291,8 +303,14 @@ export const useLayerAttribute = (
     }
   ]
 
-  // 文本类型的配置
-  const labelUIConfig = {
+  // common库中图层基类的Capabilities没有被派生类继承，组件线暂做处理，下周来更新common库库后此代码删除
+  const baseLayer = new zondy.layer.Layer()
+  const baseSublayer = new zondy.layer.SubLayer()
+  const layerCapabilities = baseLayer.capabilities.client[viewState.engine]
+  const sublayerCapabilities = baseSublayer.capabilities.client[viewState.engine]
+
+  // 默认文本类型的配置
+  const defaultLabelUIConfig = {
     id: {
       // 要显示属性的名称
       label: LayerAttributeTitle.id,
@@ -343,8 +361,8 @@ export const useLayerAttribute = (
     }
   }
 
-  // 布尔类型的配置
-  const booleanUIConfig = {
+  // 默认布尔类型的配置
+  const defaultBooleanUIConfig = {
     visible: {
       // 要显示属性的名称
       label: LayerAttributeTitle.visible,
@@ -387,8 +405,8 @@ export const useLayerAttribute = (
     }
   }
 
-  // 下拉框类型的配置
-  const selectUIConfig = {
+  // 默认下拉框类型的配置
+  const defaultSelectUIConfig = {
     httpMethod: {
       // 要显示属性的名称
       label: LayerAttributeTitle.httpMethod,
@@ -527,8 +545,8 @@ export const useLayerAttribute = (
     }
   }
 
-  // 当前激活图层的配置
-  const activeLayerUIConfig = {
+  // 默认当前激活图层的配置
+  const defaultActiveLayerUIConfig = {
     activeLayer: {
       // 要显示属性的名称
       label: LayerAttributeTitle.activeLayer,
@@ -548,8 +566,8 @@ export const useLayerAttribute = (
     }
   }
 
-  // 透明度类型的配置
-  const opacityUIConfig = {
+  // 默认透明度类型的配置
+  const defaultOpacityUIConfig = {
     opacity: {
       // 要显示属性的名称
       label: LayerAttributeTitle.opacity,
@@ -558,8 +576,8 @@ export const useLayerAttribute = (
     }
   }
 
-  // 折叠面板类型的配置collapse
-  const collapseUIConfig = {
+  // 默认折叠面板类型的配置collapse
+  const defaultCollapseUIConfig = {
     scale: {
       // 要显示属性的名称
       label: LayerAttributeTitle.scale,
@@ -644,6 +662,30 @@ export const useLayerAttribute = (
       // 显示类型
       type: LayerAttributeType.extensionOptions
     }
+  }
+
+  /**
+   * 跟据图层的capabilities属性获取UI显示配置
+   * @param {any} defaultConfig 默认配置对象
+   * @return {any} UI显示配置
+   */
+  function _getUIConfig(defaultConfig: { [x: string]: any }): any {
+    // 根据图层最终生成的配置
+    const labelUIConfig = {}
+    let capabilities
+    if (isSublayer(layer, zondy)) {
+      capabilities = Object.assign(sublayerCapabilities, state.layerInfo.capabilities.client[viewState.engine])
+    } else {
+      capabilities = Object.assign(layerCapabilities, state.layerInfo.capabilities.client[viewState.engine])
+    }
+    Object.keys(defaultConfig).forEach(function (key) {
+      // 只有支持的能力为true时才显示UI
+      if (capabilities[key]) {
+        labelUIConfig[key] = defaultConfig[key]
+      }
+    })
+
+    return labelUIConfig
   }
 
   // 是否显示图层选择框
@@ -1045,6 +1087,12 @@ export const useLayerAttribute = (
     }
     state.layerInfo = layer.toJSON()
     state.layerInfo.opacity *= 100
+    state.labelUIConfig = _getUIConfig(defaultLabelUIConfig)
+    state.booleanUIConfig = _getUIConfig(defaultBooleanUIConfig)
+    state.selectUIConfig = _getUIConfig(defaultSelectUIConfig)
+    state.activeLayerUIConfig = _getUIConfig(defaultActiveLayerUIConfig)
+    state.opacityUIConfig = _getUIConfig(defaultOpacityUIConfig)
+    state.collapseUIConfig = _getUIConfig(defaultCollapseUIConfig)
     if (state.layerInfo.subDomains) {
       state.subDomainsDataSource = _getTableDataSourceBySubDomains(state.layerInfo.subDomains)
     }
@@ -1142,12 +1190,6 @@ export const useLayerAttribute = (
     outFieldsColumns,
     extendPropsColumns,
     extensionOptionsColumns,
-    labelUIConfig,
-    booleanUIConfig,
-    selectUIConfig,
-    activeLayerUIConfig,
-    opacityUIConfig,
-    collapseUIConfig,
     changeLayerAttribute,
     changeElevationInfo,
     changeExtent,
