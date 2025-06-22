@@ -75,5 +75,16 @@
         "link": "attribute-table"
       }
     ]
+  },
+  {
+    "text": "标绘",
+    "collapsed": false,
+    "base": "/zh/api/components/plotting/",
+    "items": [
+      {
+        "text": "BasicPlotting 基础标绘",
+        "link": "basic-plotting"
+      }
+    ]
   }
 ]

@@ -97,5 +97,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/query/attributeQuery.png'
       }
     ]
+  },
+  {
+    id: 'plotting',
+    name: '标绘',
+    icon: 'view',
+    children: [
+      {
+        component: 'MapgisBasicPlotting',
+        name: '基础标绘',
+        thumbnail: '/images/components/plotting/basicPlotting.png'
+      }
+    ]
   }
 ]

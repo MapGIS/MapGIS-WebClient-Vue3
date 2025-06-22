@@ -14,6 +14,7 @@ import LayerInfo from './layer/layer-info'
 import LayerStyle from './layer/layer-style'
 import SymbolStyle from './layer/symbol-style'
 import AttributeTable from './query/attribute-table'
+import BasicPlotting from './plotting/basic-plotting'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -32,7 +33,8 @@ const components: Plugin[] = [
   LayerInfo,
   LayerStyle,
   SymbolStyle,
-  AttributeTable
+  AttributeTable,
+  BasicPlotting
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -63,7 +65,8 @@ export {
   LayerInfo,
   LayerStyle,
   SymbolStyle,
-  AttributeTable
+  AttributeTable,
+  BasicPlotting
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

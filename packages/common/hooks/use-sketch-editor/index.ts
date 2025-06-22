@@ -38,7 +38,17 @@ interface SketchOption {
   isSimple?: Boolean
 }
 
-export const useSketchEditor = (geoView: any, engine: EngineType, options?: SketchOption) => {
+interface SketchCallbacks {
+  selectFeature?: (feature) => void
+  completeFeature?: (feature) => void
+}
+
+export const useSketchEditor = (
+  geoView: any,
+  engine: EngineType,
+  sketchOptions?: SketchOption,
+  sketchCallbacks?: SketchCallbacks
+) => {
   const { map } = geoView
   const { GraphicsLayer } = zondy.layer
   const {
@@ -59,10 +69,10 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
     // 草图符号
     sketchStyle,
     // 草图是否可编辑
-    editable = true,
+    editable = false,
     // 草图是否进行拓扑检查
     isSimple = false
-  } = options || {}
+  } = sketchOptions || {}
 
   /**
    *  高程模式
@@ -155,6 +165,17 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
         }
       }
     })
+
+    // 注册草图编辑器 更新时事件
+    sketchEditor.on(SketchEditorEventType.update, event => {
+      if (event.state === SketchEditorState.start) {
+        sketchCallbacks?.selectFeature(event.feature)
+      }
+
+      if (event.state === SketchEditorState.complete) {
+        sketchCallbacks?.completeFeature(event.feature)
+      }
+    })
   }
 
   // 停止绘制
@@ -231,6 +252,20 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
   }
 
   /**
+   * @description 绘制文字
+   */
+  function addText(): void {
+    sketchEditor.start(SketchDataType.text)
+  }
+
+  /**
+   * @description 移除当前草图
+   */
+  function removeCurrent(): void {
+    sketchEditor?.remove()
+  }
+
+  /**
    * @description 移除所有绘制区域
    */
   function removeAllDraw(): void {
@@ -253,6 +288,22 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
     sketchEditor.setSketchStyle(sketchStyle)
   }
 
+  /**
+   * @description 获取草图样式
+   * @return {SketchStyle}  草图符号
+   */
+  function getSketchStyle(): SketchStyle {
+    return sketchEditor.getSketchStyle()
+  }
+
+  /**
+   * @description 设置草图编辑器当前layer
+   * @param {graphicsLayer} 标绘图层
+   */
+  function setSketchLayer(graphicsLayer) {
+    sketchEditor.layer = graphicsLayer
+  }
+
   return {
     getGraphicsLayer,
     addPoint,
@@ -261,9 +312,13 @@ export const useSketchEditor = (geoView: any, engine: EngineType, options?: Sket
     addRectangle,
     addCircle,
     addTriangle,
+    addText,
     stopDraw,
     asyncDrawWrapper,
+    removeCurrent,
     removeAllDraw,
-    setSketchStyle
+    setSketchStyle,
+    getSketchStyle,
+    setSketchLayer
   }
 }

@@ -1,0 +1,178 @@
+.mapgis-basic-plotting {
+  :deep(.ant-list) {
+    .ant-list-items {
+      max-height: 50vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    li + li {
+      margin-top: 0;
+    }
+    .ant-list-header {
+      padding: 0;
+    }
+    .ant-list-item {
+      padding: 2px 0;
+    }
+    .ant-list-pagination {
+      margin-block-start: 8px;
+      .ant-pagination {
+        &.ant-pagination-mini {
+          .ant-pagination-item,
+          .ant-pagination-prev,
+          .ant-pagination-next {
+            min-width: 18px;
+          }
+        }
+        .ant-pagination-item a {
+          padding: 0 4px;
+        }
+        .ant-pagination-total-text {
+          margin-inline-end: 4px;
+        }
+      }
+      ul {
+        margin: 0;
+      }
+    }
+  }
+  :deep(.ant-form-item) {
+    margin-bottom: 0;
+  }
+  &__layer {
+    &--name {
+      flex: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    &:hover {
+      .mapgis-basic-plotting__operation {
+        &--edit {
+          display: block;
+        }
+        &--delete {
+          display: block;
+        }
+      }
+    }
+  }
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--mapgis-color-split);
+    :deep(.ant-btn) {
+      padding: 2px 10px;
+    }
+  }
+  &__select {
+    display: none;
+    &--visible {
+      display: flex;
+      padding-left: 12px;
+    }
+  }
+  &__operation {
+    padding-left: 12px;
+    color: var(--mapgis-color-text);
+    &--edit {
+      display: none;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--delete {
+      display: none;
+      cursor: pointer;
+      padding-left: 12px;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+
+  &__item {
+    &--visible {
+      color: var(--mapgis-color-primary);
+    }
+    > .mapgis-ui-icon-identity {
+      cursor: pointer;
+    }
+    &--icon {
+      display: none;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &:hover {
+      .mapgis-basic-plotting__item--icon {
+        display: block;
+      }
+    }
+    &--name {
+      flex: 1;
+      padding: 0 8px;
+    }
+  }
+}
+
+.mapgis-basic-plotting-edit {
+  &__header {
+    font-size: 14px;
+    &--icon {
+      cursor: pointer;
+    }
+  }
+  &__current {
+    &--select {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--mapgis-color-border);
+      border-radius: 6px;
+    }
+  }
+}
+
+.mapgis-basic-plotting-symbol {
+  &__current {
+    &--select {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--mapgis-color-border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    &--setting {
+      padding-bottom: 10px;
+      color: var(--mapgis-color-primary);
+      border-bottom: 1px solid var(--mapgis-color-border);
+      cursor: pointer;
+    }
+    &--list {
+      margin-top: 10px;
+    }
+    &--list_item {
+      cursor: pointer;
+      &.active {
+        border: 1px solid var(--mapgis-color-primary);
+      }
+    }
+  }
+  &__header {
+    padding: 8px 0 5px;
+    font-size: 15px;
+    &--icon {
+      cursor: pointer;
+    }
+  }
+}
