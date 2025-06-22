@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "44667578",
+      "name": "置顶",
+      "font_class": "zhiding1",
+      "unicode": "e628",
+      "unicode_decimal": 58920
+    },
+    {
+      "icon_id": "44667579",
+      "name": "置底",
+      "font_class": "zhidi",
+      "unicode": "e629",
+      "unicode_decimal": 58921
+    },
+    {
+      "icon_id": "44667577",
+      "name": "上移一层",
+      "font_class": "shangyiyiceng",
+      "unicode": "e62a",
+      "unicode_decimal": 58922
+    },
+    {
+      "icon_id": "44667576",
+      "name": "下移一层",
+      "font_class": "xiayiyiceng1",
+      "unicode": "e62b",
+      "unicode_decimal": 58923
+    },
+    {
       "icon_id": "44538537",
       "name": "x轴缩放",
       "font_class": "xzhousuofang",

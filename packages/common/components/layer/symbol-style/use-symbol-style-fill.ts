@@ -64,15 +64,15 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     lineStyles: getLineStyles(),
     lineStylePictures: {
       dash: dashLine,
-      dash_dot: dashDotLine,
+      'dash-dot': dashDotLine,
       dot: dotLine,
-      long_dash_dot_dot: longDashDotDotLine,
-      long_dash_dot: longDashDotLine,
-      long_dash: longDashLine,
-      short_dash_dot_dot: shortDashDotDotLine,
-      short_dash_dot: shortDashDotLine,
-      short_dash: shortDashLine,
-      short_dot: shortDotLine,
+      'long-dash-dot-dot': longDashDotDotLine,
+      'long-dash-dot': longDashDotLine,
+      'long-dash': longDashLine,
+      'short-dash-dot-dot': shortDashDotDotLine,
+      'short-dash-dot': shortDashDotLine,
+      'short-dash': shortDashLine,
+      'short-dot': shortDotLine,
       solid: solidLine
     }
   })
@@ -82,8 +82,8 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
    */
   const isOffsetConfigurable = computed(() => {
     if (isPictureFillSymbol.value) {
-      // 当引擎类型为cesium时，不支持该参数
-      if (viewState.engine === EngineEnum.Cesium) {
+      // 当引擎类型为cesium或mapboxgl时，不支持该参数
+      if (viewState.engine === EngineEnum.Cesium || viewState.engine === EngineEnum.MapboxGL) {
         return false
       }
     }
@@ -102,6 +102,28 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
       }
     }
 
+    return true
+  })
+
+  /**
+   * 是否显轮廓样式参数
+   */
+  const isOutlineStyleConfigurable = computed(() => {
+    // 当引擎类型为mapboxgl时，不支持该参数
+    if (viewState.engine === EngineEnum.MapboxGL) {
+      return false
+    }
+    return true
+  })
+
+  /**
+   * 是否显轮廓宽度参数
+   */
+  const isOutlineWidthConfigurable = computed(() => {
+    // 当引擎类型为mapboxgl时，不支持该参数
+    if (viewState.engine === EngineEnum.MapboxGL) {
+      return false
+    }
     return true
   })
 
@@ -128,6 +150,8 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     isPictureFillSymbol,
     isOffsetConfigurable,
     isSizeConfigurable,
+    isOutlineStyleConfigurable,
+    isOutlineWidthConfigurable,
     updateSymbol,
     updateSymbolType
   }

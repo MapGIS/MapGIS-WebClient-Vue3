@@ -1,8 +1,7 @@
 import { computed, onMounted, reactive, toRefs, watch, watchEffect } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
-import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import type { QueryLayerParams, QueryOtherOptions } from '@mapgis/webclient-vue3-common-components'
+import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useAttributeQuery = (
@@ -11,6 +10,8 @@ export const useAttributeQuery = (
   layerSelectRef
 ) => {
   const { zondy, map } = useView()
+  const { queryResult, attributeTableContainerElement, tryOpenAttributeTable, getAttributeTableMaxHeight } =
+    useQueryResult(props)
 
   const { LayerType, SubLayerType } = zondy.enum
   const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
@@ -41,7 +42,11 @@ export const useAttributeQuery = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 场景子图层类型列表
-    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub]
+    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub],
+    // 构建查询参数
+    layerParams: null,
+    // 构建的其他查询选项
+    queryOtherOptions: null
   })
 
   // 图层对象
@@ -226,27 +231,20 @@ export const useAttributeQuery = (
    */
   function handleAttributeQueryClick() {
     const { attributeFilter, attributeQueryLayer } = state
+
     // 构建查询对象
-    let layer
-    let sublayers
-
-    if (isSublayer(attributeQueryLayer, zondy)) {
-      layer = attributeQueryLayer.layer
-      sublayers = [attributeQueryLayer]
-    } else {
-      layer = attributeQueryLayer
-    }
-
-    const layerParams: QueryLayerParams = {
-      layer,
+    state.layerParams = {
+      layer: attributeQueryLayer,
       attributeFilter,
-      sublayers,
       maxRecordCount: state.maxRecordCount,
       fieldList: state.fieldList
     }
-    const queryOtherOptions: QueryOtherOptions = {}
 
-    emit('queryParamsChange', layerParams, queryOtherOptions)
+    state.queryOtherOptions = {}
+
+    emit('queryParamsChange', { queryLayer: state.layerParams, options: state.queryOtherOptions })
+
+    tryOpenAttributeTable()
   }
 
   /**
@@ -499,12 +497,17 @@ export const useAttributeQuery = (
 
   return {
     ...toRefs(state),
-    attributeQueryLayerTitlePair,
-    attributeQueryEnabled,
+    queryResult,
+    attributeTableContainerElement,
+    // 下面是普通数据
     feildTableColumn,
     fieldValueTableColumn,
     symbols,
+    // 下面是计算属性
+    attributeQueryLayerTitlePair,
+    attributeQueryEnabled,
     showLayerSelect,
+    // 下面是方法
     handleLayerSelectChange,
     handleShowAttributeFilterBuilderChange,
     handleAttributeQueryClick,
@@ -512,6 +515,7 @@ export const useAttributeQuery = (
     handleaddSqlStrClick,
     handleGetFieldValueClick,
     handleClickFieldValueTable,
-    handleClearAttributeFilterClick
+    handleClearAttributeFilterClick,
+    getAttributeTableMaxHeight
   }
 }

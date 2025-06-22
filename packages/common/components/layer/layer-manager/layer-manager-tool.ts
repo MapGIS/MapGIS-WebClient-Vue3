@@ -43,6 +43,9 @@ const defaultLayerOperationSet = {
       LayerOperationType.attribute,
       LayerOperationType.layerStyle,
       LayerOperationType.divider,
+      LayerOperationType.query,
+      LayerOperationType.table,
+      LayerOperationType.divider,
       LayerOperationType.rename
     ],
     showModes: {}
@@ -74,6 +77,9 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.query,
+      LayerOperationType.table,
       LayerOperationType.divider,
       LayerOperationType.rename
     ],
@@ -289,6 +295,9 @@ const defaultLayerOperationSet = {
       LayerOperationType.layerStyle,
       LayerOperationType.labelStyle,
       LayerOperationType.divider,
+      LayerOperationType.query,
+      LayerOperationType.table,
+      LayerOperationType.divider,
       LayerOperationType.rename,
       LayerOperationType.delete
     ],
@@ -365,6 +374,10 @@ const defaultLayerOperationSet = {
       LayerOperationType.attribute,
       LayerOperationType.labelStyle,
       LayerOperationType.divider,
+      LayerOperationType.modelSetting,
+      LayerOperationType.modelStretch,
+      LayerOperationType.modelTransform,
+      LayerOperationType.divider,
       LayerOperationType.rename
     ],
     showModes: {}
@@ -418,6 +431,10 @@ const defaultLayerOperationSet = {
       LayerOperationType.info,
       LayerOperationType.attribute,
       LayerOperationType.layerStyle,
+      LayerOperationType.divider,
+      LayerOperationType.modelSetting,
+      LayerOperationType.modelStretch,
+      LayerOperationType.modelTransform,
       LayerOperationType.divider,
       LayerOperationType.rename,
       LayerOperationType.delete
@@ -709,24 +726,30 @@ export const getLayerOperationConfigByLayerTypeString = (
  * */
 export const getLayerOperationLabel = (layerOperationType: LayerOperationType): string => {
   switch (layerOperationType) {
-    case LayerOperationType.zoomTo:
-      return '缩放至'
-    case LayerOperationType.rename:
-      return '重命名'
-    case LayerOperationType.opacity:
-      return '透明度'
     case LayerOperationType.visible:
       return '图层显隐'
-    case LayerOperationType.delete:
-      return '删除'
-    case LayerOperationType.attribute:
-      return '图层属性'
+    case LayerOperationType.zoomTo:
+      return '缩放至'
+    case LayerOperationType.opacity:
+      return '透明度'
     case LayerOperationType.info:
       return '图层信息'
+    case LayerOperationType.attribute:
+      return '图层属性'
     case LayerOperationType.layerStyle:
       return '图层样式'
     case LayerOperationType.labelStyle:
       return '注记样式'
+    case LayerOperationType.modelSetting:
+      return '模型设置'
+    case LayerOperationType.modelStretch:
+      return '模型拉伸'
+    case LayerOperationType.modelTransform:
+      return '模型变换'
+    case LayerOperationType.query:
+      return '属性查询'
+    case LayerOperationType.table:
+      return '属性表'
     case LayerOperationType.toTop:
       return '置顶'
     case LayerOperationType.toBottom:
@@ -735,6 +758,10 @@ export const getLayerOperationLabel = (layerOperationType: LayerOperationType): 
       return '上移一层'
     case LayerOperationType.layerLower:
       return '下移一层'
+    case LayerOperationType.rename:
+      return '重命名'
+    case LayerOperationType.delete:
+      return '删除'
     default:
       return ''
   }
@@ -769,32 +796,42 @@ export const getLayerOperationTip = (layerOperationType: LayerOperationType): st
  * */
 export const getLayerOperationIcon = (layerOperationType: LayerOperationType): string => {
   switch (layerOperationType) {
-    case LayerOperationType.zoomTo:
-      return 'mapgis-navigation'
-    case LayerOperationType.rename:
-      return 'mapgis-edit'
-    case LayerOperationType.opacity:
-      return 'mapgis-opacity'
     case LayerOperationType.visible:
       return 'mapgis-kejian'
-    case LayerOperationType.delete:
-      return 'mapgis-delete'
-    case LayerOperationType.attribute:
-      return 'mapgis-fenleiguanli'
+    case LayerOperationType.zoomTo:
+      return 'mapgis-navigation'
+    case LayerOperationType.opacity:
+      return 'mapgis-opacity'
     case LayerOperationType.info:
       return 'mapgis-info'
+    case LayerOperationType.attribute:
+      return 'mapgis-fenleiguanli'
     case LayerOperationType.layerStyle:
       return 'mapgis-color'
     case LayerOperationType.labelStyle:
       return 'mapgis-font-size'
+    case LayerOperationType.modelSetting:
+      return 'mapgis-qiuti'
+    case LayerOperationType.modelStretch:
+      return 'mapgis-yzhousuofang'
+    case LayerOperationType.modelTransform:
+      return 'mapgis-moveto'
+    case LayerOperationType.query:
+      return 'mapgis-interation'
+    case LayerOperationType.table:
+      return 'mapgis-table'
     case LayerOperationType.toTop:
-      return 'mapgis-shang'
+      return 'mapgis-zhiding1'
     case LayerOperationType.toBottom:
-      return 'mapgis-xia'
+      return 'mapgis-zhidi'
     case LayerOperationType.layerRaise:
-      return 'mapgis-arrowup'
+      return 'mapgis-shangyiyiceng'
     case LayerOperationType.layerLower:
-      return 'mapgis-arrowdown'
+      return 'mapgis-xiayiyiceng1'
+    case LayerOperationType.rename:
+      return 'mapgis-edit'
+    case LayerOperationType.delete:
+      return 'mapgis-delete'
     default:
       return ''
   }
@@ -810,6 +847,14 @@ export const getLayerOperationComponent = (layerOperationType: LayerOperationTyp
       return 'MapgisLayerStyle'
     case LayerOperationType.labelStyle:
       return 'MapgisLabelStyle'
+    case LayerOperationType.modelSetting:
+      return 'Mapgis3dModelSetting'
+    case LayerOperationType.modelStretch:
+      return 'Mapgis3dModelStretch'
+    case LayerOperationType.modelTransform:
+      return 'Mapgis3dModelTransform'
+    case LayerOperationType.query:
+      return 'MapgisAttributeQuery'
     default:
       return null
   }

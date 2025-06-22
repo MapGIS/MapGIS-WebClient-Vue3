@@ -29,11 +29,11 @@
 
 ### 事件
 
-| 事件名称          | 说明           | 回调参数                                                                | 版本 |
-| ----------------- | -------------- | ----------------------------------------------------------------------- | ---- |
-| itemChange        | 查询功能项变化 | itemId, item                                                            |      |
-| queryParamsChange | 查询参数变化   | queryLayers: [QueryLayerParams[]](#querylayerparams), geometry, options |      |
-| clear             | 清除           |                                                                         |      |
+| 事件名称          | 说明           | 回调参数                                                                                                            | 版本 |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- | ---- |
+| itemChange        | 查询功能项变化 | itemId, item                                                                                                        |      |
+| queryParamsChange | 查询参数变化   | {queryLayers: [QueryLayerParams[]](#querylayerparams), geometry, options: [QueryOtherOptions](#queryotheroptions)\} |      |
+| clear             | 清除           |                                                                                                                     |      |
 
 ### 方法
 
@@ -57,6 +57,15 @@ export interface QueryLayerParams {
   maxRecordCount?: number // 返回的最大记录数
   fieldList?: string[] // 返回的字段列表
   sublayers?: QueryLayerParams[] // 查询子图层列表
+}
+```
+
+### QueryOtherOptions
+
+查询其他选项
+
+```javascript
+export interface QueryOtherOptions {
 }
 ```
 

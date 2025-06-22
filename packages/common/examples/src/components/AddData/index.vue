@@ -67,6 +67,16 @@ const typeList = [
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer'
   },
   {
+    type: 'scene',
+    label: 'MapGIS 场景服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/SceneServer'
+  },
+  {
+    type: 'm3d-cache',
+    label: 'MapGIS M3D服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/M3dServer'
+  },
+  {
     type: 'wms',
     label: 'OGC WMS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式'
@@ -75,6 +85,16 @@ const typeList = [
     type: 'wmts',
     label: 'OGC WMTS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式'
+  },
+  {
+    type: 'terrain',
+    label: '地形缓存服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/TerrainServer或者地形缓存服务标准格式'
+  },
+  {
+    type: 'cesium3DTiles',
+    label: '3DTiles服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3DTiles服务标准格式'
   }
 ]
 
@@ -117,7 +137,7 @@ async function handleOk() {
   try {
     await formRef.value.validateFields()
 
-    const data = { ...formState, state: 0, id: Date.now(), jump: undefined as boolean | undefined }
+    const data = { ...formState, state: 0, id: Date.now().toString(), jump: undefined as boolean | undefined }
 
     if (formState.type === 'm3d-cache' || formState.type === 'scene' || formState.type === 'cesium3DTiles') {
       data.jump = true

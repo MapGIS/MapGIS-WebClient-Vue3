@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, onMounted, computed } from 'vue'
+import { ref, shallowRef, onMounted, computed, watch } from 'vue'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -162,13 +162,23 @@ const featureComponentName = ref('')
 // 添加数据组件名称
 const addDataComponent = shallowRef(null)
 // 自定义数据配置
-const customDataConfig = ref([])
+const customDataConfig = ref(JSON.parse(localStorage.getItem('cesium-custom-data')) || [])
 // 无面板基于位置的组件名称列表
 let positionComponentNames = []
 
 const hasComponentPanel = computed(() => {
   return !positionComponentNames.includes(featureComponentName.value)
 })
+
+watch(
+  () => collapsed.value,
+  val => {
+    document.documentElement.style.setProperty('--mapgis-attribute-table-container-left-width', val ? '48px' : '240px')
+  },
+  {
+    immediate: true
+  }
+)
 
 onMounted(() => {
   init()
@@ -205,6 +215,9 @@ function init() {
       })
     }
   })
+  customDataConfig.value.forEach(item => {
+    handleAddService(item)
+  })
 }
 
 function handleAddService(service) {
@@ -219,6 +232,10 @@ function handleDeleteService(service) {
 
 function handleAddCustomData(data) {
   customDataConfig.value.push(data)
+
+  // 保存计数到本地存储
+  localStorage.setItem('cesium-custom-data', JSON.stringify(customDataConfig.value))
+
   handleAddService(data)
   addDataComponent.value = null
 }
@@ -228,6 +245,10 @@ function handleDeleteCustomData(data) {
   if (index > -1) {
     customDataConfig.value.splice(index, 1)
   }
+
+  // 保存计数到本地存储
+  localStorage.setItem('cesium-custom-data', JSON.stringify(customDataConfig.value))
+
   handleDeleteService(data)
 }
 
@@ -517,5 +538,18 @@ function _clearTerrain() {
       background-color: var(--mapgis-color-bg-text-hover) !important;
     }
   }
+}
+</style>
+
+<style lang="less">
+:root {
+  --mapgis-attribute-table-container-left-width: 48px;
+}
+
+.map-attribute-table-container {
+  width: calc(100% - var(--mapgis-attribute-table-container-left-width)) !important;
+  left: var(--mapgis-attribute-table-container-left-width) !important;
+  right: 0 !important;
+  transform: unset !important;
 }
 </style>

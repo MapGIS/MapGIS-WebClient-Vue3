@@ -1,5 +1,5 @@
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import { LayerEventType } from '@mapgis/webclient-common'
+import { LayerEventType, LayerType } from '@mapgis/webclient-common'
 /**
  * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
@@ -197,4 +197,62 @@ export const getInnerLayerAsync = (options: {
 export const isSublayer = (layer: object, zondy: any): boolean => {
   zondy = zondy || useView().zondy
   return layer instanceof zondy.layer.SubLayer
+}
+
+/**
+ * 根据图层类型获取图层名称
+ * @param {String} type 图层类型
+ */
+export const getLayerName = type => {
+  switch (type) {
+    case LayerType.IGSTile:
+      return 'IGS瓦片图层'
+    case LayerType.ArcGISTile:
+      return 'ArcGIS瓦片图层'
+    case LayerType.webTile:
+      return '网络瓦片图层'
+    case LayerType.IGSImageTile:
+      return '网络瓦片图层'
+    case LayerType.IGSMapImage:
+      return 'IGS影像服务瓦片图层'
+    case LayerType.ArcGISMapImage:
+      return 'ArcGIS地图图片图层'
+    case LayerType.IGSVectorTile:
+      return 'IGS矢量瓦片图层'
+    case LayerType.ArcGISVectorTile:
+      return 'ArcGIS矢量瓦片图层'
+    case LayerType.IGSImage:
+      return 'IGS影像服务图层'
+    case LayerType.WMS:
+      return 'WMS图层'
+    case LayerType.WMTS:
+      return 'WMTS图层'
+    case LayerType.WFS:
+      return 'WFS图层'
+    case LayerType.IGSFeature:
+      return 'IGS要素图层'
+    case LayerType.graphics:
+      return '几何图层'
+    case LayerType.GeoJSON:
+      return 'GeoJSON图层'
+    case LayerType.IGSScene:
+      return 'IGS场景图层'
+    case LayerType.M3DModelCache:
+      return 'M3D缓存图层'
+    case LayerType.terrain:
+      return '地形图层'
+    case LayerType.video:
+      return '视频图层'
+    case LayerType.ISScene:
+      return 'iServer场景图层'
+    case LayerType.S3MModelCache:
+      return 'S3M模型缓存图层'
+    case LayerType.ECharts:
+      return 'ECharts图层'
+    case LayerType.MapV:
+      return 'MapV图层'
+    case LayerType.unknown:
+    default:
+      return '自定义图层'
+  }
 }

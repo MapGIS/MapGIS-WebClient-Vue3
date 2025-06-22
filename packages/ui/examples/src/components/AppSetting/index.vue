@@ -1,7 +1,7 @@
 <template>
   <div style="padding: 0 12px">
     <a-divider orientation="left">主题风格</a-divider>
-    <a-radio-group v-model:value="themeValue" button-style="solid" @change="handleThemeChange">
+    <a-radio-group v-model:value="themeIndex" button-style="solid" @change="handleThemeChange">
       <a-radio-button v-for="(item, index) in themeList" :key="index" :value="index">
         {{ item.name }}
       </a-radio-button>
@@ -32,21 +32,28 @@
           @update:color="toggleColorBgBase"
         />
       </a-form-item>
+      <a-form-item label="透明度">
+        <a-slider :value="themeOpacity" :min="0" :max="1" :step="0.01" @change="toggleThemeOpacity(theme, $event)" />
+      </a-form-item>
     </a-form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAppStore } from '../../stores/app'
+
 const appStore = useAppStore()
-const { theme, themeList, toggleAlgorithm, toggleTheme, toggleColorPrimary, toggleColorTextBase, toggleColorBgBase } =
-  appStore
-const { isDarkAlgorithm } = storeToRefs(appStore)
-
-const themeValue = ref(0)
-
+const { theme, themeOpacity, isDarkAlgorithm, themeIndex } = storeToRefs(appStore)
+const {
+  themeList,
+  toggleAlgorithm,
+  toggleTheme,
+  toggleColorPrimary,
+  toggleColorTextBase,
+  toggleColorBgBase,
+  toggleThemeOpacity
+} = appStore
 const labelCol = { span: 8 }
 const wrapperCol = { span: 14 }
 

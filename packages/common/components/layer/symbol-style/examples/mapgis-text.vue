@@ -5,12 +5,6 @@
       :symbol="symbol"
       @change="handleSymbolChange"
     ></mapgis-symbol-style-text>
-    <div class="engine-select-wrapper">
-      <a-radio-group v-model:value="engine" button-style="solid">
-        <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
-        <a-radio-button value="cesium">cesium</a-radio-button>
-      </a-radio-group>
-    </div>
   </component>
 </template>
 

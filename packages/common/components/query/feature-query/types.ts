@@ -1,6 +1,24 @@
 import { isArray, isObject, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
+export const defaultQueryResult = {
+  inAttributeTable: true,
+  style: 'position: absolute; width: 100%; height: 50%;',
+  position: 'bottom-center'
+}
+
+export const defaultQueryDrawStyle = {
+  // 点、线、区颜色
+  pointColor: 'rgba(24, 144, 255, 1)',
+  // 点大小
+  pointSize: 10,
+  // 线颜色
+  lineColor: 'rgba(24, 144, 255, 1)',
+  // 线宽度
+  lineWidth: 2,
+  // 面填充颜色
+  fillColor: 'rgba(24, 144, 255, 0.3)'
+}
 export interface QueryItem {
   id: string
   label?: string
@@ -19,6 +37,22 @@ export interface QueryLayerParams {
 }
 
 export interface QueryOtherOptions {}
+
+export interface QueryResultParams {
+  inAttributeTable: boolean // 是否显示查询结果在属性表中，默认是候为true
+  style: string // 属性表样式，默认是'position: absolute; width: 100%; height: 50%;'
+  position:
+    | 'top-right'
+    | 'top-left'
+    | 'bottom-right'
+    | 'bottom-left'
+    | 'top-center'
+    | 'bottom-center'
+    | 'center-right'
+    | 'center-left'
+    | 'center-center' // 属性表位置，默认时'bottom-center'
+  customAttributeTableMaxHeight: ({ viewContainerElement, tableContainerElement, tableElement }) => number // 自定义属性表最大高度
+}
 
 export const featureQueryProps = {
   /**
@@ -68,16 +102,7 @@ export const featureQueryProps = {
     type: Object,
     default: () => {
       return {
-        // 点、线、区颜色
-        pointColor: 'rgba(24, 144, 255, 1)',
-        // 点大小
-        pointSize: 10,
-        // 线颜色
-        lineColor: 'rgba(24, 144, 255, 1)',
-        // 线宽度
-        lineWidth: 2,
-        // 面填充颜色
-        fillColor: 'rgba(24, 144, 255, 0.3)'
+        ...defaultQueryDrawStyle
       }
     }
   },
@@ -95,6 +120,15 @@ export const featureQueryProps = {
     type: String,
     default: 'pixel',
     validator: v => ['pixel', 'centimeter', 'meter', 'kilometer'].includes(v)
+  },
+  /**
+   * @description 查询结果参数
+   */
+  queryResult: {
+    type: Object as PropType<QueryResultParams>,
+    default: () => ({
+      ...defaultQueryResult
+    })
   }
 }
 
@@ -102,8 +136,15 @@ export const featureQueryEmits = {
   // 查询功能项变化，扩展查询可能会基于这个增加特定的配置
   itemChange: (itemId: string, item: QueryItem) => isString(itemId) && isObject(item),
   // 查询参数变化
-  queryParamsChange: (queryLayers: QueryLayerParams[], geometry, options: QueryOtherOptions) =>
-    isArray(queryLayers) && isObject(geometry) && isObject(options),
+  queryParamsChange: ({
+    queryLayers,
+    geometry,
+    options
+  }: {
+    queryLayers: QueryLayerParams[]
+    geometry
+    options: QueryOtherOptions
+  }) => isArray(queryLayers) && isObject(geometry) && isObject(options),
   // 抛出清除事件，点击清除按钮，需要同步清除扩展查询绘制内容
   clear: () => true
 }

@@ -5,7 +5,7 @@ import '@mapgis/webclient-common'
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
-import { WebScene } from '@mapgis/webclient-vue3-cesium'
+import { WebScene, ModelSetting, ModelStretch, ModelTransform } from '@mapgis/webclient-vue3-cesium'
 import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
@@ -21,6 +21,9 @@ setup(app => {
   app.use(MapGISUIComponents)
   app.use(MapGISCommonComponents)
   app.use(WebScene)
+  app.use(ModelSetting)
+  app.use(ModelStretch)
+  app.use(ModelTransform)
   app.use(WebMap)
 })
 
@@ -38,11 +41,11 @@ const withThemeProvider = (story, context) => ({
             token: {
               colorPrimary: '#1677ff',
               colorTextBase: '#fff',
-              colorBgBase: '#1f1f1fa0',
-              colorBgLayout: '#1f1f1fa0',
-              colorBgContainer: '#333333a0',
-              colorBgElevated: '#3e3e3ea0',
-              colorBgSpotlight: '#616161a0',
+              colorBgBase: '#1f1f1fd9',
+              colorBgLayout: '#1f1f1fd9',
+              colorBgContainer: '#333333d9',
+              colorBgElevated: '#3e3e3ed9',
+              colorBgSpotlight: '#616161d9',
               controlOutline: 'transparent',
               controlTmpOutline: 'transparent',
               colorErrorOutline: 'transparent'
@@ -53,11 +56,11 @@ const withThemeProvider = (story, context) => ({
             token: {
               colorPrimary: '#1677ff',
               colorTextBase: '#000',
-              colorBgBase: '#ffffffa0',
-              colorBgLayout: '#f5f5f5a0',
-              colorBgContainer: '#ffffffa0',
-              colorBgElevated: '#ffffffa0',
-              colorBgSpotlight: '#000000a0'
+              colorBgBase: '#ffffffd9',
+              colorBgLayout: '#f5f5f5d9',
+              colorBgContainer: '#ffffffd9',
+              colorBgElevated: '#ffffffd9',
+              colorBgSpotlight: '#000000d9'
             }
           }
     })

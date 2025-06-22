@@ -1,9 +1,10 @@
-import { reactive, computed, inject, watch, isRef } from 'vue'
+import { computed, inject, watch, isRef, shallowReactive } from 'vue'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 export const useView = () => {
   // Cesium
   const zondy = inject('zondy', null)
   const Cesium = inject('Cesium', null)
+  const viewer = inject('viewer', null)
   const sceneView = inject('sceneView', null)
   const map = inject('map', null)
 
@@ -87,11 +88,21 @@ export const useView = () => {
   )
 
   // 视图状态
-  const viewState = reactive({
+  const viewState = shallowReactive({
     view: view.value,
     engine: engine.value,
     viewMode: viewMode.value
   })
 
-  return { zondy, map, viewState }
+  function getViewContainer() {
+    if (viewState.engine === EngineEnum.Cesium) {
+      return viewer.container
+    } else if (viewState.engine === EngineEnum.MapboxGL) {
+      return mapView.getInnerView().getContainer()
+    }
+
+    return null
+  }
+
+  return { zondy, map, viewState, getViewContainer }
 }

@@ -2,7 +2,7 @@ import { reactive, toRefs, computed, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { LayerInfoProps, LayerInfoEmits } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
-import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+import { findLayerByIdAsync, getLayerName } from '@mapgis/webclient-vue3-common-utils'
 import { LayerInfoShowType, LayerIndoShowTitle } from './types'
 import { message } from 'ant-design-vue'
 import { LayerType } from '@mapgis/webclient-common'
@@ -176,11 +176,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       type: LayerInfoShowType.label,
       // 对文本进行处理，以满足显示要求，可选项
       formatFunction: (value: string) => {
-        if (value === LayerType.igsTile) {
-          return 'IGS瓦片图层'
-        } else {
-          return '自定义图层'
-        }
+        return getLayerName(value)
       },
       // 如果有面板，则决定面板是否显示
       visible: false,

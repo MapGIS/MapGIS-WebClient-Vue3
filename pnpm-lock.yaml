@@ -18,23 +18,23 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       '@mapgis/cesium':
-        specifier: ^17.5.9
-        version: 17.5.9
+        specifier: ^17.5.10
+        version: 17.5.10
       '@mapgis/mapbox-gl':
-        specifier: ^17.5.3
-        version: 17.5.3(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.4
+        version: 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-cesium-plugin':
-        specifier: ^17.5.26
-        version: 17.5.26
+        specifier: ^17.5.28
+        version: 17.5.28
       '@mapgis/webclient-common':
-        specifier: ^17.5.26
-        version: 17.5.26
+        specifier: ^17.5.28
+        version: 17.5.28
       '@mapgis/webclient-leaflet-plugin':
-        specifier: ^17.5.26
-        version: 17.5.26(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.28
+        version: 17.5.28(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-mapboxgl-plugin':
-        specifier: ^17.5.26
-        version: 17.5.26(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.28
+        version: 17.5.28(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-vue3-cesium':
         specifier: workspace:*
         version: link:packages/cesium/entrance
@@ -104,6 +104,9 @@ importers:
       '@turf/helpers':
         specifier: ^6.5.0
         version: 6.5.0
+      '@vueuse/core':
+        specifier: ^10.11.1
+        version: 10.11.1(vue@3.5.10(typescript@5.1.6))
       ant-design-vue:
         specifier: ^4.2.6
         version: 4.2.6(vue@3.5.10(typescript@5.1.6))
@@ -302,16 +305,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/cesium/entrance:
     dependencies:
@@ -391,16 +394,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/common/entrance:
     dependencies:
@@ -477,16 +480,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/leaflet/entrance:
     dependencies:
@@ -563,16 +566,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/mapboxgl/entrance:
     dependencies:
@@ -649,16 +652,16 @@ importers:
         version: 1.15.7
       '@vitepress-demo-preview/component':
         specifier: ^2.3.2
-        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       '@vitepress-demo-preview/plugin':
         specifier: ^1.3.0
-        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
+        version: 1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))
       serve-static:
         specifier: ^1.16.2
         version: 1.16.2
       vitepress:
         specifier: 1.0.0-rc.44
-        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+        version: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
 
   packages/ui/entrance:
     dependencies:
@@ -1354,8 +1357,8 @@ packages:
     resolution: {integrity: sha512-Es6WcD0nO5l+2BOQS4uLfNPYQaNDfbot3X1XUoloz+x0mPDS3eeORZJl06HXjwBG1fOGwCRnzK88LMdxKRrd6Q==}
     engines: {node: '>=6.0.0'}
 
-  '@mapgis/cesium@17.5.9':
-    resolution: {integrity: sha512-P/10mMjfinIiS1mZ7L/cQNnZUMgKz7B/gjy3aRCgU5H7GUdE8KxnfrXFRlebAhVYgrHWpvxcWr6cDTo2M3g0yQ==}
+  '@mapgis/cesium@17.5.10':
+    resolution: {integrity: sha512-iiodXo+V8UvB05ebTH9PPc3ovTSCbT/e0uO2rQNVVGAxgR1XmrLJGBtL42g/70gJd0hsd95gYgAWD9WJon2yTA==}
     engines: {node: '>=18.18.0'}
 
   '@mapgis/geojson-vt@17.4.0':
@@ -1370,27 +1373,30 @@ packages:
   '@mapgis/mapbox-gl-custom-raster@17.5.0':
     resolution: {integrity: sha512-wLoxAvZR4slUsRiC7d04D2O0vwlpi1tlaq+DVDh/r5ay9KORXMI0yaUpNRoh/n9C0+waO5fUKtWNuVMRWnYq7w==}
 
-  '@mapgis/mapbox-gl@17.5.3':
-    resolution: {integrity: sha512-XhdANO2Zd9rx2y4VIv6oKSaV7W5PK2kSXEewMvTJCz3h0GFEkWWfFBRNDiCEZg3gxC5EylTiu6G41iEcjyx6iA==}
+  '@mapgis/mapbox-gl@17.5.4':
+    resolution: {integrity: sha512-ECfvo/1hT5vbmOxBTZuRTrCq6rxOPs80a+wvwgN3fdpIwhLE+lQwAqy70E3ipg5a2Xfv665ODlfvPMrJF18q+A==}
     engines: {node: '>=6.4.0'}
 
   '@mapgis/supercluster@17.4.0':
     resolution: {integrity: sha512-SSL0QHEEw3BgZ4vo382+pVgKtwFA0fKg59keSFt6OIh0fxM46a2mLdUb+OkZmLNQTnoufczDsgPnk+eLUswROg==}
 
-  '@mapgis/webclient-cesium-plugin@17.5.26':
-    resolution: {integrity: sha512-kkcP4WbruB1nihs1C/YjU5b4AnrRpI3g2r819bkDdyR1WwPrcm+awAOObNuxUdgaPYqEFQZU6w4/8QmCbZgR/g==}
+  '@mapgis/webclient-cesium-plugin@17.5.28':
+    resolution: {integrity: sha512-ar4uO5RAcYQA+oCGBFG+2taLzOD6Ijv+UUaiX64EcmCy5qkdVcR0QPINnJvHmvB6OPpfKXeJTu6vA/UzXTmLUg==}
 
-  '@mapgis/webclient-common@17.5.26':
-    resolution: {integrity: sha512-0aLgjdOAzhcgq7TlPZGFQH0oH3LA2pn//B1qwF/Sw+qBgcnGX3FCK6Ryt/+lm3D2KGqwzPISSO4Q+FmnwgfEAg==}
+  '@mapgis/webclient-common@17.5.28':
+    resolution: {integrity: sha512-/3xEY6dk8NevM3VdSJBFw5JLWvyxnpGQU8HTPMKhF1+6i9Wu6gvMnlxJmArex25uyMKV4zUA8Nnjwykj1pyiyA==}
+
+  '@mapgis/webclient-crypto@17.5.0':
+    resolution: {integrity: sha512-k4cjnP45MJ2tERGUhptEC+g/rNbVzVOXuvg5I4Sjf8f945EJWNDW9Uo8HpLz3VJWmjGbBV7j4QJt7XKFqIKj+Q==}
 
   '@mapgis/webclient-graphic-render@17.4.0':
     resolution: {integrity: sha512-4Gf4H0yKQgtA3oA5pMEbk8kBrcMjpzVIn9xxU5i+Mwl28p2hLFPmbNxsxt1a9OSfRVwlf3+cTiI3yBFpnEppig==}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.26':
-    resolution: {integrity: sha512-xkrJesujf7LpBx4m53hHZt6KDOsUOtQFh395ApF11Swu1nMKgZ8DLBzwO7fol3LIZbJm0s0A0sNuE9XnsQfSPg==}
+  '@mapgis/webclient-leaflet-plugin@17.5.28':
+    resolution: {integrity: sha512-xrFuDPBxxm/FW3nKbnbXNdiJ9D36eN/vxoDnGbUQFEbDIY0HZ1va8yDRuSYflnF2vtZ74Jme7h9IssUk3skZTA==}
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.26':
-    resolution: {integrity: sha512-uDWWWMjpsHInYQbV+SGe6RsfA35FLNIlnIqFj7JMXhmPrDQ9MC4a6OCVMeNqQ7+78bryXPTRJGpMqHeNtOBExg==}
+  '@mapgis/webclient-mapboxgl-plugin@17.5.28':
+    resolution: {integrity: sha512-152tN+hF2153XtCMbA8g968oYSWl2m8CSfJjSyc2H6YlX0bvvW83Rhb741iH1b7X9v1vhJCCSK1Qu/GuWHJRFQ==}
 
   '@mdx-js/react@3.0.1':
     resolution: {integrity: sha512-9ZrPIU4MGf6et1m1ov3zKf+q9+deetI51zprKB1D/z3NOb+rUxxtEl3mCjW5wTGh6VhRdwPueh1oRzi6ezkA8A==}
@@ -3457,6 +3463,9 @@ packages:
     resolution: {integrity: sha512-iRDPJKUPVEND7dHPO8rkbOnPpyDygcDFtWjpeWNCgy8WP2rXcxXL8TskReQl6OrB2G7+UJrags1q15Fudc7G6w==}
     engines: {node: '>= 8'}
 
+  crypto-js@4.2.0:
+    resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
+
   css-line-break@2.1.0:
     resolution: {integrity: sha512-FHcKFCZcAha3LwfVBhCQbW2nCNbkZXn7KVUJcsT5/P8YmfsVja0FMPJr0B903j/E69HUphKiV9iQArX8SDYA4w==}
 
@@ -4189,6 +4198,9 @@ packages:
     resolution: {integrity: sha512-jhIXaOzy1sb8IyocaruWSn1TjmnBVs8Ayhcy83rmxNJ8q2uWKCAj3CnJY+KpGSXCueAPc0i05kVvVKtP1t9S3g==}
     engines: {node: '>=10'}
 
+  gm-crypto@0.1.12:
+    resolution: {integrity: sha512-ercd9ionBqxR+/FCXICr0eo+jzC8BvSK0j9L7/eB0uwbyjgeMPTdBNrcQTqIuRXOtOAKSGsTNvtLYFnIxNEoFg==}
+
   good-listener@1.2.2:
     resolution: {integrity: sha1-1TswzfkxPf+33JoNR3CWqm0UXFA=}
 
@@ -4620,6 +4632,9 @@ packages:
   js-yaml@4.1.0:
     resolution: {integrity: sha512-wpxZs9NoxZaJESJGIZTyDEaYpl0FKSA+FB9aJiyemKhMwkxQg63h4T1KJgUGHpTqPDNRcmmYLugrRjJlBtWvRA==}
     hasBin: true
+
+  jsbn@1.1.0:
+    resolution: {integrity: sha1-sBMHyym2GKHtJux56RH4A8TaAEA=}
 
   jsdoc-type-pratt-parser@4.1.0:
     resolution: {integrity: sha512-Hicd6JK5Njt2QB6XYFS7ok9e37O8AYk3jTcppG4YVQnYjOemymvTcmc7OWsmq/Qqj5TdRFO5/x/tIPmBeRtGHg==}
@@ -5881,6 +5896,9 @@ packages:
     resolution: {integrity: sha1-mODRme3kDgfGGoRAPGHWw7KQ+eI=}
     engines: {node: '>=0.10.0'}
 
+  sortablejs@1.14.0:
+    resolution: {integrity: sha512-pBXvQCs5/33fdN1/39pPL0NZF20LeRbLQ5jtnheIPN9JQAaufGjKdWduZn4U7wCtVuzKhmRkI0DFYHYRbB2H1w==}
+
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
@@ -6138,6 +6156,9 @@ packages:
   tmp@0.0.33:
     resolution: {integrity: sha512-jRCJlojKnZ3addtTOjdIqoRuPEKBvNXcGYqzO6zWZX8KfKEpnGY5jfggJQ3EjKuu8D4bJRr0y+cYJFmYbImXGw==}
     engines: {node: '>=0.6.0'}
+
+  to-arraybuffer@1.0.1:
+    resolution: {integrity: sha1-fSKbH8xjfkZsoIEYCDanqr/4P0M=}
 
   to-fast-properties@2.0.0:
     resolution: {integrity: sha1-3F5pjL0HkmW8c+A3doGk5Og/YW4=}
@@ -7533,7 +7554,7 @@ snapshots:
 
   '@mapbox/whoots-js@3.1.0': {}
 
-  '@mapgis/cesium@17.5.9':
+  '@mapgis/cesium@17.5.10':
     dependencies:
       '@cesium/engine': 11.1.0
       '@cesium/widgets': 8.1.0
@@ -7554,7 +7575,7 @@ snapshots:
       gl-matrix: 3.4.3
       viewport-mercator-project: 6.2.3
 
-  '@mapgis/mapbox-gl@17.5.3(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/mapbox-gl@17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapbox/geojson-rewind': 0.5.2
       '@mapbox/geojson-types': 1.0.2
@@ -7567,6 +7588,7 @@ snapshots:
       '@mapbox/whoots-js': 3.1.0
       '@mapgis/geojson-vt': 17.4.0
       '@mapgis/supercluster': 17.4.0
+      '@mapgis/webclient-crypto': 17.5.0
       base64-js: 1.5.1
       csscolorparser: 1.0.3
       earcut: 2.2.4
@@ -7592,28 +7614,33 @@ snapshots:
     dependencies:
       kdbush: 3.0.0
 
-  '@mapgis/webclient-cesium-plugin@17.5.26':
+  '@mapgis/webclient-cesium-plugin@17.5.28':
     dependencies:
       '@mapbox/mapbox-gl-style-spec': 13.15.0
-      '@mapgis/webclient-common': 17.5.26
+      '@mapgis/webclient-common': 17.5.28
       ol: 5.3.3
       webfont-matcher: 1.1.0
 
-  '@mapgis/webclient-common@17.5.26':
+  '@mapgis/webclient-common@17.5.28':
     dependencies:
       '@turf/turf': 6.5.0
       expr-eval: 2.0.2
       proj4: 2.9.0
       proj4leaflet: 1.0.2
 
+  '@mapgis/webclient-crypto@17.5.0':
+    dependencies:
+      crypto-js: 4.2.0
+      gm-crypto: 0.1.12
+
   '@mapgis/webclient-graphic-render@17.4.0': {}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.26(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-leaflet-plugin@17.5.28(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/leaflet': 17.4.0
       '@mapgis/leaflet-easyprint': 17.4.0
-      '@mapgis/mapbox-gl': 17.5.3(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.26
+      '@mapgis/mapbox-gl': 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+      '@mapgis/webclient-common': 17.5.28
       '@mapgis/webclient-graphic-render': 17.4.0
       dom-to-image: 2.6.0
       file-saver: 1.3.8
@@ -7622,11 +7649,11 @@ snapshots:
       - '@types/markdown-it'
       - mapbox-gl
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.26(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-mapboxgl-plugin@17.5.28(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
-      '@mapgis/mapbox-gl': 17.5.3(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+      '@mapgis/mapbox-gl': 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/mapbox-gl-custom-raster': 17.5.0
-      '@mapgis/webclient-common': 17.5.26
+      '@mapgis/webclient-common': 17.5.28
     transitivePeerDependencies:
       - '@types/markdown-it'
       - mapbox-gl
@@ -9335,30 +9362,30 @@ snapshots:
       vite: 5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
+  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
     dependencies:
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
+  '@vitepress-demo-preview/component@2.3.2(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
     dependencies:
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.13(typescript@5.8.2)
 
-  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
+  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.10(typescript@5.8.2))':
     dependencies:
       '@flypeng/tool': 5.5.4
       markdown-it: 14.1.0
       markdown-it-container: 3.0.0
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.10(typescript@5.8.2)
 
-  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
+  '@vitepress-demo-preview/plugin@1.3.0(markdown-it-container@3.0.0)(vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2))(vue@3.5.13(typescript@5.8.2))':
     dependencies:
       '@flypeng/tool': 5.5.4
       markdown-it: 14.1.0
       markdown-it-container: 3.0.0
-      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2)
+      vitepress: 1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2)
       vue: 3.5.13(typescript@5.8.2)
 
   '@vitest/coverage-v8@2.1.2(vitest@2.1.2(@types/node@22.7.5)(jsdom@24.1.3)(less@4.2.0)(msw@2.7.3(@types/node@22.7.5)(typescript@5.1.6))(terser@5.34.1))':
@@ -9987,7 +10014,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
-    optional: true
 
   '@vueuse/core@10.11.1(vue@3.5.10(typescript@5.8.2))':
     dependencies:
@@ -9999,7 +10025,7 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@vueuse/integrations@10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(vue@3.5.10(typescript@5.8.2))':
+  '@vueuse/integrations@10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(sortablejs@1.14.0)(vue@3.5.10(typescript@5.8.2))':
     dependencies:
       '@vueuse/core': 10.11.1(vue@3.5.10(typescript@5.8.2))
       '@vueuse/shared': 10.11.1(vue@3.5.10(typescript@5.8.2))
@@ -10007,6 +10033,7 @@ snapshots:
     optionalDependencies:
       async-validator: 4.2.5
       focus-trap: 7.6.0
+      sortablejs: 1.14.0
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
@@ -10019,7 +10046,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
-    optional: true
 
   '@vueuse/shared@10.11.1(vue@3.5.10(typescript@5.8.2))':
     dependencies:
@@ -10804,6 +10830,8 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
+
+  crypto-js@4.2.0: {}
 
   css-line-break@2.1.0:
     dependencies:
@@ -11679,6 +11707,12 @@ snapshots:
       merge2: 1.4.1
       slash: 3.0.0
 
+  gm-crypto@0.1.12:
+    dependencies:
+      buffer: 5.7.1
+      jsbn: 1.1.0
+      to-arraybuffer: 1.0.1
+
   good-listener@1.2.2:
     dependencies:
       delegate: 3.2.0
@@ -12094,6 +12128,8 @@ snapshots:
   js-yaml@4.1.0:
     dependencies:
       argparse: 2.0.1
+
+  jsbn@1.1.0: {}
 
   jsdoc-type-pratt-parser@4.1.0: {}
 
@@ -13465,6 +13501,9 @@ snapshots:
       sort-asc: 0.1.0
       sort-desc: 0.1.1
 
+  sortablejs@1.14.0:
+    optional: true
+
   source-map-js@1.2.1: {}
 
   source-map-support@0.5.21:
@@ -13691,6 +13730,8 @@ snapshots:
   tmp@0.0.33:
     dependencies:
       os-tmpdir: 1.0.2
+
+  to-arraybuffer@1.0.1: {}
 
   to-fast-properties@2.0.0: {}
 
@@ -14119,7 +14160,7 @@ snapshots:
       less: 4.2.0
       terser: 5.34.1
 
-  vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(terser@5.34.1)(typescript@5.8.2):
+  vitepress@1.0.0-rc.44(@algolia/client-search@4.24.0)(@types/node@22.7.5)(@types/react@18.3.11)(async-validator@4.2.5)(less@4.2.0)(postcss@8.5.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)(sortablejs@1.14.0)(terser@5.34.1)(typescript@5.8.2):
     dependencies:
       '@docsearch/css': 3.6.2
       '@docsearch/js': 3.6.2(@algolia/client-search@4.24.0)(@types/react@18.3.11)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(search-insights@2.17.2)
@@ -14129,7 +14170,7 @@ snapshots:
       '@vitejs/plugin-vue': 5.1.4(vite@5.4.8(@types/node@22.7.5)(less@4.2.0)(terser@5.34.1))(vue@3.5.10(typescript@5.8.2))
       '@vue/devtools-api': 7.7.2
       '@vueuse/core': 10.11.1(vue@3.5.10(typescript@5.8.2))
-      '@vueuse/integrations': 10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(vue@3.5.10(typescript@5.8.2))
+      '@vueuse/integrations': 10.11.1(async-validator@4.2.5)(focus-trap@7.6.0)(sortablejs@1.14.0)(vue@3.5.10(typescript@5.8.2))
       focus-trap: 7.6.0
       mark.js: 8.11.1
       minisearch: 6.3.0
@@ -14236,7 +14277,6 @@ snapshots:
   vue-demi@0.14.10(vue@3.5.10(typescript@5.1.6)):
     dependencies:
       vue: 3.5.10(typescript@5.1.6)
-    optional: true
 
   vue-demi@0.14.10(vue@3.5.10(typescript@5.8.2)):
     dependencies:

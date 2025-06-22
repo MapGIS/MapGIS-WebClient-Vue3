@@ -72,6 +72,9 @@ export const useSceneCompare = (
     }
   ]
 
+  // 参与卷帘的图层对象集
+  let innerLayers
+
   // 卷帘操控元素
   let sliderElement
   // 卷帘操控元素的class类
@@ -99,12 +102,8 @@ export const useSceneCompare = (
     return label
   })
 
-  watch([() => state.checkedLayerIds, () => state.mode], () => {
-    compare()
-  })
-
-  watch([() => state.useCompare], () => {
-    if (state.useCompare) {
+  watch([() => state.checkedLayerIds, () => state.mode, () => state.useCompare], () => {
+    if (state.useCompare && state.checkedLayerIds.length > 0) {
       compare()
     } else {
       clear()
@@ -127,12 +126,12 @@ export const useSceneCompare = (
    * @description 移除卷帘视图
    */
   function clear() {
-    const innerLayers = layerSelectRef.value.getSelectInnerLayers()
-
-    for (let i = 0; i < innerLayers.length; i++) {
-      const layer = innerLayers[i]
-      layer.swipeEnabled = false
-      layer.swipeInverse = 0
+    if (innerLayers && innerLayers.length > 0) {
+      for (let i = 0; i < innerLayers.length; i++) {
+        const layer = innerLayers[i]
+        layer.swipeEnabled = false
+        layer.swipeInverse = 0
+      }
     }
 
     destoryViewerElement(viewer, silderElementClassName)
@@ -245,7 +244,7 @@ export const useSceneCompare = (
    * @description 设置已勾选图层的卷帘状态
    */
   function _compareLayers() {
-    const innerLayers = layerSelectRef.value.getSelectInnerLayers()
+    innerLayers = layerSelectRef.value.getSelectInnerLayers()
     for (let i = 0; i < innerLayers.length; i++) {
       const layer = innerLayers[i]
       layer.swipeEnabled = true
