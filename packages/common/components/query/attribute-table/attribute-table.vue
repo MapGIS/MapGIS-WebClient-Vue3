@@ -59,6 +59,8 @@
           @click="handleToggleScreen"
         >
         </mapgis-ui-toolbar-command>
+        <mapgis-ui-toolbar-command v-if="closable" title="关闭" icon="mapgis-close" @click="handleClose">
+        </mapgis-ui-toolbar-command>
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
     <a-table
@@ -70,6 +72,7 @@
       :columns="visibleColumns"
       :dataSource="attributeTableData"
       :pagination="false"
+      :showSorterTooltip="false"
       :rowKey="row => row.attributes[rowKey]"
       :scroll="{
         x: useScrollX ? '100%' : false,
@@ -156,7 +159,8 @@ const {
   handleResetColumns,
   handleZoomTo,
   handleClearSelection,
-  handleToggleScreen
+  handleToggleScreen,
+  handleClose
 } = useAttributeTable(props, emit, attributeTableContainerRef, attributeTableRef)
 </script>
 

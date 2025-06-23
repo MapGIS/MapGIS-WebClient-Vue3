@@ -19,14 +19,25 @@
         </mapgis-attribute-table>
       </a-tab-pane>
       <template #rightExtra>
-        <mapgis-ui-icon-identity
-          title="导出所有属性表"
-          :class="[ns.e('operation')]"
-          icon="mapgis-export"
-          :width="16"
-          :height="16"
-          @click="handleExport"
-        />
+        <a-row>
+          <mapgis-ui-icon-identity
+            title="导出所有属性表"
+            :class="[ns.e('operation')]"
+            icon="mapgis-export"
+            :width="16"
+            :height="16"
+            @click="handleExport"
+          />
+          <mapgis-ui-icon-identity
+            v-if="closable"
+            title="关闭"
+            :class="[ns.e('operation')]"
+            icon="mapgis-close"
+            :width="16"
+            :height="16"
+            @click="emit('close')"
+          />
+        </a-row>
       </template>
     </a-tabs>
   </div>

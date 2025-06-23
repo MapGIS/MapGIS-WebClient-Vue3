@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, watch, computed } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeTableProps, AttributeTableEmits } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
@@ -138,6 +138,12 @@ export const useAttributeTable = (
     _query()
   })
 
+  // 组件销毁事件
+  onUnmounted(() => {
+    // 清除
+    _clear()
+  })
+
   /**
    * 分页信息
    */
@@ -241,6 +247,19 @@ export const useAttributeTable = (
    */
   function handleToggleScreen() {
     toggle()
+  }
+
+  /**
+   * 点击关闭按钮时响应
+   */
+  function handleClose() {
+    console.log('handleClose')
+
+    // 清除内容
+    _clear()
+
+    // 发送关闭事件
+    emit('close')
   }
 
   /**
@@ -418,6 +437,13 @@ export const useAttributeTable = (
   }
 
   /**
+   * 清除所有内容，包括添加到地图上的标绘
+   */
+  function _clear() {
+    console.log('attribute table _clear')
+  }
+
+  /**
    *  根据layer对象类型获取表格的rowKey
    * @param layer layer对象
    */
@@ -469,6 +495,7 @@ export const useAttributeTable = (
     handleResetColumns,
     handleZoomTo,
     handleClearSelection,
-    handleToggleScreen
+    handleToggleScreen,
+    handleClose
   }
 }

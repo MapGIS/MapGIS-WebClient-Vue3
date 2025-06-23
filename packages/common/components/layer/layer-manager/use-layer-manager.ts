@@ -20,8 +20,13 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   void emit
 
   const { viewState, zondy, map } = useView()
-  const { queryResult, attributeTableContainerElement, tryOpenAttributeTable, getAttributeTableMaxHeight } =
-    useQueryResult({ queryResult: defaultQueryResult, ...props })
+  const {
+    queryResult,
+    attributeTableContainerElement,
+    tryOpenAttributeTable,
+    getAttributeTableMaxHeight,
+    destoryAttributeTable
+  } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
   const { view, viewMode } = viewState
   const { LayerType, SubLayerType } = zondy.enum
@@ -903,6 +908,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     handleOpacityPanelCloseClick,
     handleTitlePanelCloseClick,
     handleReturnLayerManager,
-    getAttributeTableMaxHeight
+    getAttributeTableMaxHeight,
+    destoryAttributeTable
   }
 }

@@ -77,6 +77,7 @@ export const useQueryResult = props => {
 
     if (containerElement) {
       destoryAttributeTableElement()
+      state.attributeTableContainerElement = null
     }
   }
 

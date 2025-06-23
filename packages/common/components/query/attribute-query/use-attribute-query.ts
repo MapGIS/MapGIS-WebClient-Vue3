@@ -10,8 +10,13 @@ export const useAttributeQuery = (
   layerSelectRef
 ) => {
   const { zondy, map } = useView()
-  const { queryResult, attributeTableContainerElement, tryOpenAttributeTable, getAttributeTableMaxHeight } =
-    useQueryResult(props)
+  const {
+    queryResult,
+    attributeTableContainerElement,
+    tryOpenAttributeTable,
+    getAttributeTableMaxHeight,
+    destoryAttributeTable
+  } = useQueryResult(props)
 
   const { LayerType, SubLayerType } = zondy.enum
   const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
@@ -516,6 +521,7 @@ export const useAttributeQuery = (
     handleGetFieldValueClick,
     handleClickFieldValueTable,
     handleClearAttributeFilterClick,
-    getAttributeTableMaxHeight
+    getAttributeTableMaxHeight,
+    destoryAttributeTable
   }
 }

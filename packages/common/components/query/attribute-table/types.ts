@@ -23,14 +23,27 @@ export const attributeTableBaseProps = {
     default: tableElement => {
       return document.body.clientHeight - tableElement.getBoundingClientRect().top
     }
+  },
+  /**
+   * @description 是否可关闭，默认不显示关闭按钮
+   */
+  closable: {
+    type: Boolean,
+    default: false
   }
+}
+
+export const attributeTableBaseEmits = {
+  close: () => true
 }
 
 export const attributeTableProps = {
   ...attributeTableBaseProps
 }
 
-export const attributeTableEmits = {}
+export const attributeTableEmits = {
+  ...attributeTableBaseEmits
+}
 
 export type AttributeTableProps = ExtractPropTypes<typeof attributeTableProps>
 export type AttributeTableEmits = typeof attributeTableEmits
@@ -39,7 +52,9 @@ export const attributeTableListProps = {
   ...attributeTableBaseProps
 }
 
-export const attributeTableListEmits = {}
+export const attributeTableListEmits = {
+  ...attributeTableBaseEmits
+}
 
 export type AttributeTableListProps = ExtractPropTypes<typeof attributeTableListProps>
 export type AttributeTableListEmits = typeof attributeTableListEmits
@@ -54,7 +69,9 @@ export const attributeTableComposerProps = {
   ...attributeTableBaseProps
 }
 
-export const attributeTableComposerEmits = {}
+export const attributeTableComposerEmits = {
+  ...attributeTableBaseEmits
+}
 
 export type AttributeTableComposerProps = ExtractPropTypes<typeof attributeTableComposerProps>
 export type AttributeTableComposerEmits = typeof attributeTableComposerEmits

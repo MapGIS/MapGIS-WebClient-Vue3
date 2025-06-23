@@ -27,6 +27,17 @@
           </template>
         </mapgis-attribute-table>
       </a-tab-pane>
+      <template #rightExtra>
+        <mapgis-ui-icon-identity
+          v-if="closable"
+          title="关闭"
+          :class="[ns.e('operation')]"
+          icon="mapgis-close"
+          :width="16"
+          :height="16"
+          @click="emit('close')"
+        />
+      </template>
     </a-tabs>
     <template v-if="layerParams">
       <mapgis-attribute-table-list
@@ -34,6 +45,7 @@
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="customMaxHeight"
+        :closable="closable"
       >
         <template #toolbar>
           <slot name="toolbar" />
@@ -44,6 +56,8 @@
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="customMaxHeight"
+        :closable="closable"
+        @close="emit('close')"
       >
         <template #toolbar>
           <slot name="toolbar" />

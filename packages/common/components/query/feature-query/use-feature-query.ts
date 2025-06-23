@@ -731,6 +731,7 @@ export const useFeatureQuery = (
     showBufferConfig,
     // 下面是方法
     getAttributeTableMaxHeight,
+    destoryAttributeTable,
     handleQueryClick,
     updateActiveQueryItem,
     updateGeometry,

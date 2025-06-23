@@ -152,6 +152,8 @@
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="getAttributeTableMaxHeight"
+        closable
+        @close="destoryAttributeTable"
       >
       </mapgis-attribute-table-composer>
     </teleport>
@@ -205,7 +207,8 @@ const {
   handleGetFieldValueClick,
   handleClickFieldValueTable,
   handleClearAttributeFilterClick,
-  getAttributeTableMaxHeight
+  getAttributeTableMaxHeight,
+  destoryAttributeTable
 } = useAttributeQuery(props, emit, layerSelectRef)
 </script>
 
