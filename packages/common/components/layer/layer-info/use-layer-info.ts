@@ -5,7 +5,7 @@ import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync, getLayerName } from '@mapgis/webclient-vue3-common-utils'
 import { LayerInfoShowType, LayerIndoShowTitle } from './types'
 import { message } from 'ant-design-vue'
-import { LayerType } from '@mapgis/webclient-common'
+import { LayerType, defined } from '@mapgis/webclient-common'
 
 export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfoEmits>['emit'], layerSelectRef) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -132,6 +132,16 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     id: {
       // 要显示属性的名称
       label: LayerIndoShowTitle.id,
+      // 显示类型
+      type: LayerInfoShowType.label,
+      // 如果有面板，则决定面板是否显示
+      visible: false,
+      // 是否显示复制按钮
+      showCopyIcon: false
+    },
+    clientId: {
+      // 要显示属性的名称
+      label: LayerIndoShowTitle.clientId,
       // 显示类型
       type: LayerInfoShowType.label,
       // 如果有面板，则决定面板是否显示
@@ -333,7 +343,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     },
     interpolation: {
       // 要显示属性的名称
-      label: LayerIndoShowTitle.tileSliceType,
+      label: LayerIndoShowTitle.interpolation,
       // 显示类型
       type: LayerInfoShowType.label,
       // 对文本进行处理，以满足显示要求，可选项
@@ -488,7 +498,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       type: LayerInfoShowType.label,
       // 对文本进行处理，以满足显示要求，可选项
       formatFunction: (width: string, layerInfo: any) => {
-        return width + ' , ' + layerInfo.imageHeight
+        return width + ' , ' + layerInfo.imageMaxHeight
       },
       // 是否显示复制按钮
       showCopyIcon: false
@@ -512,6 +522,18 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       type: LayerInfoShowType.label,
       // 如果有面板，则决定面板是否显示
       visible: false,
+      // 是否显示复制按钮
+      showCopyIcon: false
+    },
+    requestVertexNormals: {
+      // 要显示属性的名称
+      label: LayerIndoShowTitle.requestVertexNormals,
+      // 显示类型
+      type: LayerInfoShowType.label,
+      // 对文本进行处理，以满足显示要求，可选项
+      formatFunction: (requestVertexNormals: boolean) => {
+        return requestVertexNormals ? '已启用' : '未启用'
+      },
       // 是否显示复制按钮
       showCopyIcon: false
     }
@@ -802,6 +824,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     getSpatialReferenceType,
     getElevationInfoMode,
     getElevationInfoUnit,
-    getLabelTitle
+    getLabelTitle,
+    defined
   }
 }

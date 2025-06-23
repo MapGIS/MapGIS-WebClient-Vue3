@@ -22,7 +22,7 @@
           <a-form-item
             :key="key"
             :label="config.label"
-            v-if="config.type === LayerInfoShowType.label && layerInfo[key]"
+            v-if="config.type === LayerInfoShowType.label && defined(layerInfo[key])"
           >
             <div :title="getLabelTitle(config, layerInfo[key], layerInfo)">
               <a-dropdown :trigger="['contextmenu']">
@@ -50,7 +50,7 @@
           <template v-for="(config, key) in collapseUIConfig" :key="key">
             <!-- 请求头类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.headers && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.headers && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -86,7 +86,7 @@
             </a-collapse-panel>
             <!-- 瓦片信息类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.tileInfo && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.tileInfo && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -160,7 +160,7 @@
             </a-collapse-panel>
             <!-- 参照系类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.spatialReference && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.spatialReference && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -169,7 +169,7 @@
                   {{ getSpatialReferenceType(layerInfo[key]) }}
                 </div>
               </a-form-item>
-              <a-form-item label="WKID" v-if="layerInfo[key].wkid">
+              <a-form-item label="WKID" v-if="defined(layerInfo[key].wkid)">
                 <a-dropdown :trigger="['contextmenu']">
                   <div :class="ns.e('item_label')">{{ layerInfo[key].wkid }}</div>
                   <template #overlay>
@@ -179,7 +179,7 @@
                   </template>
                 </a-dropdown>
               </a-form-item>
-              <a-form-item label="WKT" v-if="layerInfo[key].wkt">
+              <a-form-item label="WKT" v-if="defined(layerInfo[key].wkt)">
                 <a-dropdown :trigger="['contextmenu']">
                   <div :class="ns.e('item_label')">{{ layerInfo[key].wkt }}</div>
                   <template #overlay>
@@ -192,7 +192,7 @@
             </a-collapse-panel>
             <!-- 图层范围类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.extent && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.extent && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -247,7 +247,7 @@
             </a-collapse-panel>
             <!-- 子域名类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.subDomains && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.subDomains && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -285,7 +285,7 @@
             </a-collapse-panel>
             <!-- 波段号类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.bandIds && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.bandIds && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -323,7 +323,7 @@
             </a-collapse-panel>
             <!-- 栅格信息类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.serviceRasterInfo && layerInfo[key]"
+              v-if="config.type === LayerInfoShowType.serviceRasterInfo && defined(layerInfo[key])"
               :key="key"
               :header="`${config.label}`"
             >
@@ -423,7 +423,7 @@
             </a-collapse-panel>
             <!-- token类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.token && layerInfo.tokenValue"
+              v-if="config.type === LayerInfoShowType.token && defined(layerInfo.tokenValue)"
               :key="key"
               :header="`${config.label}`"
             >
@@ -439,7 +439,7 @@
             </a-collapse-panel>
             <!-- 高程模式类型 -->
             <a-collapse-panel
-              v-if="config.type === LayerInfoShowType.elevationInfo && layerInfo.elevationInfo"
+              v-if="config.type === LayerInfoShowType.elevationInfo && defined(layerInfo.elevationInfo)"
               :key="key"
               :header="`${config.label}`"
             >
@@ -467,7 +467,7 @@
                   </template>
                 </a-dropdown>
               </a-form-item>
-              <a-form-item label="高度表达式" v-if="layerInfo.elevationInfo.featureExpressionInfo">
+              <a-form-item label="高度表达式" v-if="defined(layerInfo.elevationInfo.featureExpressionInfo)">
                 <a-dropdown :trigger="['contextmenu']">
                   <div :class="ns.e('item_label')">
                     {{ layerInfo.elevationInfo.featureExpressionInfo.expression }}
@@ -535,7 +535,8 @@ const {
   getSpatialReferenceType,
   getElevationInfoMode,
   getElevationInfoUnit,
-  getLabelTitle
+  getLabelTitle,
+  defined
 } = useLayerInfo(props, emit, layerSelectRef)
 </script>
 
