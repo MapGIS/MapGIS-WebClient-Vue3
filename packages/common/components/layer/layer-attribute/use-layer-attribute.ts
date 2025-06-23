@@ -6,6 +6,17 @@ import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import { LayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
 
+interface UIConfigItem {
+  label: string
+  type: string
+  field?: string
+  [key: string]: any
+}
+
+interface UIConfig {
+  [key: string]: UIConfigItem
+}
+
 export const useLayerAttribute = (
   props: LayerAttributeProps,
   emit: SetupContext<LayerAttributeEmits>['emit'],
@@ -38,17 +49,17 @@ export const useLayerAttribute = (
     // 当前选中图层的id
     checkedLayerId: '',
     // 文本类型的配置
-    labelUIConfig: {},
+    labelUIConfig: {} as UIConfig,
     // 布尔类型的配置
-    booleanUIConfig: {},
+    booleanUIConfig: {} as UIConfig,
     // 下拉框类型的配置
-    selectUIConfig: {},
+    selectUIConfig: {} as UIConfig,
     // 当前激活图层的配置
-    activeLayerUIConfig: {},
+    activeLayerUIConfig: {} as UIConfig,
     // 透明度类型的配置
-    opacityUIConfig: {},
+    opacityUIConfig: {} as UIConfig,
     // 折叠面板类型的配置
-    collapseUIConfig: {}
+    collapseUIConfig: {} as UIConfig
   })
 
   // 这里必须赋值，不然ui渲染报错
