@@ -28,6 +28,7 @@
 | minZoom          | 地图视图最小层级                 | number       |                                                 |      |
 | maxZoom          | 地图视图最大层级                 | number       |                                                 |      |
 | extent           | 地图视图范围                     | extent       |                                                 |      |
+| fullExtent       | 地图视图最大显示范围             | extent       |                                                 |      |
 | statusbar        | 是否初始显示状态栏               | boolean      | false                                           |      |
 | extensionOptions | 初始化MapboxGL地图视图的额外参数 | object       | {}                                              |      |
 

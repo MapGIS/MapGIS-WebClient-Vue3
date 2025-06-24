@@ -2,7 +2,7 @@ import { reactive, toRefs, watch, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { MapCompareProps, MapCompareEmits } from './types'
 import { CompareModeEnum } from './types'
-import { zondy } from '@mapgis/webclient-common'
+import { zondy, Extent } from '@mapgis/webclient-common'
 import { Compare } from './mapboxgl-compare'
 import './style/mapbox-gl-compare.less'
 import { useMap } from '@mapgis/webclient-vue3-mapboxgl-hooks'
@@ -47,8 +47,8 @@ export const useMapCompare = (
     secondMap: undefined,
     // 卷帘视图目标容器的id或者className
     teleportTo: undefined,
-    // 最后加载的图层是否已加载完成
-    lastLayerLoaded: false
+    // 地图视图最大显示范围
+    fullExtent: undefined
   })
 
   // 参与卷帘的图层类型
@@ -83,16 +83,42 @@ export const useMapCompare = (
   // 卷帘对象
   let compareObject
 
+  // 第一个视图的最后加载的图层是否已加载完成
+  let firstMapLastLayerLoaded = false
+
+  // 第二个视图的最后加载的图层是否已加载完成
+  let secondMapLastLayerLoaded = false
+
+  // 上一次选中的图层Id集合
+  let preCheckedLayerIds
+
   // 获取MapboxGL地图元素
   state.teleportTo = `#${mapView.getInnerView().getContainer().id}`
 
   watch([() => state.checkedLayerIds, () => state.direction], () => {
-    _updateCompareMap(state.firstMap, true)
-    _updateCompareMap(state.secondMap, false)
+    const unCheckedLayerIds = layerSelectRef.value.getUnselectedLayerIds()
+    const layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+    // 取所有图层的最大范围为卷帘视图的最大视图范围
+    state.fullExtent = _getLayersExtent(layerIds)
+
+    // 如果上一次选中的图层Id集合为空，则会销毁参与卷帘的两个视图
+    // 再次勾选图层的时候，会重新加载视图，在视图load事件里，会初始化卷帘，这边避免重复初始化卷帘
+    if (!preCheckedLayerIds || preCheckedLayerIds.length === 0) {
+      preCheckedLayerIds = state.checkedLayerIds
+      return
+    }
+    preCheckedLayerIds = state.checkedLayerIds
+    if (state.checkedLayerIds && state.checkedLayerIds.length > 0) {
+      _updateCompareMap(state.firstMap, true)
+      _updateCompareMap(state.secondMap, false)
+    } else {
+      state.firstMap = undefined
+      state.secondMap = undefined
+    }
   })
 
-  watch([() => state.mode, () => state.lastLayerLoaded], () => {
-    if (state.lastLayerLoaded) {
+  watch([() => state.mode], () => {
+    if (firstMapLastLayerLoaded && secondMapLastLayerLoaded) {
       // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
       // 这里是等最后一个图层加载完成后再去初始化卷帘组件
       _initCompareView()
@@ -130,9 +156,15 @@ export const useMapCompare = (
    */
   function _initCompareMap() {
     if (state.firstMap && state.secondMap) {
-      state.lastLayerLoaded = false
+      firstMapLastLayerLoaded = false
+      secondMapLastLayerLoaded = false
       _updateCompareMap(state.firstMap, true)
       _updateCompareMap(state.secondMap, false)
+
+      // 初始化的时候，以选中图层的最大范围为视图范围
+      const extent = _getLayersExtent(state.checkedLayerIds)
+      state.firstMapView.flyTo({ extent })
+      state.secondMapView.flyTo({ extent })
     }
   }
 
@@ -158,41 +190,87 @@ export const useMapCompare = (
     compareMap.removeAll()
 
     const { direction } = state
-    let layerIds
+
     const layers = []
     const unCheckedLayerIds = layerSelectRef.value.getUnselectedLayerIds()
+
+    // 将被选中的图层调整显示在不选中图层上面
+    const layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+
+    let showSelectedLayers = false
 
     if (isFirstMap) {
       if (direction === 2) {
         // 左右结构，屏蔽右侧
         // 上下结构，屏蔽下侧
-        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
-        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+        // 不被屏蔽的一侧，需显示所有图层
+        showSelectedLayers = true
       } else {
-        layerIds = layerSelectRef.value.getUnselectedLayerIds()
+        showSelectedLayers = false
       }
     } else {
       if (direction === 1) {
         // 左右结构，屏蔽左侧
         // 上下结构，屏蔽上侧
-        // 不被屏蔽的一侧，需显示所有图层，将被选中的图层调整显示在不选中图层上面
-        layerIds = unCheckedLayerIds.concat(state.checkedLayerIds)
+        // 不被屏蔽的一侧，需显示所有图层
+        showSelectedLayers = true
       } else {
-        layerIds = layerSelectRef.value.getUnselectedLayerIds()
+        showSelectedLayers = false
       }
     }
 
     if (layerIds && layerIds.length) {
       for (let i = 0; i < layerIds.length; i++) {
-        const layer = map.findLayerById(layerIds[i])
+        const layer = map.findLayerById(layerIds[i]).clone()
+        if (!showSelectedLayers && state.checkedLayerIds.includes(layerIds[i])) {
+          // 两个视图都加所有图层，只是设置图层的显示与不显示，确保两边视图的坐标系参数一致，保证缩放的一致性
+          layer.visible = false
+        }
         layers.push(layer)
       }
       // 添加图层
       compareMap.addMany(layers)
       layers[layers.length - 1].on('layerview-created', () => {
-        state.lastLayerLoaded = true
+        if (isFirstMap) {
+          firstMapLastLayerLoaded = true
+        } else {
+          secondMapLastLayerLoaded = true
+        }
+        if (firstMapLastLayerLoaded && secondMapLastLayerLoaded) {
+          // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
+          // 这里是等最后一个图层加载完成后再去初始化卷帘组件
+          _initCompareView()
+        }
       })
     }
+  }
+
+  /**
+   * @description 获取指定Id图层集合的最大范围
+   * @returns
+   */
+  function _getLayersExtent(layerIds) {
+    let tempXmin = undefined
+    let tempYmin = undefined
+    let tempXmax = undefined
+    let tempYmax = undefined
+    for (let i = 0; i < layerIds.length; i++) {
+      const layer = map.findLayerById(layerIds[i])
+      const { xmin, ymin, xmax, ymax } = layer.extent
+      if (tempXmin == undefined || tempXmin > xmin) {
+        tempXmin = xmin
+      }
+      if (tempXmax == undefined || tempXmax < xmax) {
+        tempXmax = xmax
+      }
+      if (tempYmin == undefined || tempYmin > ymin) {
+        tempYmin = ymin
+      }
+      if (tempYmax == undefined || tempYmax < ymax) {
+        tempYmax = ymax
+      }
+    }
+    return new Extent({ xmin: tempXmin, xmax: tempXmax, ymin: tempYmin, ymax: tempYmax })
   }
 
   /**
