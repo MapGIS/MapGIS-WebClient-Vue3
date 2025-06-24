@@ -47,6 +47,14 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
         thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
         state: 0
+      },
+      {
+        id: 'wuhan4547Tile',
+        title: '武汉市4547瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
+        thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
+        state: 0
       }
     ]
   },
