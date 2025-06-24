@@ -14,7 +14,8 @@ export const useClassificationSetting = (
       {
         title: props.configLabel,
         dataIndex: 'config',
-        align: 'center'
+        align: 'center',
+        width: null
       }
     ]
 
@@ -26,7 +27,8 @@ export const useClassificationSetting = (
         columns.push({
           title: props.valueLabel,
           dataIndex: 'value',
-          align: 'center'
+          align: 'center',
+          width: null
         })
       }
       // 是范围值就显示操作列
@@ -34,7 +36,8 @@ export const useClassificationSetting = (
         columns.push({
           title: '操作',
           dataIndex: 'operation',
-          align: 'center'
+          align: 'center',
+          width: '60px'
         })
       }
     }

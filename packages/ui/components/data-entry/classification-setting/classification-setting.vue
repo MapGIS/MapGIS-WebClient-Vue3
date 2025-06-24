@@ -15,15 +15,23 @@
           </slot>
         </template>
         <template v-if="showValue && column.dataIndex === 'value'">
-          <a-input-number
-            v-if="!uniqueValue"
-            v-model:value="record.max"
-            size="small"
-            :min="record.min"
-            :max="getMax(index)"
-            :prefix="`${record.min}~`"
-            @change="changeMax(record, index)"
-          />
+          <a-row v-if="!uniqueValue">
+            <a-col span="11">
+              <a-input-number size="small" :value="record.min" readonly></a-input-number>
+            </a-col>
+            <a-col span="2">
+              <span> - </span>
+            </a-col>
+            <a-col span="11">
+              <a-input-number
+                v-model:value="record.max"
+                size="small"
+                :min="record.min"
+                :max="getMax(index)"
+                @change="changeMax(record, index)"
+              />
+            </a-col>
+          </a-row>
           <template v-else>
             <a-input-number v-if="typeof record.unique === 'number'" v-model:value="record.unique" size="small" />
             <a-input v-else v-model:value="record.unique" size="small" />

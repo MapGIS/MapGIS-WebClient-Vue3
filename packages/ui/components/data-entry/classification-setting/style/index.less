@@ -9,6 +9,7 @@
     font-size: 12px;
     border: none;
     border-radius: 0;
+    text-align: center;
     &-focused {
       box-shadow: none;
     }
@@ -37,8 +38,13 @@
   :deep(.ant-input-affix-wrapper .ant-input-number:not(:first-child)) {
     padding-left: 23px;
   }
+  :deep(.ant-input-number-input) {
+    text-align: center;
+  }
 
   &__operation {
+    cursor: pointer;
+    padding-left: 4px;
     &:hover {
       color: var(--mapgis-color-primary);
     }
