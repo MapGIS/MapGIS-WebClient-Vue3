@@ -372,11 +372,13 @@ const {
   handleUpdateCameraView,
   handleAddViewpointOk,
   getViewpoints,
+  clearState,
   clear
 } = useSceneViewpointManager(props, emit, newViewpointGroupNameInputRef)
 
 defineExpose({
   getViewpoints,
+  clearState,
   clear
 })
 </script>

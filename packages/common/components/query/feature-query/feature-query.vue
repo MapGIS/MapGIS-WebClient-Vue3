@@ -14,7 +14,7 @@
       </mapgis-ui-toolbar-command-group>
       <mapgis-ui-toolbar-space></mapgis-ui-toolbar-space>
       <mapgis-ui-toolbar-command-group>
-        <mapgis-ui-toolbar-command title="清除绘制" icon="mapgis-clear" @click="clear" />
+        <mapgis-ui-toolbar-command title="清除绘制" icon="mapgis-clear" @click="clearState" />
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
     <mapgis-ui-setting-form
@@ -126,14 +126,14 @@ const {
   updateActiveQueryItem,
   updateGeometry,
   query,
-  clear
+  clearState
 } = useFeatureQuery(props, emit, layerSelectRef)
 
 defineExpose({
   updateActiveQueryItem,
   updateGeometry,
   query,
-  clear
+  clearState
 })
 </script>
 

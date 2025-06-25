@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, onMounted } from 'vue'
+import { reactive, toRefs, onUnmounted, onMounted, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
@@ -76,7 +76,7 @@ export const useElevationProfile = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
 
     const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
     profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
@@ -84,9 +84,13 @@ export const useElevationProfile = (
     destoryViewerElement(viewer, profile2dChartContainerClassName)
   })
 
+  onDeactivated(() => {
+    clearState()
+  })
+
   function analysis() {
     // 由于剖面分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
@@ -102,7 +106,15 @@ export const useElevationProfile = (
     currentprofileAnalysis.profile(_profileStart, _analysisCallBack)
   }
 
-  function clear() {
+  /**
+   * 清除状态和结果
+   */
+  function clearState() {
+    // 停止绘制
+    if (currentprofileAnalysis) {
+      currentprofileAnalysis.stopDrawing()
+    }
+
     // 还原场景状态
     _restoreSceneState()
     // 清除剖面分析对象
@@ -201,5 +213,5 @@ export const useElevationProfile = (
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, clearState }
 }

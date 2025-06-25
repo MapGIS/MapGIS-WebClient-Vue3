@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, toRaw } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, toRaw, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneViewpointManagerProps, SceneViewpointManagerEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -152,6 +152,10 @@ export const useSceneViewpointManager = (
     clear()
   })
 
+  onDeactivated(() => {
+    clearState()
+  })
+
   /**
    * 获取视点组列表
    *
@@ -159,6 +163,19 @@ export const useSceneViewpointManager = (
    */
   function getViewpoints() {
     return toRaw(state.viewpoints)
+  }
+
+  function clearState() {
+    _clearTimer()
+  }
+
+  function clear() {
+    clearState()
+
+    state.viewpoints = []
+    state.currentSelectedViewpoints = []
+    state.currentSelectedViewpointGroupId = ''
+    state.mode = ''
   }
 
   /**
@@ -507,10 +524,6 @@ export const useSceneViewpointManager = (
     state.currentCameraViewUpdate = true
   }
 
-  function clear() {
-    _clearTimer()
-  }
-
   /**
    * 重置所有操作
    */
@@ -566,6 +579,9 @@ export const useSceneViewpointManager = (
     isViewpointSelected,
     pagination,
     emptyImage,
+    getViewpoints,
+    clearState,
+    clear,
     addViewpointGroup,
     editViewpointGroup,
     deleteViewpointGroup,
@@ -583,8 +599,6 @@ export const useSceneViewpointManager = (
     onBeforeImageUpload,
     handleCopyCameraView,
     handleUpdateCameraView,
-    handleAddViewpointOk,
-    getViewpoints,
-    clear
+    handleAddViewpointOk
   }
 }

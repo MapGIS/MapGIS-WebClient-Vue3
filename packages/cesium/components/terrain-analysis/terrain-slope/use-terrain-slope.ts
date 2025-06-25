@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
 import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
@@ -88,12 +88,16 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
     // 由于坡度坡向分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     if (drawTool == null) {
       drawTool = new zondy.cesium.DrawElement(viewer)
@@ -123,7 +127,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
     }
   }
 
-  function clear() {
+  function clearState() {
     // 清除坡度坡向分析对象
     _destoryAnalysis()
     // 销毁弹窗
@@ -212,5 +216,5 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
     })
   }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, clearState }
 }

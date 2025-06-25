@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, toRaw } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, toRaw, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneProjectorProps, SceneProjectorEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -289,6 +289,10 @@ export const useSceneProjector = (
     clear()
   })
 
+  onDeactivated(() => {
+    clearState()
+  })
+
   /**
    * 获取场景投放列表
    *
@@ -305,6 +309,36 @@ export const useSceneProjector = (
    */
   function getCurrentSelectedLayerId() {
     return state.currentSelectedLayerId
+  }
+
+  function clearState() {
+    // 停止绘制状态
+    _stopDrawElement()
+  }
+
+  function clear() {
+    clearState()
+
+    // 真正的清除，完全的清除，包括停止添加和删除所有的投放
+    // 销毁处于投放中的对象
+    _clearProjectorObjects()
+    // 投放列表
+    state.projectors = []
+    // 场景投放对象映射
+    sceneProjectorObjectMap = {}
+    // 场景投放相机模型对象映射
+    sceneProjectorCameraModelMap = {}
+    // 场景投放根据投放id创建的video标签映射
+    projectorVideoDomMap = {}
+    // graphics映射
+    graphicsMap = {}
+
+    // 当前选择清空
+    state.currentProjector = null
+    state.currentSelectedProjectors = []
+
+    // 设置当前的模式为空
+    state.mode = ''
   }
 
   /**
@@ -898,29 +932,6 @@ export const useSceneProjector = (
     }
   }
 
-  function clear() {
-    // 真正的清除，完全的清除，包括停止添加和删除所有的投放
-    // 销毁处于投放中的对象
-    _clearProjectorObjects()
-    // 投放列表
-    state.projectors = []
-    // 场景投放对象映射
-    sceneProjectorObjectMap = {}
-    // 场景投放相机模型对象映射
-    sceneProjectorCameraModelMap = {}
-    // 场景投放根据投放id创建的video标签映射
-    projectorVideoDomMap = {}
-    // graphics映射
-    graphicsMap = {}
-
-    // 当前选择清空
-    state.currentProjector = null
-    state.currentSelectedProjectors = null
-
-    // 停止绘制状态
-    _stopDrawElement()
-  }
-
   /**
    * 更新摄像头模型对象
    */
@@ -1128,10 +1139,12 @@ export const useSceneProjector = (
 
   function _drawElementCallback(result, type) {
     drawTool.stopDrawing()
+
     if (!graphicsLayer) {
       graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
     }
     let areaCoords = null
+
     switch (type) {
       case 'rectangle':
         const {
@@ -1416,6 +1429,13 @@ export const useSceneProjector = (
   function _stopDrawElement() {
     // 清除所有事件
     clearAllEvents()
+
+    // 停止绘制对象
+    if (drawTool) {
+      drawTool.stopDrawing()
+      drawTool = null
+    }
+
     // 销毁提示对象
     if (tooltip) {
       tooltip.destroy()
@@ -1441,6 +1461,10 @@ export const useSceneProjector = (
     multiShowMaximumConfirm,
     addShowMaximumConfirm,
     showMaximumConfirmContent,
+    getProjectors,
+    getCurrentSelectedLayerId,
+    clearState,
+    clear,
     addLayer,
     editLayer,
     deleteLayer,
@@ -1467,9 +1491,6 @@ export const useSceneProjector = (
     handleProjectorParameterChange,
     handleCameraPositionChange,
     handleDrawElement,
-    handleProjectorHeightChange,
-    getProjectors,
-    getCurrentSelectedLayerId,
-    clear
+    handleProjectorHeightChange
   }
 }

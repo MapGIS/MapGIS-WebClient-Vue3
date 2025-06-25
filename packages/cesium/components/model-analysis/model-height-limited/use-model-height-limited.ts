@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { HeightLimitedAreaEnum } from './types'
 import type { ModelHeightLimitedProps, ModelHeightLimitedEmits } from './types'
@@ -92,12 +92,16 @@ export const useModelHeightLimited = (
   watch(() => [state.limitedColor, state.polygonColor, state.polygonVisible], _updateAnalysisParams)
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   async function analysis() {
     // 由于限高分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     if (state.areaType === HeightLimitedAreaEnum.Draw) {
       switch (state.activeDrawTool.type) {
@@ -142,7 +146,7 @@ export const useModelHeightLimited = (
     }
   }
 
-  function clear() {
+  function clearState() {
     // 清除限高分析对象
     _destoryAnalysis()
     // 停止绘制
@@ -228,5 +232,13 @@ export const useModelHeightLimited = (
     }
   }
 
-  return { ...toRefs(state), drawTypes, isAnalysisEnabled, handleDrawToolClick, handleHeightChange, analysis, clear }
+  return {
+    ...toRefs(state),
+    drawTypes,
+    isAnalysisEnabled,
+    handleDrawToolClick,
+    handleHeightChange,
+    analysis,
+    clearState
+  }
 }

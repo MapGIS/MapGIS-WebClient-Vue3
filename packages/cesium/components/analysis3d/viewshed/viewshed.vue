@@ -37,7 +37,7 @@
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" @click="analysis">分析</a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -69,12 +69,12 @@ const {
   pitch,
   radius,
   analysis,
-  clear
+  clearState
 } = useViewshed(props, emit)
 
 defineExpose({
   analysis,
-  clear
+  clearState
 })
 </script>
 

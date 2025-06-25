@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ExcavationProps, ExcavationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -117,7 +117,11 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
@@ -125,7 +129,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
    */
   async function analysis() {
     // 由于分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
@@ -150,7 +154,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   /**
    * 清除开挖分析
    */
-  function clear() {
+  function clearState() {
     // 还原场景状态
     _restoreSceneState()
     // 清除分析
@@ -589,5 +593,5 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), fieldNames, excavateLayers, analysis, clear }
+  return { ...toRefs(state), fieldNames, excavateLayers, analysis, clearState }
 }

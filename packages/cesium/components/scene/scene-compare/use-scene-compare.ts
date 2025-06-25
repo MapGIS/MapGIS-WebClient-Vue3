@@ -1,4 +1,4 @@
-import { reactive, toRefs, watch, onUnmounted, computed } from 'vue'
+import { reactive, toRefs, watch, onUnmounted, computed, onActivated, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneCompareProps, SceneCompareEmits } from './types'
 import { CompareModeEnum } from './types'
@@ -106,7 +106,7 @@ export const useSceneCompare = (
     if (state.useCompare && state.checkedLayerIds.length > 0) {
       compare()
     } else {
-      clear()
+      clearState()
     }
   })
 
@@ -119,13 +119,23 @@ export const useSceneCompare = (
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onActivated(() => {
+    if (state.useCompare && state.checkedLayerIds.length > 0) {
+      compare()
+    }
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
    * @description 移除卷帘视图
    */
-  function clear() {
+  function clearState() {
     if (innerLayers && innerLayers.length > 0) {
       for (let i = 0; i < innerLayers.length; i++) {
         const layer = innerLayers[i]
@@ -141,7 +151,7 @@ export const useSceneCompare = (
    * @description 开启卷帘
    */
   function compare() {
-    clear()
+    clearState()
     sliderCompare()
   }
   /**
@@ -252,5 +262,5 @@ export const useSceneCompare = (
     }
   }
 
-  return { ...toRefs(state), directionLabel1, directionLabel2, clear }
+  return { ...toRefs(state), directionLabel1, directionLabel2, clearState }
 }

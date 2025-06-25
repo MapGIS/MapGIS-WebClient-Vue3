@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneRotateProps, SceneRotateEmits } from './types'
 import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -75,7 +75,11 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function createRotatePointTool() {
@@ -167,7 +171,7 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
     return [lon, lat]
   }
 
-  function clear() {
+  function clearState() {
     // 清除鼠标事件
     clearAllEvents()
     // 停止旋转并清除旋转对象
@@ -208,5 +212,5 @@ export const useSceneRotate = (props: SceneRotateProps, emit: SetupContext<Scene
     clearAllEvents()
   }
 
-  return { ...toRefs(state), clear, pickCenterPointCoordinate, beginRotate, stopRotate }
+  return { ...toRefs(state), clearState, pickCenterPointCoordinate, beginRotate, stopRotate }
 }

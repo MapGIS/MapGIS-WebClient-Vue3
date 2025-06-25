@@ -30,7 +30,7 @@
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" :disabled="isAnalysisDisabled" @click="analysis">分析</a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -60,13 +60,13 @@ const {
   isAnalysisDisabled,
   updateLayers,
   analysis,
-  clear
+  clearState
 } = useModelSection(props, emit, layerSelectRef)
 
 defineExpose({
   updateLayers,
   analysis,
-  clear
+  clearState
 })
 </script>
 

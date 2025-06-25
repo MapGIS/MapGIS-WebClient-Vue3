@@ -52,11 +52,11 @@ const {
   layerTypes,
   directionLabel1,
   directionLabel2,
-  clear
+  clearState
 } = useSceneCompare(props, emit, layerSelectRef)
 
 defineExpose({
-  clear
+  clearState
 })
 </script>
 

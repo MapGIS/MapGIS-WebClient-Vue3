@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SkylineProps, SkylineEmits } from './types'
 import { getCameraPosition } from '@mapgis/webclient-vue3-cesium-utils'
@@ -92,13 +92,17 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
     destoryViewerElement(viewer, skyline2dChartContainerClassName)
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
     // 由于天际线分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
@@ -112,7 +116,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     }
   }
 
-  function clear() {
+  function clearState() {
     // 还原场景状态
     _restoreSceneState()
     // 清除天际线分析对象
@@ -236,5 +240,5 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     restoreLogarithmicDepthBuffer()
   }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, clearState }
 }

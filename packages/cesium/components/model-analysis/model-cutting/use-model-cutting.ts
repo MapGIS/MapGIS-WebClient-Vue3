@@ -1,4 +1,4 @@
-import { reactive, toRefs, computed, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, computed, onUnmounted, watch, onDeactivated } from 'vue'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
@@ -105,7 +105,7 @@ export const useModelCutting = (
   watch(
     () => state.checkedLayerIds,
     () => {
-      clear()
+      clearState()
       _getMaxMinDistance()
     }
   )
@@ -131,14 +131,18 @@ export const useModelCutting = (
   watch(() => state.cuttingColor, _changePlaneColor)
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
    * 切换剖切方式
    */
   function handleCuttingTypeChange() {
-    clear()
+    clearState()
   }
 
   /**
@@ -149,7 +153,7 @@ export const useModelCutting = (
   }
 
   function analysis() {
-    clear()
+    clearState()
     _backupAndUpdateSceneState()
 
     // 创建分析对象
@@ -178,7 +182,7 @@ export const useModelCutting = (
     _startAnimation()
   }
 
-  function clear() {
+  function clearState() {
     _stopAnimation()
     modelCuttingAnalysis?.removeAll()
     modelCuttingAnalysis = null
@@ -564,6 +568,6 @@ export const useModelCutting = (
     updateLayers,
     dynamicAnalysis,
     analysis,
-    clear
+    clearState
   }
 }

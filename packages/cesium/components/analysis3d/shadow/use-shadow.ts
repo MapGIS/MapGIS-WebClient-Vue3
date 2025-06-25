@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
 import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
@@ -87,9 +87,13 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
     // 清除天际线分析对象
     _destoryAnalysis()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
@@ -132,7 +136,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     }
   }
 
-  function clear() {
+  function clearState() {
     // 清除所有事件
     clearAllEvents()
     // 还原场景状态
@@ -300,5 +304,5 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     restoreSoftShadows()
   }
 
-  return { ...toRefs(state), analysis, sunlightEffect, clear }
+  return { ...toRefs(state), analysis, sunlightEffect, clearState }
 }

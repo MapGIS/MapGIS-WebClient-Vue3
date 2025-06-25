@@ -54,7 +54,7 @@
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" @click="analysis">分析</a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -73,12 +73,12 @@ const emit = defineEmits(terrainIsolineEmits)
 
 const ns = useNamespace('3d-terrain-isoline')
 
-const { mode, contourInterval, contourWidth, contourColor, surfaceAlpha, heightColors, analysis, clear } =
+const { mode, contourInterval, contourWidth, contourColor, surfaceAlpha, heightColors, analysis, clearState } =
   useTerrainIsoline(props, emit)
 
 defineExpose({
   analysis,
-  clear
+  clearState
 })
 </script>
 

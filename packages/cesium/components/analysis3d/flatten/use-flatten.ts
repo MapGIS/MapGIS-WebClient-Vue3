@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch, computed } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FlattenProps, FlattenEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -60,9 +60,13 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
 
   onUnmounted(() => {
     // 还原压平分析
-    clear()
+    clearState()
     // 清除压平分析对象
     _destoryAnalysis()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
@@ -70,7 +74,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
    */
   async function analysis() {
     // 先清除压平
-    clear()
+    clearState()
 
     const geometry = await asyncDrawWrapper(addPolygon)
     const coordinates = geometry.coordinates[0] as [number, number, number][]
@@ -112,7 +116,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   /**
    * 还原压平分析
    */
-  function clear() {
+  function clearState() {
     // 停止绘制
     stopDraw()
     flattenPolygon = null
@@ -168,6 +172,6 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
     flattenLayers,
     handleTerrainFlattenChange,
     analysis,
-    clear
+    clearState
   }
 }

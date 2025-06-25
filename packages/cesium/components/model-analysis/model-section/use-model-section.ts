@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { SectionDirectionEnum } from './types'
 import type { ModelSectionProps, ModelSectionEmits } from './types'
@@ -52,7 +52,11 @@ export const useModelSection = (
   const isAnalysisDisabled = computed(() => !state.checkedLayerId)
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
@@ -63,11 +67,11 @@ export const useModelSection = (
   }
 
   async function analysis() {
-    clear()
+    clearState()
     _analysisWithDrawElement()
   }
 
-  function clear() {
+  function clearState() {
     drawTool?.stopDrawing()
     drawTool = null
     // 移除剖面几何
@@ -111,6 +115,6 @@ export const useModelSection = (
     isAnalysisDisabled,
     updateLayers,
     analysis,
-    clear
+    clearState
   }
 }

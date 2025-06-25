@@ -83,7 +83,7 @@
       >
         动态效果
       </a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -125,13 +125,13 @@ const {
   updateLayers,
   analysis,
   dynamicAnalysis,
-  clear
+  clearState
 } = useModelCutting(props, emit, layerSelectRef)
 
 defineExpose({
   updateLayers,
   analysis,
-  clear
+  clearState
 })
 </script>
 

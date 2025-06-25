@@ -28,7 +28,7 @@
       <a-button type="primary" :class="ns.em('footer', 'half')" @click="omnidirectionalAnalysis">环形通视分析</a-button>
     </a-flex>
     <a-flex :class="ns.e('footer')">
-      <a-button :class="ns.em('footer', 'full')" @click="clear">清除</a-button>
+      <a-button :class="ns.em('footer', 'full')" @click="clearState">清除</a-button>
     </a-flex>
     <mapgis-ui-mask parentDivClass="mapgis-web-scene" :loading="maskShow" :text="maskText" />
   </div>
@@ -60,13 +60,13 @@ const {
   maskText,
   analysis,
   omnidirectionalAnalysis,
-  clear
+  clearState
 } = useSightline(props, emit)
 
 defineExpose({
   analysis,
   omnidirectionalAnalysis,
-  clear
+  clearState
 })
 </script>
 

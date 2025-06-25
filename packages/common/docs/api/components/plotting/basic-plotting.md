@@ -26,8 +26,8 @@
 | --------------------------- | -------------------------- | ---- |
 | getCurrentSelectedLayerId   | 获取当前选中的图层ID       |      |
 | getPlottingItemsSymbolStyle | 获取各标绘功能项的符号样式 |      |
-| clear                       | 清除标绘状态和标绘数据     |      |
 | clearState                  | 清除标绘状态               |      |
+| clear                       | 清除标绘状态和标绘数据     |      |
 
 ### PlottingItem
 

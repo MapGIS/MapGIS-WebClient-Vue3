@@ -35,7 +35,7 @@
           <span style="padding-right: 4px">绘制类型</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>选择绘制类型后点击分析按钮进行交互式绘制限高区域进行分析</span>
+              <span>选择绘制类型后，再点击分析按钮，通过交互式绘制限高区域来进行分析</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
@@ -78,7 +78,7 @@
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" @click="analysis" :disabled="!isAnalysisEnabled">分析</a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -110,12 +110,12 @@ const {
   handleHeightChange,
   handleDrawToolClick,
   analysis,
-  clear
+  clearState
 } = useModelHeightLimited(props, emit)
 
 defineExpose({
   analysis,
-  clear
+  clearState
 })
 </script>
 

@@ -602,12 +602,14 @@ const {
   handleProjectorHeightChange,
   getProjectors,
   getCurrentSelectedLayerId,
+  clearState,
   clear
 } = useSceneProjector(props, emit, newLayerNameInputRef)
 
 defineExpose({
   getProjectors,
   getCurrentSelectedLayerId,
+  clearState,
   clear
 })
 </script>

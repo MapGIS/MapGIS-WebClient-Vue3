@@ -93,14 +93,14 @@ const {
   latitude,
   height,
   rotatePeriod,
-  clear,
+  clearState,
   pickCenterPointCoordinate,
   beginRotate,
   stopRotate
 } = useSceneRotate(props, emit)
 
 defineExpose({
-  clear
+  clearState
 })
 </script>
 

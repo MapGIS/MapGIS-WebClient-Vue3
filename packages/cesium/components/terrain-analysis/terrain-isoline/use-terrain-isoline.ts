@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainIsolineProps, TerrainIsolineEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -97,12 +97,16 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
     // 由于坡地形等值线分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     if (drawTool == null) {
       drawTool = new zondy.cesium.DrawElement(viewer)
@@ -130,7 +134,7 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
     }
   }
 
-  function clear() {
+  function clearState() {
     // 清除等值线分析对象
     _destoryAnalysis()
     // 停止绘制对象
@@ -197,5 +201,5 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
     }
   }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, clearState }
 }

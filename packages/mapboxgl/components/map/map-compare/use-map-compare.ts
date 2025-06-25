@@ -1,4 +1,4 @@
-import { reactive, toRefs, watch, onUnmounted } from 'vue'
+import { reactive, toRefs, watch, onUnmounted, onActivated, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { MapCompareProps, MapCompareEmits } from './types'
 import { CompareModeEnum } from './types'
@@ -126,8 +126,29 @@ export const useMapCompare = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
   })
+
+  onActivated(() => {
+    if (firstMapLastLayerLoaded && secondMapLastLayerLoaded) {
+      // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
+      // 这里是等最后一个图层加载完成后再去初始化卷帘组件
+      _initCompareView()
+    }
+  })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
+  /**
+   * @description 移除卷帘视图
+   */
+  function clearState() {
+    if (compareObject) {
+      compareObject.remove()
+    }
+  }
 
   /**
    * @description 第一个视图加载函数
@@ -165,15 +186,6 @@ export const useMapCompare = (
       const extent = _getLayersExtent(state.checkedLayerIds)
       state.firstMapView.flyTo({ extent })
       state.secondMapView.flyTo({ extent })
-    }
-  }
-
-  /**
-   * @description 移除卷帘视图
-   */
-  function clear() {
-    if (compareObject) {
-      compareObject.remove()
     }
   }
 
@@ -277,7 +289,7 @@ export const useMapCompare = (
    * @description 初始化卷帘视图
    */
   function _initCompareView() {
-    clear()
+    clearState()
 
     if (state.firstMapView && state.secondMapView) {
       const parent = compareRef.value
@@ -308,8 +320,8 @@ export const useMapCompare = (
 
   return {
     ...toRefs(state),
+    clearState,
     handleFirstMapViewLoad,
-    handleSecondMapViewLoad,
-    clear
+    handleSecondMapViewLoad
   }
 }

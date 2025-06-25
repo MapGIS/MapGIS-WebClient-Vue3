@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted } from 'vue'
+import { reactive, toRefs, onUnmounted, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneFreeRoamingProps, SceneFreeRoamingEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -34,7 +34,11 @@ export const useSceneFreeRoaming = (
   let sceneFreeRoamingTool = null
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function handleRoamingParameterChange(key, value, isReload = false) {
@@ -98,7 +102,7 @@ export const useSceneFreeRoaming = (
     }
   }
 
-  function clear() {
+  function clearState() {
     _destroySceneFreeRoamingTool()
   }
 
@@ -108,6 +112,6 @@ export const useSceneFreeRoaming = (
     handleFullscreenRoaming,
     handleRoaming,
     handleStopRoaming,
-    clear
+    clearState
   }
 }

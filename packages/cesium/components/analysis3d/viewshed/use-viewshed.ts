@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ViewshedProps, ViewshedEmits } from './types'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -146,7 +146,11 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
@@ -205,7 +209,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
     })
   }
 
-  function clear() {
+  function clearState() {
     // 清除所有事件
     clearAllEvents()
     // 还原场景状态
@@ -323,5 +327,5 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
     restoreFarToNearRatio()
   }
 
-  return { ...toRefs(state), analysis, clear }
+  return { ...toRefs(state), analysis, clearState }
 }

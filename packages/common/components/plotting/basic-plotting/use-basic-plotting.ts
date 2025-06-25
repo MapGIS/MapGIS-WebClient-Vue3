@@ -1,4 +1,4 @@
-import { reactive, toRefs, computed, onMounted, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, computed, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import {
   type BasicPlottingProps,
@@ -259,6 +259,10 @@ export const useBasicPlotting = (
   })
 
   onUnmounted(() => {
+    clear()
+  })
+
+  onDeactivated(() => {
     clearState()
   })
 
@@ -286,6 +290,16 @@ export const useBasicPlotting = (
   }
 
   /**
+   * 清除状态
+   */
+  function clearState() {
+    // 重置当前标绘类型
+    state.activeId = ''
+    // 停止绘制
+    stopDraw()
+  }
+
+  /**
    * 清除
    */
   function clear() {
@@ -297,16 +311,10 @@ export const useBasicPlotting = (
     layerList.forEach(layer => {
       deleteLayer(layer.id)
     })
-  }
 
-  /**
-   * 清除状态
-   */
-  function clearState() {
-    // 重置当前标绘类型
-    state.activeId = ''
-    // 停止绘制
-    stopDraw()
+    state.currentSelectedLayerId = ''
+    state.currentSelectedLayerGraphicList = []
+    state.mode = ''
   }
 
   /**
@@ -879,8 +887,8 @@ export const useBasicPlotting = (
     // 下面是方法
     getCurrentSelectedLayerId,
     getPlottingItemsSymbolStyle,
-    clear,
     clearState,
+    clear,
     showOrHideLayer,
     addLayer,
     editLayer,

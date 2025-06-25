@@ -42,7 +42,7 @@
 | updateActiveQueryItem(itemId) | 更新激活的查询功能项 |      |
 | updateGeometry(geometry)      | 更新查询几何         |      |
 | query                         | 查询                 |      |
-| clear                         | 清除                 |      |
+| clearState                    | 清除                 |      |
 
 ### QueryLayerParams
 

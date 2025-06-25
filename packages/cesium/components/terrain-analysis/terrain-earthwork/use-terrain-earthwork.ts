@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainEarthworkProps, TerrainEarthworkEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -46,12 +46,16 @@ export const useTerrainEarthwork = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
     // 由于填挖方分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
@@ -84,7 +88,7 @@ export const useTerrainEarthwork = (
     }
   }
 
-  function clear() {
+  function clearState() {
     // 还原场景状态
     _restoreSceneState()
     _clearAnalysis()
@@ -241,5 +245,5 @@ export const useTerrainEarthwork = (
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), refreshEnabled, analysis, clear, refresh }
+  return { ...toRefs(state), refreshEnabled, analysis, clearState, refresh }
 }

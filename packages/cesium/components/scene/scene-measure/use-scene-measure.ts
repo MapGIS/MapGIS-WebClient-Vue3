@@ -1,4 +1,4 @@
-import { toRefs, reactive, onUnmounted, computed } from 'vue'
+import { toRefs, reactive, onUnmounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneMeasureProps, SceneMeasureEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -158,8 +158,53 @@ export const useSceneMeasure = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
   })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
+  /**
+   * 更新激活的量算功能项
+   *
+   * @param itemId 激活的量算功能项id
+   */
+  function updateActiveMeasureItem(itemId) {
+    basicMeasureRef.value.updateActiveMeasureItem(itemId)
+  }
+
+  /**
+   * @description 点击清除按钮事件
+   */
+  function clearState() {
+    basicMeasureRef.value.clearState()
+  }
+
+  /**
+   * @description 点击清除按钮激发的扩展的响应
+   */
+  function clearExtendedState() {
+    _clearCurrentTool()
+    state.activeId = ''
+  }
+
+  /**
+   * @description 更新当前激活的量算Id
+   */
+  function handleItemChange(itemId) {
+    state.activeId = itemId
+
+    // 清除绘制内容，停止绘制工具
+    _clearCurrentTool()
+  }
+
+  /**
+   * @description 更新绘制样式
+   */
+  function handleStyleChange(style: object) {
+    state.style = { ...style }
+  }
 
   /**
    * @description 贴地长度量算
@@ -443,40 +488,6 @@ export const useSceneMeasure = (
     _angulationTool(false)
   }
 
-  /**
-   * @description 更新当前激活的量算Id
-   */
-  function handleItemChange(itemId) {
-    state.activeId = itemId
-
-    // 清除绘制内容，停止绘制工具
-    _clearCurrentTool()
-  }
-
-  /**
-   * @description 更新绘制样式
-   */
-  function handleStyleChange(style: object) {
-    state.style = { ...style }
-  }
-
-  /**
-   * 更新激活的量算功能项
-   *
-   * @param itemId 激活的量算功能项id
-   */
-  function updateActiveMeasureItem(itemId) {
-    basicMeasureRef.value.updateActiveMeasureItem(itemId)
-  }
-
-  /**
-   * @description 点击清除按钮事件
-   */
-  function clear() {
-    _clearCurrentTool()
-    state.activeId = ''
-  }
-
   // 清除当前激活的量算工具的所有量算结果
   function _clearCurrentTool() {
     if (currentMeasureTool) {
@@ -495,9 +506,10 @@ export const useSceneMeasure = (
   return {
     ...toRefs(state),
     showRuntimeResultSwitch,
-    handleItemChange,
-    handleStyleChange,
     updateActiveMeasureItem,
-    clear
+    clearState,
+    clearExtendedState,
+    handleItemChange,
+    handleStyleChange
   }
 }

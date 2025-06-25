@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { defaultMeasureStyle } from './types'
 import type { BasicMeasureProps, BasicMeasureEmits, MeasureItem } from './types'
@@ -134,14 +134,18 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   /**
    * @description 开启量算
    */
   function handleMeasureClick(measureItem: MeasureItem) {
-    clear()
+    clearState()
     state.activeId = measureItem.id
     state.activeItem = measureItem
     emit('itemChange', state.activeId, measureItem)
@@ -181,7 +185,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   /**
    * @description 清除量算内容
    */
-  function clear() {
+  function clearState() {
     state.activeId = ''
     state.activeItem = null
     state.unit = undefined
@@ -316,6 +320,6 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     handleMeasureClick,
     handleUnitChange,
     updateActiveMeasureItem,
-    clear
+    clearState
   }
 }

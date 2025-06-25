@@ -1,4 +1,4 @@
-import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch } from 'vue'
+import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { defaultQueryDrawStyle } from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
@@ -181,23 +181,12 @@ export const useFeatureQuery = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
   })
 
-  /**
-   * 点击查询
-   *
-   * @param queryItem 当前激活的查询项
-   */
-  async function handleQueryClick(queryItem) {
-    // 设置当前激活的绘制类型
-    state.activeId = queryItem.id
-    // 触发查询功能项变化事件
-    emit('itemChange', state.activeId, queryItem)
-    // 移除绘制内容
-    removeAllDraw()
-    queryItem.action()
-  }
+  onDeactivated(() => {
+    clearState()
+  })
 
   /**
    * 更新激活的查询功能项
@@ -248,7 +237,7 @@ export const useFeatureQuery = (
   /**
    * 清除绘制
    */
-  function clear() {
+  function clearState() {
     // 重置当前绘制类型
     state.activeId = ''
     // 隐藏并重置绘制区域
@@ -262,6 +251,21 @@ export const useFeatureQuery = (
     destoryAttributeTable()
     // 触发清除事件
     emit('clear')
+  }
+
+  /**
+   * 点击查询
+   *
+   * @param queryItem 当前激活的查询项
+   */
+  async function handleQueryClick(queryItem) {
+    // 设置当前激活的绘制类型
+    state.activeId = queryItem.id
+    // 触发查询功能项变化事件
+    emit('itemChange', state.activeId, queryItem)
+    // 移除绘制内容
+    removeAllDraw()
+    queryItem.action()
   }
 
   /**
@@ -731,10 +735,10 @@ export const useFeatureQuery = (
     // 下面是方法
     getAttributeTableMaxHeight,
     destoryAttributeTable,
-    handleQueryClick,
     updateActiveQueryItem,
     updateGeometry,
     query,
-    clear
+    clearState,
+    handleQueryClick
   }
 }

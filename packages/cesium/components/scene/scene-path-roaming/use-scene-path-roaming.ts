@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, ref, toRaw } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, ref, toRaw, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ScenePathRoamingProps, ScenePathRoamingEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -220,6 +220,24 @@ export const useScenePathRoaming = (
   onUnmounted(() => {
     clear()
   })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
+  function getPaths() {
+    return toRaw(_removePathAttributes(state.paths))
+  }
+
+  function clearState() {
+    handleAddPathCancel()
+    handleRoamingEditCancel()
+  }
+
+  function clear() {
+    clearState()
+    state.paths = []
+  }
 
   /**
    * 导入路径漫游文件
@@ -505,7 +523,7 @@ export const useScenePathRoaming = (
 
     // 清除绘制的路线点
     _removeRoadPoint()
-    // 清除绘制的路线线
+    // 清除绘制的路线
     _removeRoad()
     // 清除绘制的基本信息
     _restBasePathInfo()
@@ -599,15 +617,6 @@ export const useScenePathRoaming = (
     state.isStartRoaming = false
     state.isPauseRoaming = false
     state.mode = 'List'
-  }
-
-  function getPaths() {
-    return toRaw(_removePathAttributes(state.paths))
-  }
-
-  function clear() {
-    handleAddPathCancel()
-    handleRoamingEditCancel()
   }
 
   function _addPath() {
@@ -965,6 +974,9 @@ export const useScenePathRoaming = (
     pagination,
     uploadPathRoamingFileRef,
     emptyImage,
+    getPaths,
+    clearState,
+    clear,
     handleCommandClick,
     handlePickPathCoordinate,
     handlePathRoamingClick,
@@ -984,8 +996,6 @@ export const useScenePathRoaming = (
     onBeforePathUpload,
     handleExecuteRoaming,
     handleStopRoaming,
-    handleRoamingParameterChange,
-    getPaths,
-    clear
+    handleRoamingParameterChange
   }
 }

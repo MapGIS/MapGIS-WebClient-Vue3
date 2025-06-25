@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, computed, toRaw } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, computed, toRaw, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ParticleSystemProps, ParticleSystemEmits } from './types'
 import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -181,6 +181,39 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
   onUnmounted(() => {
     clear()
   })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
+  function getParticles() {
+    return toRaw(state.particles)
+  }
+
+  function clearState() {
+    // 停止添加状态
+    _stopAddParticle()
+  }
+
+  function clear() {
+    clearState()
+
+    // 真正的清除，完全的清除，包括停止添加和删除所有的粒子
+    // 删除所有粒子
+    particleObjects.forEach(item => {
+      item.particle.remove()
+    })
+    // 清除粒子飞行实体对象
+    _removeParticleFlyEntity()
+
+    // 粒子列表
+    state.particles = []
+    // 粒子对象列表
+    particleObjects = []
+    // 当前选择清空
+    state.currentParticle = null
+    state.currentSelectedParticles = null
+  }
 
   function handleChangeSymbol(symbol) {
     // 当前为添加模式
@@ -411,30 +444,6 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     })
   }
 
-  function getParticles() {
-    return toRaw(state.particles)
-  }
-
-  function clear() {
-    // 真正的清除，完全的清除，包括停止添加和删除所有的粒子
-    // 停止添加状态
-    _stopAddParticle()
-    // 删除所有粒子
-    particleObjects.forEach(item => {
-      item.particle.remove()
-    })
-    // 清除粒子飞行实体对象
-    _removeParticleFlyEntity()
-
-    // 粒子列表
-    state.particles = []
-    // 粒子对象列表
-    particleObjects = []
-    // 当前选择清空
-    state.currentParticle = null
-    state.currentSelectedParticles = null
-  }
-
   function _stopAddParticle() {
     // 清除所有事件
     clearAllEvents()
@@ -563,6 +572,10 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     pagination,
     isParticleSelected,
     isSelectedParticleValid,
+    addParticle,
+    getParticles,
+    clearState,
+    clear,
     handleChangeSymbol,
     handleReturnParticleList,
     handleParticleClick,
@@ -575,9 +588,6 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     handleBatchParticleSettingClick,
     handleBatchParticleDeleteClick,
     handleMoreOperationClick,
-    handleParticleParameterChange,
-    addParticle,
-    getParticles,
-    clear
+    handleParticleParameterChange
   }
 }

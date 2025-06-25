@@ -498,11 +498,13 @@ const {
   handleStopRoaming,
   handleRoamingParameterChange,
   getPaths,
+  clearState,
   clear
 } = useScenePathRoaming(props, emit)
 
 defineExpose({
   getPaths,
+  clearState,
   clear
 })
 </script>

@@ -44,7 +44,7 @@
         </template>
         <a-button type="primary" @click="analysis">分析</a-button>
       </a-tooltip>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -63,11 +63,11 @@ const emit = defineEmits(terrainSlopeEmits)
 
 const ns = useNamespace('3d-terrain-slope')
 
-const { mode, slopeColors, gradual, slopeArrowRepeat, analysis, clear } = useTerrainSlope(props, emit)
+const { mode, slopeColors, gradual, slopeArrowRepeat, analysis, clearState } = useTerrainSlope(props, emit)
 
 defineExpose({
   analysis,
-  clear
+  clearState
 })
 </script>
 

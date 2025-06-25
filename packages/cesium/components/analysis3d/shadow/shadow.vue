@@ -32,7 +32,7 @@
     <mapgis-ui-setting-footer :divider="false">
       <a-button type="primary" @click="analysis">分析</a-button>
       <a-button type="primary" @click="sunlightEffect">日照效果</a-button>
-      <a-button @click="clear">清除</a-button>
+      <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
@@ -51,13 +51,22 @@ const emit = defineEmits(shadowEmits)
 
 const ns = useNamespace('3d-shadow')
 
-const { timeFlowSpeed, bottomHeight, extrudeHeight, spacing, date, startEndTime, analysis, sunlightEffect, clear } =
-  useShadow(props, emit)
+const {
+  timeFlowSpeed,
+  bottomHeight,
+  extrudeHeight,
+  spacing,
+  date,
+  startEndTime,
+  analysis,
+  sunlightEffect,
+  clearState
+} = useShadow(props, emit)
 
 defineExpose({
   analysis,
   sunlightEffect,
-  clear
+  clearState
 })
 </script>
 

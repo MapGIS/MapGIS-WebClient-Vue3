@@ -131,11 +131,11 @@ const {
   handleFullscreenRoaming,
   handleRoaming,
   handleStopRoaming,
-  clear
+  clearState
 } = useSceneFreeRoaming(props, emit)
 
 defineExpose({
-  clear
+  clearState
 })
 </script>
 

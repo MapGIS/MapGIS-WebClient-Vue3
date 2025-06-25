@@ -239,11 +239,13 @@ const {
   handleParticleParameterChange,
   addParticle,
   getParticles,
+  clearState,
   clear
 } = useParticleSystem(props, emit)
 
 defineExpose({
   getParticles,
+  clearState,
   clear
 })
 </script>

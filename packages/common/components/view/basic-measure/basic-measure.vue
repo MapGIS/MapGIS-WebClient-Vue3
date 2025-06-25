@@ -17,7 +17,7 @@
       <mapgis-ui-toolbar-space />
       <!-- 清除或设置 -->
       <mapgis-ui-toolbar-command-group :removeFirstCommandLeftMargin="false">
-        <mapgis-ui-toolbar-command title="清除" icon="mapgis-delete" @click="clear" size="small" />
+        <mapgis-ui-toolbar-command title="清除" icon="mapgis-delete" @click="clearState" size="small" />
         <mapgis-ui-toolbar-command
           @click="showSettingPanel = !showSettingPanel"
           :active="showSettingPanel"
@@ -95,12 +95,12 @@ const {
   handleMeasureClick,
   handleUnitChange,
   updateActiveMeasureItem,
-  clear
+  clearState
 } = useBasicMeasure(props, emit)
 
 defineExpose({
   updateActiveMeasureItem,
-  clear
+  clearState
 })
 </script>
 

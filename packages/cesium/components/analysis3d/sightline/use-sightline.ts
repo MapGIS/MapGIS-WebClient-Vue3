@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SightlineProps, SightlineEmits } from './types'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -86,7 +86,11 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
@@ -200,7 +204,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     }
   }
 
-  function clear() {
+  function clearState() {
     // 清除所有事件
     clearAllEvents()
     // 还原场景状态
@@ -290,5 +294,5 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), analysis, omnidirectionalAnalysis, clear }
+  return { ...toRefs(state), analysis, omnidirectionalAnalysis, clearState }
 }

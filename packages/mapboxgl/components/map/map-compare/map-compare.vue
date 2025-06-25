@@ -68,11 +68,11 @@ const {
   fullExtent,
   handleFirstMapViewLoad,
   handleSecondMapViewLoad,
-  clear
+  clearState
 } = useMapCompare(props, emit, layerSelectRef, compareRef)
 
 defineExpose({
-  clear
+  clearState
 })
 </script>
 

@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, watch } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainInundationProps, TerrainInundationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -60,12 +60,16 @@ export const useTerrainInundation = (
   )
 
   onUnmounted(() => {
-    clear()
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
   })
 
   function analysis() {
     // 由于淹没分析对象是一次性的，所以当再一次启动分析的时候，需要先清除之前的
-    clear()
+    clearState()
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
@@ -104,7 +108,7 @@ export const useTerrainInundation = (
     }
   }
 
-  function clear() {
+  function clearState() {
     // 还原场景状态
     _restoreSceneState()
     _clearAnalysis()
@@ -292,5 +296,5 @@ export const useTerrainInundation = (
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), refreshEnabled, analysis, clear, refresh, continueStartOrPause }
+  return { ...toRefs(state), refreshEnabled, analysis, clearState, refresh, continueStartOrPause }
 }

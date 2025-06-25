@@ -7,7 +7,7 @@
     :continueDrawing="continueDrawing"
     @itemChange="handleItemChange"
     @styleChange="handleStyleChange"
-    @clear="clear"
+    @clear="clearExtendedState"
   >
     <template #config>
       <a-form-item v-if="showRuntimeResultSwitch">
@@ -53,12 +53,13 @@ const {
   handleItemChange,
   handleStyleChange,
   updateActiveMeasureItem,
-  clear
+  clearExtendedState,
+  clearState
 } = useSceneMeasure(props, emit, basicMeasureRef)
 
 defineExpose({
   updateActiveMeasureItem,
-  clear
+  clearState
 })
 </script>
 
