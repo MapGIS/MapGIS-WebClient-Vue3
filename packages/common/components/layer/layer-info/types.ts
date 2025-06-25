@@ -15,7 +15,8 @@ export enum LayerInfoShowType {
 }
 
 export enum LayerIndoShowTitle {
-  id = '图层ID',
+  id = '图层Id',
+  clientId = '客户端Id',
   title = '图层名称',
   description = '图层描述',
   copyright = '版权信息',
@@ -55,7 +56,8 @@ export enum LayerIndoShowTitle {
   originPoint = '网格划分原点',
   beginLevel = '开始级别',
   endLevel = '结束级别',
-  layerIndex = '图层索引'
+  layerIndex = '图层索引',
+  requestVertexNormals = '地形法向量'
 }
 
 export const layerInfoProps = {
