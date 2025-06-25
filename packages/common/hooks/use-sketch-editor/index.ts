@@ -169,18 +169,18 @@ export const useSketchEditor = (
 
     // 注册草图编辑器 创建时事件
     sketchEditor.on(SketchEditorEventType.create, event => {
-      if (sketchCallbacks.createFeature) {
+      if (sketchCallbacks && sketchCallbacks.createFeature) {
         sketchCallbacks.createFeature(event.feature)
       }
     })
 
     // 注册草图编辑器 更新时事件
     sketchEditor.on(SketchEditorEventType.update, event => {
-      if (event.state === SketchEditorState.start && sketchCallbacks.selectFeature) {
+      if (event.state === SketchEditorState.start && sketchCallbacks && sketchCallbacks.selectFeature) {
         sketchCallbacks.selectFeature(event.feature)
       }
 
-      if (event.state === SketchEditorState.complete && sketchCallbacks.completeFeature) {
+      if (event.state === SketchEditorState.complete && sketchCallbacks && sketchCallbacks.completeFeature) {
         sketchCallbacks.completeFeature(event.feature)
       }
     })

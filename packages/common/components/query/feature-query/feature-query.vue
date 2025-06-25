@@ -24,7 +24,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item label="显示绘制区域">
+      <a-form-item label="保留绘制区域">
         <a-switch v-model:checked="geometryVisible" size="small" />
       </a-form-item>
       <template v-if="!queryLayers">
