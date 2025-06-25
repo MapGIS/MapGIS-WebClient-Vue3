@@ -76,6 +76,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'wuhan4547Tile',
+        title: '武汉市4547瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
+        thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
+        state: 0
+      },
+      {
         id: 'hubei4326ArcGISMapDoc',
         title: '湖北省4326ArcGIS地图文档',
         type: 'arcgis-map-image',
