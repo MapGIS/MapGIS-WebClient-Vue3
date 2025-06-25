@@ -64,6 +64,12 @@ export const webMapProps = {
     type: Extent
   },
   /**
+   * @description 地图视图最大显示范围
+   */
+  fullExtent: {
+    type: Extent
+  },
+  /**
    * @description 是否初始显示状态栏
    */
   statusbar: {
