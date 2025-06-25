@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/BasicPlotting',
+  title: '标绘/BasicPlotting 基础标绘',
   tags: ['autodocs'],
   argTypes: {}
 }

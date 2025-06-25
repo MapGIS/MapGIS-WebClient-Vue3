@@ -281,8 +281,7 @@ export const useFeatureQuery = (
   }
 
   /**
-   * 获取草图编辑绘制样式
-   * @returns 草图编辑绘制样式
+   * 设置草图编辑绘制样式
    */
   function _setSketchEditStyle() {
     setSketchStyle(_createSketchStyle())

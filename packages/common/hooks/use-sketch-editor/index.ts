@@ -41,6 +41,7 @@ interface SketchOption {
 interface SketchCallbacks {
   selectFeature?: (feature) => void
   completeFeature?: (feature) => void
+  createFeature?: (feature) => void
 }
 
 export const useSketchEditor = (
@@ -166,14 +167,21 @@ export const useSketchEditor = (
       }
     })
 
+    // 注册草图编辑器 创建时事件
+    sketchEditor.on(SketchEditorEventType.create, event => {
+      if (sketchCallbacks.createFeature) {
+        sketchCallbacks.createFeature(event.feature)
+      }
+    })
+
     // 注册草图编辑器 更新时事件
     sketchEditor.on(SketchEditorEventType.update, event => {
-      if (event.state === SketchEditorState.start) {
-        sketchCallbacks?.selectFeature(event.feature)
+      if (event.state === SketchEditorState.start && sketchCallbacks.selectFeature) {
+        sketchCallbacks.selectFeature(event.feature)
       }
 
-      if (event.state === SketchEditorState.complete) {
-        sketchCallbacks?.completeFeature(event.feature)
+      if (event.state === SketchEditorState.complete && sketchCallbacks.completeFeature) {
+        sketchCallbacks.completeFeature(event.feature)
       }
     })
   }
@@ -304,6 +312,21 @@ export const useSketchEditor = (
     sketchEditor.layer = graphicsLayer
   }
 
+  /**
+   * @description 设置草图编辑器捕捉选项
+   * @param snapOption 捕捉选项
+   */
+  function setSnapOption(snapOption) {
+    sketchEditor.snapOption = snapOption
+  }
+
+  /**
+   * @description 根据id选中要素
+   */
+  function selectFeatureById(featureId: string): void {
+    sketchEditor.select(featureId)
+  }
+
   return {
     getGraphicsLayer,
     addPoint,
@@ -319,6 +342,8 @@ export const useSketchEditor = (
     removeAllDraw,
     setSketchStyle,
     getSketchStyle,
-    setSketchLayer
+    setSketchLayer,
+    setSnapOption,
+    selectFeatureById
   }
 }

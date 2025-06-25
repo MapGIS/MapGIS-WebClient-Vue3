@@ -16,7 +16,7 @@
         </a-select>
       </a-form-item>
       <a-form-item label="文本内容">
-        <a-input v-model:value="symbol.text" @change="updateSymbol" />
+        <a-textarea v-model:value="symbol.text" @change="updateSymbol" :rows="2" />
       </a-form-item>
       <a-form-item label="颜色">
         <mapgis-ui-color-picker
