@@ -95,6 +95,7 @@ module.exports = {
     'template-curly-spacing': 'off',
     indent: 'off',
     'prettier/prettier': 'off',
+    'no-restricted-globals': ['error', 'String', 'Number', 'Boolean'],
     'import/no-named-as-default': 'off',
     'import/namespace': [2, { allowComputed: true }],
     'import/no-named-as-default-member': 'off',
