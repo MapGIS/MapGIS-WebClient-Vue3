@@ -5,4 +5,5 @@ export default withInstall(LayerStyle, 'common')
 
 export * from './types'
 export * from './use-layer-style'
+
 export type { LayerStyleInstance } from './instance'

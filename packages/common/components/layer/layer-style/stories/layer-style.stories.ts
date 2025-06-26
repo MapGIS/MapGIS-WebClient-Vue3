@@ -1,9 +1,11 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/vue3'
 import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
+import Id from '../examples/id.vue'
+import idCode from '../examples/id.vue?raw'
 
 const meta: Meta = {
-  title: '组件/LayerStyle',
+  title: '组件/LayerStyle 图层样式',
   tags: ['autodocs'],
   argTypes: {}
 }
@@ -29,6 +31,28 @@ export const BasicStory: Story = {
     },
     template: `
     <Basic v-bind="args"></Basic>
+    `
+  })
+}
+
+export const IdStory: Story = {
+  name: '传入图层Id',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: idCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Id },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Id v-bind="args"></Id>
     `
   })
 }
