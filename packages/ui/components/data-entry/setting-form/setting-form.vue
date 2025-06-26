@@ -14,7 +14,7 @@
     :labelAlign="labelAlign"
     :layout="layout"
     :colon="colon"
-    @submit="$emit('submit', $event)"
+    @submit="emit('submit', $event)"
   >
     <slot />
   </a-form>

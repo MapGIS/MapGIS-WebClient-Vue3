@@ -136,18 +136,20 @@ import {
   CloseCircleOutlined
 } from '@ant-design/icons-vue'
 import {
+  LayerType,
+  LayerEventType,
   Map,
   IGSMapImageLayer,
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
-  IGSSceneLayer,
-  M3DModelCacheLayer,
-  ArcGISMapImageLayer,
   WMSLayer,
   WMTSLayer,
-  TerrainCacheLayer,
-  Cesium3DTilesCacheLayer
+  ArcGISMapImageLayer,
+  IGSSceneLayer,
+  M3DModelCacheLayer,
+  Cesium3DTilesCacheLayer,
+  TerrainCacheLayer
 } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
@@ -242,7 +244,7 @@ function init() {
     if (item.children && item.children.length > 0) {
       item.children.forEach(service => {
         if (service.state) {
-          _addService(service, false)
+          _addService({ ...service, jump: false })
         }
       })
     }
@@ -274,6 +276,7 @@ function handleAddCustomData(data) {
 
 function handleDeleteCustomData(data) {
   const index = customDataConfig.value.findIndex(item => item.id === data.id)
+
   if (index > -1) {
     customDataConfig.value.splice(index, 1)
   }
@@ -284,66 +287,76 @@ function handleDeleteCustomData(data) {
   handleDeleteService(data)
 }
 
-function _addService(service, flyTo = true) {
+function _addService(service) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
     const options = { ...service }
+
     switch (service.type) {
       // MapGIS 地图服务
-      case 'igs-map-image':
+      case LayerType.IGSMapImage:
         layer = new IGSMapImageLayer({
           ...options
         })
         break
+      // MapGIS 要素图层
+      case LayerType.IGSFeature:
+        layer = new IGSFeatureLayer({ ...options })
+        break
       // MapGIS 瓦片服务
-      case 'igs-tile':
+      case LayerType.IGSTile:
         layer = new IGSTileLayer({
           ...options
         })
         break
       // MapGIS 矢量瓦片服务
-      case 'igs-vectorTile':
+      case LayerType.IGSVectorTile:
         layer = new IGSVectorTileLayer({
           ...options
         })
         break
-      // MapGIS 场景服务
-      case 'scene':
-        layer = new IGSSceneLayer({
-          ...options
-        })
-        break
-      // MapGIS M3D服务
-      case 'm3d-cache':
-        options.extensionOptions = {
-          autoReset: true
-        }
-        layer = new M3DModelCacheLayer({
-          ...options
-        })
-        break
       // OGC WMS
-      case 'wms':
+      case LayerType.WMS:
         layer = new WMSLayer({
           ...options
         })
         break
       // OGC WMTS
-      case 'wmts':
+      case LayerType.WMTS:
         layer = new WMTSLayer({
           ...options
         })
         break
-      // MapGIS 要素图层
-      case 'igs-feature':
-        layer = new IGSFeatureLayer({ ...options })
-        break
-      case 'arcgis-map-image':
+      case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      // MapGIS 场景服务
+      case LayerType.IGSScene:
+        layer = new IGSSceneLayer({
+          ...options
+        })
+        break
+      // MapGIS M3D服务
+      case LayerType.M3DModelCache:
+        options.extensionOptions = {
+          autoReset: _isAutoJump(service)
+        }
+        layer = new M3DModelCacheLayer({
+          ...options
+        })
+        break
+      // 3DTiles服务
+      case LayerType.cesium3DTilesModelCache:
+        options.extensionOptions = {
+          autoReset: _isAutoJump(service)
+        }
+        layer = new Cesium3DTilesCacheLayer({
+          ...options
+        })
+        break
       // 地形缓存服务
-      case 'terrain':
+      case LayerType.terrain:
         // 删除已加载的地形
         _clearTerrain()
         // 添加新的地形
@@ -351,34 +364,22 @@ function _addService(service, flyTo = true) {
           ...options
         })
         break
-      // 3DTiles服务
-      case 'cesium3DTiles':
-        if (service.jump !== undefined && typeof service.jump === 'boolean') {
-          options.extensionOptions = {
-            autoReset: service.jump
-          }
-        }
-        layer = new Cesium3DTilesCacheLayer({
-          ...options
-        })
-        break
       default:
         break
     }
     map.add(layer)
-  }
 
-  if (flyTo) {
-    layer.on('layerview-created', result => {
-      baseView.flyTo({
-        extent: result.layer.extent
-      })
+    layer.on(LayerEventType.layerViewCreated, () => {
+      _jumpService(service)
     })
+  } else {
+    _jumpService(service)
   }
 }
 
 function _deleteService(service) {
   const layer = map.findLayerById(service.id)
+
   if (layer) {
     map.remove(layer)
   }
@@ -387,7 +388,7 @@ function _deleteService(service) {
 // 清空地形
 function _clearTerrain() {
   map.layers.items.forEach(layer => {
-    if (layer.type === 'terrain') {
+    if (layer.type === LayerType.terrain) {
       map.remove(layer)
       servicesConfig.forEach(item => {
         if (item.children && item.children.length > 0) {
@@ -400,6 +401,43 @@ function _clearTerrain() {
       })
     }
   })
+}
+
+function _jumpService(service) {
+  let layer = map.findLayerById(service.id)
+
+  if (service.jump !== undefined) {
+    if (typeof service.jump === 'object') {
+      baseView.flyTo({
+        ...service.jump
+      })
+    } else if (typeof service.jump === 'boolean') {
+      // 由于场景服务的范围不对，这里先屏蔽，等修复后再放开
+      if (service.jump && layer.extent && layer.type !== LayerType.IGSScene) {
+        baseView.flyTo({
+          extent: layer.extent
+        })
+      }
+    }
+  } else {
+    // 由于场景服务的范围不对，这里先屏蔽，等修复后再放开
+    if (layer.extent && layer.type !== LayerType.IGSScene) {
+      baseView.flyTo({
+        extent: layer.extent
+      })
+    }
+  }
+}
+
+function _isAutoJump(service) {
+  if (service.jump !== undefined) {
+    if (typeof service.jump === 'boolean' && service.jump) {
+      return true
+    }
+    return false
+  } else {
+    return true
+  }
 }
 </script>
 

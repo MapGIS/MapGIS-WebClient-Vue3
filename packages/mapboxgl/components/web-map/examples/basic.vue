@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { zondy } from '@mapgis/webclient-common'
+import { zondy, LayerEventType } from '@mapgis/webclient-common'
 
 function handLoad(payload) {
   const mapView = payload.mapView
@@ -14,7 +14,7 @@ function handLoad(payload) {
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
-  baseLayer.on('layerview-created', result => {
+  baseLayer.on(LayerEventType.layerViewCreated, result => {
     mapView.flyTo({
       extent: result.layer.extent
     })

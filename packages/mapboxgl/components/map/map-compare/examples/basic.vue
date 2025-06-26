@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { zondy } from '@mapgis/webclient-common'
+import { zondy, LayerEventType } from '@mapgis/webclient-common'
 
 function handLoad(payload) {
   const mapView = payload.mapView
@@ -26,7 +26,7 @@ function handLoad(payload) {
   const hubei4326WMTSLayer = new zondy.layer.WMTSLayer({ ...hubei4326WMTS })
   map.add(hubei4326WMTSLayer)
 
-  hubei4326WMTSLayer.on('layerview-created', result => {
+  hubei4326WMTSLayer.on(LayerEventType.layerViewCreated, result => {
     mapView.flyTo({
       extent: result.layer.extent
     })

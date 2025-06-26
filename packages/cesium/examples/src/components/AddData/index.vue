@@ -27,7 +27,7 @@
       <a-input v-model:value="formState.title" placeholder="请输入名称" />
     </a-form-item>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button @click="$emit('cancal')"> 取消 </a-button>
+      <a-button @click="emit('cancal')"> 取消 </a-button>
       <a-button type="primary" @click="handleOk"> 确定 </a-button>
     </mapgis-ui-setting-footer>
   </a-form>
@@ -37,6 +37,7 @@
 import { ref, reactive } from 'vue'
 import { InfoCircleOutlined } from '@ant-design/icons-vue'
 import type { Rule } from 'ant-design-vue/es/form'
+import { LayerType } from '@mapgis/webclient-common'
 import { validURL } from '../../utils/validate'
 
 const emit = defineEmits({ cancal: null, ok: null })
@@ -52,47 +53,47 @@ const urlPlaceholder = ref('')
 
 const typeList = [
   {
-    type: 'igs-map-image',
+    type: LayerType.IGSMapImage,
     label: 'MapGIS 地图服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/MapServer'
   },
   {
-    type: 'igs-tile',
+    type: LayerType.IGSTile,
     label: 'MapGIS 瓦片服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/TileServer'
   },
   {
-    type: 'igs-vectorTile',
+    type: LayerType.IGSVectorTile,
     label: 'MapGIS 矢量瓦片服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer'
   },
   {
-    type: 'scene',
+    type: LayerType.IGSScene,
     label: 'MapGIS 场景服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/SceneServer'
   },
   {
-    type: 'm3d-cache',
+    type: LayerType.M3DModelCache,
     label: 'MapGIS M3D服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/M3dServer'
   },
   {
-    type: 'wms',
+    type: LayerType.WMS,
     label: 'OGC WMS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式'
   },
   {
-    type: 'wmts',
+    type: LayerType.WMTS,
     label: 'OGC WMTS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式'
   },
   {
-    type: 'terrain',
+    type: LayerType.terrain,
     label: '地形缓存服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/TerrainServer或者地形缓存服务标准格式'
   },
   {
-    type: 'cesium3DTiles',
+    type: LayerType.cesium3DTilesModelCache,
     label: '3DTiles服务',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3DTiles服务标准格式'
   }
@@ -114,7 +115,7 @@ const rules: Record<string, Rule[]> = {
   ]
 }
 
-formState.type = 'm3d-cache'
+formState.type = LayerType.M3DModelCache
 handleTypeChange(formState.type)
 
 function handleTypeChange(value) {
@@ -139,7 +140,11 @@ async function handleOk() {
 
     const data = { ...formState, state: 0, id: Date.now().toString(), jump: undefined as boolean | undefined }
 
-    if (formState.type === 'm3d-cache' || formState.type === 'scene' || formState.type === 'cesium3DTiles') {
+    if (
+      formState.type === LayerType.M3DModelCache ||
+      formState.type === LayerType.IGSScene ||
+      formState.type === LayerType.cesium3DTilesModelCache
+    ) {
       data.jump = true
     }
 

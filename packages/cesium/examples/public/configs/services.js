@@ -14,7 +14,7 @@
  *   state: 0                       // 服务加载的状态，0表示未加载，1表示已加载，可初始设置为1表示默认加载
  *   tokenKey: xxx                  // 服务访问令牌key
  *   tokenValue: xxx                // 服务访问令牌值
- *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为false，需要加载时或再次点击时跳转需要设置为true|跳转位置
+ *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为true，需要加载时或再次点击时跳转需要设置为true|跳转位置
  * }
  *
  */
@@ -30,8 +30,7 @@ window.SERVICES_CONFIG = [
         type: 'm3d-cache',
         url: '/igs/rest/services/M3Dv2/zondyOSGB/M3dServer',
         thumbnail: '/images/services/commonLayers/zondyOSGB.png',
-        state: 0,
-        jump: true
+        state: 0
       },
       {
         id: 'zondyBuilding',
@@ -40,8 +39,7 @@ window.SERVICES_CONFIG = [
         url: '/3DData/ModelCache/M3D/1.0/ZondyFaceModels/ZondyFaceModels.mcj',
         sourceType: 'file',
         thumbnail: '/images/services/commonLayers/zondyBuilding.png',
-        state: 0,
-        jump: true
+        state: 0
       },
       {
         id: 'dizhiti',
@@ -69,20 +67,20 @@ window.SERVICES_CONFIG = [
         ]
       },
       {
-        id: 'hubei4326WMS',
-        title: '湖北省4326WMS',
-        type: 'wms',
-        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
-        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
-        state: 0,
-        jump: {
-          center: [112.21, 31.1, 650000],
-          orientation: {
-            heading: 6.283185307179586,
-            pitch: -1.5707963267948966,
-            roll: 0
-          }
-        }
+        id: 'hubei4326MapDoc',
+        title: '湖北省4326地图文档',
+        type: 'igs-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326Tile',
+        title: '湖北省4326瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/湖北省_4326_normal_3-10/TileServer',
+        thumbnail: '/images/services/commonLayers/hubei4326Tile.png',
+        state: 0
       },
       {
         id: 'hubei4326VectorTile',
@@ -90,15 +88,31 @@ window.SERVICES_CONFIG = [
         type: 'igs-vectorTile',
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
-        state: 0,
-        jump: {
-          center: [112.21, 31.1, 650000],
-          orientation: {
-            heading: 6.283185307179586,
-            pitch: -1.5707963267948966,
-            roll: 0
-          }
-        }
+        state: 0
+      },
+      {
+        id: 'hubei4326WMS',
+        title: '湖北省4326WMS',
+        type: 'wms',
+        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326WMTS',
+        title: 'HuBei_4326WMTS',
+        type: 'wmts',
+        url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326ArcGISMapDoc',
+        title: '湖北省4326ArcGIS地图文档',
+        type: 'arcgis-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326ArcGISMapDoc.png',
+        state: 0
       }
     ]
   },

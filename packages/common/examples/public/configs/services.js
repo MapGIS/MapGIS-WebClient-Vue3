@@ -14,7 +14,7 @@
  *   state: 0                       // 服务加载的状态，0表示未加载，1表示已加载，可初始设置为1表示默认加载
  *   tokenKey: xxx                  // 服务访问令牌key
  *   tokenValue: xxx                // 服务访问令牌值
- *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为false，需要加载时或再次点击时跳转需要设置为true|跳转位置
+ *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为true，需要加载时或再次点击时跳转需要设置为true|跳转位置
  * }
  *
  */
@@ -31,22 +31,6 @@ window.SERVICES_CONFIG = [
         url: '/3DData/ModelCache/M3D/1.0/ZondyFaceModels/ZondyFaceModels.mcj',
         sourceType: 'file',
         thumbnail: '/images/services/commonLayers/zondyBuilding.png',
-        state: 0
-      },
-      {
-        id: 'hubei4326WMS',
-        title: '湖北省4326WMS',
-        type: 'wms',
-        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
-        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
-        state: 0
-      },
-      {
-        id: 'hubei4326VectorTile',
-        title: '湖北省4326矢量瓦片',
-        type: 'igs-vectorTile',
-        url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
-        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
         state: 0
       },
       {
@@ -76,11 +60,27 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
-        id: 'wuhan4547Tile',
-        title: '武汉市4547瓦片服务',
-        type: 'igs-tile',
-        url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
-        thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
+        id: 'hubei4326VectorTile',
+        title: '湖北省4326矢量瓦片',
+        type: 'igs-vectorTile',
+        url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
+        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326WMS',
+        title: '湖北省4326WMS',
+        type: 'wms',
+        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326WMTS',
+        title: 'HuBei_4326WMTS',
+        type: 'wmts',
+        url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
         state: 0
       },
       {
@@ -88,7 +88,15 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326ArcGIS地图文档',
         type: 'arcgis-map-image',
         url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
-        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        thumbnail: '/images/services/commonLayers/hubei4326ArcGISMapDoc.png',
+        state: 0
+      },
+      {
+        id: 'wuhan4547Tile',
+        title: '武汉市4547瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
+        thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
         state: 0
       }
     ]

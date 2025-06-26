@@ -459,12 +459,12 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         if (viewMode === '2D') {
           switch (layer.type) {
             case LayerType.modelCache:
-            case LayerType.m3dCache:
+            case LayerType.M3DModelCache:
             case LayerType.IGSScene:
             case LayerType.cesium3DTilesModelCache:
             case LayerType.terrain:
-            case LayerType.s3m:
-            case LayerType.iserverScene:
+            case LayerType.S3MModelCache:
+            case LayerType.ISScene:
             case SubLayerType.IGSSceneSubM3DCache:
             case SubLayerType.IGSSceneSubMapRef:
             case SubLayerType.IGSSceneSubLabel:

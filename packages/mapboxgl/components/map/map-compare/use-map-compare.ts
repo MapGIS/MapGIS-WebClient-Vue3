@@ -7,7 +7,7 @@ import { Compare } from './mapboxgl-compare'
 import './style/mapbox-gl-compare.less'
 import { useMap } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 
-const { LayerType } = zondy.enum
+const { LayerType, LayerEventType } = zondy.enum
 
 export const useMapCompare = (
   props: MapCompareProps,
@@ -242,7 +242,7 @@ export const useMapCompare = (
       }
       // 添加图层
       compareMap.addMany(layers)
-      layers[layers.length - 1].on('layerview-created', () => {
+      layers[layers.length - 1].on(LayerEventType.layerViewCreated, () => {
         if (isFirstMap) {
           firstMapLastLayerLoaded = true
         } else {

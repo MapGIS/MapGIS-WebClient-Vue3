@@ -1,6 +1,7 @@
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { isScene } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import { LayerEventType } from '@mapgis/webclient-common'
 
 export const useLayers = (geoView: any) => {
   const { map } = geoView
@@ -16,14 +17,14 @@ export const useLayers = (geoView: any) => {
 
   onMounted(() => {
     // 监听图层删除完毕事件
-    geoView.on('layerview-remove', handleLayerChange)
+    geoView.on(LayerEventType.layerViewRemove, handleLayerChange)
     // 监听图层视图创建完毕事件
-    geoView.on('layerview-created', handleLayerChange)
+    geoView.on(LayerEventType.layerViewCreated, handleLayerChange)
   })
 
   onUnmounted(() => {
-    geoView.off('layerview-remove', handleLayerChange)
-    geoView.off('layerview-created', handleLayerChange)
+    geoView.off(LayerEventType.layerViewRemove, handleLayerChange)
+    geoView.off(LayerEventType.layerViewCreated, handleLayerChange)
   })
 
   function handleLayerChange() {

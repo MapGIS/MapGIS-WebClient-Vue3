@@ -13,7 +13,7 @@ mapgis-webclient-vue3-common 中涵盖以下 vue 的技术点，建议先掌握�
 
 - prop 传递数据
 - slot 内容分发
-- events $emit @click 事件
+- events emit @click 事件
 
 ## 用法
 

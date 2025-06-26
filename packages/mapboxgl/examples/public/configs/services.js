@@ -14,7 +14,7 @@
  *   state: 0                       // 服务加载的状态，0表示未加载，1表示已加载，可初始设置为1表示默认加载
  *   tokenKey: xxx                  // 服务访问令牌key
  *   tokenValue: xxx                // 服务访问令牌值
- *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为false，需要加载时或再次点击时跳转需要设置为true|跳转位置
+ *   jump: xxx                      // 表示跳转，可取值true|false|{}，默认为true，需要加载时或再次点击时跳转需要设置为true|跳转位置
  * }
  *
  */
@@ -25,11 +25,29 @@ window.SERVICES_CONFIG = [
     icon: 'commonLayers',
     children: [
       {
-        id: 'hubei4326WMS',
-        title: '湖北省4326WMS',
-        type: 'wms',
-        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
-        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        id: 'hubei4326MapDoc',
+        title: '湖北省4326地图文档',
+        type: 'igs-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326Feature',
+        title: '湖北省4326要素服务',
+        type: 'igs-feature',
+        url: '/igs/rest/mrfs/layer',
+        gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
+        renderMode: 'server',
+        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326Tile',
+        title: '湖北省4326瓦片服务',
+        type: 'igs-tile',
+        url: '/igs/rest/services/Tile/湖北省_4326_normal_3-10/TileServer',
+        thumbnail: '/images/services/commonLayers/hubei4326Tile.png',
         state: 0
       },
       {
@@ -41,11 +59,27 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'hubei4326WMS',
+        title: '湖北省4326WMS',
+        type: 'wms',
+        url: '/igs/rest/services/Map/湖北省4326/WMSServer',
+        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        state: 0
+      },
+      {
         id: 'hubei4326WMTS',
         title: 'HuBei_4326WMTS',
         type: 'wmts',
         url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
         thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326ArcGISMapDoc',
+        title: '湖北省4326ArcGIS地图文档',
+        type: 'arcgis-map-image',
+        url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
+        thumbnail: '/images/services/commonLayers/hubei4326ArcGISMapDoc.png',
         state: 0
       },
       {

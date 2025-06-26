@@ -130,7 +130,18 @@ import {
   PlusOutlined,
   CloseCircleOutlined
 } from '@ant-design/icons-vue'
-import { Map, IGSMapImageLayer, IGSTileLayer, IGSVectorTileLayer, WMSLayer, WMTSLayer } from '@mapgis/webclient-common'
+import {
+  LayerType,
+  LayerEventType,
+  Map,
+  IGSMapImageLayer,
+  IGSFeatureLayer,
+  IGSTileLayer,
+  IGSVectorTileLayer,
+  WMSLayer,
+  WMTSLayer,
+  ArcGISMapImageLayer
+} from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
 
@@ -200,7 +211,7 @@ function init() {
     if (item.children && item.children.length > 0) {
       item.children.forEach(service => {
         if (service.state) {
-          _addService(service, false)
+          _addService({ ...service, jump: false })
         }
       })
     }
@@ -232,6 +243,7 @@ function handleAddCustomData(data) {
 
 function handleDeleteCustomData(data) {
   const index = customDataConfig.value.findIndex(item => item.id === data.id)
+
   if (index > -1) {
     customDataConfig.value.splice(index, 1)
   }
@@ -242,61 +254,92 @@ function handleDeleteCustomData(data) {
   handleDeleteService(data)
 }
 
-function _addService(service, flyTo = true) {
+function _addService(service) {
   let layer = map.findLayerById(service.id)
 
   if (!layer) {
     const options = { ...service }
+
     switch (service.type) {
       // MapGIS 地图服务
-      case 'igs-map-image':
+      case LayerType.IGSMapImage:
         layer = new IGSMapImageLayer({
           ...options
         })
         break
+      // MapGIS 要素图层
+      case LayerType.IGSFeature:
+        layer = new IGSFeatureLayer({ ...options })
+        break
       // MapGIS 瓦片服务
-      case 'igs-tile':
+      case LayerType.IGSTile:
         layer = new IGSTileLayer({
           ...options
         })
         break
       // MapGIS 矢量瓦片服务
-      case 'igs-vectorTile':
+      case LayerType.IGSVectorTile:
         layer = new IGSVectorTileLayer({
           ...options
         })
         break
       // OGC WMS
-      case 'wms':
+      case LayerType.WMS:
         layer = new WMSLayer({
           ...options
         })
         break
       // OGC WMTS
-      case 'wmts':
+      case LayerType.WMTS:
         layer = new WMTSLayer({
           ...options
         })
+        break
+      case LayerType.ArcGISMapImage:
+        layer = new ArcGISMapImageLayer({ ...options })
         break
       default:
         break
     }
     map.add(layer)
-  }
 
-  if (flyTo) {
-    layer.on('layerview-created', result => {
-      mapView.flyTo({
-        extent: result.layer.extent
-      })
+    layer.on(LayerEventType.layerViewCreated, () => {
+      _jumpService(service)
     })
+  } else {
+    _jumpService(service)
   }
 }
 
 function _deleteService(service) {
   const layer = map.findLayerById(service.id)
+
   if (layer) {
     map.remove(layer)
+  }
+}
+
+function _jumpService(service) {
+  let layer = map.findLayerById(service.id)
+
+  if (service.jump !== undefined) {
+    if (typeof service.jump === 'object') {
+      mapView.flyTo({
+        ...service.jump
+      })
+    } else if (typeof service.jump === 'boolean') {
+      if (service.jump && layer.extent) {
+        mapView.flyTo({
+          extent: layer.extent
+        })
+      }
+    }
+  } else {
+    if (layer.extent) {
+      mapView.flyTo({
+        extent: layer.extent
+      })
+    }
   }
 }
 </script>

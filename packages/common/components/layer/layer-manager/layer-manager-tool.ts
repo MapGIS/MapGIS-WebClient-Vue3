@@ -625,37 +625,37 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
       return 'IGSMapImageLayer'
     case SubLayerType.IGSMapImageSub:
       return 'IGSMapImageSublayer'
-    case LayerType.arcgisMapImage:
+    case LayerType.ArcGISMapImage:
       return 'ArcGISMapImageLayer'
     case SubLayerType.ArcGISMapImageSub:
       return 'ArcGISMapImageSublayer'
-    case LayerType.igsTile:
+    case LayerType.IGSTile:
       return 'IGSTileLayer'
-    case LayerType.arcgisTile:
+    case LayerType.ArcGISTile:
       return 'ArcGISTileLayer'
-    case LayerType.webTileLayer:
+    case LayerType.webTile:
       return 'webTile'
-    case LayerType.igsVectorTile:
+    case LayerType.IGSVectorTile:
       return 'IGSVectorTileLayer'
     case SubLayerType.IGSVectorTileSub:
       return 'IGSVectorTileSublayer'
-    case LayerType.arcgisVectorTile:
+    case LayerType.ArcGISVectorTile:
       return 'ArcGISVectorTileLayer'
     case SubLayerType.ArcGISVectorTileSub:
       return 'ArcGISVectorTileSublayer'
-    case LayerType.igsImage:
+    case LayerType.IGSImage:
       return 'IGSImageLayer'
-    case LayerType.wmts:
+    case LayerType.WMTS:
       return 'WMTSLayer'
-    case LayerType.wms:
+    case LayerType.WMS:
       return 'WMSLayer'
     case SubLayerType.WMSSub:
       return 'WMSSublayer'
-    case LayerType.wfs:
+    case LayerType.WFS:
       return 'WFSLayer'
-    case LayerType.igsFeature:
+    case LayerType.IGSFeature:
       return 'IGSFeatureLayer'
-    case LayerType.geojson:
+    case LayerType.GeoJSON:
       return 'GeoJSONLayer'
     case LayerType.graphics:
       return 'GraphicsLayer'
@@ -671,21 +671,21 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
       return 'IGSSceneLabelSublayer'
     case SubLayerType.IGSSceneSubTerrian:
       return 'IGSSceneTerrianSublayer'
-    case LayerType.m3dCache:
+    case LayerType.M3DModelCache:
       return 'M3DModelCacheLayer'
     case LayerType.cesium3DTilesModelCache:
       return 'Cesium3DTilesCacheLayer'
     case LayerType.terrain:
       return 'TerrainCacheLayer'
-    case LayerType.iserverScene:
+    case LayerType.ISScene:
       return 'ISSceneLayer'
     case SubLayerType.ISSceneSub:
       return 'ISSceneSublayer'
-    case LayerType.s3m:
+    case LayerType.S3MModelCache:
       return 'S3MTilesCacheLayer'
-    case LayerType.echarts:
+    case LayerType.ECharts:
       return 'EchartsLayer'
-    case LayerType.mapv:
+    case LayerType.MapV:
       return 'MapVLayer'
     case LayerType.kml:
       return 'KMLLayer'
