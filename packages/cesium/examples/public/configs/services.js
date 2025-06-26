@@ -44,7 +44,7 @@ window.SERVICES_CONFIG = [
       {
         id: 'dizhiti',
         title: '地质体模型',
-        type: 'scene',
+        type: 'igs-scene',
         url: '/igs/rest/services/Scene/地质体模型/SceneServer',
         thumbnail: '/images/services/commonLayers/dizhiti.png',
         state: 0,
@@ -85,7 +85,7 @@ window.SERVICES_CONFIG = [
       {
         id: 'hubei4326VectorTile',
         title: '湖北省4326矢量瓦片',
-        type: 'igs-vectorTile',
+        type: 'igs-vector-tile',
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
         state: 0
@@ -160,7 +160,7 @@ window.SERVICES_CONFIG = [
       {
         id: 'taiwanTerrain',
         title: '台湾地形',
-        type: 'scene',
+        type: 'igs-scene',
         url: '/igs/rest/services/Scene/TwTerrain/SceneServer',
         thumbnail: '/images/services/terrainLayers/taiwanTerrain.png',
         state: 0,

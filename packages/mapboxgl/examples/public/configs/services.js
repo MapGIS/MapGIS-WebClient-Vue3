@@ -53,7 +53,7 @@ window.SERVICES_CONFIG = [
       {
         id: 'hubei4326VectorTile',
         title: '湖北省4326矢量瓦片',
-        type: 'igs-vectorTile',
+        type: 'igs-vector-tile',
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
         thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
         state: 0

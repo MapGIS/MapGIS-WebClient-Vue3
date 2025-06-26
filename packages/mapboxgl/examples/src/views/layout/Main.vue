@@ -301,11 +301,13 @@ function _addService(service) {
       default:
         break
     }
-    map.add(layer)
+    if (layer) {
+      map.add(layer)
 
-    layer.on(LayerEventType.layerViewCreated, () => {
-      _jumpService(service)
-    })
+      layer.on(LayerEventType.layerViewCreated, () => {
+        _jumpService(service)
+      })
+    }
   } else {
     _jumpService(service)
   }
