@@ -199,6 +199,7 @@ const {
   attributeQueryEnabled,
   showLayerSelect,
   // 下面是方法
+  clearState,
   handleLayerSelectChange,
   handleShowAttributeFilterBuilderChange,
   handleAttributeQueryClick,
@@ -210,6 +211,10 @@ const {
   getAttributeTableMaxHeight,
   destoryAttributeTable
 } = useAttributeQuery(props, emit, layerSelectRef)
+
+defineExpose({
+  clearState
+})
 </script>
 
 <style lang="less" scoped>

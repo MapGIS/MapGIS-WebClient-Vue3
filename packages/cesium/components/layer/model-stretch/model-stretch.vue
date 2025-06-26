@@ -60,8 +60,8 @@ const {
   stretchFactor,
   stretchReferenceHeight,
   enableModelTextureScale,
-  showLayerSelect,
   stretchLayerTitlePair,
+  showLayerSelect,
   handleLayerSelectChange,
   stretch
 } = useModelStretch(props, emit, layerSelectRef)

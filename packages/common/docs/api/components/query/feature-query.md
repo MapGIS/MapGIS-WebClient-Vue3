@@ -37,12 +37,12 @@
 
 ### 方法
 
-| 名称                          | 描述                 | 版本 |
-| ----------------------------- | -------------------- | ---- |
-| updateActiveQueryItem(itemId) | 更新激活的查询功能项 |      |
-| updateGeometry(geometry)      | 更新查询几何         |      |
-| query                         | 查询                 |      |
-| clearState                    | 清除                 |      |
+| 名称                          | 描述                   | 版本 |
+| ----------------------------- | ---------------------- | ---- |
+| updateActiveQueryItem(itemId) | 更新激活的查询功能项   |      |
+| updateGeometry(geometry)      | 更新查询几何           |      |
+| query                         | 查询                   |      |
+| clearState                    | 清除查询状态和查询结果 |      |
 
 ### QueryLayerParams
 

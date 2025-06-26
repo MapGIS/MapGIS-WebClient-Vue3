@@ -1,8 +1,8 @@
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelSettingProps, ModelSettingEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import { getInnerLayerAsync, findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
+import { getInnerLayerAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 
 export const useModelSetting = (
   props: ModelSettingProps,
@@ -29,47 +29,64 @@ export const useModelSetting = (
     gridNumX: 15,
     gridNumY: 6,
     gridNumZ: 10,
-    modelCoordinateGridStyle: 'coordinate'
+    modelCoordinateGridStyle: 'coordinate',
+    // 模型设置图层标题对
+    settingLayerTitlePair: { title: '', tip: '' }
   })
 
-  let innerLayer
-  let layer
+  // 模型设置图层
+  let settingLayer = props.layer
+  // 模型设置Inner图层
+  let settingInnerLayer
   const graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
 
-  // 监听layerId、sublayerId和layer变化
+  // 是否显示图层选择器
+  const showLayerSelect = computed(() => {
+    if (props.layer) {
+      return false
+    }
+
+    if (props.layerId && props.layerId !== '') {
+      return false
+    }
+
+    return true
+  })
+
+  // 监听layerId、sublayerId的变化
+  watch([() => props.layerId, () => props.sublayerId], () => {
+    _init()
+  })
+
+  // 监听props.layer属性发生变化
   watch(
-    [() => props.layerId, () => props.sublayerId, () => props.layer],
-    async () => {
-      if (props.layer) {
-        layer = props.layer
-      } else {
-        layer = await _findLayerById({
-          layerId: props.layerId,
-          sublayerId: props.sublayerId
-        })
-      }
-      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
-    },
-    {
-      immediate: true
+    () => props.layer,
+    () => {
+      settingLayer = props.layer
+      _init()
     }
   )
 
-  // 监听图层选择器选中图层的变化
-  watch(
-    () => state.selectedLayerId,
-    async () => {
-      layer = layerSelectRef.value.getSelectLayers()[0]
-      innerLayer = await _getInnerLayer({ layerId: props.layerId, sublayerId: props.sublayerId, layer })
-    }
-  )
+  // 组件加载完毕事件
+  onMounted(() => {
+    _init()
+  })
+
+  /**
+   * 模型图层选择改变
+   */
+  function handleLayerSelectChange() {
+    settingLayer = layerSelectRef.value.getSelectLayers()[0]
+    _init()
+  }
+
   /**
    * @description 修改模型的最大屏幕空间误差参数
    * @param {Number} maximumScreenSpaceError 最大屏幕空间误差参数
    */
   function changeMmaximumScreenSpaceError(maximumScreenSpaceError: number) {
-    if (innerLayer) {
-      innerLayer.maximumScreenSpaceError = maximumScreenSpaceError
+    if (settingInnerLayer) {
+      settingInnerLayer.maximumScreenSpaceError = maximumScreenSpaceError
     }
     _updateExtendProps('maximumScreenSpaceError', maximumScreenSpaceError)
   }
@@ -79,8 +96,8 @@ export const useModelSetting = (
    * @param {Number} maximumMemoryUsage 最大内存使用量
    */
   function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
-    if (innerLayer) {
-      innerLayer.cacheBytes = maximumMemoryUsage
+    if (settingInnerLayer) {
+      settingInnerLayer.cacheBytes = maximumMemoryUsage
     }
     _updateExtendProps('cacheBytes', maximumMemoryUsage)
   }
@@ -90,8 +107,8 @@ export const useModelSetting = (
    * @param {Number} modelShadowLight 模型的阴影区域亮度
    */
   function changeModelShadowLight(modelShadowLight: number) {
-    if (innerLayer) {
-      innerLayer.imageBasedLighting.luminanceAtZenith = modelShadowLight
+    if (settingInnerLayer) {
+      settingInnerLayer.imageBasedLighting.luminanceAtZenith = modelShadowLight
     }
     _updateExtendProps('luminanceAtZenith', modelShadowLight)
   }
@@ -124,8 +141,8 @@ export const useModelSetting = (
    * @description 是否开启模型外包盒
    */
   function enableModelBoundingBox() {
-    if (innerLayer) {
-      innerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
+    if (settingInnerLayer) {
+      settingInnerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
     }
     _updateExtendProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
   }
@@ -152,56 +169,13 @@ export const useModelSetting = (
   }
 
   /**
-   * @private
-   * @description 获取引擎图层对象
-   * @param options.layerId 图层ID
-   * @param options.sublayerId 子图层ID
-   * @param options.layer common图层对象
-   * @returns
-   */
-  function _getInnerLayer({ layerId, sublayerId, layer }) {
-    return new Promise(resolve => {
-      getInnerLayerAsync({
-        layerId,
-        sublayerId,
-        layer,
-        view: sceneView,
-        zondy,
-        callback: result => {
-          resolve(result.innerLayer)
-        }
-      })
-    })
-  }
-
-  /**
-   * @private
-   * @description 根据图层Id获取图层对象
-   * @param options.layerId 图层ID
-   * @param options.sublayerId 子图层ID
-   * @returns
-   */
-  function _findLayerById({ layerId, sublayerId }) {
-    return new Promise(resolve => {
-      findLayerByIdAsync({
-        layerId,
-        sublayerId,
-        map,
-        callback: result => {
-          resolve(result)
-        }
-      })
-    })
-  }
-
-  /**
    * 更新图层对象的extendProps属性
    * @param {String} key 属性名称
    * @param {any} value 属性值
    */
   function _updateExtendProps(key: string, value: any) {
-    if (layer && layer.extendProps) {
-      layer.extendProps[key] = value
+    if (settingLayer && settingLayer.extendProps) {
+      settingLayer.extendProps[key] = value
     }
   }
 
@@ -210,10 +184,10 @@ export const useModelSetting = (
    * @return {Object} 模型网格点绘制参数
    */
   function _getCoordinateGridConfig() {
-    if (innerLayer) {
+    if (settingInnerLayer) {
       // 获取模型原点坐标和其他三个方向坐标
-      const center = innerLayer.root.boundingVolume.boundingVolume.center
-      const halfAxes = innerLayer.root.boundingVolume.boundingVolume.halfAxes
+      const center = settingInnerLayer.root.boundingVolume.boundingVolume.center
+      const halfAxes = settingInnerLayer.root.boundingVolume.boundingVolume.halfAxes
 
       const halfAxesX = Cesium.Matrix3.getColumn(halfAxes, 0, new Cesium.Cartesian3())
       const halfAxesY = Cesium.Matrix3.getColumn(halfAxes, 1, new Cesium.Cartesian3())
@@ -619,8 +593,46 @@ export const useModelSetting = (
     _addGraphicText([textPosition1, textPosition2], value)
   }
 
+  /**
+   * 根据传入的layerId、sublayerId和layer来构造组件的必要参数，组件加载完毕或者layerId等发生变化都会触发该方法
+   */
+  function _init() {
+    getInnerLayerAsync({
+      layerId: props.layerId,
+      sublayerId: props.sublayerId,
+      layer: settingLayer,
+      view: sceneView,
+      zondy,
+      callback: result => {
+        settingLayer = result.layer
+        settingInnerLayer = result.innerLayer
+
+        _initLayerTitlePair()
+      }
+    })
+  }
+
+  // 模型变换图层标题对
+  function _initLayerTitlePair() {
+    if (settingLayer) {
+      if (isSublayer(settingLayer, zondy)) {
+        state.settingLayerTitlePair = {
+          title: settingLayer.title,
+          tip: `${settingLayer.layer.title}/${settingLayer.title}`
+        }
+      } else {
+        state.settingLayerTitlePair = {
+          title: settingLayer.title,
+          tip: settingLayer.title
+        }
+      }
+    }
+  }
+
   return {
     ...toRefs(state),
+    showLayerSelect,
+    handleLayerSelectChange,
     changeMmaximumScreenSpaceError,
     changeMaximumMemoryUsage,
     changeModelShadowLight,

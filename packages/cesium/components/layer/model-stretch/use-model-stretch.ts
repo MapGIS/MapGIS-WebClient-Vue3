@@ -18,75 +18,41 @@ export const useModelStretch = (
   // 状态数据
   const state = reactive({
     selectedLayerId: '',
-    layerId: props.layerId,
-    sublayerId: props.sublayerId,
     stretchFactor: props.stretchFactor,
     stretchReferenceHeight: props.stretchReferenceHeight,
-    enableModelTextureScale: props.enableModelTextureScale
+    enableModelTextureScale: props.enableModelTextureScale,
+    // 模型拉伸图层标题对
+    stretchLayerTitlePair: { title: '', tip: '' }
   })
 
-  // 图层对象
-  let layer = props.layer
   // 模型拉伸图层
-  let stretchLayer
+  let stretchLayer = props.layer
   // 模型拉伸Inner图层
   let stretchInnerLayer
 
   // 是否显示图层选择器
   const showLayerSelect = computed(() => {
-    if (layer) {
+    if (props.layer) {
       return false
     }
 
-    if (state.layerId && state.layerId !== '') {
+    if (props.layerId && props.layerId !== '') {
       return false
     }
 
     return true
   })
 
-  // 模型拉伸图层名
-  const stretchLayerTitlePair = computed(() => {
-    if (stretchLayer) {
-      if (isSublayer(stretchLayer, zondy)) {
-        return {
-          title: stretchLayer.title,
-          tip: `${stretchLayer.layer.title}/${stretchLayer.title}`
-        }
-      } else {
-        return {
-          title: stretchLayer.title,
-          tip: stretchLayer.title
-        }
-      }
-    }
-
-    return null
+  // 监听layerId、sublayerId的变化
+  watch([() => props.layerId, () => props.sublayerId], () => {
+    _init()
   })
-
-  // 监听props.layerId属性发生变化
-  watch(
-    () => props.layerId,
-    () => {
-      state.layerId = props.layerId
-      _init()
-    }
-  )
-
-  // 监听props.sublayerId属性发生变化
-  watch(
-    () => props.sublayerId,
-    () => {
-      state.sublayerId = props.sublayerId
-      _init()
-    }
-  )
 
   // 监听props.layer属性发生变化
   watch(
     () => props.layer,
     () => {
-      layer = props.layer
+      stretchLayer = props.layer
       _init()
     }
   )
@@ -161,8 +127,8 @@ export const useModelStretch = (
    * 模型图层选择改变
    */
   function handleLayerSelectChange() {
-    stretchInnerLayer = layerSelectRef.value.getSelectInnerLayers()[0]
-    stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
+    stretchLayer = layerSelectRef.value.getSelectLayers()[0]
+    _init()
   }
 
   /**
@@ -188,23 +154,42 @@ export const useModelStretch = (
   }
 
   /**
-   * 根据传入的layerId和parentLayerId来构造组件的必要参数，组件加载完毕或者layerId发生变化都会触发该方法
+   * 根据传入的layerId、sublayerId和layer来构造组件的必要参数，组件加载完毕或者layerId等发生变化都会触发该方法
    */
   function _init() {
     getInnerLayerAsync({
       layerId: props.layerId,
       sublayerId: props.sublayerId,
-      layer,
+      layer: stretchLayer,
       view: sceneView,
       zondy,
       callback: result => {
         stretchLayer = result.layer
         stretchInnerLayer = result.innerLayer
 
+        _initLayerTitlePair()
+
         stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
       }
     })
   }
 
-  return { ...toRefs(state), showLayerSelect, stretchLayerTitlePair, handleLayerSelectChange, stretch }
+  // 模型变换图层标题对
+  function _initLayerTitlePair() {
+    if (stretchLayer) {
+      if (isSublayer(stretchLayer, zondy)) {
+        state.stretchLayerTitlePair = {
+          title: stretchLayer.title,
+          tip: `${stretchLayer.layer.title}/${stretchLayer.title}`
+        }
+      } else {
+        state.stretchLayerTitlePair = {
+          title: stretchLayer.title,
+          tip: stretchLayer.title
+        }
+      }
+    }
+  }
+
+  return { ...toRefs(state), showLayerSelect, handleLayerSelectChange, stretch }
 }

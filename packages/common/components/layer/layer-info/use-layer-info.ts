@@ -613,7 +613,15 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
 
   // 是否显示图层选择框
   const showLayerSelect = computed(() => {
-    return !props.layer && !props.layerId
+    if (props.layer) {
+      return false
+    }
+
+    if (props.layerId && props.layerId !== '') {
+      return false
+    }
+
+    return true
   })
 
   // 监听layerId、sublayerId和layer的变化

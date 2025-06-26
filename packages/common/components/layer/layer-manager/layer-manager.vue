@@ -76,7 +76,7 @@
               </a-dropdown>
             </div>
           </div>
-          <div v-show="layerTreeItem.showOpacity">
+          <div v-show="layerTreeItem.showOpacity" :class="ns.em('tree-item', 'panel')">
             <mapgis-ui-input-number-panel
               v-model:value="layerTreeItem.opacity"
               size="medium"
@@ -90,7 +90,7 @@
               @change="handleLayerOpacityChange(layerTreeItem)"
             />
           </div>
-          <div v-show="layerTreeItem.showTitle">
+          <div v-show="layerTreeItem.showTitle" :class="ns.em('tree-item', 'panel')">
             <a-input
               @change="handleLayerTitleChange(layerTreeItem)"
               v-model:value="layerTreeItem.title"

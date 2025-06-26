@@ -19,8 +19,6 @@ export const useModelTransform = (
   // 状态数据
   const state = reactive({
     selectedLayerId: '',
-    layerId: props.layerId,
-    sublayerId: props.sublayerId,
     showMatrixTransform: false,
     activedToolType: null,
     modelCenter: {
@@ -44,71 +42,41 @@ export const useModelTransform = (
       Z: 1
     },
     // 模型变换矩阵字符串
-    transformString: ''
+    transformString: '',
+    // 模型变换图层标题对
+    transformLayerTitlePair: { title: '', tip: '' }
   })
 
-  // 图层对象
-  let layer = props.layer
-  // 模型变换对象
-  let modelTransformTool
+  // 模型变换图层
+  let transformLayer = props.layer
   // 模型变换Inner图层
   let transformInnerLayer
+  // 模型变换对象
+  let modelTransformTool
 
   // 是否显示图层选择器
   const showLayerSelect = computed(() => {
-    if (layer) {
+    if (props.layer) {
       return false
     }
 
-    if (state.layerId && state.layerId !== '') {
+    if (props.layerId && props.layerId !== '') {
       return false
     }
 
     return true
   })
 
-  // 模型变换图层名
-  const transformLayerTitlePair = computed(() => {
-    if (layer) {
-      if (isSublayer(layer, zondy)) {
-        return {
-          title: layer.title,
-          tip: `${layer.layer.title}/${layer.title}`
-        }
-      } else {
-        return {
-          title: layer.title,
-          tip: layer.title
-        }
-      }
-    }
-
-    return null
+  // 监听layerId、sublayerId的变化
+  watch([() => props.layerId, () => props.sublayerId], () => {
+    _init()
   })
-
-  // 监听props.layerId属性发生变化
-  watch(
-    () => props.layerId,
-    () => {
-      state.layerId = props.layerId
-      _init()
-    }
-  )
-
-  // 监听props.sublayerId属性发生变化
-  watch(
-    () => props.sublayerId,
-    () => {
-      state.sublayerId = props.sublayerId
-      _init()
-    }
-  )
 
   // 监听props.layer属性发生变化
   watch(
     () => props.layer,
     () => {
-      layer = props.layer
+      transformLayer = props.layer
       _init()
     }
   )
@@ -127,7 +95,7 @@ export const useModelTransform = (
    * 模型图层选择改变
    */
   function handleLayerSelectChange() {
-    layer = layerSelectRef.value.getSelectLayers()[0]
+    transformLayer = layerSelectRef.value.getSelectLayers()[0]
     _init()
   }
 
@@ -186,9 +154,9 @@ export const useModelTransform = (
   const translateModel = (position: any) => {
     if (modelTransformTool) {
       modelTransformTool.setTranslation(position.longitude, position.latitude, position.height)
-      layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
 
-      state.transformString = layer.extendProps.transformArray.toString()
+      state.transformString = transformLayer.extendProps.transformArray.toString()
     }
   }
 
@@ -200,9 +168,9 @@ export const useModelTransform = (
   const rotateModel = (degree: number, axis: string) => {
     if (modelTransformTool) {
       modelTransformTool.setRotation(degree - state.prevModelRotation[axis], axis)
-      layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
 
-      state.transformString = layer.extendProps.transformArray.toString()
+      state.transformString = transformLayer.extendProps.transformArray.toString()
       state.prevModelRotation.X = state.modelRotation.X
       state.prevModelRotation.Y = state.modelRotation.Y
       state.prevModelRotation.Z = state.modelRotation.Z
@@ -216,9 +184,9 @@ export const useModelTransform = (
   const scaleModel = (modelScale: any) => {
     if (modelTransformTool) {
       modelTransformTool.setScale(modelScale.X, modelScale.Y, modelScale.Z)
-      layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
 
-      state.transformString = layer.extendProps.transformArray.toString()
+      state.transformString = transformLayer.extendProps.transformArray.toString()
     }
   }
 
@@ -227,7 +195,7 @@ export const useModelTransform = (
    * @param {String} transformString 模型矩阵字符串
    */
   const changeModelTransform = (transformString: string) => {
-    if (layer && transformInnerLayer) {
+    if (transformLayer && transformInnerLayer) {
       const _transformArray = transformString.split(',')
       if (_transformArray.length >= 16 && transformInnerLayer) {
         const _transformArrayNumber = _transformArray.map(value => {
@@ -235,7 +203,7 @@ export const useModelTransform = (
         })
 
         transformInnerLayer.root.transform = Cesium.Matrix4.fromArray(_transformArrayNumber)
-        layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+        transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
       }
     }
   }
@@ -244,8 +212,8 @@ export const useModelTransform = (
    * 还原模型默认的矩阵
    */
   const resetModelTransform = () => {
-    if (layer && layer.extendProps && layer.extendProps.originalTransformArray) {
-      changeModelTransform(layer.extendProps.originalTransformArray.toString())
+    if (transformLayer && transformLayer.extendProps && transformLayer.extendProps.originalTransformArray) {
+      changeModelTransform(transformLayer.extendProps.originalTransformArray.toString())
       modelTransformTool.deactivate()
       state.activedToolType = null
 
@@ -263,9 +231,9 @@ export const useModelTransform = (
     _destroyTransformTool(modelTransformTool)
 
     modelTransformTool = new zondy.cesium.ModelTransformTool(transformInnerLayer, () => {
-      layer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+      transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
 
-      state.transformString = layer.extendProps.transformArray.toString()
+      state.transformString = transformLayer.extendProps.transformArray.toString()
       state.modelCenter = _getModelCenter(transformInnerLayer)
       state.modelRotation = _getModelRotation(transformInnerLayer)
       state.prevModelRotation = _getModelRotation(transformInnerLayer)
@@ -338,7 +306,7 @@ export const useModelTransform = (
    * @return {any} 模型旋转参数
    */
   const _getModelRotation = (transformInnerLayer: any): any => {
-    const _originalTransformArray = Cesium.Matrix4.fromArray(layer.extendProps.originalTransformArray)
+    const _originalTransformArray = Cesium.Matrix4.fromArray(transformLayer.extendProps.originalTransformArray)
     const _rotation = modelTransformTool.getEulerFromTransform(_originalTransformArray, transformInnerLayer)
 
     _rotation.X = _correctNumber(_rotation.x, 1000)
@@ -364,25 +332,34 @@ export const useModelTransform = (
   }
 
   /**
-   * 根据传入的layerId和sublayerId来构造组件的必要参数，组件加载完毕或者layerId发生变化都会触发该方法
+   * 根据传入的layerId、sublayerId和layer来构造组件的必要参数，组件加载完毕或者layerId等发生变化都会触发该方法
    */
   const _init = () => {
     getInnerLayerAsync({
       layerId: props.layerId,
       sublayerId: props.sublayerId,
-      layer,
+      layer: transformLayer,
       view: sceneView,
       zondy,
       callback: result => {
-        layer = result.layer
+        transformLayer = result.layer
         transformInnerLayer = result.innerLayer
 
+        _initLayerTitlePair()
+
         // originalTransformArray记录了图层最原始的矩阵信息
-        if (!layer.extendProps.originalTransformArray) {
-          layer.extendProps.originalTransformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
+        if (!transformLayer.extendProps.originalTransformArray) {
+          transformLayer.extendProps.originalTransformArray = Cesium.Matrix4.pack(
+            transformInnerLayer.root.transform,
+            []
+          )
         }
-        if (layer.extendProps && layer.extendProps.transformArray && layer.extendProps.transformArray.length >= 16) {
-          const _transformArray = layer.extendProps.transformArray.slice(0, 16)
+        if (
+          transformLayer.extendProps &&
+          transformLayer.extendProps.transformArray &&
+          transformLayer.extendProps.transformArray.length >= 16
+        ) {
+          const _transformArray = transformLayer.extendProps.transformArray.slice(0, 16)
           state.transformString = _transformArray.toString()
           changeModelTransform(state.transformString)
         } else {
@@ -399,19 +376,35 @@ export const useModelTransform = (
     })
   }
 
+  // 模型变换图层标题对
+  function _initLayerTitlePair() {
+    if (transformLayer) {
+      if (isSublayer(transformLayer, zondy)) {
+        state.transformLayerTitlePair = {
+          title: transformLayer.title,
+          tip: `${transformLayer.layer.title}/${transformLayer.title}`
+        }
+      } else {
+        state.transformLayerTitlePair = {
+          title: transformLayer.title,
+          tip: transformLayer.title
+        }
+      }
+    }
+  }
+
   /**
    * 销毁组件方法
    */
   const _destory = () => {
     _destroyTransformTool(modelTransformTool)
     transformInnerLayer = null
-    layer = null
+    transformLayer = null
   }
 
   return {
     ...toRefs(state),
     showLayerSelect,
-    transformLayerTitlePair,
     enableTranslateTool,
     enableRotateTool,
     enableScaleTool,

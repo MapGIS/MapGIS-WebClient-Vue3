@@ -1,4 +1,4 @@
-import { computed, onMounted, reactive, toRefs, watch, watchEffect } from 'vue'
+import { computed, onMounted, reactive, toRefs, watch, watchEffect, onUnmounted, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
@@ -53,9 +53,6 @@ export const useAttributeQuery = (
     // 构建的其他查询选项
     queryOtherOptions: null
   })
-
-  // 图层对象
-  let layer = props.layer
   // 当前选中的字段信息表格中的行
   let fieldCurrentRow
   // 查询服务对象
@@ -137,41 +134,28 @@ export const useAttributeQuery = (
 
   // 是否显示图层选择器
   const showLayerSelect = computed(() => {
-    if (layer) {
+    if (props.layer) {
       return false
     }
 
-    if (state.layerId && state.layerId !== '') {
+    if (props.layerId && props.layerId !== '') {
       return false
     }
 
     return true
   })
 
-  // 监听props.layerId属性发生变化
-  watch(
-    () => props.layerId,
-    () => {
-      state.layerId = props.layerId
-      _getAttributeQueryLayer()
-    }
-  )
-
-  // 监听props.sublayerId属性发生变化
-  watch(
-    () => props.sublayerId,
-    () => {
-      state.sublayerId = props.sublayerId
-      _getAttributeQueryLayer()
-    }
-  )
+  // 监听layerId、sublayerId的变化
+  watch([() => props.layerId, () => props.sublayerId], () => {
+    _init()
+  })
 
   // 监听props.layer属性发生变化
   watch(
     () => props.layer,
     () => {
-      layer = props.layer
-      _getAttributeQueryLayer()
+      state.attributeQueryLayer = props.layer
+      _init()
     }
   )
 
@@ -216,12 +200,28 @@ export const useAttributeQuery = (
 
   // 组件加载完毕事件
   onMounted(() => {
-    _getAttributeQueryLayer()
+    _init()
   })
 
+  onUnmounted(() => {
+    clearState()
+  })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
+  /**
+   * 清除绘制
+   */
+  function clearState() {
+    // 销毁属性表
+    destoryAttributeTable()
+  }
+
   function handleLayerSelectChange() {
-    layer = layerSelectRef.value.getSelectLayers()[0]
-    _getAttributeQueryLayer()
+    state.attributeQueryLayer = layerSelectRef.value.getSelectLayers()[0]
+    _init()
   }
 
   /**
@@ -300,21 +300,17 @@ export const useAttributeQuery = (
   }
 
   /**
-   * 获取进行属性查询的layer对象
+   * 根据传入的layerId、sublayerId和layer来构造组件的必要参数，组件加载完毕或者layerId等发生变化都会触发该方法
    */
-  function _getAttributeQueryLayer() {
-    const { layerId, sublayerId } = state
-
+  function _init() {
     // 如果有layer对象则直接使用
-    if (layer) {
-      state.attributeQueryLayer = layer
-    } else {
+    if (!state.attributeQueryLayer) {
       findLayerByIdAsync({
-        layerId,
-        sublayerId,
+        layerId: props.layerId,
+        sublayerId: props.sublayerId,
         map,
         callback: layer => {
-          state.attributeQueryLayer = layer || null
+          state.attributeQueryLayer = layer
         }
       })
     }
@@ -513,6 +509,7 @@ export const useAttributeQuery = (
     attributeQueryEnabled,
     showLayerSelect,
     // 下面是方法
+    clearState,
     handleLayerSelectChange,
     handleShowAttributeFilterBuilderChange,
     handleAttributeQueryClick,

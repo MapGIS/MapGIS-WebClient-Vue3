@@ -33,4 +33,10 @@
 | ----------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | queryParamsChange | 查询参数变化 | {queryLayer: [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams), options: [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions)\} |      |
 
+### 方法
+
+| 名称       | 描述                   | 版本 |
+| ---------- | ---------------------- | ---- |
+| clearState | 清除查询状态和查询结果 |      |
+
 :::
