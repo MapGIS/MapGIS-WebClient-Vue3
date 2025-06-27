@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { ClassBreakRendererProps, ClassBreakRendererEmits } from '../types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import { ClassBreakMode } from '../types'
-import { message } from 'ant-design-vue'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
 
 export const useClassBreakRenderer = (
   props: ClassBreakRendererProps,
@@ -111,7 +111,7 @@ export const useClassBreakRenderer = (
    */
   const _changeDefaultSymbolType = (type: string) => {
     state.renderer.defaultSymbol = zondy.symbol.Symbol.fromJSON({
-      type: type
+      type
     })
     _changeRenderer()
   }
@@ -133,7 +133,7 @@ export const useClassBreakRenderer = (
    */
   const _changeSymbolType = (type: string, classBreakInfo: any) => {
     classBreakInfo.symbol = zondy.symbol.Symbol.fromJSON({
-      type: type
+      type
     })
   }
 

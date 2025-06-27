@@ -30,20 +30,34 @@
     background-color: unset;
     border: unset;
     border-radius: 0px;
-  }
-  :deep(.ant-collapse-header) {
-    padding: unset;
-    height: 32px;
-    align-items: center;
-  }
-  :deep(.ant-collapse-item) {
-    border-bottom: unset;
-  }
-  :deep(.ant-collapse-content-box) {
-    padding: unset;
-  }
-  :deep(.ant-collapse-content) {
-    background-color: unset;
-    border-top: unset;
+    .ant-collapse-item {
+      border-bottom: unset;
+      .ant-collapse-header {
+        padding: unset;
+        height: 32px;
+        align-items: center;
+        .ant-collapse-header-text {
+          border-left: 2px solid var(--mapgis-color-primary);
+          padding-left: 6px;
+        }
+      }
+      .ant-collapse-content {
+        background-color: unset;
+        border-top: unset;
+        .ant-collapse-content-box {
+          padding: unset;
+          .ant-table {
+            margin: 0;
+            background: transparent;
+            .ant-table-tbody > tr > td {
+              padding: 3px 4px;
+            }
+            .ant-table-thead > tr > th {
+              padding: 6px 4px;
+            }
+          }
+        }
+      }
+    }
   }
 }

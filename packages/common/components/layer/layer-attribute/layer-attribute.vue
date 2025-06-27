@@ -138,7 +138,13 @@
 
           <!-- 请求头类型 -->
           <a-collapse-panel v-if="config.type === LayerAttributeType.headers" :key="key" :header="`${config.label}`">
-            <a-table size="small" :pagination="false" :dataSource="headersDataSource" :columns="headersColumns">
+            <a-table
+              bordered
+              size="small"
+              :pagination="false"
+              :dataSource="headersDataSource"
+              :columns="headersColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'name'">
                   <a-input v-model:value="record.name" placeholder="请输入值..." @change="changeHeaders()" />
@@ -162,7 +168,13 @@
 
           <!-- 返回字段类型 -->
           <a-collapse-panel v-if="config.type === LayerAttributeType.outFields" :key="key" :header="`${config.label}`">
-            <a-table size="small" :pagination="false" :dataSource="outFieldsDataSource" :columns="outFieldsColumns">
+            <a-table
+              bordered
+              size="small"
+              :pagination="false"
+              :dataSource="outFieldsDataSource"
+              :columns="outFieldsColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'field'">
                   <a-input v-model:value="record.field" placeholder="请输入值..." @change="changeOutFields()" />
@@ -325,6 +337,7 @@
             <!-- 多层次细节数组 -->
             <div>多层次细节数组</div>
             <a-table
+              bordered
               size="small"
               :pagination="false"
               :dataSource="lodsDataSource"
@@ -354,7 +367,13 @@
 
           <!-- 子域名设置类型 -->
           <a-collapse-panel v-if="config.type === LayerAttributeType.subDomains" :key="key" :header="`${config.label}`">
-            <a-table size="small" :pagination="false" :dataSource="subDomainsDataSource" :columns="subDomainColumns">
+            <a-table
+              bordered
+              size="small"
+              :pagination="false"
+              :dataSource="subDomainsDataSource"
+              :columns="subDomainColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'subDomain'">
                   <a-input v-model:value="record.subDomain" placeholder="请输入值..." @change="changeSubDomains()" />
@@ -375,7 +394,13 @@
 
           <!-- 波段号设置类型 -->
           <a-collapse-panel v-if="config.type === LayerAttributeType.bandIds" :key="key" :header="`${config.label}`">
-            <a-table size="small" :pagination="false" :dataSource="bandIdsDataSource" :columns="bandIdsColumns">
+            <a-table
+              bordered
+              size="small"
+              :pagination="false"
+              :dataSource="bandIdsDataSource"
+              :columns="bandIdsColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'bandId'">
                   <a-input-number v-model:value="record.bandId" placeholder="请输入值..." @change="changeBandIds()" />
@@ -423,7 +448,13 @@
             :key="key"
             :header="`${config.label}`"
           >
-            <a-table size="small" :pagination="false" :dataSource="extendPropsDataSource" :columns="extendPropsColumns">
+            <a-table
+              bordered
+              size="small"
+              :pagination="false"
+              :dataSource="extendPropsDataSource"
+              :columns="extendPropsColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'name'">
                   <a-input v-model:value="record.name" placeholder="请输入值..." @change="changeExtendProps()" />
@@ -452,6 +483,7 @@
             :header="`${config.label}`"
           >
             <a-table
+              bordered
               size="small"
               :pagination="false"
               :dataSource="extensionOptionsDataSource"

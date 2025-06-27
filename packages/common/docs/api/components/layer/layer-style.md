@@ -10,7 +10,7 @@
 
 ## 传入图层Id
 
-<preview path="../../../../../components/layer/layer-style/examples/id.vue"></preview>
+<preview path="../../../../components/layer/layer-style/examples/id.vue"></preview>
 
 :::api
 

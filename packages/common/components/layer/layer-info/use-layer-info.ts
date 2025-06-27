@@ -4,7 +4,7 @@ import type { LayerInfoProps, LayerInfoEmits } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync, getLayerName } from '@mapgis/webclient-vue3-common-utils'
 import { LayerInfoShowType, LayerIndoShowTitle } from './types'
-import { message } from 'ant-design-vue'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
 import { LayerType, defined } from '@mapgis/webclient-common'
 
 export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfoEmits>['emit'], layerSelectRef) => {

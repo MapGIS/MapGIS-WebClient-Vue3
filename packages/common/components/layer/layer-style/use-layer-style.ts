@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { LayerStyleProps, LayerStyleEmits } from './types'
 import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
-import { message } from 'ant-design-vue'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
 import randomRendererUrl from './images/random-renderer.png'
 import simpleRendererUrl from './images/simple-renderer.png'
 import uniqueValueRendererUrl from './images/unique-value-renderer.png'
@@ -50,7 +50,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
   }
 
   // 图层类型
-  const layerTypes = [LayerType.IGSFeature, LayerType.GeoJSON, LayerType.WFS, LayerType.M3DModelCache]
+  const layerTypes = [LayerType.IGSFeature, LayerType.GeoJSON, LayerType.WFS]
   const sceneSubLayerTypes = [
     SubLayerType.IGSVectorTileSub,
     SubLayerType.ArcGISVectorTileSub,
@@ -81,7 +81,6 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    * 根据图层类型查询字段数组
    * */
   const _queryFields = () => {
-    message.loading({ content: '请求中...', key: 'updatable' })
     switch (layer.type) {
       case LayerType.igsFeature:
         layer._featureServer
@@ -98,11 +97,9 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
               fieldConfigs.push(field)
             })
             state.fieldConfigs = Object.assign(fieldConfigs, state.fieldConfigs)
-            message.success({ content: '字段信息请求完毕!', key: 'updatable', duration: 1 })
           })
         break
       default:
-        message.success({ content: '不支持的图层类型：' + layer.type, key: 'updatable', duration: 1 })
         break
     }
   }
@@ -113,7 +110,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    * @return {Array<any>} 专题图配置
    */
   const _getThemeConfigs = (isInit: boolean): Array<any> => {
-    let _themeConfigs = []
+    const _themeConfigs = []
     if (state.layerJSON && state.layerJSON.renderer) {
       if (isInit) {
         _themeConfigs.push(defaultThemeStyleConfigs[state.layerJSON.renderer.type])
@@ -235,7 +232,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
         layer.renderer.valueExpression = valueExpression
       }
     } else {
-      message.warn('图层未加载完毕！')
+      message.warning('图层未加载完毕！')
     }
     state.showPanelType = 'chooseStyle'
   }
@@ -291,7 +288,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
       case LayerType.WFS:
         if (choosedFields.length > 2) {
           field.isChecked = false
-          message.warn('最多支持选择两个字段！')
+          message.warning('最多支持选择两个字段！')
         }
         break
       case LayerType.M3DModelCache:
@@ -301,10 +298,10 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
       case SubLayerType.IGSSceneSubM3DCache:
         if (choosedFields.length > 1) {
           field.isChecked = false
-          message.warn('最多支持选择一个字段！')
+          message.warning('最多支持选择一个字段！')
         }
       default:
-        message.warn('不支持的图层类型：' + state.layerJSON.type)
+        message.warning('不支持的图层类型：' + state.layerJSON.type)
         break
     }
   }

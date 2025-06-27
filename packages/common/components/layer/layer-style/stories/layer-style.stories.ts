@@ -5,7 +5,7 @@ import Id from '../examples/id.vue'
 import idCode from '../examples/id.vue?raw'
 
 const meta: Meta = {
-  title: '组件/LayerStyle 图层样式',
+  title: '图层/LayerStyle 图层样式',
   tags: ['autodocs'],
   argTypes: {}
 }
@@ -36,7 +36,7 @@ export const BasicStory: Story = {
 }
 
 export const IdStory: Story = {
-  name: '传入图层Id',
+  name: '传入图层ID',
   args: {},
   parameters: {
     docs: {

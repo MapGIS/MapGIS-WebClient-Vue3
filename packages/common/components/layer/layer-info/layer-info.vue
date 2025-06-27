@@ -55,6 +55,7 @@
               :header="`${config.label}`"
             >
               <a-table
+                bordered
                 size="small"
                 :pagination="false"
                 :dataSource="getTableDataSourceByHeaders(layerInfo[key])"
@@ -116,6 +117,7 @@
                   />
                 </div>
                 <a-table
+                  bordered
                   size="small"
                   :pagination="false"
                   :dataSource="getTableDataSourceByTileInfo(layerInfo[key])"
@@ -252,6 +254,7 @@
               :header="`${config.label}`"
             >
               <a-table
+                bordered
                 size="small"
                 :pagination="false"
                 :dataSource="getTableDataSourceByArray(layerInfo[key])"
@@ -290,6 +293,7 @@
               :header="`${config.label}`"
             >
               <a-table
+                bordered
                 size="small"
                 :pagination="false"
                 :dataSource="getTableDataSourceByArray(layerInfo[key])"
@@ -370,6 +374,7 @@
                   />
                 </div>
                 <a-table
+                  bordered
                   size="small"
                   :dataSource="getTableDataSourceByColormap(layerInfo[key].colormap)"
                   :columns="colormapColumns"

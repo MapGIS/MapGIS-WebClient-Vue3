@@ -52,6 +52,15 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'hubei4326FeatureV2',
+        title: '湖北省4326要素服务IGS2.0',
+        type: 'igs-feature',
+        url: '/igs/rest/services/Map/湖北省4326/FeatureServer',
+        sublayerId: '0',
+        thumbnail: '/images/services/commonLayers/hubei4326FeatureV2.png',
+        state: 0
+      },
+      {
         id: 'hubei4326Tile',
         title: '湖北省4326瓦片服务',
         type: 'igs-tile',
@@ -97,15 +106,6 @@ window.SERVICES_CONFIG = [
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
         thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
-        state: 0
-      },
-      {
-        id: 'hubei4326FeatureV2',
-        sublayerId: '0',
-        title: '湖北省4326要素服务IGS2.0',
-        type: 'igs-feature',
-        url: '/igs/rest/services/Map/湖北省4326/FeatureServer',
-        thumbnail: '/images/services/commonLayers/igsFeatureLayer4326.png',
         state: 0
       }
     ]
