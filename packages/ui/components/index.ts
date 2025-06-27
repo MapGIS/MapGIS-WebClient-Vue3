@@ -16,6 +16,7 @@ export * from './data-entry/colors-setting'
 export * from './data-entry/color-picker'
 export * from './data-entry/color-pick-panel'
 export * from './data-entry/export-file-modal'
+export * from './data-entry/gradient-color-select'
 export * from './data-entry/img-checkbox'
 export * from './data-entry/input-number-panel'
 export * from './data-entry/setting-form'
@@ -30,7 +31,6 @@ export * from './data-display/mask'
 export * from './data-display/placement'
 export * from './data-display/toolbar'
 export * from './data-display/window'
-
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISUIComponents from './components'

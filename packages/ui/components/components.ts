@@ -18,6 +18,7 @@ import ColorsSetting from './data-entry/colors-setting'
 import ColorPicker from './data-entry/color-picker'
 import ColorPickPanel from './data-entry/color-pick-panel'
 import ExportFileModal from './data-entry/export-file-modal'
+import GradientColorSelect from './data-entry/gradient-color-select'
 import ImgCheckbox from './data-entry/img-checkbox'
 import InputNumberPanel from './data-entry/input-number-panel'
 import SettingForm from './data-entry/setting-form'
@@ -32,7 +33,6 @@ import Mask from './data-display/mask'
 import Placement from './data-display/placement'
 import Toolbar from './data-display/toolbar'
 import Window from './data-display/window'
-
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -53,6 +53,7 @@ const components: Plugin[] = [
   ColorPicker,
   ColorPickPanel,
   ExportFileModal,
+  GradientColorSelect,
   ImgCheckbox,
   InputNumberPanel,
   SettingForm,
@@ -98,6 +99,7 @@ export {
   ColorPicker,
   ColorPickPanel,
   ExportFileModal,
+  GradientColorSelect,
   ImgCheckbox,
   InputNumberPanel,
   SettingForm,

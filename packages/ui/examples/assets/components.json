@@ -74,6 +74,10 @@
             "name": "导出文件对话框"
           },
           {
+            "id": "GradientColorSelect",
+            "name": "渐变颜色选择器"
+          },
+          {
             "id": "ImgCheckbox",
             "name": "图片多选框"
           },

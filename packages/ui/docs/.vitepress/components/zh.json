@@ -63,6 +63,10 @@
         "link": "export-file-modal"
       },
       {
+        "text": "GradientColorSelect 渐变颜色选择器",
+        "link": "gradient-color-select"
+      },
+      {
         "text": "ImgCheckbox 图片多选框",
         "link": "img-checkbox"
       },
