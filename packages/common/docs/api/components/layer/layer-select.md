@@ -18,7 +18,7 @@
 | ------------------------ | ------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------ | ---- |
 | value(v-model)           | 选中的图层id，单选为string类型，多选为数组类型，默认为空数组       | string\|string[] | []                                                           |      |
 | layerTypes               | 要选择的图层类型，默认为M3D模型缓存和cesium3DTiles模型缓存图层     | array            | [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache] |      |
-| sceneSubLayerTypes       | 要选择的场景图层子图层类型，默认为M3D模型缓存                      | array            | [SubLayerType.IGSSceneSubM3DCache]                           |      |
+| sublayerTypes            | 要选择的子图层类型，默认为M3D模型缓存                              | array            | [SubLayerType.IGSSceneSubM3DCache]                           |      |
 | multiple                 | 是否是多选，默认是多选                                             | boolean          | true                                                         |      |
 | height                   | 选择器高度，单位像素                                               | number           | 300                                                          |      |
 | maxTagCount              | 最多显示多少个标签                                                 | number           | 2                                                            |      |

@@ -1,7 +1,7 @@
 import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
 import { zondy } from '@mapgis/webclient-common'
 
-const { LayerType, SubLayerType } = zondy.enum
+const { LayerType, SubLayerType, GeometryType } = zondy.enum
 const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
 
 export interface AttributeTableQueryRequest {
@@ -63,7 +63,7 @@ const getQueryServerAndMethodName = layerParams => {
         url,
         headers
       })
-      queryMethodName = 'queryFeatures'
+      queryMethodName = 'queryFeaturesInLayers'
       break
     default:
       break
@@ -85,7 +85,6 @@ const getQueryOptions = layerParams => {
 
   switch (type) {
     case SubLayerType.IGSMapImageSub:
-    case SubLayerType.ArcGISMapImageSub:
       queryOptions = {
         options: {
           layerId: layer.id,
@@ -101,6 +100,28 @@ const getQueryOptions = layerParams => {
           options.where = filter
           options.resultOffset = (pageNumber - 1) * pageSize
           options.resultRecordCount = pageSize
+        }
+      }
+      break
+    case SubLayerType.ArcGISMapImageSub:
+      queryOptions = {
+        options: {
+          layerId: layer.id,
+          ..._geometryToArcGISGeometry(geometry),
+          distance: distance.toString(),
+          where: attributeFilter,
+          resultOffset: 0,
+          resultRecordCount: 20,
+          outfields: fieldList ? fieldList.toString() : undefined
+        },
+        updateOptions: (options, { geometry, filter, pageNumber, pageSize }) => {
+          options = {
+            ...options,
+            ..._geometryToArcGISGeometry(geometry),
+            where: filter,
+            resultOffset: (pageNumber - 1) * pageSize,
+            resultRecordCount: pageSize
+          }
         }
       }
       break
@@ -124,6 +145,84 @@ const getQueryOptions = layerParams => {
       break
     default:
       break
+  }
+
+  /**
+   *
+   * @param geometry 几何转ArcGIS几何
+   */
+  function _geometryToArcGISGeometry(geometry) {
+    let arcgisGeometry: { geometry; geometryType }
+    const points = []
+
+    switch (geometry.getType()) {
+      case GeometryType.point:
+        arcgisGeometry = {
+          geometry: JSON.stringify({
+            x: geometry.coordinates[0],
+            y: geometry.coordinates[1]
+          }),
+          geometryType: 'esriGeometryPoint'
+        }
+        break
+      case GeometryType.lineString:
+        geometry.coordinates.forEach(coordinate => {
+          points.push([coordinate[0], coordinate[1]])
+        })
+        arcgisGeometry = {
+          geometry: JSON.stringify({
+            paths: [points]
+          }),
+          geometryType: 'esriGeometryPolyline'
+        }
+        break
+      case GeometryType.polygon:
+        geometry.coordinates[0].forEach(coordinate => {
+          points.push([coordinate[0], coordinate[1]])
+        })
+        arcgisGeometry = {
+          geometry: JSON.stringify({
+            rings: [points]
+          }),
+          geometryType: 'esriGeometryPolygon'
+        }
+        break
+      case GeometryType.extent:
+        arcgisGeometry = {
+          geometry: JSON.stringify({
+            xmin: geometry.xmin,
+            ymin: geometry.ymin,
+            xmax: geometry.xmax,
+            ymax: geometry.ymax
+          }),
+          geometryType: 'esriGeometryEnvelope'
+        }
+        break
+      case GeometryType.circle:
+        arcgisGeometry = {
+          geometry: JSON.stringify({
+            rings: [_circleToPolygon(geometry.center[0], geometry.center[1], geometry.radius)]
+          }),
+          geometryType: 'esriGeometryPolygon'
+        }
+        break
+    }
+
+    return arcgisGeometry
+  }
+
+  function _circleToPolygon(centerX, centerY, radius, numSides = 64) {
+    const coords = []
+    for (let i = 0; i < numSides; i++) {
+      const angle = (Math.PI * 2 * i) / numSides
+      const x = centerX + radius * Math.cos(angle)
+      const y = centerY + radius * Math.sin(angle)
+      coords.push([x, y])
+    }
+    // 首尾相连
+    coords.push(coords[0])
+
+    return coords
   }
 
   return queryOptions

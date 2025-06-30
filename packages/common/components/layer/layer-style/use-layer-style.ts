@@ -51,7 +51,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
 
   // 图层类型
   const layerTypes = [LayerType.IGSFeature, LayerType.GeoJSON, LayerType.WFS]
-  const sceneSubLayerTypes = [
+  const sublayerTypes = [
     SubLayerType.IGSVectorTileSub,
     SubLayerType.ArcGISVectorTileSub,
     SubLayerType.IGSMapImageSub,
@@ -483,7 +483,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
     symbols,
     showLayerSelect,
     layerTypes,
-    sceneSubLayerTypes,
+    sublayerTypes,
     _getFieldTypeName,
     _rendererChanged,
     _classBreakModeChanged,

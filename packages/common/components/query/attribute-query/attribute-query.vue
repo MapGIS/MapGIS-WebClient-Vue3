@@ -7,7 +7,7 @@
             ref="layerSelectRef"
             v-model:value="selectedLayerId"
             :layerTypes="layerTypes"
-            :sceneSubLayerTypes="sceneSubLayerTypes"
+            :sublayerTypes="sublayerTypes"
             :multiple="false"
             treeDefaultExpandAll
             @change="handleLayerSelectChange"
@@ -185,7 +185,7 @@ const {
   fieldValueTableData,
   showAttributeFilterBuilder,
   layerTypes,
-  sceneSubLayerTypes,
+  sublayerTypes,
   layerParams,
   queryOtherOptions,
   queryResult,

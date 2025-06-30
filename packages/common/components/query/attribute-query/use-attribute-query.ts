@@ -46,8 +46,8 @@ export const useAttributeQuery = (
     attributeQueryLayer: null,
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
-    // 场景子图层类型列表
-    sceneSubLayerTypes: [SubLayerType.IGSMapImageSub],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
     // 构建查询参数
     layerParams: null,
     // 构建的其他查询选项

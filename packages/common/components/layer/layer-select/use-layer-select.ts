@@ -17,7 +17,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   const treeLayers = computed(() => {
     // 防止layerList被引用更改
     const layerListClone = deepClone(layerList.value)
-    return _getTreeLayers(layerListClone, props.layerTypes, props.sceneSubLayerTypes)
+    return _getTreeLayers(layerListClone, props.layerTypes, props.sublayerTypes)
   })
 
   watch(() => treeLayers.value.length, _handleLayerLengthChange)
@@ -98,21 +98,21 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
    * @description 递归筛选图层类型
    * @param layers 要筛选类型的图层
    * @param layerTypes 要筛选的图层类型
-   * @param sceneSubLayerTypes 要筛选的场景图层子类型
+   * @param sublayerTypes 要筛选的子图层类型
    * @returns 符合类型的图层列表
    */
-  function _getTreeLayers(layers: Layer[], layerTypes: string[], sceneSubLayerTypes: string[], level = 1): Layer[] {
+  function _getTreeLayers(layers: Layer[], layerTypes: string[], sublayerTypes: string[], level = 1): Layer[] {
     return layers.filter((layer: Layer) => {
       if (layer.sublayers?.length) {
         if (!props.multiple) {
           layer.selectable = false
         }
 
-        layer.sublayers = _getTreeLayers(layer.sublayers, layerTypes, sceneSubLayerTypes, level + 1)
+        layer.sublayers = _getTreeLayers(layer.sublayers, layerTypes, sublayerTypes, level + 1)
       }
       if (level > 1) {
         // 说明是场景图层的子图层
-        return layer.visible && sceneSubLayerTypes.includes(layer.type)
+        return layer.visible && sublayerTypes.includes(layer.type)
       }
       return layer.visible && (layerTypes.includes(layer.type) || (isScene(layer.type) && layer.sublayers?.length))
     })

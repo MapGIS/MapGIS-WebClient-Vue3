@@ -20,9 +20,9 @@ export const layerSelectProps = {
     default: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache]
   },
   /**
-   * @description 要选择的场景图层子图层类型，默认为M3D模型缓存
+   * @description 要选择的子图层类型，默认为M3D模型缓存
    */
-  sceneSubLayerTypes: {
+  sublayerTypes: {
     type: Array as PropType<string[]>,
     default: [SubLayerType.IGSSceneSubM3DCache]
   },

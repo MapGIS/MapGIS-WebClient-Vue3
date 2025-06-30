@@ -15,7 +15,7 @@
         ref="layerSelectRef"
         v-model:value="checkedLayerId"
         :layerTypes="layerTypes"
-        :sceneSubLayerTypes="sceneSubLayerTypes"
+        :sublayerTypes="sublayerTypes"
         :multiple="false"
         treeDefaultExpandAll
       />
@@ -210,7 +210,7 @@ const {
   showLayerSelect,
   checkedLayerId,
   layerTypes,
-  sceneSubLayerTypes,
+  sublayerTypes,
   _getFieldTypeName,
   _rendererChanged,
   _classBreakModeChanged,

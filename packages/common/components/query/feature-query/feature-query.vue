@@ -39,7 +39,7 @@
             ref="layerSelectRef"
             v-model:value="selectedQueryLayerIds"
             :layerTypes="layerTypes"
-            :sceneSubLayerTypes="sceneSubLayerTypes"
+            :sublayerTypes="sublayerTypes"
             :multiple="true"
             treeDefaultExpandAll
           />
@@ -110,7 +110,7 @@ const {
   bufferUnit,
   activeId,
   layerTypes,
-  sceneSubLayerTypes,
+  sublayerTypes,
   layersParams,
   queryOtherOptions,
   queryResult,
