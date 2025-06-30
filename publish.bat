@@ -8,7 +8,7 @@ cd /d %~dp0
 setlocal
 
 call pnpm ui:publish
-@REM call pnpm common:publish
+call pnpm common:publish
 @REM call pnpm leaflet:publish
 call pnpm mapboxgl:publish
 call pnpm cesium:publish
