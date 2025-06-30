@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
 import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import type { ClassificationItem } from '@mapgis/webclient-vue3-ui-components'
+import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 import TerrainSlopePopup from './terrain-slope-popup.vue'
 
 export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<TerrainSlopeEmits>['emit']) => {

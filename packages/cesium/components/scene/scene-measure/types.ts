@@ -1,6 +1,6 @@
 import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
-import { basicMeasureProps, basicMeasureEmits } from '@mapgis/webclient-vue3-common-components'
+import { basicMeasureProps, basicMeasureEmits } from '../../../../common/components/view/basic-measure/types'
 
 export const sceneMeasureProps = {
   ...basicMeasureProps,

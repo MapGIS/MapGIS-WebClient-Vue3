@@ -2,7 +2,7 @@ import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainIsolineProps, TerrainIsolineEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
-import type { ClassificationItem } from '@mapgis/webclient-vue3-ui-components'
+import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 
 export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext<TerrainIsolineEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).

@@ -1,6 +1,6 @@
 import { definePropType } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
-import type { ClassificationItem } from '@mapgis/webclient-vue3-ui-components'
+import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 
 export const terrainIsolineProps = {
   /**
