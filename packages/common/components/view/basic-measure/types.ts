@@ -31,7 +31,7 @@ export const basicMeasureProps = {
   /**
    * @description 绘制样式
    */
-  style: {
+  measureStyle: {
     type: Object,
     default: () => ({
       ...defaultMeasureStyle

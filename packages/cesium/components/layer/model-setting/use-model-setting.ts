@@ -9,7 +9,7 @@ export const useModelSetting = (
   emit: SetupContext<ModelSettingEmits>['emit'],
   layerSelectRef
 ) => {
-  const { sceneView, zondy, viewer, Cesium, map } = useScene()
+  const { sceneView, zondy, viewer, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({

@@ -31,7 +31,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     // 测量功能项
     measureItems: props.measureItems,
     // 绘制样式
-    style: props.style,
+    measureStyle: props.measureStyle,
     // 是否连续绘制
     continueDrawing: props.continueDrawing,
     // 当前激活的测量项id
@@ -114,15 +114,15 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   }
 
   // 初始化默认的绘制样式
-  if (!state.style || !Object.keys(state.style).length) {
-    state.style = { ...defaultStyle }
+  if (!state.measureStyle || !Object.keys(state.measureStyle).length) {
+    state.measureStyle = { ...defaultStyle }
   }
 
   watch(
-    () => state.style,
+    () => state.measureStyle,
     () => {
       _updateMeasureStyle()
-      emit('styleChange', state.style)
+      emit('styleChange', state.measureStyle)
     },
     {
       deep: true
@@ -203,16 +203,16 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
   function _updateMeasureStyle() {
     const sketchStyle = new SketchStyle({
       lineStyle: new SimpleLineSymbol({
-        color: new Color.fromColor(state.style.lineColor),
-        width: state.style.lineWidth,
-        style: state.style.lineStyle
+        color: new Color.fromColor(state.measureStyle.lineColor),
+        width: state.measureStyle.lineWidth,
+        style: state.measureStyle.lineStyle
       }),
       fillStyle: new SimpleFillSymbol({
-        color: new Color.fromColor(state.style.fillColor),
+        color: new Color.fromColor(state.measureStyle.fillColor),
         outline: new SimpleLineSymbol({
-          color: new Color.fromColor(state.style.lineColor),
-          width: state.style.lineWidth,
-          style: state.style.lineStyle
+          color: new Color.fromColor(state.measureStyle.lineColor),
+          width: state.measureStyle.lineWidth,
+          style: state.measureStyle.lineStyle
         })
       })
     })
@@ -227,7 +227,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       // 找到当前激活的量算项
       const activeMeasure = state.measureItems.find(item => item.id === state.activeId)
       // 再次开启量算
-      activeMeasure.action(state.unit)
+      activeMeasure.action()
     }
   }
 

@@ -3,7 +3,7 @@
     ref="basicMeasureRef"
     :class="[ns.b()]"
     :measureItems="measureItems"
-    :style="style"
+    :measureStyle="measureStyle"
     :continueDrawing="continueDrawing"
     @itemChange="handleItemChange"
     @styleChange="handleStyleChange"
@@ -46,7 +46,7 @@ const basicMeasureRef = ref()
 
 const {
   measureItems,
-  style,
+  measureStyle,
   continueDrawing,
   realtime,
   showRuntimeResultSwitch,

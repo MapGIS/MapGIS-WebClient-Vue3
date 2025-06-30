@@ -1,4 +1,4 @@
-import { toRefs, reactive, onUnmounted, computed, onDeactivated } from 'vue'
+import { toRefs, reactive, onBeforeUnmount, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneMeasureProps, SceneMeasureEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -28,7 +28,7 @@ export const useSceneMeasure = (
     // 是否显示实时面积、距离量算结果(贴地距离、贴地面积)
     realtime: props.realtime,
     // 绘制样式
-    style: props.style,
+    measureStyle: props.measureStyle,
     // 是否连续绘制
     continueDrawing: props.continueDrawing,
     // 是否显示多个量算结果
@@ -115,7 +115,7 @@ export const useSceneMeasure = (
    * @description 公共属性
    */
   const commonOptions = computed(() => {
-    const { lineColor, lineWidth } = state.style
+    const { lineColor, lineWidth } = state.measureStyle
 
     return {
       // 是否连续绘制，true：是，false：否
@@ -157,7 +157,7 @@ export const useSceneMeasure = (
     }
   })
 
-  onUnmounted(() => {
+  onBeforeUnmount(() => {
     clearState()
   })
 
@@ -203,7 +203,7 @@ export const useSceneMeasure = (
    * @description 更新绘制样式
    */
   function handleStyleChange(style: object) {
-    state.style = { ...style }
+    state.measureStyle = { ...style }
   }
 
   /**

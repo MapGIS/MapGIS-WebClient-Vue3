@@ -98,7 +98,7 @@ export const featureQueryProps = {
   /**
    * @description 绘制样式
    */
-  style: {
+  queryDrawStyle: {
     type: Object,
     default: () => {
       return {

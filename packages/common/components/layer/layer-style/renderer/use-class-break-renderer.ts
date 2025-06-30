@@ -199,7 +199,7 @@ export const useClassBreakRenderer = (
   const _editInfo = (classBreakInfo: any) => {
     // 分段范围的最小值不能大于等于最大值
     if (classBreakInfo.minValue >= classBreakInfo.maxValue) {
-      message.warn('分段范围的最小值不能大于等于最大值！')
+      message.warning('分段范围的最小值不能大于等于最大值！')
     }
     // 分段范围的最小值和最大值不能在已存在的范围中
     else {
@@ -212,7 +212,7 @@ export const useClassBreakRenderer = (
             classBreakInfos[index].minValue <= classBreakInfo.minValue &&
             classBreakInfo.minValue <= classBreakInfos[index].maxValue
           ) {
-            message.warn('分段范围的最小值不能再已存在的范围中！')
+            message.warning('分段范围的最小值不能再已存在的范围中！')
             _isInBreak = true
             break
           }
@@ -220,7 +220,7 @@ export const useClassBreakRenderer = (
             classBreakInfos[index].minValue <= classBreakInfo.maxValue &&
             classBreakInfo.maxValue <= classBreakInfos[index].maxValue
           ) {
-            message.warn('分段范围的最大值不能再已存在的范围中！')
+            message.warning('分段范围的最大值不能再已存在的范围中！')
             _isInBreak = true
             break
           }

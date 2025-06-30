@@ -53,16 +53,16 @@
     <div :class="ns.e('setting')" v-if="showSettingPanel">
       <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default">
         <a-form-item label="线样式">
-          <a-select v-model:value="style.lineStyle" :options="lineOptions" :auto-width="true" />
+          <a-select v-model:value="measureStyle.lineStyle" :options="lineOptions" :auto-width="true" />
         </a-form-item>
         <a-form-item label="线颜色">
-          <mapgis-ui-color-picker :disableAlpha="false" :showColorText="false" v-model:color="style.lineColor" />
+          <mapgis-ui-color-picker :disableAlpha="false" :showColorText="false" v-model:color="measureStyle.lineColor" />
         </a-form-item>
         <a-form-item label="线宽度">
-          <a-input-number v-model:value="style.lineWidth" :min="1" :auto-width="true" />
+          <a-input-number v-model:value="measureStyle.lineWidth" :min="1" :auto-width="true" />
         </a-form-item>
         <a-form-item label="填充颜色">
-          <mapgis-ui-color-picker :disableAlpha="false" :showColorText="false" v-model:color="style.fillColor" />
+          <mapgis-ui-color-picker :disableAlpha="false" :showColorText="false" v-model:color="measureStyle.fillColor" />
         </a-form-item>
       </mapgis-ui-setting-form>
     </div>
@@ -85,7 +85,7 @@ const ns = useNamespace('basic-measure')
 
 const {
   measureItems,
-  style,
+  measureStyle,
   activeId,
   unit,
   unitOptions,

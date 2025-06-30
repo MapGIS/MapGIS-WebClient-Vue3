@@ -68,7 +68,7 @@ export const useFeatureQuery = (
     // 是否显示查询区域
     geometryVisible: props.geometryVisible,
     // 绘制样式
-    style: props.style,
+    queryDrawStyle: props.queryDrawStyle,
     // 缓冲距离
     bufferDistance: props.bufferDistance,
     // 缓冲单位
@@ -155,8 +155,8 @@ export const useFeatureQuery = (
   }
 
   // 初始化默认的绘制样式
-  if (!state.style || !Object.keys(state.style).length) {
-    state.style = { ...defaultStyle }
+  if (!state.queryDrawStyle || !Object.keys(state.queryDrawStyle).length) {
+    state.queryDrawStyle = { ...defaultStyle }
   }
 
   // 是否显示缓冲距离设置面板，仅有绘制点和线时，才显示缓冲距离设置面板
@@ -701,24 +701,24 @@ export const useFeatureQuery = (
   }
 
   function _createSketchStyle() {
-    const { style } = state
+    const { queryDrawStyle } = state
 
     return new SketchStyle({
       vertexStyle: new SimpleMarkerSymbol({
-        color: new Color.fromColor(style.pointColor),
-        size: style.pointSize
+        color: new Color.fromColor(queryDrawStyle.pointColor),
+        size: queryDrawStyle.pointSize
       }),
       lineStyle: new SimpleLineSymbol({
-        color: new Color.fromColor(style.lineColor),
-        width: style.lineWidth,
-        style: style.lineStyle
+        color: new Color.fromColor(queryDrawStyle.lineColor),
+        width: queryDrawStyle.lineWidth,
+        style: queryDrawStyle.lineStyle
       }),
       fillStyle: new SimpleFillSymbol({
-        color: new Color.fromColor(style.fillColor),
+        color: new Color.fromColor(queryDrawStyle.fillColor),
         outline: new SimpleLineSymbol({
-          color: new Color.fromColor(style.lineColor),
-          width: state.style.lineWidth,
-          style: state.style.lineStyle
+          color: new Color.fromColor(queryDrawStyle.lineColor),
+          width: state.queryDrawStyle.lineWidth,
+          style: state.queryDrawStyle.lineStyle
         })
       })
     })
