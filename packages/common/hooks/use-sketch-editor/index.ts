@@ -154,6 +154,8 @@ export const useSketchEditor = (
       }
       if (event.state === SketchEditorState.complete) {
         geometry = event.feature.geometry
+        // 这里记录feature的id，方便后面移除
+        geometry.id = event.feature.id
         if (drawResolve) {
           drawResolve(geometry)
           drawResolve = null
@@ -198,21 +200,26 @@ export const useSketchEditor = (
    * @return 返回绘制完成后的笛卡尔坐标，geometry
    */
   async function asyncDrawWrapper(draw: Function, callBack?: Function): Promise<Geometry> {
-    if (callBack) {
+    if (draw.name === 'addPoint') {
+      // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容，这里需要单独处理
+      // promise的链式调用不适用于绘制点
+      return new Promise(resolve => {
+        draw()
+        drawResolve = resolve
+      })
+    } else {
+      // 这里是promise的链式调用
       return new Promise(resolve1 => {
         draw()
         addFirstPointResolve = resolve1
       }).then(event => {
         // 回调函数返回绘制的第一个点
-        callBack(graphicsLayer, event)
+        if (callBack) {
+          callBack(graphicsLayer, event)
+        }
         return new Promise(resolve2 => {
           drawResolve = resolve2
         })
-      })
-    } else {
-      return new Promise(resolve => {
-        draw()
-        drawResolve = resolve
       })
     }
   }

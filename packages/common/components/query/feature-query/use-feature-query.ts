@@ -93,6 +93,9 @@ export const useFeatureQuery = (
     { label: '千米', value: 'kilometer' }
   ]
 
+  // 前一个绘制要素的id
+  let preFeatureId
+
   const defaultStyle = {
     ...defaultQueryDrawStyle
   }
@@ -292,31 +295,60 @@ export const useFeatureQuery = (
   }
 
   /**
+   * @description 绘制第一个点的时候触发
+   * @param graphicsLayer
+   * @param _event
+   */
+  function _handleFirstPoint(graphicsLayer, _event) {
+    if (state.continueDrawing && preFeatureId) {
+      // 开启连续绘制，先移除之前绘制的内容,这里一定会在新的geometry返回前先执行
+      const preFeature = graphicsLayer.findGraphicById(preFeatureId)
+      if (preFeature) {
+        graphicsLayer.remove(preFeature)
+      }
+    }
+  }
+
+  /**
    * 开始查询绘制
    * @param draw 绘制对象
+   * @param {Boolean} disableDrawWrapper 是否禁用绘制函数，由连续绘制触发，则需要禁用绘制函数
    */
-  async function _startQueryDrawing(draw) {
-    // 激活绘制工具进行绘制
-    state.geometry = await asyncDrawWrapper(draw)
-
-    // 停止绘制
-    stopDraw()
-    // 删除绘制
-    removeAllDraw()
-
-    // 显示查询区域，则绘制几何
-    if (state.geometryVisible) {
-      _showQueryGeometry()
+  async function _startQueryDrawing(draw, disableDrawWrapper?: boolean) {
+    if (!disableDrawWrapper) {
+      // 激活绘制工具进行绘制
+      state.geometry = await asyncDrawWrapper(draw)
+      preFeatureId = state.geometry.id
     }
 
-    if (state.continueDrawing) {
-      // 待基础量算中的使用的草图编辑器支持连续绘制之后这里再补充相关的代码
-    } else {
-      state.activeId = ''
+    // 不显示查询区域，则移除绘制内容
+    if (!state.geometryVisible) {
+      // 删除绘制
+      removeAllDraw()
     }
 
     // 构造查询条件
     _buildQueryParams(state.geometry)
+
+    if (state.continueDrawing) {
+      if (draw.name === 'addPoint') {
+        // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容
+        // 这里需要单独处理
+        state.geometry = await asyncDrawWrapper(draw)
+        const graphicsLayer = getGraphicsLayer()
+        const preFeature = graphicsLayer.findGraphicById(preFeatureId)
+        if (preFeature) {
+          graphicsLayer.remove(preFeature)
+        }
+      } else {
+        state.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
+      }
+      preFeatureId = state.geometry.id
+      // 再次开启量算
+      _startQueryDrawing(draw, true)
+    } else {
+      state.activeId = ''
+    }
   }
 
   /**
