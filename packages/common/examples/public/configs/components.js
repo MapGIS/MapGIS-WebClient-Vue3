@@ -45,11 +45,6 @@ window.COMPONENTS_CONFIG = [
     icon: 'layer',
     children: [
       {
-        component: 'MapgisLayerSelect',
-        name: '图层选择',
-        thumbnail: '/images/components/layer/layerSelect.png'
-      },
-      {
         component: 'MapgisLayerManager',
         name: '图层管理',
         thumbnail: '/images/components/layer/layerManager.png'
