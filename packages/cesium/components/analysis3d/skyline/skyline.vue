@@ -2,7 +2,9 @@
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item label="观察者位置">
-        <a-input v-model:value="observerLocation" placeholder="经度，纬度，高程" disabled />
+        <a-tooltip :title="observerLocation">
+          <a-input v-model:value="observerLocation" placeholder="经度，纬度，高程" disabled />
+        </a-tooltip>
       </a-form-item>
       <a-form-item label="线宽度">
         <a-input-number v-model:value="lineWidth" :min="1" :max="10" :step="1" />
