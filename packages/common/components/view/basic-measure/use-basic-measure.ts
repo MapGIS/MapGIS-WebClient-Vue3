@@ -61,7 +61,8 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
 
   let geometry
 
-  let preGeometry
+  // 前一个绘制要素的id
+  let preFeatureId
 
   const lengthUnitOptions = [
     { label: '米', value: 'meters' },
@@ -220,26 +221,30 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     setSketchStyle(sketchStyle)
   }
 
+  /**
+   * @description 绘制第一个点的时候触发
+   * @param graphicsLayer
+   * @param _event
+   */
   function _handleFirstPoint(graphicsLayer, _event) {
-    if (state.continueDrawing && preGeometry) {
+    if (state.continueDrawing && preFeatureId) {
       // 开启连续绘制，先移除之前绘制的内容,这里一定会在新的geometry返回前先执行
-      graphicsLayer.remove(preGeometry)
-      // 找到当前激活的量算项
-      const activeMeasure = state.measureItems.find(item => item.id === state.activeId)
-      // 再次开启量算
-      activeMeasure.action()
+      const preFeature = graphicsLayer.findGraphicById(preFeatureId)
+      if (preFeature) {
+        graphicsLayer.remove(preFeature)
+      }
     }
   }
 
   /**
    * @description 长度量算
-   * @param {Boolean} changeUnit 是否由切换量算结果单位触发
+   * @param {Boolean} disableDrawWrapper 是否禁用绘制函数，由切换量算结果单位触发，或者由连续绘制触发，则需要禁用绘制函数
    */
-  async function _lengthMeasure(changeUnit?: boolean) {
-    if (!changeUnit) {
+  async function _lengthMeasure(disableDrawWrapper?: boolean) {
+    if (!disableDrawWrapper) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolyline)
-      preGeometry = geometry
+      preFeatureId = geometry.id
     }
 
     // 计算平面长度
@@ -264,7 +269,9 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     // 连续绘制
     if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolyline, _handleFirstPoint)
-      preGeometry = geometry
+      preFeatureId = geometry.id
+      // 再次开启量算
+      _lengthMeasure(true)
     } else {
       state.activeId = ''
     }
@@ -272,13 +279,13 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
 
   /**
    * @description 面积量算
-   * @param {Boolean} changeUnit 是否由切换量算结果单位触发
+   * @param {Boolean} disableDrawWrapper 是否禁用绘制函数，由切换量算结果单位触发，或者由连续绘制触发，则需要禁用绘制函数
    */
-  async function _areaMeasure(changeUnit?: boolean) {
-    if (!changeUnit) {
+  async function _areaMeasure(disableDrawWrapper?: boolean) {
+    if (!disableDrawWrapper) {
       // 获取绘制完成后的坐标
       geometry = await asyncDrawWrapper(addPolygon)
-      preGeometry = geometry
+      preFeatureId = geometry.id
     }
 
     // 计算平面面积
@@ -309,7 +316,9 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     // 连续绘制
     if (state.continueDrawing) {
       geometry = await asyncDrawWrapper(addPolygon, _handleFirstPoint)
-      preGeometry = geometry
+      preFeatureId = geometry.id
+      // 再次开启量算
+      _areaMeasure(true)
     } else {
       state.activeId = ''
     }
