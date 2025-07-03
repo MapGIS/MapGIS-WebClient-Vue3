@@ -1,5 +1,5 @@
 <template>
-  <div :id="viewId" :class="[ns.b()]">
+  <div :id="viewId" :class="[ns.b()]" @contextmenu.prevent>
     <slot v-if="initialized" />
   </div>
 </template>
