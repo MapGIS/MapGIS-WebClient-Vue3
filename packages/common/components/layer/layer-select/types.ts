@@ -68,7 +68,7 @@ export const layerSelectProps = {
     type: Object,
     default: {
       label: 'title',
-      value: 'id',
+      value: 'key',
       children: 'sublayers'
     }
   }
