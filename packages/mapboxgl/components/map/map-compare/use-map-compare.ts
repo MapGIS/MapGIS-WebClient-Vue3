@@ -37,14 +37,6 @@ export const useMapCompare = (
     // 当卷帘模式为'vertical'(左右结构)时,1表示屏蔽左侧,2表示屏蔽右侧
     // 当卷帘模式为'horizontal'(上下结构)时,1表示屏蔽上侧,2表示屏蔽下侧
     direction: props.direction || 1,
-    // 第一个卷帘视图
-    firstMapView: undefined,
-    // 第二个卷帘视图
-    secondMapView: undefined,
-    // 第一个卷帘视图的map对象
-    firstMap: undefined,
-    // 第二个卷帘视图的map对象
-    secondMap: undefined,
     // 卷帘视图目标容器的id或者className
     teleportTo: undefined,
     // 地图视图最大显示范围
@@ -80,6 +72,15 @@ export const useMapCompare = (
     }
   ]
 
+  // 第一个卷帘视图
+  let firstMapView
+  // 第二个卷帘视图
+  let secondMapView
+  // 第一个卷帘视图的map对象
+  let firstMap
+  // 第二个卷帘视图的map对象
+  let secondMap
+
   // 卷帘对象
   let compareObject
 
@@ -109,11 +110,11 @@ export const useMapCompare = (
     }
     preCheckedLayerIds = state.checkedLayerIds
     if (state.checkedLayerIds && state.checkedLayerIds.length > 0) {
-      _updateCompareMap(state.firstMap, true)
-      _updateCompareMap(state.secondMap, false)
+      _updateCompareMap(firstMap, true)
+      _updateCompareMap(secondMap, false)
     } else {
-      state.firstMap = undefined
-      state.secondMap = undefined
+      firstMap = undefined
+      secondMap = undefined
     }
   })
 
@@ -155,8 +156,8 @@ export const useMapCompare = (
    * @param payload
    */
   function handleFirstMapViewLoad(payload) {
-    state.firstMapView = payload.mapView
-    state.firstMap = payload.map
+    firstMapView = payload.mapView
+    firstMap = payload.map
 
     _initCompareMap()
   }
@@ -166,8 +167,8 @@ export const useMapCompare = (
    * @param payload
    */
   function handleSecondMapViewLoad(payload) {
-    state.secondMapView = payload.mapView
-    state.secondMap = payload.map
+    secondMapView = payload.mapView
+    secondMap = payload.map
 
     _initCompareMap()
   }
@@ -176,16 +177,16 @@ export const useMapCompare = (
    * @description 初始化地图视图
    */
   function _initCompareMap() {
-    if (state.firstMap && state.secondMap) {
+    if (firstMap && secondMap) {
       firstMapLastLayerLoaded = false
       secondMapLastLayerLoaded = false
-      _updateCompareMap(state.firstMap, true)
-      _updateCompareMap(state.secondMap, false)
+      _updateCompareMap(firstMap, true)
+      _updateCompareMap(secondMap, false)
 
       // 初始化的时候，以选中图层的最大范围为视图范围
       const extent = _getLayersExtent(state.checkedLayerIds)
-      state.firstMapView.flyTo({ extent })
-      state.secondMapView.flyTo({ extent })
+      firstMapView.flyTo({ extent })
+      secondMapView.flyTo({ extent })
     }
   }
 
@@ -198,8 +199,6 @@ export const useMapCompare = (
     if (!compareMap) {
       return
     }
-    // 先清空map
-    compareMap.removeAll()
 
     const { direction } = state
 
@@ -233,27 +232,39 @@ export const useMapCompare = (
 
     if (layerIds && layerIds.length) {
       for (let i = 0; i < layerIds.length; i++) {
-        const layer = map.findLayerById(layerIds[i]).clone()
+        let visible = true
         if (!showSelectedLayers && state.checkedLayerIds.includes(layerIds[i])) {
           // 两个视图都加所有图层，只是设置图层的显示与不显示，确保两边视图的坐标系参数一致，保证缩放的一致性
-          layer.visible = false
+          visible = false
         }
-        layers.push(layer)
+        // 如果卷帘视图中存在图层，则只需要设置图层的显示隐藏
+        const compareLayer = compareMap.findLayerById(layerIds[i])
+        if (compareLayer) {
+          compareLayer.visible = visible
+          // 确保参与卷帘图层的显示顺序与图层选择顺序一致
+          compareMap.reorder(compareLayer, i)
+        } else {
+          const layer = map.findLayerById(layerIds[i]).clone()
+          layer.visible = visible
+          layers.push(layer)
+        }
       }
       // 添加图层
-      compareMap.addMany(layers)
-      layers[layers.length - 1].on(LayerEventType.layerViewCreated, () => {
-        if (isFirstMap) {
-          firstMapLastLayerLoaded = true
-        } else {
-          secondMapLastLayerLoaded = true
-        }
-        if (firstMapLastLayerLoaded && secondMapLastLayerLoaded) {
-          // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
-          // 这里是等最后一个图层加载完成后再去初始化卷帘组件
-          _initCompareView()
-        }
-      })
+      if (layers && layers.length > 0) {
+        compareMap.addMany(layers)
+        layers[layers.length - 1].on(LayerEventType.layerViewCreated, () => {
+          if (isFirstMap) {
+            firstMapLastLayerLoaded = true
+          } else {
+            secondMapLastLayerLoaded = true
+          }
+          if (firstMapLastLayerLoaded && secondMapLastLayerLoaded) {
+            // 初始化卷帘的时候，需先确保两边的mapView已初始化(至少都加了一个图层，确保两边坐标系信息一致)，
+            // 这里是等最后一个图层加载完成后再去初始化卷帘组件
+            _initCompareView()
+          }
+        })
+      }
     }
   }
 
@@ -291,9 +302,9 @@ export const useMapCompare = (
   function _initCompareView() {
     clearState()
 
-    if (state.firstMapView && state.secondMapView) {
+    if (firstMapView && secondMapView) {
       const parent = compareRef.value
-      compareObject = _compare(state.firstMapView.getInnerView(), state.secondMapView.getInnerView(), parent, {
+      compareObject = _compare(firstMapView.getInnerView(), secondMapView.getInnerView(), parent, {
         // mousemove: true,
         orientation: state.mode
       })
