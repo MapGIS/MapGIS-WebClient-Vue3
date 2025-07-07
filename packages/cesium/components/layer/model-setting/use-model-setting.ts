@@ -73,7 +73,7 @@ export const useModelSetting = (
   })
 
   /**
-   * 模型图层选择改变
+   * 模型缓存图层选择改变
    */
   function handleLayerSelectChange() {
     settingLayer = layerSelectRef.value.getSelectLayers()[0]
