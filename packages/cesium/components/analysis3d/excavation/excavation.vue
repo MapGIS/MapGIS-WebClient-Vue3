@@ -7,7 +7,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item :labelCol="{ span: 11 }">
+      <a-form-item>
         <template #label>
           <span style="padding-right: 4px">模型缓存图层</span>
           <a-tooltip placement="topLeft">

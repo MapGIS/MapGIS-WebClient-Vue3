@@ -1,7 +1,13 @@
 <template>
   <div :class="[ns.b()]">
-    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="模型缓存图层" :labelCol="{ span: 9 }">
+    <mapgis-ui-setting-form
+      layout="horizontal"
+      itemLayout="grid"
+      :labelCol="{ span: 9 }"
+      size="default"
+      :class="ns.e('form')"
+    >
+      <a-form-item label="模型缓存图层">
         <mapgis-layer-select ref="layerSelectRef" v-model:value="checkedLayerIds" />
       </a-form-item>
       <a-form-item label="剖切方式">
@@ -25,7 +31,7 @@
           </a-select>
         </a-form-item>
         <a-form-item label="动画时间">
-          <a-input-number v-model:value="animateTime" :step="1" />
+          <a-input-number v-model:value="animateTime" :step="1" addon-after="秒" />
         </a-form-item>
         <a-form-item label="剖切距离">
           <mapgis-ui-input-number-panel
