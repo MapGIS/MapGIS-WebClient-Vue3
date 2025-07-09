@@ -48,7 +48,7 @@ function handLoad(payload) {
   } else if (mapView) {
     mapView.flyTo({
       center: [113, 30],
-      zoom: 8
+      zoom: 2
     })
   }
 }

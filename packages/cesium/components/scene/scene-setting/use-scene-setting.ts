@@ -1170,7 +1170,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     if (state.cloud) {
       cloudLayer = new Cesium.GlobeEffect(viewer, {
         cloudsDuration: state.cloudParams.speed * 1000,
-        cloudsImgSource: Cesium.buildModuleUrl('Assets/Images/clouds.png')
+        cloudsImgSource: Cesium.buildModuleUrl('MapGIS/Assets/Images/clouds.png')
       })
       cloudLayer.addGlobeClouds()
     }

@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-layer-style :layerId="layerId" class="mapgis-component-panel"></mapgis-layer-style>
+    <mapgis-layer-style class="mapgis-component-panel" :layerId="layerId"></mapgis-layer-style>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -12,13 +12,13 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { zondy, Map } from '@mapgis/webclient-common'
+import { zondy, Map, LayerEventType } from '@mapgis/webclient-common'
 
 const map = new Map()
 
 let engine = ref('cesium')
 
-const layerId = 'hubei4326FeatureV2'
+const layerId = 'hubei4326FeatureV2a'
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
@@ -43,104 +43,115 @@ function handLoad(payload) {
     map.add(tiandituImgLayer)
   }
 
-  // 添加湖北省4326要素服务V2
-  const hubei4326FeatureV2 = globalThis.getServiceURL('hubei4326FeatureV2')
-  hubei4326FeatureV2.renderer = new zondy.renderer.ClassBreakRenderer({
-    //字段名
-    field: 'GDP2016',
-    //默认样式
-    defaultSymbol: new zondy.symbol.SimpleFillSymbol({
-      //填充颜色
-      color: new zondy.Color(112, 67, 45, 0.6),
-      //点半径
-      size: 25,
-      //外边线样式
-      outline: new zondy.symbol.SimpleLineSymbol({
-        //线颜色
-        color: new zondy.Color(1, 167, 145, 1),
-        //线宽
-        width: 1
-      })
-    }),
-    //分段专题图字段样式
-    classBreakInfos: [
-      {
-        // 分段最大值
-        minValue: 0,
-        // 分段最大值
-        maxValue: 100,
-        //匹配到该值后的样式，更多样式详见：《SimpleMarkerSymbol》
-        symbol: new zondy.symbol.SimpleFillSymbol({
-          //填充颜色
-          color: new zondy.Color(112, 67, 45, 0.6),
-          //点半径
-          size: 25,
-          //外边线样式
-          outline: new zondy.symbol.SimpleLineSymbol({
-            //线颜色
-            color: new zondy.Color(1, 167, 145, 1),
-            //线宽
-            width: 1
-          })
+  // 添加湖北省4326要素服务
+  const hubei4326Feature = globalThis.getServiceURL(layerId)
+  let hubei4326FeatureLayer = map.findLayerById(hubei4326Feature.id)
+  if (!hubei4326FeatureLayer) {
+    hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326Feature })
+    hubei4326FeatureLayer.renderer = new zondy.renderer.ClassBreakRenderer({
+      //字段名
+      field: 'GDP2016',
+      //默认样式
+      defaultSymbol: new zondy.symbol.SimpleFillSymbol({
+        //填充颜色
+        color: new zondy.Color(112, 67, 45, 0.6),
+        //点半径
+        size: 25,
+        //外边线样式
+        outline: new zondy.symbol.SimpleLineSymbol({
+          //线颜色
+          color: new zondy.Color(1, 167, 145, 1),
+          //线宽
+          width: 1
         })
-      },
-      {
-        // 分段最小值
-        minValue: 100,
-        // 分段最大值
-        maxValue: 200,
-        //匹配到该值后的样式，更多样式详见：《SimpleMarkerSymbol》
-        symbol: new zondy.symbol.SimpleFillSymbol({
-          //填充颜色
-          color: new zondy.Color(228, 67, 45, 0.6),
-          //点半径
-          size: 25,
-          //外边线样式
-          outline: new zondy.symbol.SimpleLineSymbol({
-            //线颜色
-            color: new zondy.Color(1, 167, 145, 1),
-            //线宽
-            width: 1
+      }),
+      //分段专题图字段样式
+      classBreakInfos: [
+        {
+          // 分段最大值
+          minValue: 0,
+          // 分段最大值
+          maxValue: 100,
+          //匹配到该值后的样式
+          symbol: new zondy.symbol.SimpleFillSymbol({
+            //填充颜色
+            color: new zondy.Color(112, 67, 45, 0.6),
+            //点半径
+            size: 25,
+            //外边线样式
+            outline: new zondy.symbol.SimpleLineSymbol({
+              //线颜色
+              color: new zondy.Color(1, 167, 145, 1),
+              //线宽
+              width: 1
+            })
           })
+        },
+        {
+          // 分段最小值
+          minValue: 100,
+          // 分段最大值
+          maxValue: 200,
+          //匹配到该值后的样式
+          symbol: new zondy.symbol.SimpleFillSymbol({
+            //填充颜色
+            color: new zondy.Color(228, 67, 45, 0.6),
+            //点半径
+            size: 25,
+            //外边线样式
+            outline: new zondy.symbol.SimpleLineSymbol({
+              //线颜色
+              color: new zondy.Color(1, 167, 145, 1),
+              //线宽
+              width: 1
+            })
+          })
+        },
+        {
+          // 分段最小值
+          minValue: 200,
+          // 分段最大值
+          maxValue: 500,
+          //匹配到该值后的样式
+          symbol: new zondy.symbol.SimpleFillSymbol({
+            //填充颜色
+            color: new zondy.Color(112, 221, 221, 0.6),
+            //点半径
+            size: 25,
+            //外边线样式
+            outline: new zondy.symbol.SimpleLineSymbol({
+              //线颜色
+              color: new zondy.Color(1, 167, 145, 1),
+              //线宽
+              width: 1
+            })
+          })
+        }
+      ]
+    })
+    map.add(hubei4326FeatureLayer)
+
+    hubei4326FeatureLayer.on(LayerEventType.layerViewCreated, () => {
+      if (sceneView) {
+        sceneView.flyTo({
+          extent: hubei4326FeatureLayer.extent
         })
-      },
-      {
-        // 分段最小值
-        minValue: 200,
-        // 分段最大值
-        maxValue: 500,
-        //匹配到该值后的样式，更多样式详见：《SimpleMarkerSymbol》
-        symbol: new zondy.symbol.SimpleFillSymbol({
-          //填充颜色
-          color: new zondy.Color(112, 221, 221, 0.6),
-          //点半径
-          size: 25,
-          //外边线样式
-          outline: new zondy.symbol.SimpleLineSymbol({
-            //线颜色
-            color: new zondy.Color(1, 167, 145, 1),
-            //线宽
-            width: 1
-          })
+      } else if (mapView) {
+        mapView.flyTo({
+          extent: hubei4326FeatureLayer.extent
         })
       }
-    ]
-  })
-  let hubei4326FeatureV2Layer = map.findLayerById(hubei4326FeatureV2.id)
-  if (!hubei4326FeatureV2Layer) {
-    hubei4326FeatureV2Layer = new zondy.layer.IGSFeatureLayer({ ...hubei4326FeatureV2 })
-    map.add(hubei4326FeatureV2Layer)
-  }
-
-  if (sceneView) {
-    sceneView.flyTo({
-      center: [113, 30, 20000000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
-      center: [113, 30],
-      zoom: 8
-    })
+  } else {
+    if (sceneView) {
+      sceneView.flyTo({
+        extent: hubei4326FeatureLayer.extent
+      })
+    } else if (mapView) {
+      mapView.flyTo({
+        extent: hubei4326FeatureLayer.extent
+      })
+    }
   }
 }
 </script>

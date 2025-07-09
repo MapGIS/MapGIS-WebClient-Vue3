@@ -1,7 +1,13 @@
 <template>
   <div :class="[ns.b()]">
-    <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="M3D模型" v-if="showLayerSelect">
+    <mapgis-ui-setting-form
+      layout="horizontal"
+      itemLayout="grid"
+      :labelCol="{ span: 9 }"
+      size="default"
+      :class="ns.e('form')"
+    >
+      <a-form-item label="模型缓存图层" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -11,7 +17,7 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
-      <a-form-item label="M3D模型" v-else>
+      <a-form-item label="模型缓存图层" v-else>
         <div v-if="settingLayerTitlePair" :title="settingLayerTitlePair.tip" :class="ns.e('layer-name')">
           {{ settingLayerTitlePair.title }}
         </div>
@@ -30,6 +36,7 @@
           @change="changeMaximumMemoryUsage(maximumMemoryUsage)"
           :step="1"
           :min="1"
+          addonAfter="MB"
         />
       </a-form-item>
       <a-form-item label="阴影亮度">

@@ -26,6 +26,7 @@
               <a-input-number
                 v-model:value="record.max"
                 size="small"
+                :readonly="valueReadonly"
                 :min="record.min"
                 :max="getMax(index)"
                 @change="changeMax(record, index)"
@@ -33,8 +34,11 @@
             </a-col>
           </a-row>
           <template v-else>
-            <a-input-number v-if="typeof record.unique === 'number'" v-model:value="record.unique" size="small" />
-            <a-input v-else v-model:value="record.unique" size="small" />
+            <div v-if="valueReadonly" :title="record.unique">{{ record.unique }}</div>
+            <template v-else>
+              <a-input-number v-if="typeof record.unique === 'number'" v-model:value="record.unique" size="small" />
+              <a-input v-else v-model:value="record.unique" size="small" />
+            </template>
           </template>
         </template>
         <template v-if="column.dataIndex === 'operation'">

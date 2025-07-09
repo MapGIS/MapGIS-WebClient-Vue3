@@ -5,26 +5,49 @@
         v-if="isMarkerSymbol"
         :symbol="symbol"
         :hasFormWrapper="false"
+        :typeSwitchEnabled="typeSwitchEnabled"
         @change="emit('change', $event)"
-      />
+      >
+        <template #color>
+          <slot name="color" />
+        </template>
+        <template #size>
+          <slot name="size" />
+        </template>
+      </mapgis-symbol-style-marker>
       <mapgis-symbol-style-line
         v-if="isLineSymbol"
         :symbol="symbol"
         :hasFormWrapper="false"
+        :typeSwitchEnabled="typeSwitchEnabled"
         @change="emit('change', $event)"
-      />
+      >
+        <template #color>
+          <slot name="color" />
+        </template>
+      </mapgis-symbol-style-line>
       <mapgis-symbol-style-fill
         v-if="isFillSymbol"
         :symbol="symbol"
         :hasFormWrapper="false"
+        :typeSwitchEnabled="typeSwitchEnabled"
         @change="emit('change', $event)"
-      />
+      >
+        <template #color>
+          <slot name="color" />
+        </template>
+      </mapgis-symbol-style-fill>
       <mapgis-symbol-style-text
         v-if="isTextSymbol"
         :symbol="symbol"
         :hasFormWrapper="false"
+        :typeSwitchEnabled="typeSwitchEnabled"
         @change="emit('change', $event)"
-      />
+      >
+        <template #color>
+          <slot name="color" />
+        </template>
+      </mapgis-symbol-style-text>
     </component>
   </div>
 </template>

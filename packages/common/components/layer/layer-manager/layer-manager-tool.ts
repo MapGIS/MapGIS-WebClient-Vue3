@@ -22,7 +22,6 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.layerStyle,
       LayerOperationType.divider,
       LayerOperationType.toTop,
       LayerOperationType.toBottom,
@@ -41,7 +40,6 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.layerStyle,
       LayerOperationType.divider,
       LayerOperationType.query,
       LayerOperationType.table,
@@ -169,7 +167,6 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.layerStyle,
       LayerOperationType.labelStyle,
       LayerOperationType.divider,
       LayerOperationType.rename

@@ -44,7 +44,7 @@ function handLoad(payload) {
   }
 
   // 添加湖北省4326瓦片服务
-  const hubei4326Tile = globalThis.getServiceURL('hubei4326Tile')
+  const hubei4326Tile = globalThis.getServiceURL(layerId)
   let hubei4326TileLayer = map.findLayerById(hubei4326Tile.id)
   if (!hubei4326TileLayer) {
     hubei4326TileLayer = new zondy.layer.IGSTileLayer({ ...hubei4326Tile })
@@ -53,12 +53,12 @@ function handLoad(payload) {
 
   if (sceneView) {
     sceneView.flyTo({
-      center: [113, 30, 20000000]
+      center: [112.246, 31.072, 1200000]
     })
   } else if (mapView) {
     mapView.flyTo({
-      center: [113, 30],
-      zoom: 8
+      center: [112.246, 31.072],
+      zoom: 5
     })
   }
 }

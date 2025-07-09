@@ -136,6 +136,7 @@ export const useSceneMeasure = (
       verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
       // 是否显示label的背景
       showBackground: true,
+      backgroundColor: new Cesium.Color(0, 0.6, 0.1, 0.4),
       // 量算点样式
       pointStyle: {
         color: Cesium.Color.RED,
@@ -220,6 +221,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointStyle,
       lineStyle
     } = commonOptions.value
@@ -235,12 +237,14 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointStyle,
       lineStyle,
       // label 相对于设定点的偏移位置
       pixelOffset: new Cesium.Cartesian2(0, -4),
       // 地形贴地长度量算
       isTerrain: true,
+      showMoreInfo: true,
       // 量测结果单位，可选"meters" | "kilometers"
       unit: 'meters',
       // 回调函数，返回量测结果
@@ -278,6 +282,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       lineStyle
     } = commonOptions.value
 
@@ -292,6 +297,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       // label 相对于设定点的偏移位置
       pixelOffset: new Cesium.Cartesian2(0, -4),
       // 地形贴地长度量算
@@ -328,6 +334,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointColor
     } = commonOptions.value
 
@@ -342,6 +349,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointColor,
       // label 相对于设定点的偏移位置
       pixelOffset: new Cesium.Cartesian2(0, 50),
@@ -378,6 +386,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointColor
     } = commonOptions.value
 
@@ -391,6 +400,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointColor,
       pixelOffset: new Cesium.Cartesian2(0, -4),
       // 回调函数，返回量测结果
@@ -424,6 +434,7 @@ export const useSceneMeasure = (
       outlineWidth,
       verticalOrigin,
       showBackground,
+      backgroundColor,
       pointStyle,
       lineStyle
     } = commonOptions.value
@@ -442,6 +453,7 @@ export const useSceneMeasure = (
         outlineWidth,
         verticalOrigin,
         showBackground,
+        backgroundColor,
         pixelOffset: new Cesium.Cartesian2(0, -4)
       },
       pointStyle,

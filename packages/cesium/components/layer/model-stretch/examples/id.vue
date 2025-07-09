@@ -17,7 +17,7 @@ function handLoad(payload) {
   viewer.scene.globe.show = false
 
   // 添加地质体模型
-  const dizhiti = globalThis.getServiceURL('dizhiti')
+  const dizhiti = globalThis.getServiceURL(layerId)
   dizhiti.extensionOptions = {
     autoReset: true,
     hasSectionGeometry: true

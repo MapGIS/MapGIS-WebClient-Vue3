@@ -15,6 +15,13 @@ const symbolStyleBaseProps = {
   hasFormWrapper: {
     type: Boolean,
     default: true
+  },
+  /**
+   * @description 是否启用符号类型切换
+   */
+  typeSwitchEnabled: {
+    type: Boolean,
+    default: true
   }
 }
 

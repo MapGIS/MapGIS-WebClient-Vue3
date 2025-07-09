@@ -9,10 +9,10 @@
     >
       <a-form-item>
         <template #label>
-          <span style="padding-right: 4px">模型图层</span>
+          <span style="padding-right: 4px">模型缓存图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>选择参与开挖分析的模型图层，可通过切换选择模式，选择挖开图层或保留图层</span>
+              <span>选择参与开挖分析的模型缓存图层，可通过切换选择模式，选择挖开图层或保留图层</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>

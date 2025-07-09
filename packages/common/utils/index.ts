@@ -1,5 +1,5 @@
 export * from './types/index'
-export * from './object-tool'
 export * from './layer-type'
 export * from './layer-tool'
 export * from './symbol-tool'
+export * from './layer-service'

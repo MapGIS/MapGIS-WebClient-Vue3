@@ -40,9 +40,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     LayerType.webTile,
     LayerType.IGSScene,
     LayerType.M3DModelCache,
-    LayerType.cesium3DTilesModelCache,
-    LayerType.GeoJSON,
-    LayerType.IGSFeature
+    LayerType.cesium3DTilesModelCache
   ]
 
   // 瓦片lods表格列

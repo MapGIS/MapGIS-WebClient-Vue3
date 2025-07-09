@@ -8,7 +8,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item label="符号类型">
+      <a-form-item v-if="typeSwitchEnabled" label="符号类型">
         <a-select :value="symbol.type" @change="updateSymbolType">
           <a-select-option v-for="type in textTypes" :value="type.value" :key="type.value">
             {{ type.label }}
@@ -18,14 +18,16 @@
       <a-form-item label="文本内容">
         <a-textarea v-model:value="symbol.text" @change="updateSymbol" :rows="2" />
       </a-form-item>
-      <a-form-item label="颜色">
-        <mapgis-ui-color-picker
-          v-model:color="symbol.color"
-          :disableAlpha="false"
-          :showColorText="false"
-          @change="updateSymbol"
-        />
-      </a-form-item>
+      <slot name="color">
+        <a-form-item label="颜色">
+          <mapgis-ui-color-picker
+            v-model:color="symbol.color"
+            :disableAlpha="false"
+            :showColorText="false"
+            @change="updateSymbol"
+          />
+        </a-form-item>
+      </slot>
       <a-form-item v-if="isSimpleTextSymbol && isBackgroundColorConfigurable" label="背景颜色">
         <mapgis-ui-color-picker
           v-model:color="symbol.backgroundColor"

@@ -32,6 +32,8 @@ export const useLayerAttribute = (
   const state = reactive({
     // 图层信息,这里先定义为undefined，不然_init方法中报类型错误
     layerInfo: undefined,
+    // 模型设置图层标题对
+    layerTitlePair: { title: '', tip: '' },
     // 子域名数据源
     subDomainsDataSource: [],
     // 波段号数据源
@@ -85,9 +87,7 @@ export const useLayerAttribute = (
     LayerType.webTile,
     LayerType.IGSScene,
     LayerType.M3DModelCache,
-    LayerType.cesium3DTilesModelCache,
-    LayerType.GeoJSON,
-    LayerType.IGSFeature
+    LayerType.cesium3DTilesModelCache
   ]
 
   // 长度单位选择项

@@ -15,14 +15,16 @@
           </a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="isSimpleLineSymbol" label="颜色">
-        <mapgis-ui-color-picker
-          v-model:color="symbol.color"
-          :disableAlpha="false"
-          :showColorText="false"
-          @change="updateSymbol"
-        />
-      </a-form-item>
+      <slot name="color">
+        <a-form-item v-if="isSimpleLineSymbol" label="颜色">
+          <mapgis-ui-color-picker
+            v-model:color="symbol.color"
+            :disableAlpha="false"
+            :showColorText="false"
+            @change="updateSymbol"
+          />
+        </a-form-item>
+      </slot>
       <a-form-item v-if="isSimpleLineSymbol" label="宽度">
         <mapgis-ui-input-number-panel
           size="medium"

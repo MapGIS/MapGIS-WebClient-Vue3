@@ -5,7 +5,7 @@ export type ClassificationItem = {
   min?: number
   max?: number
   unique?: number | string
-  config: string
+  config: any
 }
 
 export const classificationSettingProps = {
@@ -13,7 +13,7 @@ export const classificationSettingProps = {
    * @description 分类列表，形如：[{min, max, config}]、[{unique, config}]或['config1', 'config2', 'config3']
    */
   items: {
-    type: definePropType<ClassificationItem[] | string[]>(Array)
+    type: definePropType<ClassificationItem[] | any[]>(Array)
   },
   /**
    * @description 值项标签，即{min, max}或{unique}对应的名称
@@ -23,7 +23,7 @@ export const classificationSettingProps = {
     default: ''
   },
   /**
-   * @description 配置项标签，即{config}或item字符串元素对应的名称
+   * @description 配置项标签，即{config}或item元素对应的名称
    */
   configLabel: {
     type: String,
@@ -49,6 +49,27 @@ export const classificationSettingProps = {
   minRangeItemCount: {
     type: Number,
     default: 1
+  },
+  /**
+   * @description 是否值项只读，默认false
+   */
+  valueReadonly: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * @description 是否允许调整分类数
+   */
+  itemCountEditable: {
+    type: Boolean,
+    default: true
+  },
+  /**
+   * @description 配置列宽度
+   */
+  configColumnWidth: {
+    type: [String, Number],
+    default: null
   }
 }
 

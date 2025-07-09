@@ -200,6 +200,70 @@ export const isSublayer = (layer: object, zondy: any): boolean => {
 }
 
 /**
+ * 查找已经加载了的图层
+ * @param options 参数同上面的findLayerByIdAsync和getInnerLayerAsync
+ */
+export const findLoadedLayerAsync = (options: {
+  layer?: any
+  layerId?: string
+  sublayerId?: string
+  view?: any
+  zondy?: any
+  map?: any
+  callback?: any
+}) => {
+  const { layer, layerId, sublayerId, view, zondy, map, callback } = options
+
+  if (layer) {
+    if (isSublayer(layer, zondy)) {
+      callback(layer)
+    } else {
+      if (layer.loaded) {
+        callback(layer)
+      } else {
+        getInnerLayerAsync({
+          layer,
+          view,
+          zondy,
+          callback: result => {
+            callback(result.layer)
+          }
+        })
+      }
+    }
+  } else {
+    findLayerByIdAsync({
+      layerId,
+      sublayerId,
+      map,
+      callback: findLayer => {
+        if (findLayer) {
+          if (isSublayer(findLayer, zondy)) {
+            callback(findLayer)
+          } else {
+            if (findLayer.loaded) {
+              callback(findLayer)
+            } else {
+              getInnerLayerAsync({
+                layerId,
+                sublayerId,
+                view,
+                zondy,
+                callback: result => {
+                  callback(result.layer)
+                }
+              })
+            }
+          }
+        } else {
+          callback(findLayer)
+        }
+      }
+    })
+  }
+}
+
+/**
  * 根据图层类型获取图层名称
  * @param {String} type 图层类型
  */

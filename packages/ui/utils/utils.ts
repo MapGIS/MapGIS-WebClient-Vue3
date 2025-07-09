@@ -1,3 +1,5 @@
+import tinycolor from 'tinycolor2'
+
 /**
  * @description 生成UUID字符串
  */
@@ -12,4 +14,32 @@ export function uuid() {
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
   })
   return UuidStr
+}
+
+/**
+ * 颜色转rgba字符串形式
+ *
+ * @param color 颜色
+ * @returns rgba字符串
+ */
+
+export function toRgbaString(color) {
+  const c = tinycolor(color)
+  const rgb = c.toRgb()
+
+  return `rgba(${rgb.r},${rgb.g},${rgb.b},${rgb.a})`
+}
+
+/**
+ * 颜色指定透明度并转rgba字符串形式
+ *
+ * @param color 颜色
+ * @returns rgba字符串
+ */
+
+export function toRgbaStringWithAlpha(color, alpha) {
+  const c = tinycolor(color).setAlpha(alpha)
+  const rgb = c.toRgb()
+
+  return `rgba(${rgb.r},${rgb.g},${rgb.b},${rgb.a})`
 }

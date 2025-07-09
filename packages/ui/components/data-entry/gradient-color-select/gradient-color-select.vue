@@ -1,5 +1,5 @@
 <template>
-  <a-select :class="[ns.b()]" :value="colors" @change="handleColorsChange" :disabled="disabled">
+  <a-select :class="[ns.b()]" :value="colors" @change="handleColorsChange($event, false)" :disabled="disabled">
     <a-select-option v-for="option in colorsOptions" :key="option.colors" :value="option.colors">
       <div :class="[ns.e('item')]" :style="{ background: option.style }"></div>
     </a-select-option>

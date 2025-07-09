@@ -19,7 +19,7 @@ export const useGradientColorSelect = (
   onMounted(() => {
     // 如果一开始没有传，直接赋值第一个渐变颜色
     if (props.colors === '') {
-      handleColorsChange(state.colorsOptions[0].colors)
+      handleColorsChange(state.colorsOptions[0].colors, true)
     }
   })
 
@@ -91,9 +91,9 @@ export const useGradientColorSelect = (
     return result
   }
 
-  function handleColorsChange(colors: string) {
+  function handleColorsChange(colors: string, isAuto) {
     emit('update:colors', colors)
-    emit('change', colors)
+    emit('change', colors, isAuto)
   }
 
   return { ...toRefs(state), generateColorSequence, handleColorsChange }

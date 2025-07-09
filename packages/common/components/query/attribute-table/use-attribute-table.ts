@@ -2,7 +2,7 @@ import { reactive, toRefs, onMounted, onUnmounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeTableProps, AttributeTableEmits } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import { deepClone } from '@mapgis/webclient-vue3-common-utils'
+import { cloneDeep } from 'lodash-es'
 import dayjs from 'dayjs'
 import { useFullscreen } from '@vueuse/core'
 import { getAttributeTableQueryRequest } from './attribute-table-tool'
@@ -221,7 +221,7 @@ export const useAttributeTable = (
   }
 
   function handleResetColumns() {
-    state.tableColumns = Object.assign(state.tableColumns, deepClone(state.tableColumnsCache))
+    state.tableColumns = Object.assign(state.tableColumns, cloneDeep(state.tableColumnsCache))
   }
 
   /**
@@ -336,7 +336,7 @@ export const useAttributeTable = (
     const fields = FldName.map((name, index) => {
       return {
         name,
-        value: FldAlias[index],
+        alias: FldAlias[index],
         type: FldType[index]
       }
     })
@@ -406,7 +406,7 @@ export const useAttributeTable = (
     })
 
     // 克隆初始列数据
-    state.tableColumnsCache = deepClone(state.tableColumns)
+    state.tableColumnsCache = cloneDeep(state.tableColumns)
   }
 
   /**

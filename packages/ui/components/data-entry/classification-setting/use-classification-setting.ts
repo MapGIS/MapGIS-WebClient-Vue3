@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ClassificationSettingProps, ClassificationSettingEmits } from './types'
 import { uniqueId } from 'lodash-es'
@@ -15,7 +15,7 @@ export const useClassificationSetting = (
         title: props.configLabel,
         dataIndex: 'config',
         align: 'center',
-        width: null
+        width: props.configColumnWidth
       }
     ]
 
@@ -31,8 +31,8 @@ export const useClassificationSetting = (
           width: null
         })
       }
-      // 是范围值就显示操作列
-      if (!props.uniqueValue) {
+      // 是范围值并且允许调整分类数就显示操作列
+      if (!props.uniqueValue && props.itemCountEditable) {
         columns.push({
           title: '操作',
           dataIndex: 'operation',
@@ -47,13 +47,13 @@ export const useClassificationSetting = (
 
   const defaultConfig = computed(() => {
     if (props.items && props.items.length > 0) {
-      return typeof props.items[0] === 'string' ? '' : props.items[0].config
+      return props.items[0].config ? props.items[0].config : props.items[0]
     }
     return ''
   })
 
   const onlyHasConfig = computed(() => {
-    return props.items && props.items.length > 0 && typeof props.items[0] === 'string'
+    return props.items && props.items.length > 0 && !props.items[0].config
   })
 
   watch(
@@ -85,6 +85,17 @@ export const useClassificationSetting = (
       deep: true
     }
   )
+
+  watch(
+    () => props.items,
+    () => {
+      initTableData()
+    }
+  )
+
+  onMounted(() => {
+    initTableData()
+  })
 
   /**
    * 修改选中行的最大值，后面一行的最小值同步变化
@@ -119,8 +130,17 @@ export const useClassificationSetting = (
       return
     }
     tableData.value = props.items.map(item => {
+      let key = uniqueId()
+
+      if (item.config) {
+        if (item.unique) {
+          key = `${item.unique}`
+        } else {
+          key = `${item.min}-${item.max}}`
+        }
+      }
       return {
-        key: uniqueId(),
+        key,
         ...item
       }
     })
@@ -176,15 +196,13 @@ export const useClassificationSetting = (
 
     tableData.value[index].max = num
     const node = {
-      key: uniqueId(),
+      key: `${num}-${max}}`,
       config: defaultConfig.value,
       min: num,
       max
     }
     tableData.value.splice(index + 1, 0, node)
   }
-
-  initTableData()
 
   return { tableColumns, tableData, changeMax, getMax, remove, add }
 }

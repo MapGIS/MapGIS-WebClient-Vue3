@@ -7,6 +7,9 @@
     :uniqueValue="uniqueValue"
     :showValue="showValue"
     :minRangeItemCount="minRangeItemCount"
+    :valueReadonly="valueReadonly"
+    :itemCountEditable="itemCountEditable"
+    :configColumnWidth="configColumnWidth"
     @update:items="emit('update:items', $event)"
     @change="emit('change', $event)"
   >

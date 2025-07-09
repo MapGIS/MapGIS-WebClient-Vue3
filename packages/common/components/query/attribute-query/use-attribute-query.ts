@@ -333,7 +333,7 @@ export const useAttributeQuery = (
    * @param layer 子图层id
    */
   function _getQuerySeverAndOptions(layer, sublayerId?: string) {
-    const { type, url, headers, gdbp } = layer
+    const { type, url, headers, gdbp, tokenKey, tokenValue } = layer
 
     // LayerType.IGSMapImage 地图服务图层
     // LayerType.ArcGISMapImage ArcGIS地图服务图层
@@ -342,6 +342,8 @@ export const useAttributeQuery = (
       case LayerType.IGSMapImage:
         queryServer = new MapServer({
           url,
+          tokenKey,
+          tokenValue,
           headers
         })
         queryOptions = { layerId: sublayerId }
@@ -349,6 +351,8 @@ export const useAttributeQuery = (
       case LayerType.IGSFeature:
         queryServer = new FeatureServer({
           url,
+          tokenKey,
+          tokenValue,
           headers
         })
         queryOptions = { gdbp }
@@ -356,6 +360,8 @@ export const useAttributeQuery = (
       case LayerType.ArcGISMapImage:
         queryServer = new ArcGISMapServer({
           url,
+          tokenKey,
+          tokenValue,
           headers
         })
         queryOptions = { layerId: sublayerId }
