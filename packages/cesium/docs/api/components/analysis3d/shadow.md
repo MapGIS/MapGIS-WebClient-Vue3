@@ -1,6 +1,6 @@
 # Shadow 阴影分析
 
-可用于分析指定区域内的的日照情况。
+可用于分析指定区域内的日照情况。
 
 > `<mapgis-3d-shadow></mapgis-3d-shadow>`
 
