@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="M3D模型" v-if="showLayerSelect">
+      <a-form-item label="模型缓存图层" :labelCol="{ span: 9 }" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -11,7 +11,7 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
-      <a-form-item label="M3D模型" v-else>
+      <a-form-item label="模型缓存图层" v-else>
         <div v-if="transformLayerTitlePair" :title="transformLayerTitlePair.tip" :class="ns.e('layer-name')">
           {{ transformLayerTitlePair.title }}
         </div>
