@@ -2,15 +2,19 @@ import type { App, Component } from 'vue'
 import { h, defineComponent, shallowRef, onMounted, computed } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import { useData } from 'vitepress'
+
+import * as Cesium from '@mapgis/cesium'
+globalThis.Cesium = Cesium
+
+import { AntDesignContainer } from '@vitepress-demo-preview/component'
+import { theme as antdTheme } from 'ant-design-vue'
+
 import './global.less'
 import './table.css'
 import './palette.less'
-
-import { AntDesignContainer } from '@vitepress-demo-preview/component'
 import '@vitepress-demo-preview/component/dist/style.css'
-
-import { theme as antdTheme } from 'ant-design-vue'
 import 'ant-design-vue/dist/reset.css'
+import '@mapgis/cesium/Build/Cesium/Widgets/widgets.css'
 
 export default {
   extends: DefaultTheme,
@@ -43,9 +47,7 @@ export default {
       await loadScript(import.meta.env.BASE_URL + 'configs/servers.js')
       await Promise.all([
         loadScript(import.meta.env.BASE_URL + 'js/util.js'),
-        loadScript(import.meta.env.BASE_URL + 'configs/services.js'),
-        loadScript(import.meta.env.BASE_URL + 'Cesium/Cesium.js'),
-        loadStyle(import.meta.env.BASE_URL + 'Cesium/Widgets/widgets.css')
+        loadScript(import.meta.env.BASE_URL + 'configs/services.js')
       ])
     }
   },

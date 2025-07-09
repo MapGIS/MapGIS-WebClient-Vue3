@@ -1,7 +1,11 @@
 /** @type { import('@storybook/vue3').Preview } */
 import { computed, watch } from 'vue'
 import { setup } from '@storybook/vue3'
+
 import '@mapgis/webclient-common'
+import * as Cesium from '@mapgis/cesium'
+globalThis.Cesium = Cesium
+
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
@@ -10,6 +14,7 @@ import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
+import '@mapgis/cesium/Build/Cesium/Widgets/widgets.css'
 import '@mapgis/webclient-vue3-ui/dist/index.css'
 import '@mapgis/webclient-vue3-common/dist/index.css'
 import '@mapgis/webclient-vue3-cesium/dist/index.css'

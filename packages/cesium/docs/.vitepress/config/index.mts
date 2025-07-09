@@ -26,6 +26,7 @@ export default defineConfigWithTheme({
   },
   vite: {
     define: {
+      CESIUM_BASE_URL: JSON.stringify(shared.base ? `${shared.base}cesiumStatic` : '/cesiumStatic'),
       MAPGIS_BASE_URL: JSON.stringify(shared.base || '/')
     },
     plugins: [
@@ -53,6 +54,19 @@ export default defineConfigWithTheme({
           {
             src: normalizePath(path.resolve(__dirname, '../../public/*')),
             dest: normalizePath(path.resolve(__dirname, '../dist'))
+          },
+          {
+            src: normalizePath(path.resolve(__dirname, '../../../../../node_modules/@mapgis/cesium/Build/Cesium/*')),
+            dest: 'cesiumStatic'
+          },
+          {
+            src: normalizePath(
+              path.resolve(
+                __dirname,
+                '../../../../../node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/*'
+              )
+            ),
+            dest: 'webclient-cesium-plugin-resource'
           }
         ],
         silent: false

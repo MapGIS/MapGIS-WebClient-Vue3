@@ -100,31 +100,11 @@ export default defineConfig({
     viteStaticCopy({
       targets: [
         {
-          src: 'node_modules/@mapgis/cesium/Build/Cesium/ThirdParty',
+          src: 'node_modules/@mapgis/cesium/Build/Cesium/*',
           dest: 'cesiumStatic'
         },
         {
-          src: 'node_modules/@mapgis/cesium/Build/Cesium/Workers',
-          dest: 'cesiumStatic'
-        },
-        {
-          src: 'node_modules/@mapgis/cesium/Build/Cesium/Assets',
-          dest: 'cesiumStatic'
-        },
-        {
-          src: 'node_modules/@mapgis/cesium/Build/Cesium/Widgets',
-          dest: 'cesiumStatic'
-        },
-        {
-          src: 'node_modules/@mapgis/cesium/Build/Cesium/MapGIS',
-          dest: 'cesiumStatic'
-        },
-        {
-          src: 'node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/assets',
-          dest: 'webclient-cesium-plugin-resource'
-        },
-        {
-          src: 'node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/thirdparty',
+          src: 'node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/*',
           dest: 'webclient-cesium-plugin-resource'
         }
       ]
