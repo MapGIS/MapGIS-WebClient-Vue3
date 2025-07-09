@@ -4,7 +4,7 @@
       <a-form-item label="日期">
         <a-date-picker v-model:value="date" style="width: 100%" :allowClear="false" />
       </a-form-item>
-      <a-form-item label="起始时间">
+      <a-form-item label="起止时间">
         <a-time-range-picker v-model:value="startEndTime" :allowClear="false" />
       </a-form-item>
       <a-form-item label="时间流逝率">

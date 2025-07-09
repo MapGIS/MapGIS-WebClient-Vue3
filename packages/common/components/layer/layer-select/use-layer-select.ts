@@ -18,7 +18,9 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   const treeLayers = computed(() => {
     // 防止layerList被引用更改
     const layerListClone = cloneDeep(layerList.value)
-    return _getTreeLayers(layerListClone, props.layerTypes, props.sublayerTypes)
+    const filterLayers = _getTreeLayers(layerListClone, props.layerTypes, props.sublayerTypes)
+
+    return _transformTreeLayers(filterLayers)
   })
 
   watch(() => treeLayers.value.length, _handleLayerLengthChange)
@@ -42,6 +44,24 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
    */
   function getSelectInnerLayers() {
     return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getInnerLayerByRootId)
+  }
+
+  /**
+   * 处理树数据：生成唯一key
+   */
+  function _transformTreeLayers(treeLayers: Layer[], parentKey = '') {
+    return treeLayers.map(layer => {
+      const key = parentKey ? `${parentKey}-${layer.id}` : `${layer.id}`
+
+      if (layer.sublayers?.length) {
+        layer.sublayers = _transformTreeLayers(layer.sublayers, key)
+      }
+
+      return {
+        ...layer,
+        key
+      }
+    })
   }
 
   /**
@@ -144,7 +164,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
         result.push(..._collectSelectedLayers(node.sublayers, selectedIds, fn, isReverse, currentRootId))
       }
 
-      if (selectedIds.includes(node.id) === !isReverse) {
+      if (selectedIds.includes(node.key) === !isReverse) {
         result.push(fn(currentRootId, node.id))
       }
     }
