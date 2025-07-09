@@ -16,6 +16,7 @@
             configLabel="颜色"
             valueLabel="坡向范围"
             :minRangeItemCount="2"
+            configColumnWidth="25%"
           />
         </a-form-item>
         <a-form-item label="坡度色渐变">

@@ -48,6 +48,7 @@
             configLabel="颜色"
             valueLabel="高程范围"
             :minRangeItemCount="2"
+            configColumnWidth="25%"
           />
         </a-form-item>
       </template>
