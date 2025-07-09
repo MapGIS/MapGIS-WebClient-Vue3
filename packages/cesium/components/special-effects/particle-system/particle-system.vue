@@ -188,9 +188,6 @@
           />
         </a-form-item>
       </mapgis-ui-setting-form>
-      <mapgis-ui-setting-footer :divider="false" v-show="isAddMode">
-        <a-button type="primary" @click="addParticle">添加</a-button>
-      </mapgis-ui-setting-footer>
     </template>
   </div>
 </template>
@@ -218,7 +215,6 @@ const {
   emptyImage,
   symbolTabs,
   parametersVisible,
-  isAddMode,
   particleIcon,
   batchOperation,
   pagination,
@@ -237,7 +233,6 @@ const {
   handleBatchParticleDeleteClick,
   handleMoreOperationClick,
   handleParticleParameterChange,
-  addParticle,
   getParticles,
   clearState,
   clear

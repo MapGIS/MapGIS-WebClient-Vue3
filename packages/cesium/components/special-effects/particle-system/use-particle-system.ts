@@ -192,7 +192,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
 
   function clearState() {
     // 停止添加状态
-    _stopAddParticle()
+    handleReturnParticleList()
   }
 
   function clear() {
@@ -221,6 +221,9 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     state.currentParticle = null
     state.currentSymbol = symbol
     state.currentParticleParameters = symbol.parameters
+
+    // 直接在切换的时候进行粒子的添加
+    addParticle()
   }
 
   function handleReturnParticleList() {
@@ -440,7 +443,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     })
     onRightClick(() => {
       // 停止添加状态
-      _stopAddParticle()
+      handleReturnParticleList()
     })
   }
 
@@ -572,7 +575,6 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     pagination,
     isParticleSelected,
     isSelectedParticleValid,
-    addParticle,
     getParticles,
     clearState,
     clear,
