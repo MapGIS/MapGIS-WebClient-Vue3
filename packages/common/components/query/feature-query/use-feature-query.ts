@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import { defaultQueryDrawStyle } from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { deepClone, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import {
   Geometry,
   SketchStyle,
@@ -12,6 +12,7 @@ import {
   SimpleLineSymbol,
   SimpleFillSymbol
 } from '@mapgis/webclient-common'
+import { cloneDeep } from 'lodash-es'
 import { lineString, polygon, point } from '@turf/helpers'
 import booleanDisjoint from '@turf/boolean-disjoint'
 import booleanContains from '@turf/boolean-contains'
@@ -208,7 +209,7 @@ export const useFeatureQuery = (
     // 移除之前的查询几何
     _hideQueryGeometry()
 
-    state.geometry = deepClone(geometry)
+    state.geometry = cloneDeep(geometry)
 
     if (state.geometryVisible) {
       // 如果显示查询区域，则显示更新后的几何
@@ -366,7 +367,7 @@ export const useFeatureQuery = (
         layers = _getSelectedQueryLayers()
       }
     } else {
-      layers = deepClone(state.queryLayers)
+      layers = cloneDeep(state.queryLayers)
     }
 
     // 获取当前绘制范围

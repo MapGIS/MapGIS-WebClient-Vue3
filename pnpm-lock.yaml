@@ -18,23 +18,23 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       '@mapgis/cesium':
-        specifier: ^17.5.12
-        version: 17.5.12
+        specifier: ^17.5.13
+        version: 17.5.13
       '@mapgis/mapbox-gl':
         specifier: ^17.5.4
         version: 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-cesium-plugin':
-        specifier: ^17.5.33
-        version: 17.5.33
+        specifier: ^17.5.35
+        version: 17.5.35
       '@mapgis/webclient-common':
-        specifier: ^17.5.33
-        version: 17.5.33
+        specifier: ^17.5.35
+        version: 17.5.35
       '@mapgis/webclient-leaflet-plugin':
-        specifier: ^17.5.33
-        version: 17.5.33(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.35
+        version: 17.5.35(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-mapboxgl-plugin':
-        specifier: ^17.5.33
-        version: 17.5.33(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
+        specifier: ^17.5.35
+        version: 17.5.35(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/webclient-vue3-cesium':
         specifier: workspace:*
         version: link:packages/cesium/entrance
@@ -1357,8 +1357,8 @@ packages:
     resolution: {integrity: sha512-Es6WcD0nO5l+2BOQS4uLfNPYQaNDfbot3X1XUoloz+x0mPDS3eeORZJl06HXjwBG1fOGwCRnzK88LMdxKRrd6Q==}
     engines: {node: '>=6.0.0'}
 
-  '@mapgis/cesium@17.5.12':
-    resolution: {integrity: sha512-WDqTRXK0p4iMy1tQXkVUh9nFOmhO6BgS9XF0xGOPWORc/zcVy9YoLCGik5cD2kGOeGUasMm+Z8zf3vulcOxwTA==}
+  '@mapgis/cesium@17.5.13':
+    resolution: {integrity: sha512-3tU5ZBZ3Dc5e38CuFfcX2UGDCQPIXEv++dsXoil1n93RgxWqwihH+E30xtzTBV5CUfBGeMgMT37N1l8ogOvekA==}
     engines: {node: '>=18.18.0'}
 
   '@mapgis/geojson-vt@17.4.0':
@@ -1380,11 +1380,11 @@ packages:
   '@mapgis/supercluster@17.4.0':
     resolution: {integrity: sha512-SSL0QHEEw3BgZ4vo382+pVgKtwFA0fKg59keSFt6OIh0fxM46a2mLdUb+OkZmLNQTnoufczDsgPnk+eLUswROg==}
 
-  '@mapgis/webclient-cesium-plugin@17.5.33':
-    resolution: {integrity: sha512-y8BfehwgrO0Qz3x+eWlAqe/rlI5aokrtCoDSY9Mk4/fvskD1VF57zcoa6QphLUkjOePcWaC4+sxePuEsdUoNYA==}
+  '@mapgis/webclient-cesium-plugin@17.5.35':
+    resolution: {integrity: sha512-n6fnOkAQwiK2iKFOaxTCAUN13o0hvvpoybFqN9eq/yv5l6VU4sn5ipHydvzb7d/9yDHbpV9bl/UQrCgggwkAzw==}
 
-  '@mapgis/webclient-common@17.5.33':
-    resolution: {integrity: sha512-S6Whhn7APheew0QO5Bs0rAKwO1900zHhTs7HDzsCGVKgWhDQg/sEVQpjKQDJPnXFXZHQveCNcjh7s6GDs8RjZA==}
+  '@mapgis/webclient-common@17.5.35':
+    resolution: {integrity: sha512-ynJgPtIfj5XOzO4JRVEeUZ+3geFYhoaUWuvXxJf461kqvceOA/yDyy9HAOeV1vVWcuaZwnavpozLfV8x8Jbgiw==}
 
   '@mapgis/webclient-crypto@17.5.0':
     resolution: {integrity: sha512-k4cjnP45MJ2tERGUhptEC+g/rNbVzVOXuvg5I4Sjf8f945EJWNDW9Uo8HpLz3VJWmjGbBV7j4QJt7XKFqIKj+Q==}
@@ -1392,11 +1392,11 @@ packages:
   '@mapgis/webclient-graphic-render@17.4.0':
     resolution: {integrity: sha512-4Gf4H0yKQgtA3oA5pMEbk8kBrcMjpzVIn9xxU5i+Mwl28p2hLFPmbNxsxt1a9OSfRVwlf3+cTiI3yBFpnEppig==}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.33':
-    resolution: {integrity: sha512-Gl24DIfKXAHxCJpdTnp2MkH/S4fFSTo3/piA8vqHP84G2LJvmdMij94qBbcs2w8Zw+YUJIneuw+tfMDkNUEy8g==}
+  '@mapgis/webclient-leaflet-plugin@17.5.35':
+    resolution: {integrity: sha512-xw34FlGarvQGHERHT5zHchQVzrf9j5zkiaLidF/HztH/5jbajWMwK8hlQzmuDxSsFDf3ve4TD5+JbBdnhkRQtg==}
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.33':
-    resolution: {integrity: sha512-2mu11/mhZbvIszapnqkDHmWVsTCl1RqHQcGibIp31YRN4y5lMZrKJmWR7Tu3lAtrXPBNH+dkZvgKv+GCCut+Uw==}
+  '@mapgis/webclient-mapboxgl-plugin@17.5.35':
+    resolution: {integrity: sha512-L2dcHMTIEMqXu6dwhtFmBU619ht/FKq76BuXr4TZzRGB1ah7uOcSZ4KbnXai1QPO2Nd2sUcKUwZeN15jNPzSJQ==}
 
   '@mdx-js/react@3.0.1':
     resolution: {integrity: sha512-9ZrPIU4MGf6et1m1ov3zKf+q9+deetI51zprKB1D/z3NOb+rUxxtEl3mCjW5wTGh6VhRdwPueh1oRzi6ezkA8A==}
@@ -6587,8 +6587,8 @@ packages:
   vue-component-type-helpers@2.1.6:
     resolution: {integrity: sha512-ng11B8B/ZADUMMOsRbqv0arc442q7lifSubD0v8oDXIFoMg/mXwAPUunrroIDkY+mcD0dHKccdaznSVp8EoX3w==}
 
-  vue-component-type-helpers@3.0.0:
-    resolution: {integrity: sha512-J1HtqhZIqmYoNg4SLcYVFdCdsVUkMo4Z6/Wx4sQMfY8TFIIqDmd3mS2whfBIKzAA7dHMexarwYbvtB/fOUuEsw==}
+  vue-component-type-helpers@3.0.1:
+    resolution: {integrity: sha512-j23mCB5iEbGsyIhnVdXdWUOg+UdwmVxpKnYYf2j+4ppCt5VSFXKjwu9YFt0QYxUaf5G99PuHsVfRScjHCRSsGQ==}
 
   vue-demi@0.14.10:
     resolution: {integrity: sha512-nMZBOwuzabUO0nLgIcc6rycZEebF6eeUfaiQx9+WSk8e29IbLvPU9feI6tqW4kTo3hvoYAJkMh8n8D0fuISphg==}
@@ -7554,7 +7554,7 @@ snapshots:
 
   '@mapbox/whoots-js@3.1.0': {}
 
-  '@mapgis/cesium@17.5.12':
+  '@mapgis/cesium@17.5.13':
     dependencies:
       '@cesium/engine': 11.1.0
       '@cesium/widgets': 8.1.0
@@ -7614,14 +7614,14 @@ snapshots:
     dependencies:
       kdbush: 3.0.0
 
-  '@mapgis/webclient-cesium-plugin@17.5.33':
+  '@mapgis/webclient-cesium-plugin@17.5.35':
     dependencies:
       '@mapbox/mapbox-gl-style-spec': 13.15.0
-      '@mapgis/webclient-common': 17.5.33
+      '@mapgis/webclient-common': 17.5.35
       ol: 5.3.3
       webfont-matcher: 1.1.0
 
-  '@mapgis/webclient-common@17.5.33':
+  '@mapgis/webclient-common@17.5.35':
     dependencies:
       '@turf/turf': 6.5.0
       expr-eval: 2.0.2
@@ -7635,12 +7635,12 @@ snapshots:
 
   '@mapgis/webclient-graphic-render@17.4.0': {}
 
-  '@mapgis/webclient-leaflet-plugin@17.5.33(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-leaflet-plugin@17.5.35(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/leaflet': 17.4.0
       '@mapgis/leaflet-easyprint': 17.4.0
       '@mapgis/mapbox-gl': 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
-      '@mapgis/webclient-common': 17.5.33
+      '@mapgis/webclient-common': 17.5.35
       '@mapgis/webclient-graphic-render': 17.4.0
       dom-to-image: 2.6.0
       file-saver: 1.3.8
@@ -7649,11 +7649,11 @@ snapshots:
       - '@types/markdown-it'
       - mapbox-gl
 
-  '@mapgis/webclient-mapboxgl-plugin@17.5.33(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
+  '@mapgis/webclient-mapboxgl-plugin@17.5.35(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)':
     dependencies:
       '@mapgis/mapbox-gl': 17.5.4(@types/markdown-it@13.0.9)(mapbox-gl@1.13.3)
       '@mapgis/mapbox-gl-custom-raster': 17.5.0
-      '@mapgis/webclient-common': 17.5.33
+      '@mapgis/webclient-common': 17.5.35
     transitivePeerDependencies:
       - '@types/markdown-it'
       - mapbox-gl
@@ -8185,7 +8185,7 @@ snapshots:
       ts-dedent: 2.2.0
       type-fest: 2.19.0
       vue: 3.5.10(typescript@5.1.6)
-      vue-component-type-helpers: 3.0.0
+      vue-component-type-helpers: 3.0.1
 
   '@storybook/vue3@8.3.5(storybook@8.3.5)(vue@3.5.13(typescript@5.1.6))':
     dependencies:
@@ -8199,7 +8199,7 @@ snapshots:
       ts-dedent: 2.2.0
       type-fest: 2.19.0
       vue: 3.5.13(typescript@5.1.6)
-      vue-component-type-helpers: 3.0.0
+      vue-component-type-helpers: 3.0.1
 
   '@storybook/vue3@8.3.5(storybook@8.3.5)(vue@3.5.13(typescript@5.8.2))':
     dependencies:
@@ -8213,7 +8213,7 @@ snapshots:
       ts-dedent: 2.2.0
       type-fest: 2.19.0
       vue: 3.5.13(typescript@5.8.2)
-      vue-component-type-helpers: 3.0.0
+      vue-component-type-helpers: 3.0.1
 
   '@testing-library/dom@10.4.0':
     dependencies:
@@ -14272,7 +14272,7 @@ snapshots:
 
   vue-component-type-helpers@2.1.6: {}
 
-  vue-component-type-helpers@3.0.0: {}
+  vue-component-type-helpers@3.0.1: {}
 
   vue-demi@0.14.10(vue@3.5.10(typescript@5.1.6)):
     dependencies:

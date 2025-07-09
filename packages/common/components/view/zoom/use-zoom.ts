@@ -12,7 +12,6 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
   void emit
 
   const { viewState } = useView()
-  const { view, engine } = viewState
 
   // 状态数据
   const state = reactive({
@@ -39,7 +38,7 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
    * 放大
    */
   function onZoomIn() {
-    switch (engine) {
+    switch (viewState.engine) {
       case EngineEnum.Cesium:
         _cesiumZoom(ZoomTypeEnum.ZoomIn)
         break
@@ -53,7 +52,7 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
    * 缩小
    */
   function onZoomOut() {
-    switch (engine) {
+    switch (viewState.engine) {
       case EngineEnum.Cesium:
         _cesiumZoom(ZoomTypeEnum.ZoomOut)
         break
@@ -67,7 +66,7 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
    * 重置
    */
   function onZoomReset() {
-    switch (engine) {
+    switch (viewState.engine) {
       case EngineEnum.Cesium:
         _cesiumZoom(ZoomTypeEnum.ZoomReset)
         break
@@ -116,7 +115,7 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
    */
   function _setZoom() {
     isFirstZoom = false
-    view.setZoom(state.currentZoom)
+    viewState.view.setZoom(state.currentZoom)
   }
 
   /**
@@ -125,19 +124,19 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
   function _resetZoom() {
     isFirstZoom = false
     state.currentZoom = initialZoom
-    view.goTo({ center: initialCenter, zoom: initialZoom, target: initialExtent })
+    viewState.view.goTo({ center: initialCenter, zoom: initialZoom, target: initialExtent })
   }
 
   /**
    * 设置初始值，以便重置操作回到初始值
    */
   function _setInitialValue() {
-    initialZoom = view.zoom
-    initialCenter = view.center
-    initialExtent = view.extent
+    initialZoom = viewState.view.zoom
+    initialCenter = viewState.view.center
+    initialExtent = viewState.view.extent
     state.currentZoom = initialZoom
-    state.maxZoom = view.maxZoom ?? 20
-    state.minZoom = view.minZoom ?? 0
+    state.maxZoom = viewState.view.maxZoom ?? 20
+    state.minZoom = viewState.view.minZoom ?? 0
   }
 
   /**
@@ -149,7 +148,7 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
   function _initResetValue() {
     _setInitialValue()
 
-    view.once('view-change', () => {
+    viewState.view.once('view-change', () => {
       if (isFirstZoom) {
         _setInitialValue()
       }

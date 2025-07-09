@@ -60,12 +60,12 @@ function handLoad(payload) {
 
   if (sceneView) {
     sceneView.flyTo({
-      center: [113, 30, 20000000]
+      center: [112.246, 31.072, 1200000]
     })
   } else if (mapView) {
     mapView.flyTo({
-      center: [113, 30],
-      zoom: 8
+      center: [112.246, 31.072],
+      zoom: 5
     })
   }
 }

@@ -55,9 +55,7 @@ export const useSceneCompare = (
     LayerType.webTile,
     LayerType.IGSScene,
     LayerType.M3DModelCache,
-    LayerType.cesium3DTilesModelCache,
-    LayerType.GeoJSON,
-    LayerType.IGSFeature
+    LayerType.cesium3DTilesModelCache
   ]
 
   // 卷帘模式选项

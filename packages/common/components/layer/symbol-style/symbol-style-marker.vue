@@ -8,7 +8,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item label="符号类型">
+      <a-form-item v-if="typeSwitchEnabled" label="符号类型">
         <a-select :value="symbol.type" @change="updateSymbolType">
           <a-select-option v-for="type in markerTypes" :value="type.value" :key="type.value">
             {{ type.label }}
@@ -27,27 +27,31 @@
           </a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="isSimpleMarkerSymbol" label="填充颜色">
-        <mapgis-ui-color-picker
-          v-model:color="symbol.color"
-          :disableAlpha="false"
-          :showColorText="false"
-          @change="updateSymbol"
-        />
-      </a-form-item>
-      <a-form-item v-if="isSimpleMarkerSymbol" label="符号尺寸">
-        <mapgis-ui-input-number-panel
-          size="medium"
-          :rangeShow="false"
-          :range="[1, 200]"
-          :labelCol="{ span: 0 }"
-          :wrapperCol="{ span: 24 }"
-          :step="1"
-          v-model:value="symbol.size"
-          addon-after="像素"
-          @change="updateSymbol"
-        />
-      </a-form-item>
+      <slot v-if="isSimpleMarkerSymbol" name="color">
+        <a-form-item label="点颜色">
+          <mapgis-ui-color-picker
+            v-model:color="symbol.color"
+            :disableAlpha="false"
+            :showColorText="false"
+            @change="updateSymbol"
+          />
+        </a-form-item>
+      </slot>
+      <slot v-if="isSimpleMarkerSymbol" name="size">
+        <a-form-item label="点大小">
+          <mapgis-ui-input-number-panel
+            size="medium"
+            :rangeShow="false"
+            :range="[1, 200]"
+            :labelCol="{ span: 0 }"
+            :wrapperCol="{ span: 24 }"
+            :step="1"
+            v-model:value="symbol.size"
+            addon-after="像素"
+            @change="updateSymbol"
+          />
+        </a-form-item>
+      </slot>
       <mapgis-ui-switch-panel
         v-if="isSimpleMarkerSymbol"
         v-model:checked="outline"
@@ -82,15 +86,17 @@
       <a-form-item v-if="isPictureMarkerSymbol" label="图片路径">
         <a-input v-model:value="symbol.url" @change="updateSymbol" />
       </a-form-item>
-      <a-form-item v-if="isPictureMarkerSymbol && !isPictureSizeConfigurable" label="图片宽度">
-        <a-input-number v-model:value="symbol.width" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
-      </a-form-item>
-      <a-form-item v-if="isPictureMarkerSymbol && !isPictureSizeConfigurable" label="图片高度">
-        <a-input-number v-model:value="symbol.height" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
-      </a-form-item>
-      <a-form-item v-if="isPictureMarkerSymbol && isPictureSizeConfigurable" label="图片大小">
-        <a-input-number v-model:value="symbol.height" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
-      </a-form-item>
+      <slot v-if="isPictureMarkerSymbol" name="size">
+        <a-form-item v-if="isPictureMarkerSymbol && !isPictureSizeConfigurable" label="图片宽度">
+          <a-input-number v-model:value="symbol.width" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
+        </a-form-item>
+        <a-form-item v-if="isPictureMarkerSymbol && !isPictureSizeConfigurable" label="图片高度">
+          <a-input-number v-model:value="symbol.height" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
+        </a-form-item>
+        <a-form-item v-if="isPictureMarkerSymbol && isPictureSizeConfigurable" label="图片大小">
+          <a-input-number v-model:value="symbol.height" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
+        </a-form-item>
+      </slot>
       <a-form-item v-if="isOffsetConfigurable" label="X轴偏移">
         <mapgis-ui-input-number-panel
           size="medium"

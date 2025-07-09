@@ -1,0 +1,170 @@
+import { LayerGeometryType } from './layer-service'
+import type { LayerField, LayerService } from './layer-service'
+import { zondy } from '@mapgis/webclient-common'
+
+const { GeometryType, FetchMethod } = zondy.enum
+
+export class IGSFeatureLayerService implements LayerService {
+  constructor(public layer: any) {
+    this.layer = layer
+  }
+
+  async getGeometryType(): Promise<LayerGeometryType> {
+    switch (this.layer.geometryType) {
+      case GeometryType.point:
+      case GeometryType.multiPoint:
+        return LayerGeometryType.point
+      case GeometryType.lineString:
+      case GeometryType.multiLineString:
+        return LayerGeometryType.line
+      case GeometryType.polygon:
+      case GeometryType.multiPolygon:
+        return LayerGeometryType.polygon
+    }
+
+    if (this.layer.gdbp) {
+      if (this.layer._igsVersion === '1.0') {
+        // 1.0 gdbp
+        // 现在没办法从layer.geometryType中获取到正确的几何类型，下面通过图层信息获取
+        const layerInfo = await this.layer._resourceServer.queryGDBPInfo({
+          gdbpUrl: this.layer.gdbp
+        })
+
+        switch (layerInfo.data.GeomType) {
+          case 1:
+            return LayerGeometryType.point
+          case 2:
+            return LayerGeometryType.line
+          case 3:
+            return LayerGeometryType.polygon
+        }
+      }
+    }
+
+    return LayerGeometryType.null
+  }
+
+  async getFields(): Promise<LayerField[]> {
+    if (this.layer.gdbp) {
+      if (this.layer._igsVersion === '1.0') {
+        // 1.0 gdbp
+        // 下面是获取数据图层信息，里面也包含字段结构，但是字段类型是带有Fld开头的内容，所以为简化，这里不采用
+        // const layerInfo = await this.layer._resourceServer.queryGDBPInfo({
+        //   gdbpUrl: this.layer.gdbp
+        // })
+
+        // 采用要素查询的方式获取字段结构
+        const queryResult = await this.layer._featureServer.queryFeaturesInLayers({
+          gdbp: this.layer.gdbp,
+          returnGeometry: false,
+          returnAttribute: false,
+          returnStyle: false,
+          resultRecordCount: 1
+        })
+
+        const featureInfos = queryResult?.data?.featureInfos
+        if (featureInfos && featureInfos[0]) {
+          return this._fieldStructV1ToV2(featureInfos[0])
+        }
+      } else {
+        // 2.0 gdbp
+        // 对于2.0的临时数据服务，数据图层信息里面包含字段结构，所以这里直接返回
+        const layerInfo = await this.layer._resourceServer.queryTempDataInfo({
+          method: FetchMethod.get,
+          url: this.layer.gdbp
+        })
+
+        if (layerInfo.data.fields) {
+          // 2.0 FeatureServer
+          // 对于2.0的要素服务，图层信息里面包含字段结构，所以这里直接返回
+          return layerInfo.data.fields.map(field => {
+            return {
+              name: field.name,
+              alias: field.alias,
+              type: field.type
+            }
+          })
+        }
+      }
+    } else {
+      // 获取图层信息，支持1.0和2.0，但是1.0的里面不带有字段结构
+      const layerInfo = await this.layer._featureServer.queryLayerInfo({
+        layerId: `${this.layer.sublayerId}`
+      })
+
+      if (layerInfo.data.fields) {
+        // 2.0 FeatureServer
+        // 对于2.0的要素服务，图层信息里面包含字段结构，所以这里直接返回
+        return layerInfo.data.fields.map(field => {
+          return {
+            name: field.name,
+            alias: field.alias,
+            type: field.type
+          }
+        })
+      } else {
+        // 1.0 mrfs
+        // 由于图层信息中没有字段，所以需要借助要素查询获取字段结构
+        const queryResult = await this.layer._featureServer.queryFeatures({
+          layerId: `${this.layer.sublayerId}`,
+          returnGeometry: true,
+          returnAttribute: true,
+          returnStyle: false,
+          resultRecordCount: 1
+        })
+
+        const featureInfos = queryResult?.data?.featureInfos
+        if (featureInfos && featureInfos[0]) {
+          return this._fieldStructV1ToV2(featureInfos[0])
+        }
+      }
+    }
+
+    return []
+  }
+
+  async getMinMaxValue(field: string): Promise<{ min: number; max: number }> {
+    const minValueResult = await this.layer.queryFeatures({
+      outStatistics: [{ statisticType: 'FUNCTION_MIN', onStatisticField: field, outStatisticFieldName: field }]
+    })
+    const maxValueResult = await this.layer.queryFeatures({
+      outStatistics: [{ statisticType: 'FUNCTION_MAX', onStatisticField: field, outStatisticFieldName: field }]
+    })
+
+    const minValue = Number(minValueResult.features[0].attributes[field])
+    const maxValue = Number(maxValueResult.features[0].attributes[field])
+
+    return {
+      min: isNaN(minValue) ? 0 : minValue,
+      max: isNaN(maxValue) ? 0 : maxValue
+    }
+  }
+
+  async getUniqueValues(field: string): Promise<any[]> {
+    const queryResult = await this.layer.queryFeatures({ returnStyle: false })
+    const uniqueValues = queryResult.features.map(feature => feature.attributes[field])
+
+    return [...new Set(uniqueValues)]
+  }
+
+  /**
+   * 字段结构转换
+   *
+   * @param fieldsV1 1.0的字段结构
+   * @returns 2.0的字段结构
+   */
+  _fieldStructV1ToV2(fieldsV1) {
+    const { FldAlias, FldName, FldType } = fieldsV1
+    const fields = []
+
+    FldName.forEach((_fld, index) => {
+      fields.push({
+        name: FldName[index],
+        alias: FldAlias[index],
+        type: FldType[index]
+      })
+    })
+
+    return fields
+  }
+}

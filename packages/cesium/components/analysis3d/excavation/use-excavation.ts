@@ -4,8 +4,9 @@ import type { ExcavationProps, ExcavationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor, useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import { getCartesian3FromDegrees } from '@mapgis/webclient-vue3-cesium-utils'
-import { deepClone, isModelCache, isScene, isSceneSubLayerM3d } from '@mapgis/webclient-vue3-common-utils'
+import { isModelCache, isScene, isSceneSubLayerM3d } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import { cloneDeep } from 'lodash-es'
 import groundImg1 from './images/ground-texture-1.jpg'
 import groundImg2 from './images/ground-texture-2.jpg'
 import wallImg1 from './images/wall-texture-1.jpg'
@@ -100,7 +101,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   // 可以进行开挖的图层列表
   const excavateLayers = computed(() => {
     // 防止layerList被引用更改
-    const layerListClone = deepClone(layerList.value)
+    const layerListClone = cloneDeep(layerList.value)
     return _getExcavateLayers(layerListClone)
   })
 

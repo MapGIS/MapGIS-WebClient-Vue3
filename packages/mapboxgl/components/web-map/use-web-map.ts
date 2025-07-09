@@ -1,7 +1,7 @@
 import { ref, watch, provide, onMounted, toRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
-import { Point } from '@mapgis/webclient-common'
+import { Point, ViewEventType } from '@mapgis/webclient-common'
 import { MapViewMapboxgl } from '@mapgis/webclient-mapboxgl-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 import mapboxgl from '@mapgis/mapbox-gl'
@@ -92,12 +92,14 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     // 完成初始化
     initialized.value = true
 
-    // 发送已加载事件
-    emit('load', {
-      zondy: globalThis.zondy,
-      mapboxgl,
-      mapView,
-      map: mapView.map
+    mapView.on(ViewEventType.loaded, () => {
+      // 发送已加载事件
+      emit('load', {
+        zondy: globalThis.zondy,
+        mapboxgl,
+        mapView,
+        map: mapView.map
+      })
     })
   }
 

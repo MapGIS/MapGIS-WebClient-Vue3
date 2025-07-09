@@ -1,4 +1,4 @@
-import { isString } from '@mapgis/webclient-vue3-ui-utils'
+import { isString, isBoolean } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
 export interface GradientColorOption {
@@ -35,7 +35,7 @@ export const gradientColorSelectProps = {
 
 export const gradientColorSelectEmits = {
   'update:colors': (colors: string) => isString(colors),
-  change: (colors: string) => isString(colors)
+  change: (colors: string, isAuto: boolean) => isString(colors) && isBoolean(isAuto)
 }
 
 export type GradientColorSelectProps = ExtractPropTypes<typeof gradientColorSelectProps>

@@ -12,7 +12,6 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
   void emit
 
   const { viewState } = useView()
-  const { view, engine } = viewState
 
   // 状态数据
   const state = reactive({
@@ -31,10 +30,10 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
   const viewContainer = computed(() => {
     let container
 
-    if (engine === EngineEnum.MapboxGL) {
-      container = view.getInnerView().getContainer()
-    } else if (engine === EngineEnum.Cesium) {
-      container = view.getInnerView().container
+    if (viewState.engine === EngineEnum.MapboxGL) {
+      container = viewState.view.getInnerView().getContainer()
+    } else if (viewState.engine === EngineEnum.Cesium) {
+      container = viewState.view.getInnerView().container
     }
 
     return container
@@ -48,14 +47,14 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
   )
 
   onMounted(() => {
-    view.on(ViewEventType.viewChange, () => {
+    viewState.view.on(ViewEventType.viewChange, () => {
       _updateScale()
     })
     _updateScale()
   })
 
   onUnmounted(() => {
-    view.off(ViewEventType.viewChange, () => {
+    viewState.view.off(ViewEventType.viewChange, () => {
       _updateScale()
     })
   })
@@ -79,8 +78,8 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
 
     // 2、坐标转换
     // 将两点从屏幕坐标转换为经纬度坐标
-    const left = view.toMap(leftScreenPoint)
-    const right = view.toMap(rightScreenPoint)
+    const left = viewState.view.toMap(leftScreenPoint)
+    const right = viewState.view.toMap(rightScreenPoint)
 
     // 3、距离计算
     // 计算两点间的大圆距离（单位：米）

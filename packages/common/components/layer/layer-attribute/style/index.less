@@ -12,6 +12,7 @@
         .ant-collapse-header-text {
           border-left: 2px solid var(--mapgis-color-primary);
           padding-left: 6px;
+          line-height: 16px;
         }
       }
       .ant-collapse-content {
@@ -32,6 +33,11 @@
         }
       }
     }
+  }
+  &__layer-name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
   }
   &__delete_icon {
     cursor: pointer;

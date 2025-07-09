@@ -8,7 +8,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item label="符号类型">
+      <a-form-item v-if="typeSwitchEnabled" label="符号类型">
         <a-select :value="symbol.type" @change="updateSymbolType">
           <a-select-option v-for="type in fillTypes" :value="type.value" :key="type.value">
             {{ type.label }}
@@ -27,14 +27,16 @@
           </a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="isSimpleFillSymbol" label="填充颜色">
-        <mapgis-ui-color-picker
-          v-model:color="symbol.color"
-          :disableAlpha="false"
-          :showColorText="false"
-          @change="updateSymbol"
-        />
-      </a-form-item>
+      <slot name="color">
+        <a-form-item v-if="isSimpleFillSymbol" label="填充颜色">
+          <mapgis-ui-color-picker
+            v-model:color="symbol.color"
+            :disableAlpha="false"
+            :showColorText="false"
+            @change="updateSymbol"
+          />
+        </a-form-item>
+      </slot>
       <a-form-item v-if="isPictureFillSymbol" label="图片路径">
         <a-input v-model:value="symbol.url" @change="updateSymbol" />
       </a-form-item>

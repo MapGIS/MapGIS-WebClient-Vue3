@@ -33,16 +33,6 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
-        id: 'hubei4326Feature',
-        title: '湖北省4326要素服务',
-        type: 'igs-feature',
-        url: '/igs/rest/mrfs/layer',
-        gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
-        renderMode: 'server',
-        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
-        state: 0
-      },
-      {
         id: 'hubei4326Tile',
         title: '湖北省4326瓦片服务',
         type: 'igs-tile',
@@ -88,6 +78,42 @@ window.SERVICES_CONFIG = [
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
         thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326FeatureV2a',
+        title: '湖北省4326要素服务V2a',
+        type: 'igs-feature',
+        url: '/igs/rest/services/Map/湖北省4326/FeatureServer/0',
+        thumbnail: '/images/services/commonLayers/hubei4326FeatureV2.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326FeatureV2b',
+        title: '湖北省4326要素服务V2b',
+        type: 'igs-feature',
+        url: '/igs/rest/system/ResourceServer/tempData',
+        gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
+        thumbnail: '/images/services/commonLayers/hubei4326FeatureV2.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326FeatureV1a',
+        title: '湖北省4326要素服务V1a',
+        type: 'igs-feature',
+        url: '/igs/rest/mrfs/docs/Map:湖北省4326',
+        sublayerId: '0',
+        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
+        state: 0
+      },
+      {
+        id: 'hubei4326FeatureV1b',
+        title: '湖北省4326要素服务V1b',
+        type: 'igs-feature',
+        url: '/igs/rest/mrfs/layer',
+        gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
+        renderMode: 'server',
+        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
         state: 0
       }
     ]

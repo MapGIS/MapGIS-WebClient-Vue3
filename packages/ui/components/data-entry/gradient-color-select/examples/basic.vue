@@ -42,8 +42,9 @@ const count = ref(10)
 const opacity = ref(0.5)
 const colorSqeuence = ref([])
 
-function handleColorsChange(colors) {
+function handleColorsChange(colors, isAuto) {
   console.log(colors)
+  console.log(isAuto)
   handleGenerateColorSequence()
 }
 

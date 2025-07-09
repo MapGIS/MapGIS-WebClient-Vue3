@@ -183,7 +183,7 @@
               </a-form-item>
               <a-form-item label="WKT" v-if="defined(layerInfo[key].wkt)">
                 <a-dropdown :trigger="['contextmenu']">
-                  <div :class="ns.e('item_label')">{{ layerInfo[key].wkt }}</div>
+                  <div :class="ns.e('item_label')" :title="layerInfo[key].wkt">{{ layerInfo[key].wkt }}</div>
                   <template #overlay>
                     <a-menu>
                       <a-menu-item key="1" @click="copyValue(layerInfo[key].wkt)">复制内容</a-menu-item>

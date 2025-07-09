@@ -16,6 +16,11 @@
           treeDefaultExpandAll
         />
       </a-form-item>
+      <a-form-item label="图层名称" v-else>
+        <div :title="layerInfo.title" :class="ns.e('layer-name')">
+          {{ layerInfo.title }}
+        </div>
+      </a-form-item>
       <!-- 文本类型 -->
       <template v-for="(config, key) in labelUIConfig" :key="key">
         <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.label">

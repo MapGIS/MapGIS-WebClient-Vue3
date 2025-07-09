@@ -1,4 +1,8 @@
-.mapgis-layer-style {
+.mapgis-layer-style,
+.mapgis-layer-style-simple-theme,
+.mapgis-layer-style-unique-theme,
+.mapgis-layer-style-range-theme,
+.mapgis-layer-style-graduated-symbol-theme {
   :deep(.ant-collapse) {
     background-color: unset;
     border: unset;
@@ -7,205 +11,102 @@
       border-bottom: unset;
       .ant-collapse-header {
         padding: unset;
+        margin-bottom: 6px;
         height: 32px;
         align-items: center;
+        border-radius: 8px;
+        background-color: var(--mapgis-color-bg-container);
         .ant-collapse-header-text {
           border-left: 2px solid var(--mapgis-color-primary);
           padding-left: 6px;
+          line-height: 16px;
+        }
+        .ant-collapse-expand-icon {
+          padding-inline-end: 8px;
         }
       }
       .ant-collapse-content {
         background-color: unset;
         border-top: unset;
+        padding-left: 6px;
         .ant-collapse-content-box {
           padding: unset;
+          .ant-table {
+            margin: 0;
+            background: transparent;
+            .ant-table-tbody > tr > td {
+              padding: 3px 4px;
+            }
+            .ant-table-thead > tr > th {
+              padding: 6px 4px;
+            }
+          }
         }
       }
     }
   }
+}
 
-  &__title {
-    font-size: 14px;
-    padding-bottom: 10px;
-    cursor: pointer;
+.mapgis-layer-style {
+  &__layer-name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
   }
-
-  &__style_icon {
-    cursor: pointer;
-  }
-
-  &__choose_field_panel {
-    background-color: var(--mapgis-color-bg-elevated);
-    margin-bottom: 6px;
-    padding-bottom: 10px;
-  }
-
-  &__circle_border {
-    width: 24px;
-    height: 24px;
-    border: 1px solid var(--mapgis-color-text-base);
-    border-radius: 20px;
-    line-height: 22px;
-    font-size: 16px;
-    text-align: center;
-    margin: auto;
-    margin-top: 20px;
-  }
-
-  &__circle_label {
-    width: 100%;
-    height: 24px;
-    font-size: 13px;
-    color: var(--mapgis-color-text-base);
-    text-align: center;
-    margin: auto;
-    margin-top: 20px;
-  }
-
-  &__choose_field_row {
-    margin-left: 4px;
-    margin-right: 8px;
-    margin-bottom: 8px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--mapgis-color-border);
-  }
-
-  &__choose_field {
-    font-size: 14px;
-    line-height: 22px;
-  }
-
-  &__choose_field_panel {
-    background-color: var(--mapgis-color-bg-elevated);
-    margin-bottom: 6px;
-    padding-bottom: 10px;
-  }
-
-  &__layer_style_title {
-    width: 100%;
-    font-size: 14px;
+  &__theme-types {
+    background-color: var(--mapgis-color-bg-container);
     padding: 6px;
-    cursor: pointer;
+    border-radius: 4px;
   }
-
-  &__layer_style_row {
-    border: 1px solid var(--mapgis-color-border);
-    margin-bottom: 10px;
-  }
-
-  &__style_setting {
-    width: 100%;
-    font-size: 14px;
-    padding: 6px;
-    margin: 2px 6px 6px 6px;
-    text-align: center;
-    border: 1px solid var(--mapgis-color-border);
-    cursor: pointer;
-  }
-
-  &__active_style_setting {
-    border: 1px solid var(--mapgis-color-primary) !important;
-  }
-
-  &__circle_label_info {
-    font-size: 12px;
-    width: 100%;
-    height: 24px;
-    text-align: center;
-    color: var(--mapgis-color-text-tertiary);
-  }
-
-  &__style_setting {
-    width: 100%;
-    font-size: 14px;
-    padding: 6px;
-    margin: 2px 6px 6px 6px;
-    text-align: center;
-    border: 1px solid var(--mapgis-color-border);
-    cursor: pointer;
-  }
-
-  &__layer_style_info_icon {
-    font-size: 12px;
-    opacity: 0.6;
-    cursor: pointer;
-    margin-left: 2px;
-  }
-
-  &__layer_style_check {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-  }
-
-  &__symbol_icon {
-    height: 0;
-    width: 14px;
-    border-right: 6px solid transparent;
-    margin-top: 4px;
-    cursor: pointer;
-  }
-
-  &__add_info_icon {
-    cursor: pointer;
-    position: absolute;
-    top: 8px;
-    right: 14px;
-  }
-
-  &__classbreak_info_circle {
-    width: 14px;
-    height: 14px;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    margin-top: 4px;
-    cursor: pointer;
-    background: no-repeat;
-    background-size: 100% 100%;
-  }
-
-  &__classbreak_info_icon {
-    cursor: pointer;
-  }
-
-  &__classbreak_info_row {
-    margin-bottom: 8px;
-  }
-
-  &__layer_style_picture {
+  &__theme-type {
+    width: 72px;
     position: relative;
+  }
+  &__theme-img {
     width: 100%;
-    height: 64px;
+    height: 56px;
+    border-radius: 4px;
     cursor: pointer;
-  }
-
-  &__row-content {
-    margin-top: 3px;
-  }
-
-  &__symbol-container {
-    width: 20%;
-    margin-bottom: 3px;
-    &:nth-child(5n) {
-      .mapgis-attribute-query__symbol-button {
-        margin-right: 0;
-        width: calc(100%);
+    &:hover {
+      border: 2px solid var(--mapgis-color-primary);
+    }
+    &--active {
+      border: 2px solid var(--mapgis-color-primary);
+    }
+    &--close {
+      width: 18px;
+      height: 18px;
+      border-bottom-left-radius: 18px;
+      border-top-right-radius: 2px;
+      background: var(--mapgis-color-bg-container);
+      position: absolute;
+      top: 0;
+      right: 0;
+      line-height: 1;
+      padding: 2px 0 0 4px;
+      box-sizing: border-box;
+      transition: background-color 0.2s ease-in-out;
+      cursor: pointer;
+      font-size: 10px;
+      &:hover {
+        background-color: var(--mapgis-color-error);
       }
     }
-  }
-
-  &__symbol-button {
-    margin-right: 4px;
-    width: calc(100% - 4px);
-  }
-  :deep(.ant-table) {
-    .ant-table-tbody > tr > td,
-    .ant-table-thead > tr > th {
-      padding: 4px 4px;
-      font-size: 12px !important;
+    &--icon {
+      font-size: 12px;
     }
-    .ant-table-measure-row > td {
-      padding: 0px !important;
-    }
+  }
+  &__theme-name {
+    width: 100%;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  &__theme {
+    margin: 4px 4px 0;
   }
 }

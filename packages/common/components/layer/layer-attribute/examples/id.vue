@@ -18,7 +18,7 @@ const map = new Map()
 
 let engine = ref('cesium')
 
-const layerId = 'hubei4326Feature'
+const layerId = 'hubei4326FeatureV1b'
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
@@ -44,7 +44,7 @@ function handLoad(payload) {
   }
 
   // 添加湖北省4326要素服务
-  const hubei4326Feature = globalThis.getServiceURL('hubei4326Feature')
+  const hubei4326Feature = globalThis.getServiceURL(layerId)
   let hubei4326FeatureLayer = map.findLayerById(hubei4326Feature.id)
   if (!hubei4326FeatureLayer) {
     hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326Feature })
@@ -53,12 +53,12 @@ function handLoad(payload) {
 
   if (sceneView) {
     sceneView.flyTo({
-      center: [113, 30, 20000000]
+      center: [112.246, 31.072, 1200000]
     })
   } else if (mapView) {
     mapView.flyTo({
-      center: [113, 30],
-      zoom: 8
+      center: [112.246, 31.072],
+      zoom: 5
     })
   }
 }

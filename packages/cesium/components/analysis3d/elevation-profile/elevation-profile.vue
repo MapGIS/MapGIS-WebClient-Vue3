@@ -79,6 +79,7 @@ defineExpose({
 <style lang="less" scoped>
 @import './style/index.less';
 </style>
+
 <style lang="less">
 @import './style/chart.less';
 </style>

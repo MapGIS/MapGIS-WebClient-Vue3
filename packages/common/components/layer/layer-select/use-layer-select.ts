@@ -2,8 +2,9 @@ import { computed, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { LayerSelectProps, LayerSelectEmits } from './types'
 import { useView, useLayers } from '@mapgis/webclient-vue3-common-hooks'
-import { deepClone, isScene } from '@mapgis/webclient-vue3-common-utils'
+import { isScene } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import { cloneDeep } from 'lodash-es'
 
 export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<LayerSelectEmits>['emit']) => {
   const { viewState } = useView()
@@ -16,7 +17,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   // 树形选择器展示的图层列表
   const treeLayers = computed(() => {
     // 防止layerList被引用更改
-    const layerListClone = deepClone(layerList.value)
+    const layerListClone = cloneDeep(layerList.value)
     return _getTreeLayers(layerListClone, props.layerTypes, props.sublayerTypes)
   })
 

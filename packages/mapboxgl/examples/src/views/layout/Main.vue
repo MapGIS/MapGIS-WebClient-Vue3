@@ -189,7 +189,7 @@ function handLoad(payload) {
 
   mapView.flyTo({
     center: [113, 30],
-    zoom: 8
+    zoom: 2
   })
 }
 

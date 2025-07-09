@@ -17,7 +17,7 @@ export const colorsSettingProps = {
     default: ''
   },
   /**
-   * @description 配置项标签，即{config}或item字符串元素对应的名称
+   * @description 配置项标签，即{config}或item元素对应的名称
    */
   configLabel: {
     type: String,
@@ -43,6 +43,27 @@ export const colorsSettingProps = {
   minRangeItemCount: {
     type: Number,
     default: 1
+  },
+  /**
+   * @description 是否值项只读，默认false
+   */
+  valueReadonly: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * @description 是否允许调整分类数
+   */
+  itemCountEditable: {
+    type: Boolean,
+    default: true
+  },
+  /**
+   * @description 配置列宽度
+   */
+  configColumnWidth: {
+    type: [String, Number],
+    default: null
   }
 }
 
