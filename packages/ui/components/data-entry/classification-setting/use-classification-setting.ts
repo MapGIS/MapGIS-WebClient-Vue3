@@ -1,13 +1,14 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ClassificationSettingProps, ClassificationSettingEmits } from './types'
-import { uniqueId } from 'lodash-es'
+import { uniqueId, cloneDeep, isEqual } from 'lodash-es'
 
 export const useClassificationSetting = (
   props: ClassificationSettingProps,
   emit: SetupContext<ClassificationSettingEmits>['emit']
 ) => {
   const tableData = ref([])
+  const cacheItems = ref([])
 
   const tableColumns = computed(() => {
     const columns = [
@@ -89,7 +90,10 @@ export const useClassificationSetting = (
   watch(
     () => props.items,
     () => {
-      initTableData()
+      // 比较传入的items和缓存的是否相同，如果不相同才重新初始化
+      if (!isEqual(props.items, cacheItems.value)) {
+        initTableData()
+      }
     }
   )
 
@@ -153,6 +157,9 @@ export const useClassificationSetting = (
         })
       })
     }
+
+    // 每次初始化表格数据后都缓存一份原始的items
+    cacheItems.value = cloneDeep(props.items)
   }
 
   /**

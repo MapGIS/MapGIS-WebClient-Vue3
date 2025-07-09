@@ -24,6 +24,7 @@
             </a-col>
             <a-col span="11">
               <a-input-number
+                :class="[!valueReadonly && ns.e('editable')]"
                 v-model:value="record.max"
                 size="small"
                 :readonly="valueReadonly"
@@ -36,8 +37,13 @@
           <template v-else>
             <div v-if="valueReadonly" :title="record.unique">{{ record.unique }}</div>
             <template v-else>
-              <a-input-number v-if="typeof record.unique === 'number'" v-model:value="record.unique" size="small" />
-              <a-input v-else v-model:value="record.unique" size="small" />
+              <a-input-number
+                v-if="typeof record.unique === 'number'"
+                :class="[ns.e('editable')]"
+                v-model:value="record.unique"
+                size="small"
+              />
+              <a-input v-else v-model:value="record.unique" :class="[ns.e('editable')]" size="small" />
             </template>
           </template>
         </template>
