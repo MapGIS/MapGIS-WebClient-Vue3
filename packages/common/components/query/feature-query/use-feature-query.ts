@@ -332,7 +332,7 @@ export const useFeatureQuery = (
     _buildQueryParams(state.geometry)
 
     if (state.continueDrawing) {
-      if (draw.name === 'addPoint') {
+      if (draw === addPoint) {
         // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容
         // 这里需要单独处理
         state.geometry = await asyncDrawWrapper(draw)
