@@ -73,7 +73,7 @@ export abstract class LayerService {
    * 获取图层要素总数
    */
   queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
-    throw new Error(`Method 'getFeatureTotalCount()' must be implemented in a subclass. args: options = ${options}`)
+    throw new Error(`Method 'queryFeaturesCount()' must be implemented in a subclass. args: options = ${options}`)
   }
 
   /**
