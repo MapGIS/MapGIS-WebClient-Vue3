@@ -24,7 +24,6 @@
 | layerId         | 图层Id，传入图层Id来查找图层，监听属性                               | string                                    |        |      |
 | sublayerId      | 子图层Id，通过图层Id和子图层Id来查找子图层，监听属性                 | string                                    |        |      |
 | attributeFilter | 属性过滤条件                                                         | string                                    | ''     |      |
-| maxRecordCount  | 返回的最大记录数                                                     | number                                    |        |      |
 | fieldList       | 返回的字段列表                                                       | string[]                                  |        |      |
 
 ### 事件

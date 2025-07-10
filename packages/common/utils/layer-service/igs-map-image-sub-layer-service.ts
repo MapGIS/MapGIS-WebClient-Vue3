@@ -1,18 +1,12 @@
-import { LayerGeometryType } from './layer-service'
-import type { LayerField, LayerService } from './layer-service'
-import { zondy } from '@mapgis/webclient-common'
+import { LayerGeometryType, LayerService } from './layer-service'
+import type { LayerField, LayerQueryOptions } from './layer-service'
 
-const { MapServer } = zondy.service
-
-export class IGSMapImageSubLayerService implements LayerService {
-  mapServer
+export class IGSMapImageSubLayerService extends LayerService {
+  parentLayer
 
   constructor(public layer: any) {
-    const parentLayer = layer.layer
-    const { url, headers, tokenKey, tokenValue } = parentLayer
-
-    this.layer = layer
-    this.mapServer = new MapServer({ url, headers, tokenKey, tokenValue })
+    super(layer)
+    this.parentLayer = layer.layer
   }
 
   async getGeometryType(): Promise<LayerGeometryType> {
@@ -39,11 +33,11 @@ export class IGSMapImageSubLayerService implements LayerService {
   }
 
   async getMinMaxValue(field: string): Promise<{ min: number; max: number }> {
-    const minValueResult = await this.mapServer.queryFeatures({
+    const minValueResult = await this.parentLayer._mapServer.queryFeatures({
       layerId: this.layer.id,
       outStatistics: [{ statisticType: 'FUNCTION_MIN', onStatisticField: field, outStatisticFieldName: field }]
     })
-    const maxValueResult = await this.mapServer.queryFeatures({
+    const maxValueResult = await this.parentLayer._mapServer.queryFeatures({
       layerId: this.layer.id,
       outStatistics: [{ statisticType: 'FUNCTION_MAX', onStatisticField: field, outStatisticFieldName: field }]
     })
@@ -58,9 +52,41 @@ export class IGSMapImageSubLayerService implements LayerService {
   }
 
   async getUniqueValues(field: string): Promise<any[]> {
-    const queryResult = await this.mapServer.queryFeatures({ layerId: this.layer.id, returnStyle: false })
+    const queryResult = await this.parentLayer._mapServer.queryFeatures({ layerId: this.layer.id, returnStyle: false })
     const uniqueValues = queryResult.data.features.map(feature => feature.attributes[field])
 
     return [...new Set(uniqueValues)]
+  }
+
+  async queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
+    const queryResult = await this._queryFeatures({
+      ...options,
+      returnCountOnly: true
+    })
+
+    return queryResult.count
+  }
+
+  async queryFeatures(options: LayerQueryOptions): Promise<any> {
+    const queryResult = await this._queryFeatures(options)
+
+    return queryResult.features
+  }
+
+  async _queryFeatures(options) {
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
+
+    const queryResult = await this.parentLayer._mapServer.queryFeatures({
+      layerId: this.layer.id,
+      geometry,
+      distance,
+      where: attributeFilter,
+      outfields: fieldList ? fieldList.toString() : undefined,
+      returnCountOnly,
+      resultOffset: (pageNumber - 1) * pageSize,
+      resultRecordCount: pageSize
+    })
+
+    return queryResult.data
   }
 }

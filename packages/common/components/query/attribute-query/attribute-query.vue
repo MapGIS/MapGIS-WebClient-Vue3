@@ -70,15 +70,20 @@
             :columns="feildTableColumn"
             :data-source="fieldTableData"
             :scroll="{ y: 120 }"
-            :rowKey="record => record.index"
+            :rowKey="record => record.name"
             :customRow="
               record => {
                 return {
-                  onClick: _event => handleClickFieldTabel(record)
+                  onClick: _event => handleClickFieldTable(record)
                 }
               }
             "
           >
+            <template #bodyCell="{ text, record, column }">
+              <template v-if="column.dataIndex === 'name'">
+                <span :title="record.alias || text">{{ text }}</span>
+              </template>
+            </template>
           </a-table>
         </a-col>
         <a-col :span="10">
@@ -203,7 +208,7 @@ const {
   handleLayerSelectChange,
   handleShowAttributeFilterBuilderChange,
   handleAttributeQueryClick,
-  handleClickFieldTabel,
+  handleClickFieldTable,
   handleaddSqlStrClick,
   handleGetFieldValueClick,
   handleClickFieldValueTable,

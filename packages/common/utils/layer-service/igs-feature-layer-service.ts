@@ -1,12 +1,12 @@
-import { LayerGeometryType } from './layer-service'
-import type { LayerField, LayerService } from './layer-service'
+import { LayerGeometryType, LayerService } from './layer-service'
+import type { LayerField, LayerQueryOptions } from './layer-service'
 import { zondy } from '@mapgis/webclient-common'
 
 const { GeometryType, FetchMethod } = zondy.enum
 
-export class IGSFeatureLayerService implements LayerService {
+export class IGSFeatureLayerService extends LayerService {
   constructor(public layer: any) {
-    this.layer = layer
+    super(layer)
   }
 
   async getGeometryType(): Promise<LayerGeometryType> {
@@ -147,6 +147,54 @@ export class IGSFeatureLayerService implements LayerService {
     return [...new Set(uniqueValues)]
   }
 
+  async queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
+    // 下面的方法只支持IGS V2a，不支持其他的，需要WebClient修复
+    // const count = await this.layer.queryFeaturesCount(this._convertQueryOptions({ ...options, returnCountOnly: true }))
+
+    // return count
+
+    // 暂时在下面自行区分不同的版本不同的服务处理
+    if (this.layer.gdbp) {
+      if (this.layer._igsVersion === '1.0') {
+        // 1.0 gdbp
+        const queryResult = await this.layer._featureServer.queryFeaturesInLayers({
+          gdbp: this.layer.gdbp,
+          ...this._convertQueryOptions({ ...options, returnCountOnly: true })
+        })
+
+        return queryResult.data?.featureInfos[0].TotalCount
+      } else {
+        // 2.0 gdbp
+        const queryResult = await this.layer._resourceServer.queryTempDataFeatures({
+          url: this.layer.gdbp,
+          ...this._convertQueryOptions({ ...options, returnCountOnly: true })
+        })
+
+        return queryResult.data.count
+      }
+    } else {
+      if (this.layer._igsVersion === '1.0') {
+        // 1.0 mrfs
+        const queryResult = await this.layer._featureServer.queryFeatures({
+          layerId: this.layer.sublayerId,
+          ...this._convertQueryOptions({ ...options, returnCountOnly: true })
+        })
+
+        return queryResult.data?.featureInfos[0].TotalCount
+      } else {
+        const count = await this.layer.queryFeaturesCount(this._convertQueryOptions(options))
+
+        return count
+      }
+    }
+  }
+
+  async queryFeatures(options: LayerQueryOptions): Promise<any> {
+    const queryResult = await this.layer.queryFeatures(this._convertQueryOptions(options))
+
+    return queryResult.features
+  }
+
   /**
    * 字段结构转换
    *
@@ -166,5 +214,25 @@ export class IGSFeatureLayerService implements LayerService {
     })
 
     return fields
+  }
+
+  /**
+   * 转换查询选项
+   *
+   * @param options 查询选项
+   * @returns 转换后的查询选项
+   */
+  _convertQueryOptions(options: LayerQueryOptions) {
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
+
+    return {
+      geometry,
+      distance,
+      where: attributeFilter,
+      outfields: fieldList ? fieldList.toString() : undefined,
+      returnCountOnly,
+      resultOffset: (pageNumber - 1) * pageSize,
+      resultRecordCount: pageSize
+    }
   }
 }

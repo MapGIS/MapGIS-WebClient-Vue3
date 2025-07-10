@@ -33,12 +33,6 @@ export const attributeQueryProps = {
     default: ''
   },
   /**
-   * @description 返回的最大记录数
-   */
-  maxRecordCount: {
-    type: Number
-  },
-  /**
    * @description 返回的字段列表
    */
   fieldList: {

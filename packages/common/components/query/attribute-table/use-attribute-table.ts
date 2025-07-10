@@ -2,10 +2,11 @@ import { reactive, toRefs, onMounted, onUnmounted, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeTableProps, AttributeTableEmits } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
+import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
+import { createLayerService } from '@mapgis/webclient-vue3-common-utils'
 import { cloneDeep } from 'lodash-es'
 import dayjs from 'dayjs'
 import { useFullscreen } from '@vueuse/core'
-import { getAttributeTableQueryRequest } from './attribute-table-tool'
 
 export const useAttributeTable = (
   props: AttributeTableProps,
@@ -50,8 +51,8 @@ export const useAttributeTable = (
     selection: []
   })
 
-  // 查询请求体
-  let queryRequest
+  // 图层服务
+  let layerService: LayerService
   // 查询几何
   let queryGeometry
   // 查询属性条件
@@ -265,97 +266,56 @@ export const useAttributeTable = (
   /**
    * 属性表查询基本信息
    */
-  function _queryBaseInfo() {
-    const { layerParams, queryOtherOptions } = props
+  async function _queryBaseInfo() {
+    const { layerParams } = props
 
     if (!layerParams) return
 
     // 重新设置为第一页，因为这里表示图层可能发生了变化
     state.pagination.current = 1
-    // 查询请求体
-    queryRequest = getAttributeTableQueryRequest(layerParams, queryOtherOptions)
+    // 图层服务创建
+    layerService = createLayerService(layerParams.layer)
     // 查询几何
     queryGeometry = layerParams.geometry
     // 查询属性条件
     queryFilter = layerParams.attributeFilter
 
-    switch (queryRequest.queryLayerType) {
-      case LayerType.IGSFeature:
-        _queryBaseInfoByIGSFeature(layerParams)
-        break
-      case LayerType.IGSMapImage:
-      case LayerType.ArcGISMapImage:
-        _queryBaseInfoByMapImage(layerParams)
-        break
-        break
-      default:
-        break
-    }
+    const fields = await layerService.getFields()
+    const totalCount = await layerService.queryFeaturesCount({
+      geometry: queryGeometry,
+      distance: layerParams.distance,
+      attributeFilter: queryFilter,
+      fieldList: layerParams.fieldList
+    })
+
+    // 构建表格信息
+    _buildTableInfo(layerParams.fieldList, fields, totalCount)
   }
 
   /**
    * 属性表查询事件
    */
   async function _query() {
-    if (!queryRequest) return
+    if (!layerService) return
 
     // 开始加载状态
     state.loading = true
 
-    const { queryServer, queryMethodName, queryOptions } = queryRequest
-
-    // 更新当前查询参数
-    queryOptions.updateOptions(queryOptions.options, {
+    // 执行查询
+    state.attributeTableData = await layerService.queryFeatures({
       geometry: queryGeometry,
-      filter: queryFilter,
+      distance: props.layerParams.distance,
+      attributeFilter: queryFilter,
+      fieldList: props.layerParams.fieldList,
       pageNumber: state.pagination.current,
       pageSize: state.pagination.pageSize
     })
-
-    // 执行查询
-    const queryData = await queryServer[queryMethodName]({ ...queryOptions.options })
-
-    // 获取查询结果
-    state.attributeTableData = queryData?.data?.featureSet?.features
 
     // 重新计算table表格的高度
     _calcTableScrollY()
 
     // 加载结束
     state.loading = false
-  }
-
-  /**
-   * 通过要素服务类型图层查询属性表信息
-   */
-  async function _queryBaseInfoByIGSFeature(layerParams) {
-    const { queryServer, queryMethodName, queryOptions } = queryRequest
-    const queryCountOptions = { ...queryOptions.options, returnCountOnly: true }
-    const queryData = await queryServer[queryMethodName](queryCountOptions)
-    const { FldAlias, FldName, FldType, TotalCount } = queryData?.data?.featureInfos[0]
-    const fields = FldName.map((name, index) => {
-      return {
-        name,
-        alias: FldAlias[index],
-        type: FldType[index]
-      }
-    })
-
-    // 构建表格信息
-    _buildTableInfo(layerParams.fieldList, fields, TotalCount ?? 0)
-  }
-
-  /**
-   * 通过要素服务类型图层查询属性表信息
-   */
-  async function _queryBaseInfoByMapImage(layerParams) {
-    const { queryServer, queryMethodName, queryOptions } = queryRequest
-    const queryCountOptions = { ...queryOptions.options, returnCountOnly: true }
-    const queryData = await queryServer[queryMethodName](queryCountOptions)
-    const fields = layerParams.layer.fields
-
-    // 构建表格信息
-    _buildTableInfo(layerParams.fieldList, fields, queryData?.data?.count ?? 0)
   }
 
   /**

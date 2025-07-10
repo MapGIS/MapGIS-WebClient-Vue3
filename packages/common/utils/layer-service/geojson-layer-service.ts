@@ -1,12 +1,12 @@
-import { LayerGeometryType } from './layer-service'
-import type { LayerField, LayerService } from './layer-service'
+import { LayerGeometryType, LayerService } from './layer-service'
+import type { LayerField } from './layer-service'
 import { zondy } from '@mapgis/webclient-common'
 
 const { GeometryType } = zondy.enum
 
-export class GeoJSONLayerService implements LayerService {
+export class GeoJSONLayerService extends LayerService {
   constructor(public layer: any) {
-    this.layer = layer
+    super(layer)
   }
 
   async getGeometryType(): Promise<LayerGeometryType> {

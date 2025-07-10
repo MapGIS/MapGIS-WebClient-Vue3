@@ -1,5 +1,6 @@
 import { reactive, toRefs, computed, watch, onMounted } from 'vue'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
+import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
 import { findLoadedLayerAsync, createLayerService, LayerGeometryType } from '@mapgis/webclient-vue3-common-utils'
 
 export const useTheme = (
@@ -27,7 +28,7 @@ export const useTheme = (
   // 专题图图层
   let themeLayer
   // 图层服务
-  let layerService
+  let layerService: LayerService
 
   /**
    * 符号样式组件外层组件

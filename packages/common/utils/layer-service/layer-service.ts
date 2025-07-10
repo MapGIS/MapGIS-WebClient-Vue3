@@ -1,10 +1,6 @@
-import { zondy } from '@mapgis/webclient-common'
-import { IGSMapImageSubLayerService } from './igs-map-image-sub-layer-service'
-import { IGSFeatureLayerService } from './igs-feature-layer-service'
-import { GeoJSONLayerService } from './geojson-layer-service'
-
-const { LayerType, SubLayerType } = zondy.enum
-
+/**
+ * 图层几何类型
+ */
 export enum LayerGeometryType {
   point = 'point',
   line = 'line',
@@ -12,33 +8,79 @@ export enum LayerGeometryType {
   null = null
 }
 
+/**
+ * 图层字段
+ */
 export interface LayerField {
   name: string
   alias: string
   type: string
 }
 
-export interface LayerService {
-  layer: any
-  // 获取几何类型（point/line/polygon）
-  getGeometryType(): Promise<LayerGeometryType>
-  // 获取字段列表
-  getFields(): Promise<LayerField[]>
-  // 获取某字段最大最小值
-  getMinMaxValue(field: string): Promise<{ min: number; max: number }>
-  // 获取某个字段的所有唯一值
-  getUniqueValues(field: string): Promise<any[]>
+/**
+ * 图层查询选项
+ */
+export interface LayerQueryOptions {
+  geometry?: object
+  distance?: number
+  attributeFilter?: string
+  fieldList?: string[]
+  returnCountOnly?: boolean
+  pageNumber?: number
+  pageSize?: number
 }
 
-export function createLayerService(layer): LayerService {
-  switch (layer.type) {
-    case SubLayerType.IGSMapImageSub:
-      return new IGSMapImageSubLayerService(layer)
-    case LayerType.IGSFeature:
-      return new IGSFeatureLayerService(layer)
-    case LayerType.GeoJSON:
-      return new GeoJSONLayerService(layer)
-    default:
-      throw new Error(`Unsupported layer type: ${layer}`)
+/**
+ * 图层服务基类
+ */
+export abstract class LayerService {
+  layer: any
+  constructor(layer) {
+    this.layer = layer
+  }
+
+  /**
+   * 获取几何类型（point/line/polygon）
+   */
+  getGeometryType(): Promise<LayerGeometryType> {
+    throw new Error("Method 'getGeometryType()' must be implemented in a subclass.")
+  }
+
+  /**
+   * 获取字段列表
+   */
+  getFields(): Promise<LayerField[]> {
+    throw new Error("Method 'getFields()' must be implemented in a subclass")
+  }
+
+  /**
+   * 获取某字段最大最小值
+   * @param field 指定字段
+   */
+  getMinMaxValue(field: string): Promise<{ min: number; max: number }> {
+    throw new Error(`Method 'getMinMaxValue()' must be implemented in a subclass. args: field = ${field}`)
+  }
+
+  /**
+   * 获取某个字段的所有唯一值
+   * @param field 指定字段
+   */
+  getUniqueValues(field: string): Promise<any[]> {
+    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: field = ${field}`)
+  }
+
+  /**
+   * 获取图层要素总数
+   */
+  queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
+    throw new Error(`Method 'getFeatureTotalCount()' must be implemented in a subclass. args: options = ${options}`)
+  }
+
+  /**
+   * 要素查询
+   * @param options 查询选项
+   */
+  queryFeatures(options: LayerQueryOptions): Promise<any> {
+    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: options = ${options}`)
   }
 }

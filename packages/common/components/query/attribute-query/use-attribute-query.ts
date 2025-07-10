@@ -2,7 +2,8 @@ import { computed, onMounted, reactive, toRefs, watch, watchEffect, onUnmounted,
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
+import { findLayerByIdAsync, isSublayer, createLayerService } from '@mapgis/webclient-vue3-common-utils'
 
 export const useAttributeQuery = (
   props: AttributeQueryProps,
@@ -19,7 +20,6 @@ export const useAttributeQuery = (
   } = useQueryResult(props)
 
   const { LayerType, SubLayerType } = zondy.enum
-  const { MapServer, FeatureServer, ArcGISMapServer } = zondy.service
 
   const state = reactive({
     // 选择的图层ID
@@ -30,8 +30,6 @@ export const useAttributeQuery = (
     sublayerId: props.sublayerId,
     // 属性过滤条件
     attributeFilter: props.attributeFilter,
-    // 返回的最大记录数
-    maxRecordCount: props.maxRecordCount,
     // 返回的字段列表
     fieldList: props.fieldList,
     // 是否显示属性过滤条件构造器
@@ -55,10 +53,8 @@ export const useAttributeQuery = (
   })
   // 当前选中的字段信息表格中的行
   let fieldCurrentRow
-  // 查询服务对象
-  let queryServer
-  // 查询参数
-  let queryOptions
+  // 图层服务
+  let layerService: LayerService
 
   // 字段信息表头
   const feildTableColumn = [
@@ -66,7 +62,8 @@ export const useAttributeQuery = (
       title: '字段名',
       dataIndex: 'name',
       ellipsis: true,
-      key: 'name'
+      key: 'name',
+      scopedSlots: { customRender: 'name' }
     },
     {
       title: '类型',
@@ -168,34 +165,14 @@ export const useAttributeQuery = (
       return
     }
 
-    const serviceType = attributeQueryLayer.type
-
     // 清除上一次的记录
     _clearLastRecord()
 
-    let result
+    // 图层服务创建
+    layerService = createLayerService(attributeQueryLayer)
 
-    // SubLayerType.IGSMapImageSub 地图服务子图层
-    // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
-    // LayerType.IGSFeature 要素服务图层
-    switch (serviceType) {
-      case SubLayerType.IGSMapImageSub:
-      case SubLayerType.ArcGISMapImageSub:
-        // 子图层中已有字段信息，此处只构造queryServer和options对象
-        _getQuerySeverAndOptions(attributeQueryLayer.layer, attributeQueryLayer.id)
-        // 获取图层展示的属性字段
-        _getMapImageLayerFields(attributeQueryLayer.fields)
-        break
-      case LayerType.IGSFeature:
-        // IGSFeatureLayer自带queryFeatures方法，查询gdbp需要使用queryFeaturesInLayers方法
-        _getQuerySeverAndOptions(attributeQueryLayer)
-        // attributeQueryLayer中无属性字段，调用接口获取图层展示的属性字段
-        result = await queryServer.queryFeaturesInLayers({ ...queryOptions, resultRecordCount: 1 })
-        _getIGSFeatureLayerFields(result)
-        break
-      default:
-        break
-    }
+    // 获取字段信息
+    state.fieldTableData = await layerService.getFields()
   })
 
   // 组件加载完毕事件
@@ -241,7 +218,6 @@ export const useAttributeQuery = (
     state.layerParams = {
       layer: attributeQueryLayer,
       attributeFilter,
-      maxRecordCount: state.maxRecordCount,
       fieldList: state.fieldList
     }
 
@@ -256,10 +232,10 @@ export const useAttributeQuery = (
    * 字段信息表格点击事件
    * @param row 当前点击的表格行
    */
-  function handleClickFieldTabel(row) {
+  function handleClickFieldTable(row) {
     fieldCurrentRow = row
     // 组装sql
-    _addSqlStr(row.value)
+    _addSqlStr(row.name)
     // 获取属性值信息
     _getFieldValue()
   }
@@ -323,96 +299,7 @@ export const useAttributeQuery = (
     state.fieldTableData = []
     state.fieldValueTableData = []
     fieldCurrentRow = null
-    queryServer = null
-    queryOptions = null
-  }
-
-  /**
-   * 通过layer对象构造查询服务和参数
-   * @param layer layer对象
-   * @param layer 子图层id
-   */
-  function _getQuerySeverAndOptions(layer, sublayerId?: string) {
-    const { type, url, headers, gdbp, tokenKey, tokenValue } = layer
-
-    // LayerType.IGSMapImage 地图服务图层
-    // LayerType.ArcGISMapImage ArcGIS地图服务图层
-    // LayerType.IGSFeature 要素服务图层
-    switch (type) {
-      case LayerType.IGSMapImage:
-        queryServer = new MapServer({
-          url,
-          tokenKey,
-          tokenValue,
-          headers
-        })
-        queryOptions = { layerId: sublayerId }
-        break
-      case LayerType.IGSFeature:
-        queryServer = new FeatureServer({
-          url,
-          tokenKey,
-          tokenValue,
-          headers
-        })
-        queryOptions = { gdbp }
-        break
-      case LayerType.ArcGISMapImage:
-        queryServer = new ArcGISMapServer({
-          url,
-          tokenKey,
-          tokenValue,
-          headers
-        })
-        queryOptions = { layerId: sublayerId }
-        break
-      default:
-        break
-    }
-  }
-
-  /**
-   * 获取IGSMapImageLayer和ArcGISMapImageLayer图层中的展示字段
-   * @param fields 地图服务要素属性字段
-   */
-  function _getMapImageLayerFields(fields) {
-    if (fields) {
-      state.fieldTableData = fields.map((field, index) => {
-        return {
-          index,
-          name: field.alias || field.name,
-          value: field.name,
-          type: fieldTypeCN[field.type.toUpperCase()] || field.type
-        }
-      })
-    } else {
-      state.fieldTableData = []
-    }
-  }
-
-  /**
-   * 获取IGSFeatureLayer图层中的展示字段
-   * @param result 要素服务要素属性字段
-   */
-  function _getIGSFeatureLayerFields(result) {
-    const featureInfos = result?.data?.featureInfos
-
-    if (featureInfos && featureInfos[0]) {
-      const { FldAlias, FldName, FldType } = featureInfos[0]
-      const fields = []
-
-      FldName.forEach((item, index) => {
-        fields.push({
-          index,
-          name: FldAlias[index] || item,
-          value: item,
-          type: fieldTypeCN[FldType[index].toUpperCase()] || FldType[index]
-        })
-      })
-      state.fieldTableData = fields
-    } else {
-      state.fieldTableData = []
-    }
+    layerService = null
   }
 
   /**
@@ -460,46 +347,33 @@ export const useAttributeQuery = (
    * 获取属性值信息
    */
   async function _getFieldValue() {
-    const { fieldValueCount, attributeQueryLayer } = state
-    const { type } = attributeQueryLayer
-    let result
+    const { fieldValueCount } = state
 
-    // SubLayerType.IGSMapImageSub 地图服务子图层
-    // SubLayerType.ArcGISMapImageSub ArcGIS地图服务子图层
-    // LayerType.IGSFeature 要素服务图层
-    switch (type) {
-      case SubLayerType.IGSMapImageSub:
-        result = await queryServer.queryFeatures({ ...queryOptions, resultRecordCount: fieldValueCount })
-        _getFieldValueByQueryFeatures(result)
-        break
-      case LayerType.IGSFeature:
-      case SubLayerType.ArcGISMapImageSub:
-        result = await queryServer.queryFeaturesInLayers({ ...queryOptions, resultRecordCount: fieldValueCount })
-        _getFieldValueByQueryFeatures(result)
-        break
-      default:
-        break
-    }
-  }
+    if (layerService) {
+      const features = await layerService.queryFeatures({ pageNumber: 1, pageSize: fieldValueCount })
 
-  /**
-   * 获取当前展示的属性值数据
-   * @param result 查询返回结果
-   */
-  function _getFieldValueByQueryFeatures(result) {
-    const features = result?.data?.featureSet?.features
-    const { value } = fieldCurrentRow
+      const { name } = fieldCurrentRow
 
-    if (features) {
-      // 过滤掉空属性值的项
-      state.fieldValueTableData = features
-        .map((feature, index) => {
-          return feature.attributes[value] ? { value: feature.attributes[value], index } : null
+      if (features) {
+        // 过滤掉空属性值的项
+        let validValues = features
+          .map(feature => {
+            return feature.attributes[name]
+          })
+          .filter(value => value)
+
+        // 去重
+        validValues = [...new Set(validValues)]
+
+        state.fieldValueTableData = validValues.map((value, index) => {
+          return { value, index }
         })
-        .filter(feature => feature)
-    } else {
-      state.fieldValueTableData = []
+
+        return
+      }
     }
+
+    state.fieldValueTableData = []
   }
 
   return {
@@ -519,7 +393,7 @@ export const useAttributeQuery = (
     handleLayerSelectChange,
     handleShowAttributeFilterBuilderChange,
     handleAttributeQueryClick,
-    handleClickFieldTabel,
+    handleClickFieldTable,
     handleaddSqlStrClick,
     handleGetFieldValueClick,
     handleClickFieldValueTable,
