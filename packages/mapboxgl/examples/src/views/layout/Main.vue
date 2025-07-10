@@ -140,7 +140,8 @@ import {
   IGSVectorTileLayer,
   WMSLayer,
   WMTSLayer,
-  ArcGISMapImageLayer
+  ArcGISMapImageLayer,
+  GeoJSONLayer
 } from '@mapgis/webclient-common'
 import allIcon from '../../icons'
 import AddData from '../../components/AddData/index.vue'
@@ -298,9 +299,13 @@ function _addService(service) {
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      case LayerType.GeoJSON:
+        layer = new GeoJSONLayer({ ...options })
+        break
       default:
         break
     }
+
     if (layer) {
       map.add(layer)
 

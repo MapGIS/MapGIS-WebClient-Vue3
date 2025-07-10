@@ -135,11 +135,13 @@ import {
   LayerEventType,
   Map,
   IGSMapImageLayer,
+  IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
+  GeoJSONLayer,
   IGSSceneLayer,
   M3DModelCacheLayer,
   Cesium3DTilesCacheLayer,
@@ -269,6 +271,10 @@ function _addService(service) {
           ...options
         })
         break
+      // MapGIS 要素图层
+      case LayerType.IGSFeature:
+        layer = new IGSFeatureLayer({ ...options })
+        break
       // MapGIS 瓦片服务
       case LayerType.IGSTile:
         layer = new IGSTileLayer({
@@ -295,6 +301,9 @@ function _addService(service) {
         break
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
+        break
+      case LayerType.GeoJSON:
+        layer = new GeoJSONLayer({ ...options })
         break
       // MapGIS 场景服务
       case LayerType.IGSScene:

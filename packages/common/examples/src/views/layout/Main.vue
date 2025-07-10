@@ -146,6 +146,7 @@ import {
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
+  GeoJSONLayer,
   IGSSceneLayer,
   M3DModelCacheLayer,
   Cesium3DTilesCacheLayer,
@@ -331,6 +332,9 @@ function _addService(service) {
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      case LayerType.GeoJSON:
+        layer = new GeoJSONLayer({ ...options })
+        break
       // MapGIS 场景服务
       case LayerType.IGSScene:
         layer = new IGSSceneLayer({
@@ -367,6 +371,7 @@ function _addService(service) {
       default:
         break
     }
+
     if (layer) {
       map.add(layer)
 

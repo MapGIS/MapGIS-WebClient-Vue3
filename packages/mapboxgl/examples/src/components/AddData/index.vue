@@ -68,6 +68,11 @@ const typeList = [
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer'
   },
   {
+    type: LayerType.IGSFeature,
+    label: 'MapGIS 要素服务(需要指定图层ID)',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/FeatureServer/{layerId}'
+  },
+  {
     type: LayerType.WMS,
     label: 'OGC WMS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式'
@@ -76,6 +81,11 @@ const typeList = [
     type: LayerType.WMTS,
     label: 'OGC WMTS',
     template: 'http://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式'
+  },
+  {
+    type: LayerType.GeoJSON,
+    label: 'GeoJSON',
+    template: 'http://<server>:<port>/<path>/*.geojson或其他返回GeoJSON的URL'
   }
 ]
 
@@ -107,9 +117,22 @@ function handleUrlChange(e) {
   // 截取倒数第二个/和最后一个/之间的内容，并赋值给formState.name，做好判断，防止/不存在的情况
   let url = e.target.value
   if (url.lastIndexOf('/') !== -1) {
-    url = url.substring(0, url.lastIndexOf('/'))
-    if (url.lastIndexOf('/') !== -1) {
-      formState.title = url.slice(url.lastIndexOf('/') + 1)
+    if (formState.type === LayerType.GeoJSON) {
+      // GeoJSON获取最后的内容
+      formState.title = url.substring(url.lastIndexOf('/') + 1)
+    } else {
+      url = url.substring(0, url.lastIndexOf('/'))
+      if (formState.type === LayerType.IGSFeature) {
+        // IGSFeature获取倒数第三个/和倒数第二个/之间的内容
+        if (url.lastIndexOf('/') !== -1) {
+          url = url.substring(0, url.lastIndexOf('/'))
+          formState.title = url.slice(url.lastIndexOf('/') + 1)
+        }
+      } else {
+        if (url.lastIndexOf('/') !== -1) {
+          formState.title = url.slice(url.lastIndexOf('/') + 1)
+        }
+      }
     }
   }
 }
