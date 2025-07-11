@@ -153,7 +153,17 @@ export const useModelTransform = (
    */
   const translateModel = (position: any) => {
     if (modelTransformTool) {
-      modelTransformTool.setTranslation(position.longitude, position.latitude, position.height)
+      /*
+       * fix(26998): 【cesium】-【模型变换】缩放和Z轴位置有问题
+       * 修改说明: ModelTransformTool.setTranslation方法以模型自身坐标系原点为锚点来平移模型，模型变换组件中的业务则是以模型外包盒中心点为锚点来平移模型，
+       * 当模型自身坐标系原点和外包盒中心点不重合时，会导致最终平移位置有偏移，因此使用ModelTransformTool.setPositionWorld方法来平移模型，该方法以模型外包盒中心点为锚点来平移模型
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2025-7-11
+       */
+      modelTransformTool.setPositionWorld({
+        position: Cesium.Cartesian3.fromDegrees(position.longitude, position.latitude, position.height),
+        model: transformInnerLayer
+      })
       transformLayer.extendProps.transformArray = Cesium.Matrix4.pack(transformInnerLayer.root.transform, [])
 
       state.transformString = transformLayer.extendProps.transformArray.toString()
