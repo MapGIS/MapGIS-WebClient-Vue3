@@ -150,8 +150,8 @@ export const useTerrainEarthwork = (
           },
           // 高度
           height: state.height,
-          // 开始填方的高度
-          extrudedHeight: minHeight,
+          // 开始填方的高度(由于采样精度不够，因此这里给出经验值 minHeight=minHeight-500)
+          extrudedHeight: minHeight - 500,
           // 颜色
           material: Cesium.Color.fromCssColorString(state.fillColor)
         }
