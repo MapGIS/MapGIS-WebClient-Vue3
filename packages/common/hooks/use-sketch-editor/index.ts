@@ -200,7 +200,7 @@ export const useSketchEditor = (
    * @return 返回绘制完成后的笛卡尔坐标，geometry
    */
   async function asyncDrawWrapper(draw: Function, callBack?: Function): Promise<Geometry> {
-    if (draw === addPoint) {
+    if (draw === addPoint || draw === addText) {
       // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容，这里需要单独处理
       // promise的链式调用不适用于绘制点
       return new Promise(resolve => {
