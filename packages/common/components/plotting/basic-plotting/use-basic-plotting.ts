@@ -259,7 +259,7 @@ export const useBasicPlotting = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
   })
 
   onDeactivated(() => {
