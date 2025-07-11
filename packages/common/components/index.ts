@@ -13,6 +13,7 @@ export * from './layer/layer-style'
 export * from './layer/symbol-style'
 export * from './query/attribute-table'
 export * from './plotting/basic-plotting'
+export * from './layer/label-style'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCommonComponents from './components'

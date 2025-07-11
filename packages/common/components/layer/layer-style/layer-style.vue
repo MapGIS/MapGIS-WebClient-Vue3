@@ -39,7 +39,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
-        @change="emit('change', $event)"
+        @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-simple-theme>
       <mapgis-layer-style-unique-theme
@@ -48,7 +48,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
-        @change="emit('change', $event)"
+        @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-unique-theme>
       <mapgis-layer-style-range-theme
@@ -57,7 +57,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
-        @change="emit('change', $event)"
+        @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-range-theme>
       <mapgis-layer-style-graduated-symbol-theme
@@ -66,7 +66,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
-        @change="emit('change', $event)"
+        @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-graduated-symbol-theme>
     </mapgis-ui-setting-form>

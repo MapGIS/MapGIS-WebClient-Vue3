@@ -136,7 +136,7 @@ export const useTheme = (
   function updateRenderer() {
     const renderer = zondy.renderer.BaseRenderer.fromJSON(themeState.renderer)
 
-    emit('change', { renderer, rendererJSON: themeState.renderer })
+    emit('rendererChange', { renderer, rendererJSON: themeState.renderer })
 
     // 直接在此处将渲染器设置到layer上
     themeLayer.renderer = renderer

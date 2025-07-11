@@ -53,7 +53,7 @@ const layerStyleThemeBaseEmits = {
   /**
    * 渲染器变化
    */
-  change: (payload: { renderer: object; rendererJSON: object }) =>
+  rendererChange: (payload: { renderer: object; rendererJSON: object }) =>
     isObject(payload) && isObject(payload.renderer) && isObject(payload.rendererJSON)
 }
 

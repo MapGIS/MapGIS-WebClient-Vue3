@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-layer-style class="mapgis-component-panel" @change="handleThemeChange"></mapgis-layer-style>
+    <mapgis-layer-style class="mapgis-component-panel" @rendererChange="handleRendererChange"></mapgis-layer-style>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -61,8 +61,8 @@ function handLoad(payload) {
   }
 }
 
-// 专题图改变事件
-function handleThemeChange(payload) {
+// 专题图渲染器改变事件
+function handleRendererChange(payload) {
   console.log(payload.renderer)
   console.log(payload.rendererJSON)
 }

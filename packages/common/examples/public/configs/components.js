@@ -70,6 +70,11 @@ window.COMPONENTS_CONFIG = [
         thumbnail: '/images/components/layer/symbolStyle.png'
       },
       {
+        component: 'MapgisLabelStyle',
+        name: '注记样式',
+        thumbnail: '/images/components/layer/labelStyle.png'
+      },
+      {
         component: 'MapgisBasemapManager',
         name: '底图管理',
         thumbnail: '/images/components/layer/basemapManager.png'

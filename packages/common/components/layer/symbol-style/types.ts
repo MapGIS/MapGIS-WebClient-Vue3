@@ -78,7 +78,21 @@ export type SymbolStyleFillProps = ExtractPropTypes<typeof symbolStyleFillProps>
 export type SymbolStyleFillEmits = typeof symbolStyleFillEmits
 
 export const symbolStyleTextProps = {
-  ...symbolStyleBaseProps
+  ...symbolStyleBaseProps,
+  /**
+   * @description 是否显示文字内容
+   */
+  showText: {
+    type: Boolean,
+    default: true
+  },
+  /**
+   * @description 是否是精简配置模式，精简模式下只提供常见配置项
+   */
+  compactMode: {
+    type: Boolean,
+    default: false
+  }
 }
 
 export const symbolStyleTextEmits = {

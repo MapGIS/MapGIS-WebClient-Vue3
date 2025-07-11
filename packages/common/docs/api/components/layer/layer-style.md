@@ -46,22 +46,24 @@
 
 ### LayerStyle 事件
 
-| 事件名称 | 说明       | 回调参数                  | 版本 |
-| -------- | ---------- | ------------------------- | ---- |
-| change   | 专题图变化 | {renderer, rendererJSON\} |      |
+| 事件名称       | 说明             | 回调参数                  | 版本 |
+| -------------- | ---------------- | ------------------------- | ---- |
+| rendererChange | 专题图渲染器变化 | {renderer, rendererJSON\} |      |
 
 以下 API 为 LayerStyleSimpleTheme、LayerStyleUniqueTheme、LayerStyleRangeTheme、LayerStyleGraduatedSymbolTheme 共享的 API。
 
 ### Theme 属性
 
-| 参数  | 说明                                                                 | 类型                                                   | 默认值 | 版本 |
-| ----- | -------------------------------------------------------------------- | ------------------------------------------------------ | ------ | ---- |
-| layer | 图层对象，可以是webclient-common库的图层对象或者子图层对象，监听属性 | IGSFeatureLayer \| GeoJSONLayer \| IGSMapImageSubLayer |        |      |
+| 参数           | 说明                                                                 | 类型                                                   | 默认值 | 版本 |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------------------------ | ------ | ---- |
+| layer          | 图层对象，可以是webclient-common库的图层对象或者子图层对象，监听属性 | IGSFeatureLayer \| GeoJSONLayer \| IGSMapImageSubLayer |        |      |
+| fields         | 字段选项列表，形如 [{name: '字段名称', alias: '字段别名', type: ''}] | array                                                  | []     |      |
+| hasFormWrapper | 是否采用form包装                                                     | boolean                                                | true   |      |
 
 ### Theme 事件
 
-| 事件名称 | 说明       | 回调参数                  | 版本 |
-| -------- | ---------- | ------------------------- | ---- |
-| change   | 专题图变化 | {renderer, rendererJSON\} |      |
+| 事件名称       | 说明             | 回调参数                  | 版本 |
+| -------------- | ---------------- | ------------------------- | ---- |
+| rendererChange | 专题图渲染器变化 | {renderer, rendererJSON\} |      |
 
 :::

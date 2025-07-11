@@ -4,7 +4,7 @@
       v-if="layer"
       class="mapgis-component-panel"
       :layer="layer"
-      @change="handleThemeChange"
+      @rendererChange="handleRendererChange"
     >
     </mapgis-layer-style-range-theme>
     <div class="engine-select-wrapper">
@@ -164,8 +164,8 @@ function handLoad(payload) {
   layer = hubei4326FeatureLayer
 }
 
-// 专题图改变事件
-function handleThemeChange(payload) {
+// 专题图渲染器改变事件
+function handleRendererChange(payload) {
   console.log(payload.renderer)
   console.log(payload.rendererJSON)
 }

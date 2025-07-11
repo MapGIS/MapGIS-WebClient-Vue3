@@ -124,6 +124,22 @@ window.SERVICES_CONFIG = [
         renderMode: 'server',
         thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
         state: 0
+      },
+      {
+        id: 'hkPOI',
+        title: '香港标注',
+        type: 'igs-scene',
+        url: '/igs/rest/g3d/Scene:HkPOI',
+        thumbnail: '/images/services/commonLayers/hkPOI.png',
+        state: 0,
+        jump: {
+          center: [114.164222, 22.402165, 1000],
+          orientation: {
+            heading: 1.5708,
+            pitch: -0.1745,
+            roll: 0
+          }
+        }
       }
     ]
   },

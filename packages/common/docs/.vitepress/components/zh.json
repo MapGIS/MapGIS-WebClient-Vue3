@@ -52,6 +52,10 @@
         "link": "symbol-style"
       },
       {
+        "text": "LabelStyle 注记样式",
+        "link": "label-style"
+      },
+      {
         "text": "BasemapManager 底图管理",
         "link": "basemap-manager"
       }

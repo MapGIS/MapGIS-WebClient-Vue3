@@ -28,7 +28,6 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     destoryAttributeTable
   } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
-  const { view, viewMode } = viewState
   const { LayerType, SubLayerType } = zondy.enum
 
   const state = reactive({
@@ -152,7 +151,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         prechoosedLayerItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           'multiChooseLayer',
-          zondy
+          zondy,
+          viewState
         )
         state.choosedLayerKeyList.push(prechoosedLayerItem.key)
         choosedLayerItemList.push(prechoosedLayerItem)
@@ -167,7 +167,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           layerTreeItem.type,
-          zondy
+          zondy,
+          viewState
         )
         state.choosedLayerKeyList.splice(chooseIdIndex, 1)
         choosedLayerItemList.splice(chooseIdIndex, 1)
@@ -177,7 +178,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           'multiChooseLayer',
-          zondy
+          zondy,
+          viewState
         )
         state.choosedLayerKeyList.push(layerTreeItem.key)
         choosedLayerItemList.push(layerTreeItem)
@@ -456,7 +458,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
 
       if (layer.loadStatus === 'loaded' || isSublayerType) {
         // 2D模式下不展示如下图层
-        if (viewMode === '2D') {
+        if (viewState.viewMode === '2D') {
           switch (layer.type) {
             case LayerType.modelCache:
             case LayerType.M3DModelCache:
@@ -489,7 +491,12 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           showTitle: false,
           showOpacity: false,
           opacity: layer.opacity * 100,
-          operationConfig: getLayerOperationConfigByLayerTypeString(state.layerOperations, layer.type, zondy),
+          operationConfig: getLayerOperationConfigByLayerTypeString(
+            state.layerOperations,
+            layer.type,
+            zondy,
+            viewState
+          ),
           children: []
         }
 
@@ -507,7 +514,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
             state.layerOperations,
             'multiChooseLayer',
-            zondy
+            zondy,
+            viewState
           )
         }
 
@@ -546,7 +554,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
 
           _updateLayers(layerId, sublayerId, layer => {
             if (layer.extent) {
-              view.goTo({
+              viewState.view.goTo({
                 target: layer.extent
               })
             } else {
@@ -769,7 +777,12 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   function _cancelMultiChooseLayer(layerItems) {
     layerItems.forEach(layerItem => {
       layerItem.isMultiChoosed = false
-      layerItem.operationConfig = getLayerOperationConfigByLayerTypeString(state.layerOperations, layerItem.type, zondy)
+      layerItem.operationConfig = getLayerOperationConfigByLayerTypeString(
+        state.layerOperations,
+        layerItem.type,
+        zondy,
+        viewState
+      )
       if (layerItem.children.length > 0) {
         _cancelMultiChooseLayer(layerItem.children)
       }

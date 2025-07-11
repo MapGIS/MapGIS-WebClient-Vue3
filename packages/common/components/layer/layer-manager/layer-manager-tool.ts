@@ -168,13 +168,10 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.labelStyle,
       LayerOperationType.divider,
       LayerOperationType.rename
     ],
-    showModes: {
-      labelStyle: LayerShowMode.showIn3D
-    }
+    showModes: {}
   },
   ArcGISVectorTileLayer: {
     operations: [
@@ -272,14 +269,11 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.labelStyle,
       LayerOperationType.divider,
       LayerOperationType.rename,
       LayerOperationType.delete
     ],
-    showModes: {
-      labelStyle: LayerShowMode.showIn3D
-    }
+    showModes: {}
   },
   IGSFeatureLayer: {
     operations: [
@@ -369,7 +363,6 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.labelStyle,
       LayerOperationType.divider,
       LayerOperationType.modelSetting,
       LayerOperationType.modelStretch,
@@ -387,7 +380,6 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
-      LayerOperationType.labelStyle,
       LayerOperationType.divider,
       LayerOperationType.rename
     ],
@@ -708,9 +700,18 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
 export const getLayerOperationConfigByLayerTypeString = (
   layerOperations: object,
   layerType: string,
-  zondy: any
+  zondy: any,
+  viewState: any
 ): object => {
-  return layerOperations[getLayerTypeStringByType(layerType, zondy)]
+  const operations = layerOperations[getLayerTypeStringByType(layerType, zondy)]
+
+  // 需要根据viewState.viewMode对每一个操作中的mode进行过滤拿到符合当前视图模式的操作
+  return operations.filter(operation => {
+    if (operation.mode === undefined || operation.mode === LayerShowMode.all) {
+      return true
+    }
+    return operation.mode === viewState.viewMode
+  })
 }
 
 /**
@@ -890,7 +891,7 @@ export const getLayerOperations = (layerOperations: object, getActionFunction: F
   })
 
   // 如果传入的layerOperations为空，则使用默认的layerOperations
-  if (!layerOperations || Object.keys(defaultLayerOperationSet).length === 0) {
+  if (!layerOperations || Object.keys(layerOperations).length === 0) {
     return defaultLayerOperations
   } else {
     Object.keys(defaultLayerOperations).forEach(opertionKey => {
