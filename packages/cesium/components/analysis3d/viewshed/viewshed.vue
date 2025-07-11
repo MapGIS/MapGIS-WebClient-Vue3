@@ -10,10 +10,10 @@
         <a-input-number v-model:value="additionalHeight" addon-after="米" :min="0" :step="0.1" />
       </a-form-item>
       <a-form-item label="水平视角">
-        <a-slider v-model:value="horizontalAngle" :min="0" :max="360" :step="1" />
+        <a-slider v-model:value="horizontalAngle" :min="0" :max="180" :step="1" />
       </a-form-item>
       <a-form-item label="垂直视角">
-        <a-slider v-model:value="verticalAngle" :min="0" :max="360" :step="1" />
+        <a-slider v-model:value="verticalAngle" :min="0" :max="180" :step="1" />
       </a-form-item>
       <a-form-item label="方位角">
         <a-slider v-model:value="heading" :min="0" :max="360" :step="1" />
