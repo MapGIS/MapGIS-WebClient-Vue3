@@ -148,7 +148,7 @@ export const useModelHeightLimited = (
 
   function clearState() {
     // 清除限高分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 停止绘制
     stopDraw()
     // 重置限高区域坐标数组
@@ -209,7 +209,7 @@ export const useModelHeightLimited = (
     // 由于限高分析对象的部分参数无法即时响应（除了高度），所有只能先销毁再创建再执行，前提时要求存在限高区域
     if (positions) {
       // 清除限高分析对象
-      _destoryAnalysis()
+      _destroyAnalysis()
 
       // 创建分析对象
       currentHeightLimitedAnalysis = _createAnalysis()
@@ -224,7 +224,7 @@ export const useModelHeightLimited = (
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentHeightLimitedAnalysis) {
       // 移除限高分析
       currentHeightLimitedAnalysis.remove()

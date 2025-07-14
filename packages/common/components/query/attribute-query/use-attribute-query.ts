@@ -16,7 +16,7 @@ export const useAttributeQuery = (
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destoryAttributeTable
+    destroyAttributeTable
   } = useQueryResult(props)
 
   const { LayerType, SubLayerType } = zondy.enum
@@ -193,7 +193,7 @@ export const useAttributeQuery = (
    */
   function clearState() {
     // 销毁属性表
-    destoryAttributeTable()
+    destroyAttributeTable()
   }
 
   function handleLayerSelectChange() {
@@ -399,6 +399,6 @@ export const useAttributeQuery = (
     handleClickFieldValueTable,
     handleClearAttributeFilterClick,
     getAttributeTableMaxHeight,
-    destoryAttributeTable
+    destroyAttributeTable
   }
 }

@@ -37,7 +37,7 @@ export const BasicStory: Story = {
   })
 }
 
-export const ProvideStory: Story = {
+export const Providestroy: Story = {
   name: '提供view和engine',
   args: {},
   parameters: {

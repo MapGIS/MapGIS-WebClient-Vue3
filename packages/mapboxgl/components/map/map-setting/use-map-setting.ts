@@ -9,7 +9,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   void emit
 
   const { mapboxgl, mapView } = useMap()
-  const { createStatusbar, destoryStatusbar, isStatusbarVisible } = useStatusbar()
+  const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
 
   const state = reactive({
     // 罗盘
@@ -96,7 +96,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
           createStatusbar(mapView, false)
         }
       } else {
-        destoryStatusbar(mapView)
+        destroyStatusbar(mapView)
       }
     }
   }

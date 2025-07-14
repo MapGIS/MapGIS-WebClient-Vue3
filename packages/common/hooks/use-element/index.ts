@@ -22,7 +22,7 @@ export const useElement = () => {
     return element
   }
 
-  function destoryMapElement(className) {
+  function destroyMapElement(className) {
     const element = getMapElement(className)
     if (element) {
       getViewContainer().removeChild(element)
@@ -41,17 +41,17 @@ export const useElement = () => {
     )
   }
 
-  function destoryAttributeTableElement() {
-    destoryMapElement(attributeTableClassName)
+  function destroyAttributeTableElement() {
+    destroyMapElement(attributeTableClassName)
   }
 
   return {
     attributeTableClassName,
     createAttributeTableElement,
     getAttributeTableElement,
-    destoryAttributeTableElement,
+    destroyAttributeTableElement,
     getMapElement,
     createMapElement,
-    destoryMapElement
+    destroyMapElement
   }
 }

@@ -210,7 +210,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     // 还原场景状态
     _restoreSceneState()
     // 清除分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 销毁提示对象
     if (tooltip) {
       tooltip.destroy()
@@ -251,7 +251,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     sightlineAnalysisArray.forEach(sightlineAnalysis => {
       sightlineAnalysis.destroy()
     })

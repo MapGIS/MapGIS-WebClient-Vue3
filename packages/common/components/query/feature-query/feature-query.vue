@@ -76,7 +76,7 @@
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="getAttributeTableMaxHeight"
         closable
-        @close="destoryAttributeTable"
+        @close="destroyAttributeTable"
       >
       </mapgis-attribute-table-composer>
     </teleport>
@@ -121,7 +121,7 @@ const {
   showBufferConfig,
   // 下面是方法
   getAttributeTableMaxHeight,
-  destoryAttributeTable,
+  destroyAttributeTable,
   handleQueryClick,
   updateActiveQueryItem,
   updateGeometry,

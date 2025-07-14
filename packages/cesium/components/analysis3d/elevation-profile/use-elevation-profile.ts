@@ -15,7 +15,7 @@ export const useElevationProfile = (
   void emit
 
   const { Cesium, viewer, zondy } = useScene()
-  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
+  const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据
@@ -81,7 +81,7 @@ export const useElevationProfile = (
     const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
     profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
 
-    destoryViewerElement(viewer, profile2dChartContainerClassName)
+    destroyViewerElement(viewer, profile2dChartContainerClassName)
   })
 
   onDeactivated(() => {
@@ -118,7 +118,7 @@ export const useElevationProfile = (
     // 还原场景状态
     _restoreSceneState()
     // 清除剖面分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 隐藏剖面2D图表
     _update2dChartVisible(false)
   }
@@ -189,7 +189,7 @@ export const useElevationProfile = (
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentprofileAnalysis) {
       currentprofileAnalysis.destroy()
       currentprofileAnalysis = null

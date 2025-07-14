@@ -17,7 +17,7 @@ export const useSceneCompare = (
   void emit
 
   const { Cesium, viewer } = useScene()
-  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
+  const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
 
   // 状态数据
   const state = reactive({
@@ -142,7 +142,7 @@ export const useSceneCompare = (
       }
     }
 
-    destoryViewerElement(viewer, silderElementClassName)
+    destroyViewerElement(viewer, silderElementClassName)
   }
 
   /**

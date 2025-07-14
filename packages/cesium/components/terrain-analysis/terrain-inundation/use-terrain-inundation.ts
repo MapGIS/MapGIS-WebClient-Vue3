@@ -134,7 +134,7 @@ export const useTerrainInundation = (
 
   function _clearAnalysis(retainPositions = false) {
     // 清除淹没分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     if (!retainPositions) {
       // 重置绘制区域
       state.drawPolygonPositions = null
@@ -239,7 +239,7 @@ export const useTerrainInundation = (
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentInundataionAnalysis) {
       currentInundataionAnalysis.destroy()
       currentInundataionAnalysis.destroyWaterCloseBorder()

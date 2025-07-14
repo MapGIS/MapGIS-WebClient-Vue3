@@ -34,7 +34,7 @@ export const useFeatureQuery = (
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destoryAttributeTable
+    destroyAttributeTable
   } = useQueryResult(props)
 
   const { Feature } = zondy
@@ -252,7 +252,7 @@ export const useFeatureQuery = (
     // 删除绘制
     removeAllDraw()
     // 销毁属性表
-    destoryAttributeTable()
+    destroyAttributeTable()
     // 触发清除事件
     emit('clear')
   }
@@ -767,7 +767,7 @@ export const useFeatureQuery = (
     showBufferConfig,
     // 下面是方法
     getAttributeTableMaxHeight,
-    destoryAttributeTable,
+    destroyAttributeTable,
     updateActiveQueryItem,
     updateGeometry,
     query,

@@ -30,7 +30,7 @@ export const useElement = () => {
     return element
   }
 
-  function destoryViewerElement(viewer, className) {
+  function destroyViewerElement(viewer, className) {
     const { container } = viewer
     const element = getViewerElement(viewer, className)
     if (element) {
@@ -45,6 +45,6 @@ export const useElement = () => {
     getTimelineElement,
     getStatusbarElement,
     createViewerElement,
-    destoryViewerElement
+    destroyViewerElement
   }
 }

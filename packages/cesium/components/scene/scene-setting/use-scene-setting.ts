@@ -9,8 +9,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
-  const { createStatusbar, destoryStatusbar, isStatusbarVisible } = useStatusbar()
-  const { createTimeline, destoryTimeline, isTimelineVisible } = useTimeline()
+  const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
+  const { createTimeline, destroyTimeline, isTimelineVisible } = useTimeline()
 
   const state = reactive({
     // 地球
@@ -611,7 +611,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
       if (config) {
         createTimeline()
       } else {
-        destoryTimeline()
+        destroyTimeline()
       }
     }
   }
@@ -665,7 +665,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
           createStatusbar(Cesium, viewer, false)
         }
       } else {
-        destoryStatusbar(viewer)
+        destroyStatusbar(viewer)
       }
     }
   }

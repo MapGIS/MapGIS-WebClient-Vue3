@@ -38,7 +38,7 @@ export const useTimeline = () => {
     _updateTimelineStyleOnCreated(viewer)
   }
 
-  function destoryTimeline() {
+  function destroyTimeline() {
     const { container } = viewer
     const timelineElement = getTimelineElement(viewer)
     if (timelineElement) {
@@ -47,7 +47,7 @@ export const useTimeline = () => {
     }
 
     // 在销毁后更新状态栏的样式
-    _updateStatusbarStyleOnDestoryed(viewer)
+    _updateStatusbarStyleOndestroyed(viewer)
   }
 
   function isTimelineVisible() {
@@ -79,7 +79,7 @@ export const useTimeline = () => {
   }
 
   // 在销毁后更新状态栏的样式
-  function _updateStatusbarStyleOnDestoryed(viewer) {
+  function _updateStatusbarStyleOndestroyed(viewer) {
     const statusbarElement = getStatusbarElement(viewer)
 
     // 判断状态栏是否存在，如果存在则需要调整状态栏的位置
@@ -88,5 +88,5 @@ export const useTimeline = () => {
     }
   }
 
-  return { createTimeline, destoryTimeline, isTimelineVisible }
+  return { createTimeline, destroyTimeline, isTimelineVisible }
 }

@@ -20,7 +20,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     updateLogarithmicDepthBuffer,
     restoreLogarithmicDepthBuffer
   } = useSceneState()
-  const { createViewerElement, destoryViewerElement, getViewerElement } = useElement()
+  const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
 
   // 状态数据
   const state = reactive({
@@ -93,7 +93,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
 
   onUnmounted(() => {
     clearState()
-    destoryViewerElement(viewer, skyline2dChartContainerClassName)
+    destroyViewerElement(viewer, skyline2dChartContainerClassName)
   })
 
   onDeactivated(() => {
@@ -120,7 +120,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     // 还原场景状态
     _restoreSceneState()
     // 清除天际线分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 隐藏天际线2D图表
     _update2dChartVisible(false)
     // 清空UI上的观察者位置
@@ -150,7 +150,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentSkylineAnalysis) {
       viewer.scene.visualAnalysisManager.remove(currentSkylineAnalysis)
 

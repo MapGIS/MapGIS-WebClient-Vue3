@@ -88,7 +88,7 @@ export const useModelTransform = (
 
   // 组件销毁事件
   onUnmounted(() => {
-    _destory()
+    _destroy()
   })
 
   /**
@@ -406,7 +406,7 @@ export const useModelTransform = (
   /**
    * 销毁组件方法
    */
-  const _destory = () => {
+  const _destroy = () => {
     _destroyTransformTool(modelTransformTool)
     transformInnerLayer = null
     transformLayer = null

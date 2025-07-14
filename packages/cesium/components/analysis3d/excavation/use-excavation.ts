@@ -547,7 +547,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentExcavateAnalysis) {
       currentExcavateAnalysis = null
     }
@@ -560,7 +560,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
     // 移除模型封边对象
     _removePrimitivesWall()
     // 清除分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
   }
 
   /**

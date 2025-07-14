@@ -112,7 +112,7 @@ export const useTerrainEarthwork = (
 
   function _clearAnalysis(retainPositions = false) {
     // 清除填挖方分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     if (!retainPositions) {
       // 重置绘制区域
       state.drawPolygonPositions = null
@@ -221,7 +221,7 @@ export const useTerrainEarthwork = (
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     // 重新初始化当前分析对象
     currentEarthworkAnalysis = null
   }

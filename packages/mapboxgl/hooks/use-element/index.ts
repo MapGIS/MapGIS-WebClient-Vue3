@@ -24,7 +24,7 @@ export const useElement = () => {
     return element
   }
 
-  function destoryMapboxGLElement(mapboxglMap, className) {
+  function destroyMapboxGLElement(mapboxglMap, className) {
     const container = mapboxglMap.getContainer()
     const element = getMapboxGLElement(mapboxglMap, className)
     if (element) {
@@ -37,6 +37,6 @@ export const useElement = () => {
     getMapboxGLElement,
     getStatusbarElement,
     createMapboxGLElement,
-    destoryMapboxGLElement
+    destroyMapboxGLElement
   }
 }

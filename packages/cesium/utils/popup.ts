@@ -112,7 +112,7 @@ export class Popup {
     }
   }
 
-  destory() {
+  destroy() {
     this.closePopup()
   }
 

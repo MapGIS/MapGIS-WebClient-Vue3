@@ -51,7 +51,7 @@ export const useStatusbar = () => {
     _updateZoom(mapView, mapboxglMap.getZoom())
   }
 
-  function destoryStatusbar(mapView) {
+  function destroyStatusbar(mapView) {
     const mapboxglMap = _getMapboxGLMap(mapView)
     const statusbarElement = getStatusbarElement(mapboxglMap)
     if (statusbarElement) {
@@ -97,5 +97,5 @@ export const useStatusbar = () => {
     return mapView.getInnerView()
   }
 
-  return { createStatusbar, destoryStatusbar, isStatusbarVisible }
+  return { createStatusbar, destroyStatusbar, isStatusbarVisible }
 }

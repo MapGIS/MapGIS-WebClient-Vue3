@@ -158,7 +158,7 @@
         :queryOtherOptions="queryOtherOptions"
         :customMaxHeight="getAttributeTableMaxHeight"
         closable
-        @close="destoryAttributeTable"
+        @close="destroyAttributeTable"
       >
       </mapgis-attribute-table-composer>
     </teleport>
@@ -214,7 +214,7 @@ const {
   handleClickFieldValueTable,
   handleClearAttributeFilterClick,
   getAttributeTableMaxHeight,
-  destoryAttributeTable
+  destroyAttributeTable
 } = useAttributeQuery(props, emit, layerSelectRef)
 
 defineExpose({

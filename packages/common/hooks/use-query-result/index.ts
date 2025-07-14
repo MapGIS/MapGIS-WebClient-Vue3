@@ -3,7 +3,7 @@ import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useQueryResult = props => {
   const { getViewContainer } = useView()
-  const { getMapElement, createAttributeTableElement, getAttributeTableElement, destoryAttributeTableElement } =
+  const { getMapElement, createAttributeTableElement, getAttributeTableElement, destroyAttributeTableElement } =
     useElement()
 
   const state = reactive({
@@ -18,7 +18,7 @@ export const useQueryResult = props => {
       return
     }
 
-    destoryAttributeTable()
+    destroyAttributeTable()
 
     createAttributeTableElement(state.queryResult.style, `mapgis-ui-placement--${state.queryResult.position}`)
     const containerElement = getAttributeTableElement()
@@ -69,17 +69,17 @@ export const useQueryResult = props => {
   }
 
   onUnmounted(() => {
-    destoryAttributeTable()
+    destroyAttributeTable()
   })
 
-  function destoryAttributeTable() {
+  function destroyAttributeTable() {
     const containerElement = getAttributeTableElement()
 
     if (containerElement) {
-      destoryAttributeTableElement()
+      destroyAttributeTableElement()
       state.attributeTableContainerElement = null
     }
   }
 
-  return { ...toRefs(state), tryOpenAttributeTable, getAttributeTableMaxHeight, destoryAttributeTable }
+  return { ...toRefs(state), tryOpenAttributeTable, getAttributeTableMaxHeight, destroyAttributeTable }
 }

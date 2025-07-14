@@ -25,7 +25,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destoryAttributeTable
+    destroyAttributeTable
   } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
   const { LayerType, SubLayerType } = zondy.enum
@@ -922,6 +922,6 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     handleTitlePanelCloseClick,
     handleReturnLayerManager,
     getAttributeTableMaxHeight,
-    destoryAttributeTable
+    destroyAttributeTable
   }
 }

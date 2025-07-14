@@ -51,7 +51,7 @@ export const useStatusbar = () => {
     _updateStatusbarStyleOnCreated(viewer)
   }
 
-  function destoryStatusbar(viewer) {
+  function destroyStatusbar(viewer) {
     const { container } = viewer
     const statusbarElement = getStatusbarElement(viewer)
     if (statusbarElement) {
@@ -66,7 +66,7 @@ export const useStatusbar = () => {
     }
 
     // 在销毁后更新时间轴的样式
-    _updateTimelineStyleOnDestoryed(viewer)
+    _updateTimelineStyleOndestroyed(viewer)
   }
 
   function isStatusbarVisible(viewer) {
@@ -118,7 +118,7 @@ export const useStatusbar = () => {
   }
 
   // 在销毁后更新时间轴的样式
-  function _updateTimelineStyleOnDestoryed(viewer) {
+  function _updateTimelineStyleOndestroyed(viewer) {
     const timelineElement = getTimelineElement(viewer)
 
     // 判断时间轴是否存在，如果存在则需要调整时间轴的位置
@@ -127,5 +127,5 @@ export const useStatusbar = () => {
     }
   }
 
-  return { createStatusbar, destoryStatusbar, isStatusbarVisible }
+  return { createStatusbar, destroyStatusbar, isStatusbarVisible }
 }

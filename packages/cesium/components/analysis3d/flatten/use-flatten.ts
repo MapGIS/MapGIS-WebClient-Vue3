@@ -62,7 +62,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
     // 还原压平分析
     clearState()
     // 清除压平分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
   })
 
   onDeactivated(() => {
@@ -158,7 +158,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentModelFlattenAnalysis) {
       currentModelFlattenAnalysis = null
     }

@@ -136,7 +136,7 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
 
   function clearState() {
     // 清除等值线分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 停止绘制对象
     if (drawTool) {
       drawTool.stopDrawing()
@@ -192,7 +192,7 @@ export const useTerrainIsoline = (props: TerrainIsolineProps, emit: SetupContext
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentIsolineAnalysis) {
       currentIsolineAnalysis.destroy()
 

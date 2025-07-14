@@ -394,7 +394,7 @@ export const useSceneProjector = (
     const findLayer = state.projectors.find(layer => layer.id === id)
     if (findLayer && findLayer.projectorList) {
       findLayer.projectorList.forEach(projector => {
-        _destoryProjectorObject(projector)
+        _destroyProjectorObject(projector)
       })
     }
 
@@ -649,7 +649,7 @@ export const useSceneProjector = (
     // 返回时需要考虑如果是Add，则直接删除，如果是Edit，则替换
     if (isAddMode.value) {
       // 直接删除
-      _destoryProjectorObject(state.currentProjector)
+      _destroyProjectorObject(state.currentProjector)
     } else {
       // 对于处于投放状态的投放
       if (state.currentProjector.isProjected) {
@@ -659,7 +659,7 @@ export const useSceneProjector = (
         )
         if (findProjector) {
           // 先删后替换
-          _destoryProjectorObject(findProjector)
+          _destroyProjectorObject(findProjector)
           _createProjectorObject(findProjector)
         }
       }
@@ -704,7 +704,7 @@ export const useSceneProjector = (
       // 如果设置为不投放状态，则需要销毁
       if (!isProjected) {
         currentProjector.isProjected = false
-        _destoryProjectorObject(currentProjector)
+        _destroyProjectorObject(currentProjector)
       } else {
         state.currentProjectedNum++
       }
@@ -927,7 +927,7 @@ export const useSceneProjector = (
   function handleProjectorHeightChange() {
     if (state.currentProjector.isProjected) {
       // 先销毁，再创建
-      _destoryProjectorObject(state.currentProjector)
+      _destroyProjectorObject(state.currentProjector)
       _createProjectorObject(state.currentProjector)
     }
   }
@@ -1185,7 +1185,7 @@ export const useSceneProjector = (
 
   function _clearProjectorObjects() {
     allProjectedProjectors.value.forEach(projector => {
-      _destoryProjectorObject(projector)
+      _destroyProjectorObject(projector)
     })
     state.currentProjectedNum = 0
   }
@@ -1351,7 +1351,7 @@ export const useSceneProjector = (
   /**
    * 销毁投放对象
    */
-  function _destoryProjectorObject({ id }) {
+  function _destroyProjectorObject({ id }) {
     // 投放对象
     const sceneProjector = sceneProjectorObjectMap[id]
     if (sceneProjector) {
@@ -1399,7 +1399,7 @@ export const useSceneProjector = (
       state.currentProjectedNum++
     } else {
       // 不投放，则删除
-      _destoryProjectorObject(projector)
+      _destroyProjectorObject(projector)
       state.currentProjectedNum--
     }
   }
@@ -1422,7 +1422,7 @@ export const useSceneProjector = (
     if (index !== -1) {
       currentSelectedLayerProjectorList.value.splice(index, 1)
       // 删除场景投放对象
-      _destoryProjectorObject(projector)
+      _destroyProjectorObject(projector)
     }
   }
 

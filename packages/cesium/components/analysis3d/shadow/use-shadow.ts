@@ -89,7 +89,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   onUnmounted(() => {
     clearState()
     // 清除天际线分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
   })
 
   onDeactivated(() => {
@@ -148,7 +148,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
     }
     // 销毁弹窗
     if (popup) {
-      popup.destory()
+      popup.destroy()
       popup = null
     }
     // 停止绘制对象
@@ -183,7 +183,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentShadowRateAnalysis) {
       currentShadowRateAnalysis.destroy()
 
@@ -237,7 +237,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
 
             // 先销毁之前的
             if (popup) {
-              popup.destory()
+              popup.destroy()
             }
 
             // 再创建新的

@@ -215,7 +215,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
     // 还原场景状态
     _restoreSceneState()
     // 清除分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 销毁提示对象
     if (tooltip) {
       tooltip.destroy()
@@ -258,7 +258,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     viewshedAnalysisArray.forEach(viewshedAnalysis => {
       viewer.scene.visualAnalysisManager.remove(viewshedAnalysis)
     })

@@ -129,10 +129,10 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
 
   function clearState() {
     // 清除坡度坡向分析对象
-    _destoryAnalysis()
+    _destroyAnalysis()
     // 销毁弹窗
     if (popup) {
-      popup.destory()
+      popup.destroy()
       popup = null
     }
     // 停止绘制对象
@@ -183,7 +183,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
   /**
    * 销毁分析对象
    */
-  function _destoryAnalysis() {
+  function _destroyAnalysis() {
     if (currentSlopeAnalysis) {
       currentSlopeAnalysis.removeQueryInfo()
       currentSlopeAnalysis.destroy()
@@ -204,7 +204,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
 
     // 先销毁之前的
     if (popup) {
-      popup.destory()
+      popup.destroy()
     }
 
     // 再创建新的
