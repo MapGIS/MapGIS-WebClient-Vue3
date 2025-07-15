@@ -1,7 +1,7 @@
 import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
-import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
+import { createMapPopup, EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import dayjs from 'dayjs'
 import ShadowPopup from './shadow-popup.vue'
@@ -235,18 +235,20 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
 
             const position = { longitude, latitude, height }
 
-            // 先销毁之前的
+            // 先关闭之前的
             if (popup) {
-              popup.destroy()
+              popup.closePopup()
             }
 
             // 再创建新的
-            popup = new Popup(Cesium, viewer, position, {
+            popup = createMapPopup(EngineEnum.Cesium, { cesium: { Cesium, viewer } }, position, {
               anchor: 'top-center',
               offset: [0, -10],
               content: ShadowPopup,
               props: { timeInSun, timeInShadow, shadowRatio, longitude, latitude, height }
             })
+            // 打开
+            popup.openPopup()
           }
         }
       })

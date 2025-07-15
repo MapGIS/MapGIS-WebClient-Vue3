@@ -5,3 +5,15 @@ export enum EngineEnum {
 }
 
 export type EngineType = 'leaflet' | 'cesium' | 'mapboxgl'
+
+export interface EngineContext {
+  cesium?: {
+    Cesium
+    viewer
+    sceneView?
+  }
+  mapboxgl?: {
+    mapboxgl
+    mapView?
+  }
+}

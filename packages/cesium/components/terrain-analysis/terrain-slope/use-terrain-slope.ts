@@ -1,7 +1,7 @@
 import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
-import { Popup } from '@mapgis/webclient-vue3-cesium-utils'
+import { createMapPopup, EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 import TerrainSlopePopup from './terrain-slope-popup.vue'
@@ -202,18 +202,20 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
       height: cursor_cartographic_location.height
     }
 
-    // 先销毁之前的
+    // 先关闭之前的
     if (popup) {
-      popup.destroy()
+      popup.closePopup()
     }
 
     // 再创建新的
-    popup = new Popup(Cesium, viewer, position, {
+    popup = createMapPopup(EngineEnum.Cesium, { cesium: { Cesium, viewer } }, position, {
       anchor: 'top-center',
       offset: [0, -10],
       content: TerrainSlopePopup,
       props: { slopeAngle: cursor_slope_angle, aspectAngle: cursor_aspect_angle }
     })
+    // 打开
+    popup.openPopup()
   }
 
   return { ...toRefs(state), analysis, clearState }
