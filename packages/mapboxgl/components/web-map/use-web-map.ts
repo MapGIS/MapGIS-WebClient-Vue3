@@ -101,6 +101,14 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
         map: mapView.map
       })
     })
+
+    // 发送初始化事件
+    emit('initialized', {
+      zondy: globalThis.zondy,
+      mapboxgl,
+      mapView,
+      map: mapView.map
+    })
   }
 
   return { initialized }

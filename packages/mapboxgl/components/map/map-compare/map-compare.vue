@@ -32,8 +32,8 @@
     <!-- 卷帘组件 -->
     <teleport :to="teleportTo" v-if="useCompare && checkedLayerIds && checkedLayerIds.length">
       <div ref="compareRef" :class="ns.e('container')">
-        <mapgis-web-map :fullExtent="fullExtent" @load="handleFirstMapViewLoad" />
-        <mapgis-web-map :fullExtent="fullExtent" @load="handleSecondMapViewLoad" />
+        <mapgis-web-map :fullExtent="fullExtent" @initialized="handleFirstMapViewLoad" />
+        <mapgis-web-map :fullExtent="fullExtent" @initialized="handleSecondMapViewLoad" />
       </div>
     </teleport>
   </div>
