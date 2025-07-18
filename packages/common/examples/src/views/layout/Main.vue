@@ -419,20 +419,14 @@ function _jumpService(service) {
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
-      // 由于场景服务的范围不对，这里先屏蔽，等修复后再放开
-      if (service.jump && layer.extent && layer.type !== LayerType.IGSScene) {
-        baseView.flyTo({
-          extent: layer.extent
-        })
-      }
-    }
-  } else {
-    // 由于场景服务的范围不对，这里先屏蔽，等修复后再放开
-    if (layer.extent && layer.type !== LayerType.IGSScene) {
-      baseView.flyTo({
-        extent: layer.extent
+      baseView.goTo({
+        layer
       })
     }
+  } else {
+    baseView.goTo({
+      layer
+    })
   }
 }
 

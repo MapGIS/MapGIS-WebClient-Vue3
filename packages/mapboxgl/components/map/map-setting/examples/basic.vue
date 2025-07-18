@@ -17,8 +17,8 @@ function handleLoad(payload) {
   map.add(baseLayer)
 
   baseLayer.on(LayerEventType.layerViewCreated, result => {
-    mapView.flyTo({
-      extent: result.layer.extent
+    mapView.goTo({
+      layer: result.layer
     })
   })
 }

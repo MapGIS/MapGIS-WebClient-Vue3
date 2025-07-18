@@ -336,17 +336,15 @@ function _jumpService(service) {
       })
     } else if (typeof service.jump === 'boolean') {
       if (service.jump && layer.extent) {
-        mapView.flyTo({
-          extent: layer.extent
+        mapView.goTo({
+          layer
         })
       }
     }
   } else {
-    if (layer.extent) {
-      mapView.flyTo({
-        extent: layer.extent
-      })
-    }
+    mapView.goTo({
+      layer
+    })
   }
 }
 </script>

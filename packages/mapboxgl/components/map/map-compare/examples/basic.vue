@@ -27,8 +27,8 @@ function handleLoad(payload) {
   map.add(hubei4326WMTSLayer)
 
   hubei4326WMTSLayer.on(LayerEventType.layerViewCreated, result => {
-    mapView.flyTo({
-      extent: result.layer.extent
+    mapView.goTo({
+      layer: result.layer
     })
   })
 }

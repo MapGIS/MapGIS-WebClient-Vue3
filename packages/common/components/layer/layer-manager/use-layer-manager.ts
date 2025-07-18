@@ -553,13 +553,15 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           const { layerId, sublayerId } = payload
 
           _updateLayers(layerId, sublayerId, layer => {
-            if (layer.extent) {
-              viewState.view.goTo({
-                target: layer.extent
-              })
-            } else {
-              message.warning(layer.title + '没有范围参数无法跳转')
-            }
+            /*
+            * fix(26990): 【common】-【图层管理】对于三维服务图层执行缩放至，结果失败
+            * 修改说明: 通过图层对象进行跳转，若跳转失败则goTo方法会给出失败回调，在回调中显示错误提示，错误提示功能在@mapgis/webclient-common@17.5.42版本提供
+            * 版权所有: 武汉中地数码科技有限公司
+            * 修改人: 杨琨 2025-7-18
+            */
+            viewState.view.goTo({
+              layer
+            })
           })
         }
       case LayerOperationType.rename:
