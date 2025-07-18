@@ -2,6 +2,7 @@ import { reactive, toRefs, onUnmounted, onMounted, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
 import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 import * as echarts from 'echarts'
 import profile2dChartOptions from './profile-2d-chart-options'
@@ -103,7 +104,7 @@ export const useElevationProfile = (
     const chartOptions = props.chartOptions || profile2dChartOptions()
 
     profile2dChart.setOption(chartOptions)
-    currentprofileAnalysis.profile(_profileStart, _analysisCallBack)
+    currentprofileAnalysis.profile(_profileStart, _analysisCallBack, _failCallBack)
   }
 
   /**
@@ -134,6 +135,14 @@ export const useElevationProfile = (
     _update2dChartVisible(true)
   }
 
+  /**
+   * 分析失败的回调函数
+   */
+  function _failCallBack() {
+    state.maskShow = false
+    message.error('当前场景拾取区域不支持进行高精度采样，建议使用普通采样模式进行采样')
+    clearState()
+  }
   /**
    * 分析开始的回调函数
    */
@@ -182,7 +191,9 @@ export const useElevationProfile = (
       samplePrecision,
       sampleSceneMostDetail,
       profileType: dataType,
-      echart: profile2dChart
+      echart: profile2dChart,
+      // 采样超时时间，设置为30s
+      timeout: 30
     })
   }
 
