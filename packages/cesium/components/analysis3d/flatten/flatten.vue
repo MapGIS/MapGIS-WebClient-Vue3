@@ -3,10 +3,10 @@
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item>
         <template #label>
-          <span style="padding-right: 3px">M3D模型</span>
+          <span style="padding-right: 3px">模型图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>该功能目前不支持M3D 2.0</span>
+              <span>该功能目前只支持M3D1.0, M3D2.0, cesium3DTiles</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
@@ -42,7 +42,8 @@
           <a-tooltip placement="topLeft">
             <template #title>
               <span>
-                该选项只对模型有效，整体压平会对选择范围内的模型进行整体压平，顶点压平只会对模型顶点进行压平
+                该选项只对模型有效，整体压平会对选择范围内的模型进行整体压平，顶点压平只会对模型顶点进行压平；
+                倾斜摄影只能进行顶点压平
               </span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
