@@ -7,7 +7,7 @@ import { Compare } from './mapboxgl-compare'
 import './style/mapbox-gl-compare.less'
 import { useMap } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 
-const { LayerType, LayerEventType } = zondy.enum
+const { LayerType, LayerEventType, LoadStatus } = zondy.enum
 
 export const useMapCompare = (
   props: MapCompareProps,
@@ -244,7 +244,11 @@ export const useMapCompare = (
           // 确保参与卷帘图层的显示顺序与图层选择顺序一致
           compareMap.reorder(compareLayer, i)
         } else {
-          const layer = map.findLayerById(layerIds[i]).clone()
+          // 修改说明，目前js层无法完整clone layer的每个属性，因此改成notLoade重新请求
+          const orignLayer = map.findLayerById(layerIds[i])
+          const layer = orignLayer.clone()
+          layer.loadStatus = LoadStatus.notLoaded
+          layer.loaded = false
           layer.visible = visible
           layers.push(layer)
         }
