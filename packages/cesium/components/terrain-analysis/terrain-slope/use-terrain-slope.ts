@@ -3,6 +3,8 @@ import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
 import { createMapPopup, EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { message } from '@mapgis/webclient-vue3-ui-utils'
+import { Polygon } from '@mapgis/webclient-common'
 import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 import TerrainSlopePopup from './terrain-slope-popup.vue'
 
@@ -114,6 +116,37 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
             currentSlopeAnalysis = _createAnalysis()
           }
           const positions = results.positions
+          // 需要进行地形是否有法向量的判断, 没有法向量要给用户一个提示
+          const terrainProvider = viewer.terrainProvider
+
+          if (terrainProvider instanceof zondy.cesium.MapGISTerrainProvider) {
+            const coordinates = [[]]
+            positions.forEach(position => {
+              const cartographic = Cesium.Cartographic.fromCartesian(position)
+              coordinates[0].push([
+                Cesium.Math.toDegrees(cartographic.longitude),
+                Cesium.Math.toDegrees(cartographic.latitude),
+                cartographic.height
+              ])
+            })
+
+            const polygon = new Polygon({
+              coordinates
+            })
+
+            const layers = terrainProvider.getLayersByRange(polygon)
+
+            if (!layers?.length) {
+              return message.error('此处分析区域没有地形')
+            }
+          }
+
+          // 判断地形是否含有法向量
+          const hasVertexNormals = terrainProvider.hasVertexNormals
+          if (!hasVertexNormals) {
+            return message.error('坡度坡向分析需要带法线地形')
+          }
+
           currentSlopeAnalysis.changeAnalyseArea(positions)
 
           // 显示分析结果
