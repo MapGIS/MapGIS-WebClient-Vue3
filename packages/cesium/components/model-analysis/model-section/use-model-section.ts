@@ -3,6 +3,7 @@ import type { SetupContext } from 'vue'
 import { SectionDirectionEnum } from './types'
 import type { ModelSectionProps, ModelSectionEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useModelSection = (
   props: ModelSectionProps,
@@ -14,7 +15,9 @@ export const useModelSection = (
   void props
   void emit
 
-  const { zondy, Cesium, viewer } = useScene()
+  const { zondy, Cesium, viewer, sceneView } = useScene()
+  const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
+  const { LayerType } = zondy.enum
 
   // 状态数据
   const state = reactive({
@@ -25,6 +28,8 @@ export const useModelSection = (
     checkedLayerId: ''
   })
 
+  // 支持的图层类型
+  const layerTypes = [LayerType.M3DModelCache]
   // 绘制工具
   let drawTool = null
 
@@ -80,6 +85,37 @@ export const useModelSection = (
     }
   }
 
+  /**
+   * 对图层选择器进行额外的筛选函数，筛选只支持m3d2.0及以上版本
+   */
+  function filterLayerCallBack(parentLayerId: string, layerId?: string) {
+    const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
+
+    return innerLayer.version && innerLayer.version.startsWith('2.')
+  }
+
+  /**
+   * @description 获取InnerLayer
+   * @param parentId 一级父节点layerid
+   * @param id 自身layerid
+   * @returns innerlayer
+   */
+  function _getInnerLayerByParentId(parentId: string, id?: string) {
+    const layer = getLayerById(parentId)
+    let innerLayer
+
+    if (!id) {
+      innerLayer = getInnerLayer(layer)
+    } else {
+      innerLayer = getInnerLayerByParent(layer, id)
+      if (Array.isArray(innerLayer)) {
+        innerLayer = innerLayer[0]
+      }
+    }
+
+    return innerLayer
+  }
+
   function _analysisWithDrawElement() {
     analysisInnerLayer = layerSelectRef.value.getSelectInnerLayers()[0]
     if (drawTool == null) {
@@ -111,10 +147,12 @@ export const useModelSection = (
 
   return {
     ...toRefs(state),
+    layerTypes,
     sectionDescription,
     isAnalysisDisabled,
     updateLayers,
     analysis,
-    clearState
+    clearState,
+    filterLayerCallBack
   }
 }

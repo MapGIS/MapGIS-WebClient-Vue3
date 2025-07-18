@@ -27,6 +27,13 @@ export const layerSelectProps = {
     default: [SubLayerType.IGSSceneSubM3DCache]
   },
   /**
+   * @description 对图层进行的额外筛选函数，支持自定义筛选，比如某些图层只支持m3d2.0，默认不进行筛选
+   */
+  filterLayerCallBack: {
+    type: Function as PropType<(parentLayerId: number, layerId?: number) => boolean>,
+    default: () => true
+  },
+  /**
    * @description 是否是多选，默认是多选
    */
   multiple: {
