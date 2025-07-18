@@ -50,7 +50,9 @@ export const useScreenshot = (props: ScreenshotProps, emit: SetupContext<Screens
     const { PictureFormat } = zondy.enum
     const screenshotOptions = {
       // 默认png格式的图片
-      format: PictureFormat.png
+      format: PictureFormat.png,
+      // 由于只支持支持png，jpeg格式，默认不下载图片
+      isDownload: false
     }
     // 获取截图
     const result = await viewState.view.takeScreenshot(screenshotOptions)

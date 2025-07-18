@@ -24,7 +24,6 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
     IGSVectorTileLayer,
     M3DModelCacheLayer,
     TerrainCacheLayer,
-    VectorTileLayer,
     GeoJSONLayer,
     WFSLayer,
     WMSLayer,
@@ -121,10 +120,11 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
     // 如果是单底图模式
     if (state.singleMode) {
       // 重置底图
-      _resetBasemap()
+      _resetBasemap(basemap)
+    } else {
+      basemap.select = !basemap.select
     }
 
-    basemap.select = !basemap.select
     // 添加/移除底图
     if (basemap.select) {
       _addBasemap(basemap)
@@ -191,12 +191,18 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
 
   /**
    * 重置底图
+   * @param currentBasemap 当前选中的底图
    */
-  function _resetBasemap() {
+  function _resetBasemap(currentBasemap) {
     const { basemapList } = state
     // 将basemapList中的勾选状态还原
     basemapList.forEach(basemap => {
-      basemap.select = false
+      // 当前点击的底图状态由加载->取消加载或者取消加载->加载 其他底图直接取消加载
+      if (basemap.id === currentBasemap.id) {
+        basemap.select = !basemap.select
+      } else {
+        basemap.select = false
+      }
     })
     // 清除currentLoadBasemapListRelation
     currentLoadBasemapListRelation = {}
@@ -295,9 +301,6 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
         break
       case LayerType.cesium3DTilesModelCache:
         layer = new Cesium3DTilesCacheLayer(options)
-        break
-      case LayerType.vectorTile:
-        layer = new VectorTileLayer(options)
         break
       default:
         break

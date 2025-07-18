@@ -661,6 +661,9 @@ export const useSceneProjector = (
           // 先删后替换
           _destroyProjectorObject(findProjector)
           _createProjectorObject(findProjector)
+        } else {
+          // 找不到则代表是新增投放在编辑页面取消新增操作
+          _destroyProjectorObject(state.currentProjector)
         }
       }
     }
@@ -1084,6 +1087,11 @@ export const useSceneProjector = (
     const {
       previewContainer: { width, height }
     } = state
+
+    // m3u8视频播放时需要保证window对象上必须要有videojs对象
+    if (!globalThis.videojs) {
+      globalThis.videojs = videojs
+    }
 
     const playerType = _getVideoPlayerType(protocol)
     const videoContainer = document.createElement('div')
