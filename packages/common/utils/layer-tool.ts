@@ -1,4 +1,3 @@
-import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import { LayerEventType, LayerType } from '@mapgis/webclient-common'
 /**
  * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
@@ -10,7 +9,7 @@ import { LayerEventType, LayerType } from '@mapgis/webclient-common'
  */
 export const findLayerById = (options: { layerId?: string; sublayerId?: string; map?: any }): any => {
   options = options || {}
-  const map = options.map || useView().map
+  const map = options.map
   const { layerId, sublayerId } = options
   let findLayer = null
 
@@ -45,7 +44,7 @@ export const findLayerByIdAsync = (options: {
   callback?: any
 }): any => {
   options = options || {}
-  const map = options.map || useView().map
+  const map = options.map
   const { layerId, sublayerId, callback } = options
 
   let findLayer = findLayerById(options)
@@ -167,7 +166,7 @@ export const getInnerLayerAsync = (options: {
 }) => {
   const { layerId, sublayerId, callback, view, layer } = options
   const { map } = view
-  const zondy = options.zondy || useView().zondy
+  const zondy = options.zondy
 
   // 1 获取common图层对象，再callback中返回图层对象
   // 在组件层中不区分layer是common中的layer对象还是sublayer对象
@@ -195,7 +194,7 @@ export const getInnerLayerAsync = (options: {
  * @return {boolean} 是否是子图层类型
  */
 export const isSublayer = (layer: object, zondy: any): boolean => {
-  zondy = zondy || useView().zondy
+  zondy = zondy
   return layer instanceof zondy.layer.SubLayer
 }
 
