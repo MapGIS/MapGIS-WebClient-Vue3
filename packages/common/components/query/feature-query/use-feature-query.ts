@@ -356,6 +356,16 @@ export const useFeatureQuery = (
    */
   function _buildQueryParams(geometry) {
     let layers
+    let queryGeometry
+
+    // 三维视图下，去除geometry对象中的高度
+    if (viewState.viewMode === '3D') {
+      queryGeometry = state.geometry.clone()
+      // 将三维的Geometry对象转换为二维的Geometry对象
+      queryGeometry = Geometry.reduceDimension(queryGeometry)
+    } else {
+      queryGeometry = geometry
+    }
 
     // 首先获取查询的图层参数
     if (!state.queryLayers) {
@@ -369,7 +379,7 @@ export const useFeatureQuery = (
     }
 
     // 获取当前绘制范围
-    const queryRange = _calcGeometryRange(geometry)
+    const queryRange = _calcGeometryRange(queryGeometry)
 
     // 筛选出在查询范围内的图层
     state.layersParams = layers.filter(layer => {
@@ -404,7 +414,11 @@ export const useFeatureQuery = (
 
     state.queryOtherOptions = {}
 
-    emit('queryParamsChange', { queryLayers: state.layersParams, geometry, options: state.queryOtherOptions })
+    emit('queryParamsChange', {
+      queryLayers: state.layersParams,
+      geometry: queryGeometry,
+      options: state.queryOtherOptions
+    })
 
     tryOpenAttributeTable()
   }
@@ -438,7 +452,17 @@ export const useFeatureQuery = (
    * @param layers 待查询的图层列表
    */
   function _structuredQueryLayers(layers) {
+    let queryGeometry
     const firstLevelLayers = []
+
+    // 三维视图下，去除geometry对象中的高度
+    if (viewState.viewMode === '3D') {
+      queryGeometry = state.geometry.clone()
+      // 将三维的Geometry对象转换为二维的Geometry对象
+      queryGeometry = Geometry.reduceDimension(queryGeometry)
+    } else {
+      queryGeometry = state.geometry
+    }
 
     // 遍历后取出真正的layer
     layers.forEach(layer => {
@@ -454,20 +478,21 @@ export const useFeatureQuery = (
     })
 
     return firstLevelLayers.map(firstLevelLayer => {
-      const distance = _calcBufferDistance(state.geometry, firstLevelLayer)
+      const distance = _calcBufferDistance(queryGeometry, firstLevelLayer)
       const sublayers = layers.filter(layer => {
-        if (isSublayer(layer, zondy) && layer.layer.id === firstLevelLayer.id) {
+        // 组图层需要从sublayers中过滤掉 originLayerType类型:"Group"/"SFeature"
+        if (isSublayer(layer, zondy) && layer.originLayerType !== 'Group' && layer.layer.id === firstLevelLayer.id) {
           return true
         }
 
         return false
       })
 
-      const layerParams: QueryLayerParams = { layer: firstLevelLayer, geometry: state.geometry, distance }
+      const layerParams: QueryLayerParams = { layer: firstLevelLayer, geometry: queryGeometry, distance }
 
       if (sublayers.length > 0) {
         layerParams.sublayers = sublayers.map(sublayer => {
-          return { layer: sublayer, geometry: state.geometry, distance } as QueryLayerParams
+          return { layer: sublayer, geometry: queryGeometry, distance } as QueryLayerParams
         })
       }
 

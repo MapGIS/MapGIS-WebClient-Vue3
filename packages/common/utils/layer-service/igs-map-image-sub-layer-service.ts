@@ -1,3 +1,4 @@
+import { IGSFeatureLayer } from '@mapgis/webclient-common'
 import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
 import { exportLayerAttributes } from './layer-export'
@@ -5,9 +6,15 @@ import { exportLayerAttributes } from './layer-export'
 export class IGSMapImageSubLayerService extends LayerService {
   parentLayer
 
+  igsFeatureLayer
+
   constructor(public layer: any) {
     super(layer)
     this.parentLayer = layer.layer
+    // 1.0的服务创建igsFeatureLayer，利用该对象上的查询方法进行接口调用
+    if (this.parentLayer._igsVersion === '1.0') {
+      this._createIGSFeatureLayer()
+    }
   }
 
   async getGeometryType(): Promise<LayerGeometryType> {
@@ -24,27 +31,55 @@ export class IGSMapImageSubLayerService extends LayerService {
   }
 
   async getFields(): Promise<LayerField[]> {
-    return this.layer.fields.map(field => {
-      return {
-        name: field.name,
-        alias: field.alias,
-        type: field.type
+    if (this.parentLayer._igsVersion === '1.0') {
+      const queryResult = await this.igsFeatureLayer._featureServer.queryFeatures({
+        layerId: this.layer.id,
+        returnGeometry: true,
+        returnAttribute: true,
+        returnStyle: false,
+        resultRecordCount: 1
+      })
+
+      const featureInfos = queryResult?.data?.featureInfos
+      if (featureInfos && featureInfos[0]) {
+        return this._fieldStructV1ToV2(featureInfos[0])
       }
-    })
+      return []
+    } else {
+      return this.layer.fields.map(field => {
+        return {
+          name: field.name,
+          alias: field.alias,
+          type: field.type
+        }
+      })
+    }
   }
 
   async getMinMaxValue(field: string): Promise<{ min: number; max: number }> {
-    const minValueResult = await this.parentLayer._mapServer.queryFeatures({
+    const minValueOptions = {
       layerId: this.layer.id,
       outStatistics: [{ statisticType: 'FUNCTION_MIN', onStatisticField: field, outStatisticFieldName: field }]
-    })
-    const maxValueResult = await this.parentLayer._mapServer.queryFeatures({
+    }
+
+    const maxValueOptions = {
       layerId: this.layer.id,
       outStatistics: [{ statisticType: 'FUNCTION_MAX', onStatisticField: field, outStatisticFieldName: field }]
-    })
+    }
 
-    const minValue = Number(minValueResult.data.features[0].attributes[field])
-    const maxValue = Number(maxValueResult.data.features[0].attributes[field])
+    let minValueResult, maxValueResult, minValue, maxValue
+
+    if (this.parentLayer._igsVersion === '1.0') {
+      minValueResult = await this.igsFeatureLayer.queryFeatures(minValueOptions)
+      maxValueResult = await this.igsFeatureLayer.queryFeatures(maxValueOptions)
+      minValue = Number(minValueResult.features[0].attributes[field])
+      maxValue = Number(maxValueResult.features[0].attributes[field])
+    } else {
+      minValueResult = await this.parentLayer._mapServer.queryFeatures(minValueOptions)
+      maxValueResult = await this.parentLayer._mapServer.queryFeatures(maxValueOptions)
+      minValue = Number(minValueResult.data.features[0].attributes[field])
+      maxValue = Number(maxValueResult.data.features[0].attributes[field])
+    }
 
     return {
       min: isNaN(minValue) ? 0 : minValue,
@@ -53,8 +88,16 @@ export class IGSMapImageSubLayerService extends LayerService {
   }
 
   async getUniqueValues(field: string): Promise<any[]> {
-    const queryResult = await this.parentLayer._mapServer.queryFeatures({ layerId: this.layer.id, returnStyle: false })
-    const uniqueValues = queryResult.data.features.map(feature => feature.attributes[field])
+    let queryResult, uniqueValues
+
+    const queryOptions = { layerId: this.layer.id, returnStyle: false }
+    if (this.parentLayer._igsVersion === '1.0') {
+      queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
+      uniqueValues = queryResult.features.map(feature => feature.attributes[field])
+    } else {
+      queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+      uniqueValues = queryResult.data.features.map(feature => feature.attributes[field])
+    }
 
     return [...new Set(uniqueValues)]
   }
@@ -65,7 +108,7 @@ export class IGSMapImageSubLayerService extends LayerService {
       returnCountOnly: true
     })
 
-    return queryResult.count
+    return this.parentLayer._igsVersion === '1.0' ? queryResult.featureInfos[0].TotalCount : queryResult.count
   }
 
   async queryFeatures(options: LayerQueryOptions): Promise<any> {
@@ -83,7 +126,8 @@ export class IGSMapImageSubLayerService extends LayerService {
   async _queryFeatures(options) {
     const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
 
-    const queryResult = await this.parentLayer._mapServer.queryFeatures({
+    let queryResult
+    const queryOptions = {
       layerId: this.layer.id,
       geometry,
       distance,
@@ -92,8 +136,45 @@ export class IGSMapImageSubLayerService extends LayerService {
       returnCountOnly,
       resultOffset: (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
+    }
+    if (this.parentLayer._igsVersion === '1.0') {
+      if (returnCountOnly) {
+        queryResult = await this.igsFeatureLayer._featureServer.queryFeatures(queryOptions)
+      } else {
+        queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
+        return queryResult
+      }
+    } else {
+      queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+    }
+    return queryResult.data
+  }
+
+  _createIGSFeatureLayer() {
+    const { url, mapName, headers, tokenKey, tokenValue, tokenAttachType } = this.parentLayer
+    const { origin } = new URL(url)
+    // 构造featureLayer对象直接使用featureServer
+    this.igsFeatureLayer = new IGSFeatureLayer({
+      url: `${origin}/igs/rest/mrfs/docs/${mapName}`,
+      headers,
+      tokenKey,
+      tokenValue,
+      tokenAttachType
+    })
+  }
+
+  _fieldStructV1ToV2(fieldsV1) {
+    const { FldAlias, FldName, FldType } = fieldsV1
+    const fields = []
+
+    FldName.forEach((_fld, index) => {
+      fields.push({
+        name: FldName[index],
+        alias: FldAlias[index],
+        type: FldType[index]
+      })
     })
 
-    return queryResult.data
+    return fields
   }
 }
