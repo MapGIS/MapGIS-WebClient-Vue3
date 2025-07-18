@@ -14,7 +14,7 @@ export const flattenProps = {
    */
   flattenMode: {
     type: String,
-    default: 'global',
+    default: 'vertex',
     validator: v => ['global', 'vertex'].includes(v)
   }
 }

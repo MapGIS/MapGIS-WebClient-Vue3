@@ -14,6 +14,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   const { sceneView, Cesium, viewer, zondy } = useScene()
   const { layerList, getInnerLayer, getLayerById } = useLayers(sceneView)
   const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneView, 'cesium')
+  const { LayerType } = zondy.enum
 
   // 状态数据
   const state = reactive({
@@ -33,12 +34,13 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   // 可以进行压平的图层列表
   const flattenLayers = computed(() => {
     const filterLayerList = layerList.value.filter((layer: Layer) => {
-      if (['m3d-cache'].includes(layer.type)) {
+      if (layer.type === LayerType.M3DModelCache) {
         const m3dLayer = getLayerById(layer.id)
         const innerLayer = getInnerLayer(m3dLayer)
 
-        return innerLayer.version !== '2.0'
+        return innerLayer.version === '1.0' || innerLayer.version === '2.0'
       }
+      return layer.type === LayerType.cesium3DTilesModelCache
     })
 
     return filterLayerList
