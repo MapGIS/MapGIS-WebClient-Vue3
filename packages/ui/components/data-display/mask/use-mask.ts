@@ -47,12 +47,20 @@ export const useMask = (props: MaskProps, emit: SetupContext<MaskEmits>['emit'])
     }
 
     const parentDivClass = props.parentDivClass
-    let parent: HTMLElement | HTMLCollectionOf<Element> | Element = document.getElementsByClassName(parentDivClass)
-    if (parent.length === 0) {
-      parent = document.body
+    const parentDivElement = props.parentDivElement
+    let parent: HTMLElement | HTMLCollectionOf<Element> | Element
+
+    if (parentDivElement) {
+      parent = parentDivElement
     } else {
-      parent = parent[0]
+      parent = document.getElementsByClassName(parentDivClass)
+      if (parent.length === 0) {
+        parent = document.body
+      } else {
+        parent = parent[0]
+      }
     }
+
     const mask = document.createElement('div')
     mask.innerHTML = maskHtml.value
     parent.appendChild(mask)

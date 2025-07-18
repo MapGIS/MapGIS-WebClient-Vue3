@@ -1,0 +1,37 @@
+.mapgis-custom-mapboxgl-popup {
+  padding: 0;
+  max-width: unset !important;
+  z-index: 1000;
+  &.mapboxgl-popup-anchor-left {
+    .mapboxgl-popup-tip {
+      border-right-color: var(--mapgis-color-bg-container);
+    }
+  }
+  &.mapboxgl-popup-anchor-right {
+    .mapboxgl-popup-tip {
+      border-left-color: var(--mapgis-color-bg-container);
+    }
+  }
+  &.mapboxgl-popup-anchor-top,
+  &.mapboxgl-popup-anchor-top-left,
+  &.mapboxgl-popup-anchor-top-right {
+    .mapboxgl-popup-tip {
+      border-bottom-color: var(--mapgis-color-bg-container);
+    }
+  }
+  &.mapboxgl-popup-anchor-bottom,
+  &.mapboxgl-popup-anchor-bottom-left,
+  &.mapboxgl-popup-anchor-bottom-right {
+    .mapboxgl-popup-tip {
+      border-top-color: var(--mapgis-color-bg-container);
+    }
+  }
+  .mapboxgl-popup-content {
+    padding: 0;
+    box-shadow: unset;
+    background: unset;
+    .mapboxgl-popup-close-button {
+      display: none;
+    }
+  }
+}

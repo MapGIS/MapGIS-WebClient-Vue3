@@ -1,12 +1,25 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch, computed } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, computed, getCurrentInstance } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeTableProps, AttributeTableEmits } from './types'
+import { defaultQueryShowStyle } from '../feature-query/types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
-import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
-import { createLayerService } from '@mapgis/webclient-vue3-common-utils'
-import { cloneDeep } from 'lodash-es'
+import type { LayerService, MapPopup } from '@mapgis/webclient-vue3-common-utils'
+import { createLayerService, createMapPopup } from '@mapgis/webclient-vue3-common-utils'
+import { uuid, getImageDimensions } from '@mapgis/webclient-vue3-ui-utils'
+import {
+  ViewEventType,
+  Geometry,
+  Feature,
+  GeometryEngine,
+  ElevationInfo,
+  ElevationMode
+} from '@mapgis/webclient-common'
+import { cloneDeep, throttle } from 'lodash-es'
 import dayjs from 'dayjs'
 import { useFullscreen } from '@vueuse/core'
+import defaultMarkerImage from './images/marker.png'
+import highlightMarkerImage from './images/marker-highlight.png'
+import AttributeTablePopup from './attribute-table-popup.vue'
 
 export const useAttributeTable = (
   props: AttributeTableProps,
@@ -18,10 +31,11 @@ export const useAttributeTable = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { zondy } = useView()
+  const componentInstance = getCurrentInstance()!
+  const { zondy, viewState } = useView()
   const { toggle, isFullscreen } = useFullscreen(attributeTableContainerRef)
 
-  const { LayerType } = zondy.enum
+  const { GeometryType } = zondy.enum
 
   const state = reactive({
     // 属性表加载状态
@@ -48,7 +62,11 @@ export const useAttributeTable = (
     // 高亮已选择
     hightlightSelection: false,
     // 选中的行
-    selection: []
+    selection: [],
+    // 查询结果显示样式
+    queryShowStyle: undefined,
+    // 显示模式
+    selectedShowMode: []
   })
 
   // 图层服务
@@ -57,17 +75,40 @@ export const useAttributeTable = (
   let queryGeometry
   // 查询属性条件
   let queryFilter
+  // 范围过滤的查询几何
+  let filterWithMapQueryGeometry
+  // 属性表勾选项的范围
+  let selectionExtent
+  // 图形图层，用于展示查询后的图形
+  let graphicsLayer
+  // 弹窗，用于展示查询结果属性
+  let popup: MapPopup
+  // 要素的id列表
+  let featureIds = []
+  // marker的id列表
+  let markerIds = []
+  // 鼠标移动或点击拾取到的前一个要素
+  let preFeature
 
-  // 属性表的行key
-  const rowKey = computed(() => {
-    let layer = props.layerParams.layer
+  // 初始化默认的绘查询结果显示样式
+  if (!props.queryShowStyle || !Object.keys(props.queryShowStyle).length) {
+    state.queryShowStyle = { ...defaultQueryShowStyle }
+  } else {
+    // 合并默认的样式
+    state.queryShowStyle = { ...defaultQueryShowStyle, ...props.queryShowStyle }
+  }
+  if (state.queryShowStyle.markerStyle.defaultImage === '') {
+    state.queryShowStyle.markerStyle.defaultImage = defaultMarkerImage
+  }
+  if (state.queryShowStyle.markerStyle.highlightImage === '') {
+    state.queryShowStyle.markerStyle.highlightImage = highlightMarkerImage
+  }
+  // 初始化选中的显示模式
+  state.selectedShowMode = [state.queryShowStyle.showMode]
 
-    // 如果当前图层是子图层，则采用子图层
-    if ((layer as any).layer) {
-      layer = (layer as any).layer
-    }
-
-    return _getRowKey(layer)
+  // 可自动高亮已选择的
+  const hightlightable = computed(() => {
+    return props.queryShowStyle.showMode === 'markerHighlight'
   })
 
   // 可显示的属性列
@@ -97,7 +138,7 @@ export const useAttributeTable = (
 
   // 属性表选中行的rowKey列表
   const selectedRowKeys = computed(() => {
-    return state.selection.map(item => item.attributes[rowKey.value])
+    return state.selection.map(item => item.id)
   })
 
   // 列展示是否半选
@@ -133,10 +174,25 @@ export const useAttributeTable = (
     }
   )
 
+  // 监听 isActive 变化，可以更细粒度控制逻辑
+  watch(
+    () => props.isActive,
+    newVal => {
+      if (newVal) {
+        _activated()
+      } else {
+        _deactivated()
+      }
+    }
+  )
+
   // 组件加载完毕事件
   onMounted(() => {
     _queryBaseInfo()
     _query()
+
+    // 添加鼠标事件监听
+    _addMouseEventListener()
   })
 
   // 组件销毁事件
@@ -181,22 +237,102 @@ export const useAttributeTable = (
    */
   function handleSelectChange(_selectedRowKeys, selectedRows) {
     state.selection = selectedRows
+
+    // 更新选择项样式
+    _updateSelectionStyle()
+
+    // 每次选择变化后自动缩放至所选行
+    handleZoomTo()
   }
 
   /**
-   * 表格行单击事件
+   * 表格行单击事件，单击平移
    * @param row 当前单击的行信息
    */
   function handleRowClick(row) {
-    console.log(row)
+    const extent = Geometry.fromJSON(row.geometry).extent
+    const payload = {
+      layer: props.layerParams.layer,
+      feature: row,
+      prevent: false
+    }
+
+    // 发送单击事件
+    emit('attributeTableRowClick', payload)
+
+    // 如果事件响应者没有组织默认行为，则进行平移
+    if (!payload.prevent) {
+      if (extent) {
+        const { xmax, xmin, ymax, ymin } = extent
+        const center = [(xmin + xmax) / 2, (ymin + ymax) / 2]
+
+        // 防止缩放 三维下设置高度 二维下设置当前地图级别
+        if (viewState.viewMode === '3D') {
+          // 获取相机高度
+          const viewer = viewState.view.getInnerView()
+          const height = viewer.camera.positionCartographic.height
+          center.push(height)
+          viewState.view.flyTo({ center })
+        } else {
+          viewState.view.flyTo({ center, zoom: viewState.view.zoom })
+        }
+      }
+    }
   }
 
   /**
-   * 表格行双击事件
+   * 表格行双击事件，双击缩放
    * @param row 当前双击的行信息
    */
   function handleRowDbClick(row) {
-    console.log(row)
+    const extent = Geometry.fromJSON(row.geometry).extent
+
+    const payload = {
+      layer: props.layerParams.layer,
+      feature: row,
+      prevent: false
+    }
+
+    // 发送单击事件
+    emit('attributeTableRowDoubleClick', payload)
+
+    // 如果事件响应者没有组织默认行为，则进行缩放
+    if (!payload.prevent) {
+      if (extent) {
+        viewState.view.flyTo({ extent })
+      }
+    }
+  }
+
+  async function handleShowModeClick({ key }) {
+    state.queryShowStyle.showMode = key
+    state.selectedShowMode = [key]
+
+    // 移除地图上的图形和弹窗
+    _clearQueryGraphics()
+
+    // 添加地图上的图形
+    await _addQueryGraphics()
+
+    // 更新选择项样式
+    _updateSelectionStyle()
+  }
+
+  /**
+   * 导出
+   */
+  function handleExportMenuClick({ key }) {
+    if (layerService) {
+      const queryOptions = {
+        ..._buildQueryOptions(),
+        pageNumber: 1,
+        pageSize: state.pagination.total
+      }
+
+      layerService.exportAttributes(queryOptions, {
+        f: key
+      })
+    }
   }
 
   /**
@@ -226,20 +362,74 @@ export const useAttributeTable = (
   }
 
   /**
+   * 开启/关闭范围过滤事件
+   */
+  function handleFilterWithMapChange(checked) {
+    if (checked) {
+      filterWithMapQueryGeometry = viewState.view.getExtent()
+      _addViewChangeEventListener()
+    } else {
+      _removeViewChangeEventListener()
+    }
+
+    // 重置分页page
+    state.pagination.current = 1
+    _query()
+  }
+
+  /**
+   * 开启/关闭高亮选择事件
+   */
+  function handleHightlightSelectionChange(checked) {
+    if (graphicsLayer) {
+      // 高亮已选择只适用于标注高亮模式
+      if (state.queryShowStyle.showMode === 'markerHighlight') {
+        // 将已勾选的项进行高亮
+        if (checked) {
+          // 获取已勾选的
+          const selectedFeatureIds = state.selection.map(feature => feature.id)
+          // 将勾选的要素高亮
+          graphicsLayer.graphics.items.forEach(feature => {
+            if (selectedFeatureIds.includes(feature.id)) {
+              feature.visible = true
+            } else if (featureIds.includes(feature.id)) {
+              feature.visible = false
+            }
+          })
+        } else {
+          // 取消已高亮的项
+          graphicsLayer.graphics.items.forEach(feature => {
+            if (featureIds.includes(feature.id)) {
+              feature.visible = false
+            }
+          })
+        }
+      }
+    }
+  }
+
+  /**
    * 缩放至已选择按钮
    */
   function handleZoomTo() {
-    console.log('handleZoomTo')
-
     if (state.selection.length == 0) return
+
+    selectionExtent = _getSelectionExtent()
+    const viewExtent = viewState.view.getExtent()
+    if (
+      viewExtent.ymin !== selectionExtent.ymin ||
+      viewExtent.xmin !== selectionExtent.xmin ||
+      viewExtent.ymax !== selectionExtent.ymax ||
+      viewExtent.xmax !== selectionExtent.xmax
+    ) {
+      viewState.view.flyTo({ extent: selectionExtent })
+    }
   }
 
   /**
    * 清除已选择按钮
    */
   function handleClearSelection() {
-    console.log('handleClearSelection')
-
     _clearSelection()
   }
 
@@ -254,8 +444,6 @@ export const useAttributeTable = (
    * 点击关闭按钮时响应
    */
   function handleClose() {
-    console.log('handleClose')
-
     // 清除内容
     _clear()
 
@@ -280,16 +468,12 @@ export const useAttributeTable = (
     // 查询属性条件
     queryFilter = layerParams.attributeFilter
 
-    const fields = await layerService.getFields()
-    const totalCount = await layerService.queryFeaturesCount({
-      geometry: queryGeometry,
-      distance: layerParams.distance,
-      attributeFilter: queryFilter,
-      fieldList: layerParams.fieldList
-    })
+    if (layerService) {
+      const fields = await layerService.getFields()
 
-    // 构建表格信息
-    _buildTableInfo(layerParams.fieldList, fields, totalCount)
+      // 构建表格信息
+      _buildTableInfo(layerParams.fieldList, fields)
+    }
   }
 
   /**
@@ -301,18 +485,33 @@ export const useAttributeTable = (
     // 开始加载状态
     state.loading = true
 
-    // 执行查询
-    state.attributeTableData = await layerService.queryFeatures({
-      geometry: queryGeometry,
-      distance: props.layerParams.distance,
-      attributeFilter: queryFilter,
-      fieldList: props.layerParams.fieldList,
-      pageNumber: state.pagination.current,
-      pageSize: state.pagination.pageSize
+    // 清除选择项
+    _clearSelection()
+
+    // 清除查询后生成的的图形
+    _clearQueryGraphics()
+
+    // 构造查询选项
+    const queryOptions = _buildQueryOptions()
+
+    // 查询总数
+    state.pagination.total = await layerService.queryFeaturesCount(queryOptions)
+
+    // 查询要素
+    const features = await layerService.queryFeatures(queryOptions)
+    // 添加id属性，作为属性表的key
+    state.attributeTableData = features.map(feature => {
+      return {
+        id: uuid(),
+        ...feature
+      }
     })
 
     // 重新计算table表格的高度
     _calcTableScrollY()
+
+    // 添加查询后生成的图形
+    _addQueryGraphics()
 
     // 加载结束
     state.loading = false
@@ -322,12 +521,8 @@ export const useAttributeTable = (
    * 构建表格信息
    *
    * @param fields 字段列表
-   * @param total 结果总数
    */
-  function _buildTableInfo(outFields, fields, total) {
-    // 设置表格记录总数
-    state.pagination.total = total
-
+  function _buildTableInfo(outFields, fields) {
     // 设置表格列结构
     // 如果外部指定了需要的字段列表，则在构造表格的列时，需要进行过滤
     if (outFields && outFields.length > 0) {
@@ -394,37 +589,37 @@ export const useAttributeTable = (
    */
   function _clearSelection() {
     state.selection = []
+
+    // 更新选择项样式
+    _updateSelectionStyle()
   }
 
   /**
    * 清除所有内容，包括添加到地图上的标绘
    */
   function _clear() {
-    console.log('attribute table _clear')
-  }
+    // 清除所有的图形
+    _clearQueryGraphics()
 
-  /**
-   *  根据layer对象类型获取表格的rowKey
-   * @param layer layer对象
-   */
-  function _getRowKey(layer) {
-    const { type } = layer
-
-    switch (type) {
-      case LayerType.IGSFeature:
-        return 'ID'
-      case LayerType.IGSMapImage:
-      case LayerType.ArcGISMapImage:
-        return 'FID'
-      default:
-        return 'fid'
+    // 删除图层
+    if (graphicsLayer) {
+      viewState.view.graphicsLayers.remove(graphicsLayer)
+      graphicsLayer = null
     }
+
+    // 删除视图事件监听
+    _removeMouseEventListener()
+    _removeViewChangeEventListener()
   }
 
   /**
    * 计算表格内容高度
    */
   function _calcTableScrollY() {
+    if (!attributeTableRef.value || !attributeTableRef.value?.$el) {
+      return
+    }
+
     // 30 is table header height,31 is bleow pagination height
     if (isFullscreen.value) {
       state.scrollY = window.innerHeight - attributeTableRef.value?.$el.getBoundingClientRect().top - 30 - 31
@@ -433,11 +628,589 @@ export const useAttributeTable = (
     }
   }
 
+  /**
+   * 添加地图视图变化事件
+   */
+  function _addViewChangeEventListener() {
+    viewState.view.on(
+      ViewEventType.viewChange,
+      throttle(() => {
+        // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
+        filterWithMapQueryGeometry = viewState.view.getExtent()
+        // 重置分页page
+        state.pagination.current = 1
+        // 查询
+        _query()
+      }, 1000)
+    )
+  }
+
+  /**
+   * 移除地图视图变化事件
+   */
+  function _removeViewChangeEventListener() {
+    // 重置范围过滤的geometry
+    filterWithMapQueryGeometry = undefined
+    viewState.view.off(ViewEventType.viewChange)
+  }
+
+  /**
+   * 添加鼠标事件
+   */
+  function _addMouseEventListener() {
+    viewState.view.on(ViewEventType.click, event => {
+      if (!event) {
+        return
+      }
+
+      const result = viewState.view.hitTest({
+        x: event.x,
+        y: event.y
+      })
+
+      if (!result) {
+        return
+      }
+
+      if (state.queryShowStyle.showMode === 'markerHighlight') {
+        // 如果是《标注高亮》模式下，则直接将Popup弹到标注图片的指定位置上
+        _popupWhenHitTestMarker(result)
+      } else if (state.queryShowStyle.showMode === 'featureHighlight') {
+        // 如果是《要素高亮》模式下，则直接将Popup弹到要素的中心点位置上
+        _popupWhenHitTestFeature(result)
+      }
+    })
+    viewState.view.on(
+      ViewEventType.pointerMove,
+      throttle(event => {
+        if (!event) {
+          return
+        }
+
+        const result = viewState.view.hitTest({
+          x: event.x,
+          y: event.y
+        })
+
+        if (!result) {
+          return
+        }
+
+        // 如果当前是《标注高亮》模式下，移动时查看是否移动到了marker上，如果是，则显示，如果没有移动到marker上，则隐藏
+        if (state.queryShowStyle.showMode === 'markerHighlight') {
+          hightlightWhenHitTestMarker(result)
+        }
+      }, 100)
+    )
+  }
+
+  /**
+   * 移除鼠标事件
+   */
+  function _removeMouseEventListener() {
+    // 关闭点击事件
+    viewState.view.off(ViewEventType.click)
+    // 关闭鼠标移动事件
+    viewState.view.off(ViewEventType.pointerMove)
+  }
+
+  /**
+   * 获取属性表选中的行的最大视图范围
+   * @returns 属性表选中的行的最大视图范围
+   */
+  function _getSelectionExtent() {
+    const selectionExtent = state.selection.reduce(
+      (prev, cur) => {
+        const extent = Geometry.fromJSON(cur.geometry).extent
+        // 返回最大的边界范围
+        return {
+          xmin: extent.xmin < prev.xmin ? extent.xmin : prev.xmin,
+          ymin: extent.ymin < prev.ymin ? extent.ymin : prev.ymin,
+          xmax: extent.xmax > prev.xmax ? extent.xmax : prev.xmax,
+          ymax: extent.ymax > prev.ymax ? extent.ymax : prev.ymax
+        }
+      },
+      {
+        xmin: Number.MAX_VALUE,
+        ymin: Number.MAX_VALUE,
+        xmax: Number.MIN_VALUE,
+        ymax: Number.MIN_VALUE
+      }
+    )
+
+    return new zondy.geometry.Extent(selectionExtent)
+  }
+
+  /**
+   * 构造查询选项
+   */
+  function _buildQueryOptions() {
+    const queryOptions = {
+      geometry: state.filterWithMap ? filterWithMapQueryGeometry : queryGeometry,
+      distance: props.layerParams.distance,
+      attributeFilter: queryFilter,
+      fieldList: props.layerParams.fieldList,
+      pageNumber: state.pagination.current,
+      pageSize: state.pagination.pageSize
+    }
+
+    return queryOptions
+  }
+
+  /**
+   * 添加查询后生成的图形
+   */
+  async function _addQueryGraphics() {
+    // 如果图形图层不存在，则添加
+    if (!graphicsLayer) {
+      graphicsLayer = new zondy.layer.GraphicsLayer()
+      viewState.view.graphicsLayers.add(graphicsLayer)
+    } else {
+      // 清除查询后生成的的图形（这里再调用一次，放置_query异步方法中多次添加图形）
+      graphicsLayer.removeAll()
+    }
+
+    // 添加要素
+    const features = state.attributeTableData.map(feature => {
+      const newFeature = new Feature(feature)
+      newFeature.visible = false
+      return newFeature
+    })
+
+    // 记录要素的id
+    featureIds = features.map(feature => feature.id)
+
+    if (state.queryShowStyle.showMode === 'markerHighlight') {
+      // 标注高亮模式
+      // 设置要素的要素为高亮样式
+      features.forEach(feature => {
+        _setFeatureHighlightStyle(feature)
+      })
+
+      // 添加要素
+      graphicsLayer.addMany(features)
+
+      // 自动计算标注大小
+      await _calcMarkerImageSize()
+
+      // 添加标注
+      const markers = features.map(feature => {
+        // 计算几何中心
+        const center = _calcGeometryCenter(feature.geometry)
+
+        // 构造标注
+        const marker = new Feature({
+          id: `${feature.id}_marker`,
+          geometry: Geometry.fromJSON({
+            type: GeometryType.point,
+            coordinates: center.coordinates
+          }),
+          // 将图片的底部中心点跟位置对齐
+          symbol: new zondy.symbol.PictureMarkerSymbol({
+            url: state.queryShowStyle.markerStyle.defaultImage,
+            width: state.queryShowStyle.markerStyle.width,
+            height: state.queryShowStyle.markerStyle.height,
+            xoffset: 0,
+            yoffset: -state.queryShowStyle.markerStyle.height / 2
+          }),
+          elevationInfo: new ElevationInfo({
+            mode: ElevationMode.OnTheScene
+          }),
+          attributes: feature.attributes,
+          visible: true
+        })
+        return marker
+      })
+      // 添加marker
+      graphicsLayer.addMany(markers)
+      // 记录marker的id
+      markerIds = markers.map(marker => marker.id)
+    } else if (state.queryShowStyle.showMode === 'featureHighlight') {
+      // 图层高亮模式
+      // 设置要素的要素为默认样式并显示要素
+      features.forEach(feature => {
+        _setFeatureDefaultStyle(feature)
+        feature.visible = true
+      })
+
+      // 添加要素
+      graphicsLayer.addMany(features)
+    }
+  }
+
+  /**
+   * 清除查询后生成的图形
+   */
+  function _clearQueryGraphics() {
+    // 移除全部内容
+    if (graphicsLayer) {
+      graphicsLayer.removeAll()
+    }
+    // 如果有弹窗，需要关闭弹窗
+    _closePopup()
+
+    // 重置前一个要素
+    preFeature = null
+  }
+
+  /**
+   * 设置要素为默认样式
+   * @param feature 要素
+   */
+  function _setFeatureDefaultStyle(feature) {
+    _updateFeatureStyle(feature, state.queryShowStyle.featureStyle)
+  }
+
+  /**
+   * 设置要素为高亮样式
+   * @param feature 要素
+   */
+  function _setFeatureHighlightStyle(feature) {
+    _updateFeatureStyle(feature, state.queryShowStyle.highlightFeatureStyle)
+  }
+
+  /**
+   * 更新要素样式
+   * @param feature 要素
+   * @param showStyle 显示样式
+   */
+  function _updateFeatureStyle(feature, showStyle) {
+    const { geometry } = feature
+    let symbol
+
+    switch (geometry.type) {
+      case GeometryType.point:
+      case GeometryType.multiPoint:
+        symbol = zondy.symbol.Symbol.fromJSON(showStyle.marker)
+        break
+      case GeometryType.lineString:
+      case GeometryType.multiLineString:
+        symbol = zondy.symbol.Symbol.fromJSON(showStyle.line)
+        break
+      case GeometryType.polygon:
+      case GeometryType.multiPolygon:
+        symbol = zondy.symbol.Symbol.fromJSON(showStyle.fill)
+        break
+      default:
+        break
+    }
+
+    feature.symbol = symbol
+  }
+
+  /**
+   * 计算标注图片大小
+   */
+  async function _calcMarkerImageSize() {
+    if (state.queryShowStyle.markerStyle.width === 0 || state.queryShowStyle.markerStyle.height === 0) {
+      try {
+        const imageSize: any = await getImageDimensions(state.queryShowStyle.markerStyle.defaultImage)
+
+        state.queryShowStyle.markerStyle.width = imageSize.width
+        state.queryShowStyle.markerStyle.height = imageSize.height
+      } catch (error) {
+        state.queryShowStyle.markerStyle.width = 20
+        state.queryShowStyle.markerStyle.height = 27
+      }
+    }
+  }
+
+  /**
+   * 计算几何对象的中心点
+   */
+  function _calcGeometryCenter(geometry) {
+    let center = GeometryEngine.getCentroid(geometry)
+    if (!center) {
+      const extent = Geometry.fromJSON(geometry).extent
+
+      if (extent) {
+        const { xmax, xmin, ymax, ymin } = extent
+        center = { coordinates: [(xmin + xmax) / 2, (ymin + ymax) / 2] }
+      }
+    }
+
+    return center
+  }
+
+  /**
+   * 更新选择项样式
+   */
+  function _updateSelectionStyle() {
+    if (graphicsLayer) {
+      const selectedFeatureIds = state.selection.map(feature => feature.id)
+      const selectedMarkerIds = state.selection.map(feature => `${feature.id}_marker`)
+
+      graphicsLayer.graphics.items.forEach(feature => {
+        if (state.queryShowStyle.showMode === 'markerHighlight') {
+          // 标注高亮模式下，如果开启了《高亮已选择》，那么对于选择的要素，需要显示，未选择的，需要隐藏
+          if (state.hightlightSelection) {
+            if (selectedFeatureIds.includes(feature.id)) {
+              feature.visible = true
+            } else if (featureIds.includes(feature.id)) {
+              feature.visible = false
+            }
+          } else {
+            if (featureIds.includes(feature.id)) {
+              feature.visible = false
+            }
+          }
+
+          // 标注高亮模式下，对于标注图标，那么对于选择的要素，要高亮图标，未选择的，采用普通图标
+          // 更新marker图标
+          if (selectedMarkerIds.includes(feature.id)) {
+            feature.symbol.url = highlightMarkerImage
+          } else if (markerIds.includes(feature.id)) {
+            feature.symbol.url = defaultMarkerImage
+          }
+        } else if (state.queryShowStyle.showMode === 'featureHighlight') {
+          // 要素高亮模式下，那么对于选择的要素，要高亮显示，未选择的，采用默认样式
+          if (selectedFeatureIds.includes(feature.id)) {
+            _setFeatureHighlightStyle(feature)
+          } else if (featureIds.includes(feature.id)) {
+            _setFeatureDefaultStyle(feature)
+          }
+        }
+      })
+    }
+  }
+
+  /**
+   * 打开弹窗
+   */
+  function _openPopup(feature, longitude, latitude, xoffset, yoffset) {
+    // 如果有已经打开的气泡框先进行关闭
+    _closePopup()
+
+    const payload = {
+      layer: props.layerParams.layer,
+      feature,
+      popupOptions: {
+        component: state.queryShowStyle.popupStyle.component,
+        anchor: state.queryShowStyle.popupStyle.anchor,
+        nameWidth: state.queryShowStyle.popupStyle.nameWidth,
+        valueWidth: state.queryShowStyle.popupStyle.valueWidth,
+        prevent: false
+      }
+    }
+
+    // 发送弹窗前事件
+    emit('beforePopupOpen', payload)
+
+    // 如果响应者阻止了弹窗，则不创建弹窗
+    if (!payload.popupOptions.prevent) {
+      popup = createMapPopup(
+        viewState.engine,
+        viewState.engineContext,
+        {
+          longitude,
+          latitude
+        },
+        {
+          anchor: payload.popupOptions.anchor,
+          offset: [xoffset, yoffset],
+          content: payload.popupOptions.component || AttributeTablePopup,
+          props: {
+            feature,
+            nameWidth: payload.popupOptions.nameWidth,
+            valueWidth: payload.popupOptions.valueWidth
+          }
+        },
+        componentInstance
+      )
+      popup.openPopup()
+    }
+  }
+
+  /**
+   * 关闭弹窗
+   */
+  function _closePopup() {
+    if (popup) {
+      popup.closePopup()
+      popup = null
+    }
+
+    emit('afterPopupClosed', { layer: props.layerParams.layer })
+  }
+
+  /**
+   * 当要素未被选中时选择其为不可见状态
+   */
+  function _setFeatureInvisibleIfNotSelected(feature) {
+    // 判断是否处于高亮勾选中的要素
+    if (state.hightlightSelection) {
+      const isSelected = state.selection.find(item => item.id === feature.id)
+
+      if (!isSelected) {
+        feature.visible = false
+      }
+    } else {
+      feature.visible = false
+    }
+  }
+
+  /**
+   * 当要素未被选中时选择其为默认样式
+   */
+  function _setFeatureDefaultStyleIfNotSelected(feature) {
+    // 判断是否处于选择中
+    const isSelected = state.selection.find(item => item.id === feature.id)
+
+    if (!isSelected) {
+      _setFeatureDefaultStyle(feature)
+    }
+  }
+
+  /**
+   * 当标注被选中时弹窗
+   *
+   * @param hitTestResult 命中结果
+   */
+  function _popupWhenHitTestMarker(hitTestResult) {
+    if (hitTestResult.length > 0) {
+      const graphicInfo = hitTestResult.find(graphicInfo => markerIds.includes(graphicInfo.graphic?.id))
+
+      if (graphicInfo) {
+        // 获取到要素
+        const featureId = graphicInfo.graphic.id.split('_marker')[0]
+        const feature = graphicsLayer.findGraphicById(featureId)
+
+        if (feature) {
+          // 一定要是本图层中存在的要素
+          _openPopup(
+            feature,
+            graphicInfo.graphic.geometry.coordinates[0],
+            graphicInfo.graphic.geometry.coordinates[1],
+            0,
+            -state.queryShowStyle.markerStyle.height
+          )
+
+          return
+        }
+      }
+    }
+
+    _closePopup()
+  }
+
+  /**
+   * 当要素被选中时弹窗
+   * @param hitTestResult 命中结果
+   */
+  function _popupWhenHitTestFeature(hitTestResult) {
+    if (hitTestResult.length > 0) {
+      const graphicInfo = hitTestResult.find(graphicInfo => featureIds.includes(graphicInfo.graphic?.id))
+
+      if (graphicInfo) {
+        const feature = graphicsLayer.findGraphicById(graphicInfo.graphic.id)
+
+        if (feature) {
+          // 一定要是本图层中存在的要素
+          const center = _calcGeometryCenter(feature.geometry)
+
+          // 如果不是同一个要素，则处理
+          if (!preFeature || preFeature.id !== feature.id) {
+            _openPopup(feature, center.coordinates[0], center.coordinates[1], 0, 0)
+
+            if (preFeature && preFeature.id !== feature.id) {
+              _setFeatureDefaultStyleIfNotSelected(preFeature)
+            }
+
+            // 保存
+            preFeature = feature
+            // 高亮
+            _setFeatureHighlightStyle(feature)
+
+            return
+          }
+        }
+      }
+    }
+
+    // 关闭弹窗
+    _closePopup()
+
+    // 如果之前的要素未被选择高亮则需要设置为默认样式
+    if (preFeature) {
+      _setFeatureDefaultStyleIfNotSelected(preFeature)
+      preFeature = null
+    }
+  }
+
+  /**
+   * 当标注被选中时高亮要素
+   * @param hitTestResult 命中结果
+   */
+  function hightlightWhenHitTestMarker(hitTestResult) {
+    if (hitTestResult.length > 0) {
+      // 查找是否拾取到marker
+      const graphicInfo = hitTestResult.find(graphicInfo => graphicInfo.graphic.id.endsWith('_marker'))
+
+      // 拾取到marker进行高亮对应的feature
+      if (graphicInfo) {
+        const featureId = graphicInfo.graphic.id.split('_marker')[0]
+        const feature = graphicsLayer.findGraphicById(featureId)
+
+        if (feature) {
+          // 一定要是本图层中存在的要素
+          // 如果不是同一个要素，则处理
+          if (!preFeature || preFeature.id !== feature.id) {
+            if (preFeature && preFeature.id !== feature.id) {
+              _setFeatureInvisibleIfNotSelected(preFeature)
+            }
+
+            // 保存
+            preFeature = feature
+            // 显示
+            if (!feature.visible) {
+              feature.visible = true
+            }
+          }
+          return
+        }
+      }
+    }
+
+    // 移出时取消高亮
+    if (preFeature) {
+      _setFeatureInvisibleIfNotSelected(preFeature)
+      preFeature = null
+    }
+  }
+
+  // 组件激活事件
+  async function _activated() {
+    // 添加地图上的图形
+    await _addQueryGraphics()
+
+    // 更新选择项样式
+    _updateSelectionStyle()
+
+    // 添加鼠标事件
+    _addMouseEventListener()
+
+    // 如果开启了范围过滤，需要监听地图范围过滤
+    if (state.filterWithMap) {
+      _addViewChangeEventListener()
+    }
+  }
+
+  // 组件失活事件
+  function _deactivated() {
+    // 移除地图上的图形和弹窗
+    _clearQueryGraphics()
+
+    // 移除鼠标事件
+    _removeMouseEventListener()
+    // 移除地图视图改变事件监听器
+    _removeViewChangeEventListener()
+  }
+
   return {
     ...toRefs(state),
     isFullscreen,
     // 下面是计算属性
-    rowKey,
+    hightlightable,
     visibleColumns,
     selectedRowKeys,
     columnSelectIndeterminate,
@@ -450,9 +1223,13 @@ export const useAttributeTable = (
     handleSelectChange,
     handleRowClick,
     handleRowDbClick,
+    handleShowModeClick,
+    handleExportMenuClick,
     handleRefreshClick,
     handleColumnAllSelectChange,
     handleResetColumns,
+    handleFilterWithMapChange,
+    handleHightlightSelectionChange,
     handleZoomTo,
     handleClearSelection,
     handleToggleScreen,

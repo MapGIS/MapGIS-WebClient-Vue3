@@ -3,6 +3,8 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 import List from '../examples/list.vue'
 import listCode from '../examples/list.vue?raw'
+import Event from '../examples/event.vue'
+import eventCode from '../examples/event.vue?raw'
 
 const meta: Meta = {
   title: '查询/AttributeTable 属性表',
@@ -53,6 +55,28 @@ export const ListStory: Story = {
     },
     template: `
     <List v-bind="args"></List>
+    `
+  })
+}
+
+export const EventStory: Story = {
+  name: '事件响应',
+  args: {},
+  parameters: {
+    docs: {
+      source: {
+        code: eventCode,
+        language: 'js'
+      }
+    }
+  },
+  render: args => ({
+    components: { Event },
+    setup() {
+      return { args }
+    },
+    template: `
+    <Event v-bind="args"></Event>
     `
   })
 }

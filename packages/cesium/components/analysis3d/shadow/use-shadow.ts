@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated, getCurrentInstance } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ShadowProps, ShadowEmits } from './types'
 import { createMapPopup, EngineEnum } from '@mapgis/webclient-vue3-common-utils'
@@ -14,6 +14,7 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   // If the and 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const componentInstance = getCurrentInstance()!
   const { zondy, Cesium, viewer } = useScene()
   const { onClick, clearAllEvents } = useMouseEvent()
   const { backupSoftShadows, updateSoftShadows, restoreSoftShadows } = useSceneState()
@@ -241,12 +242,18 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
             }
 
             // 再创建新的
-            popup = createMapPopup(EngineEnum.Cesium, { cesium: { Cesium, viewer } }, position, {
-              anchor: 'top-center',
-              offset: [0, -10],
-              content: ShadowPopup,
-              props: { timeInSun, timeInShadow, shadowRatio, longitude, latitude, height }
-            })
+            popup = createMapPopup(
+              EngineEnum.Cesium,
+              { cesium: { Cesium, viewer } },
+              position,
+              {
+                anchor: 'bottom-center',
+                offset: [0, -10],
+                content: ShadowPopup,
+                props: { timeInSun, timeInShadow, shadowRatio, longitude, latitude, height }
+              },
+              componentInstance
+            )
             // 打开
             popup.openPopup()
           }

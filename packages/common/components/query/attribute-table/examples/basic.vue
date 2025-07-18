@@ -1,6 +1,14 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
-    <mapgis-attribute-table class="mapgis-component-panel" v-bind="props"></mapgis-attribute-table>
+    <mapgis-attribute-table
+      class="mapgis-component-panel"
+      v-bind="props"
+      @attributeTableRowClick="handleAttributeTableRowClick"
+      @attributeTableRowDoubleClick="handleAttributeTableRowDoubleClick"
+      @beforePopupOpen="handleBeforePopupOpen"
+      @afterPopupClosed="handleAfterPopupClosed"
+    >
+    </mapgis-attribute-table>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
@@ -17,6 +25,7 @@ import { zondy, Map, LayerEventType } from '@mapgis/webclient-common'
 const props = reactive({
   layerParams: null,
   queryOtherOptions: {},
+  queryShowStyle: { showMode: 'featureHighlight' },
   customMaxHeight: () => 180
 })
 
@@ -79,9 +88,25 @@ function handLoad(payload) {
 }
 
 function _buildLayerParams(layer) {
-  const sublayer = layer.findSublayerById('1-0')
+  const sublayer = layer.findSublayerById('0')
   if (sublayer) {
     props.layerParams = { layer: sublayer }
   }
+}
+
+function handleAttributeTableRowClick(payload) {
+  console.log('handleAttributeTableRowClick', payload)
+}
+
+function handleAttributeTableRowDoubleClick(payload) {
+  console.log('handleAttributeTableRowDoubleClick', payload)
+}
+
+function handleBeforePopupOpen(payload) {
+  console.log('handleBeforePopupOpen', payload)
+}
+
+function handleAfterPopupClosed(payload) {
+  console.log('handleAfterPopupClosed', payload)
 }
 </script>

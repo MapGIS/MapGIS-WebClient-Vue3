@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated, getCurrentInstance } from 'vue'
 import type { SetupContext } from 'vue'
 import type { TerrainSlopeProps, TerrainSlopeEmits } from './types'
 import { createMapPopup, EngineEnum } from '@mapgis/webclient-vue3-common-utils'
@@ -11,6 +11,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const componentInstance = getCurrentInstance()!
   const { zondy, Cesium, viewer } = useScene()
 
   // 状态数据
@@ -208,12 +209,18 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
     }
 
     // 再创建新的
-    popup = createMapPopup(EngineEnum.Cesium, { cesium: { Cesium, viewer } }, position, {
-      anchor: 'top-center',
-      offset: [0, -10],
-      content: TerrainSlopePopup,
-      props: { slopeAngle: cursor_slope_angle, aspectAngle: cursor_aspect_angle }
-    })
+    popup = createMapPopup(
+      EngineEnum.Cesium,
+      { cesium: { Cesium, viewer } },
+      position,
+      {
+        anchor: 'bottom-center',
+        offset: [0, -10],
+        content: TerrainSlopePopup,
+        props: { slopeAngle: cursor_slope_angle, aspectAngle: cursor_aspect_angle }
+      },
+      componentInstance
+    )
     // 打开
     popup.openPopup()
   }

@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <div :class="ns.e('header')">
-      <iconfont type="mapgis-close" :class="ns.em('header', 'close')" @click="closePopup()"></iconfont>
+      <mapgis-ui-iconfont type="mapgis-close" :class="ns.em('header', 'close')" @click="closePopup()" />
     </div>
     <div :class="ns.e('content')">
       <div>{{ `光照时间：${timeInSun}分钟` }}</div>
@@ -16,7 +16,6 @@
 
 <script setup lang="ts">
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import Iconfont from '../../../../ui/components/general/iconfont'
 
 defineProps({
   timeInSun: {

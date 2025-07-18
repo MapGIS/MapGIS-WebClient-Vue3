@@ -24,3 +24,7 @@ const { initialized } = useWebMap(props, emit)
 <style lang="less" scoped>
 @import './style/index.less';
 </style>
+
+<style lang="less">
+@import './style/popup.less';
+</style>

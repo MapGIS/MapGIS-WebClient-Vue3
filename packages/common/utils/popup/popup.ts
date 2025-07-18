@@ -1,5 +1,5 @@
-import { createApp, h } from 'vue'
-import type { Component } from 'vue'
+import type { Component, ComponentInternalInstance } from 'vue'
+import { createVNode, render } from 'vue'
 
 export type PopupPosition = {
   longitude: number
@@ -12,7 +12,7 @@ export type AnchorType =
   | 'top-center'
   | 'top-right'
   | 'center-left'
-  | 'center'
+  | 'center-center'
   | 'center-right'
   | 'bottom-left'
   | 'bottom-center'
@@ -21,7 +21,7 @@ export type AnchorType =
 export interface PopupOptions {
   anchor?: AnchorType
   offset?: [number, number]
-  content: Component
+  content: Component | string
   props?: Record<string, unknown>
 }
 
@@ -29,23 +29,25 @@ export interface PopupInstance {
   position: PopupPosition
   options: PopupOptions
   element: HTMLElement
-  app?: ReturnType<typeof createApp>
 }
 
 export abstract class MapPopup {
   instance: PopupInstance
 
-  constructor(position: PopupPosition, options: PopupOptions) {
-    const { element, app } = this.createPopup(options.content, {
-      ...options.props,
-      closePopup: this.closePopup.bind(this)
-    })
+  constructor(position: PopupPosition, options: PopupOptions, parentComponentInstance: ComponentInternalInstance) {
+    const { element } = this.createPopup(
+      options.content,
+      {
+        ...options.props,
+        closePopup: this.closePopup.bind(this)
+      },
+      parentComponentInstance
+    )
 
     this.instance = {
       position,
       options,
-      element,
-      app
+      element
     }
   }
 
@@ -58,12 +60,10 @@ export abstract class MapPopup {
   public closePopup() {
     try {
       // 卸载Vue应用
-      this.instance.app?.unmount()
+      render(null, this.instance.element)
 
       // 移除DOM元素
-      if (this.instance.element.parentElement) {
-        this.instance.element.parentElement.removeChild(this.instance.element)
-      }
+      this.instance.element.remove()
 
       this.removePopup()
     } catch (error) {
@@ -76,23 +76,27 @@ export abstract class MapPopup {
    * @param {*} props 弹窗内容
    * @return {*}
    */
-  private createPopup(content, props) {
-    const app = createApp({
-      render() {
-        return h(content, {
-          ...props
-        })
-      }
-    })
+  private createPopup(content, props, parentComponentInstance) {
+    let component = content
+
+    if (typeof content === 'string' && parentComponentInstance.appContext.components[content]) {
+      component = parentComponentInstance.appContext.components[content]
+    }
+
+    const vnode = createVNode(component, props)
+
+    vnode.appContext = vnode.appContext = {
+      ...parentComponentInstance.appContext,
+      provides: { ...parentComponentInstance.provides }
+    }
 
     const div = document.createElement('div')
 
-    // 将Popup组件挂载到父级div中，生成弹窗实例
-    app.mount(div)
+    // 5. 渲染到DOM
+    render(vnode, div)
 
     return {
-      element: div,
-      app
+      element: div
     }
   }
 

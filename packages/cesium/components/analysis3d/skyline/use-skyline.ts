@@ -1,8 +1,9 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SkylineProps, SkylineEmits } from './types'
 import { getCameraPosition } from '@mapgis/webclient-vue3-cesium-utils'
 import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import * as echarts from 'echarts'
 import skyline2dChartOptions from './skyline-2d-chart-options'
 
@@ -11,6 +12,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   // If the and 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { getViewContainer } = useView()
   const { zondy, Cesium, viewer } = useScene()
   const {
     backupDepthTest,
@@ -39,6 +41,10 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   let skyline2dChart = null
   // 天际线2D图表容器的类名
   const skyline2dChartContainerClassName = 'mapgis-3d-skyline__chart'
+
+  const maskParentDivElement = computed(() => {
+    return getViewContainer()
+  })
 
   watch(
     () => state.lineWidth,
@@ -240,5 +246,5 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     restoreLogarithmicDepthBuffer()
   }
 
-  return { ...toRefs(state), analysis, clearState }
+  return { ...toRefs(state), maskParentDivElement, analysis, clearState }
 }

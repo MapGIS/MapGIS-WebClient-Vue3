@@ -20,7 +20,7 @@
       <a-button type="primary" @click="analysis">分析</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
-    <mapgis-ui-mask parentDivClass="mapgis-web-scene" :loading="maskShow" :text="maskText" />
+    <mapgis-ui-mask :parentDivElement="maskParentDivElement" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -38,10 +38,17 @@ const emit = defineEmits(skylineEmits)
 
 const ns = useNamespace('3d-skyline')
 
-const { observerLocation, lineWidth, skylineColor, show2d, maskShow, maskText, analysis, clearState } = useSkyline(
-  props,
-  emit
-)
+const {
+  observerLocation,
+  lineWidth,
+  skylineColor,
+  show2d,
+  maskShow,
+  maskText,
+  maskParentDivElement,
+  analysis,
+  clearState
+} = useSkyline(props, emit)
 
 defineExpose({
   analysis,

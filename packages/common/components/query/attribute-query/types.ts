@@ -1,7 +1,7 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
-import { defaultQueryResult } from '../feature-query/types'
 import type { QueryLayerParams, QueryOtherOptions, QueryResultParams } from '../feature-query/types'
+import { defaultQueryResult, defaultQueryShowStyle } from '../feature-query/types'
 
 export const attributeQueryProps = {
   /**
@@ -37,6 +37,17 @@ export const attributeQueryProps = {
    */
   fieldList: {
     type: Array as PropType<string[]>
+  },
+  /**
+   * @description 显示样式
+   */
+  queryShowStyle: {
+    type: Object,
+    default: () => {
+      return {
+        ...defaultQueryShowStyle
+      }
+    }
   },
   /**
    * @description 查询结果参数

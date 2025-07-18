@@ -1,5 +1,6 @@
+import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
 import { LayerService } from './layer-service'
-import type { LayerField, LayerQueryOptions } from './layer-service'
+import { exportLayerAttributes } from './layer-export'
 import { zondy } from '@mapgis/webclient-common'
 
 const { GeometryType } = zondy.enum
@@ -35,6 +36,12 @@ export class ArcGISMapImageSubLayerService extends LayerService {
     const queryResult = await this._queryFeatures(options)
 
     return queryResult.features
+  }
+
+  async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
+    const queryResult = await this._queryFeatures(queryOptions)
+
+    await exportLayerAttributes(this.layer, queryResult.features, exportOptions)
   }
 
   async _queryFeatures(options: LayerQueryOptions): Promise<any> {

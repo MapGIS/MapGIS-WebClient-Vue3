@@ -191,10 +191,7 @@ export const useAttributeQuery = (
   /**
    * 清除绘制
    */
-  function clearState() {
-    // 销毁属性表
-    destroyAttributeTable()
-  }
+  function clearState() {}
 
   function handleLayerSelectChange() {
     state.attributeQueryLayer = layerSelectRef.value.getSelectLayers()[0]

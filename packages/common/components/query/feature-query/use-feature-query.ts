@@ -251,8 +251,6 @@ export const useFeatureQuery = (
     stopDraw()
     // 删除绘制
     removeAllDraw()
-    // 销毁属性表
-    destroyAttributeTable()
     // 触发清除事件
     emit('clear')
   }

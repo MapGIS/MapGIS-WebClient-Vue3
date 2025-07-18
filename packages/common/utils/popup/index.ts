@@ -1,3 +1,4 @@
+import type { ComponentInternalInstance } from 'vue'
 import type { EngineContext } from '../types'
 import { EngineEnum } from '../types'
 import type { PopupPosition, PopupOptions, MapPopup } from './popup'
@@ -20,15 +21,16 @@ export function createMapPopup(
   engine: EngineEnum,
   engineContext: EngineContext,
   position: PopupPosition,
-  options: PopupOptions
+  options: PopupOptions,
+  parentComponentInstance: ComponentInternalInstance
 ): MapPopup {
   switch (engine) {
     case EngineEnum.Cesium:
-      return new CesiumMapPopup(engineContext, position, options)
+      return new CesiumMapPopup(engineContext, position, options, parentComponentInstance)
     case EngineEnum.MapboxGL:
-      return new MapboxGLMapPopup(engineContext, position, options)
+      return new MapboxGLMapPopup(engineContext, position, options, parentComponentInstance)
     case EngineEnum.Leaflet:
-      return new LeafletMapPopup(engineContext, position, options)
+      return new LeafletMapPopup(engineContext, position, options, parentComponentInstance)
     default:
       throw new Error(`Unsupported engine type: ${engine}`)
   }

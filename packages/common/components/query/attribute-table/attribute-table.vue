@@ -8,22 +8,48 @@
         v-model:checked="filterWithMap"
         size="small"
         :class="[ns.em('header', 'operation')]"
+        @change="handleFilterWithMapChange"
       />
       <a-switch
+        v-if="hightlightable"
         checked-children="高亮已选择"
         un-checked-children="高亮已选择"
         v-model:checked="hightlightSelection"
         size="small"
         :class="[ns.em('header', 'operation')]"
+        @change="handleHightlightSelectionChange"
       />
-      <mapgis-ui-toolbar-command title="缩放至已选择" icon="mapgis-map" @click="handleZoomTo">
+      <mapgis-ui-toolbar-command title="缩放至已选择" icon="mapgis-map" size="small" @click="handleZoomTo">
       </mapgis-ui-toolbar-command>
-      <mapgis-ui-toolbar-command title="清除选择" icon="mapgis-close-circle" @click="handleClearSelection">
+      <mapgis-ui-toolbar-command title="清除选择" icon="mapgis-close-circle" size="small" @click="handleClearSelection">
       </mapgis-ui-toolbar-command>
       <mapgis-ui-toolbar-space />
       <mapgis-ui-toolbar-command-group>
         <slot name="toolbar"></slot>
-        <mapgis-ui-toolbar-command title="刷新" icon="mapgis-redo" @click="handleRefreshClick" />
+        <mapgis-ui-toolbar-space />
+        <a-dropdown>
+          <mapgis-ui-toolbar-command
+            title=""
+            :icon="queryShowStyle.showMode === 'markerHighlight' ? 'mapgis-map-pin' : 'mapgis-area'"
+            size="small"
+          />
+          <template #overlay>
+            <a-menu v-model:selectedKeys="selectedShowMode" @click="handleShowModeClick">
+              <a-menu-item key="markerHighlight"> 标注高亮模式 </a-menu-item>
+              <a-menu-item key="featureHighlight"> 要素高亮模式 </a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
+        <a-dropdown>
+          <mapgis-ui-toolbar-command title="" icon="mapgis-download" size="small" />
+          <template #overlay>
+            <a-menu @click="handleExportMenuClick">
+              <a-menu-item key="json"> 导出json文件 </a-menu-item>
+              <a-menu-item key="csv"> 导出csv文件 </a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
+        <mapgis-ui-toolbar-command title="刷新" icon="mapgis-redo" size="small" @click="handleRefreshClick" />
         <a-popover
           v-if="tableColumns.length"
           placement="bottomRight"
@@ -51,15 +77,16 @@
               </a-row>
             </div>
           </template>
-          <mapgis-ui-toolbar-command title="列配置" icon="mapgis-setting" />
+          <mapgis-ui-toolbar-command title="列配置" size="small" icon="mapgis-setting" />
         </a-popover>
         <mapgis-ui-toolbar-command
           :title="isFullscreen ? '取消全屏' : '全屏'"
           :icon="isFullscreen ? 'mapgis-collapse' : 'mapgis-expand'"
+          size="small"
           @click="handleToggleScreen"
         >
         </mapgis-ui-toolbar-command>
-        <mapgis-ui-toolbar-command v-if="closable" title="关闭" icon="mapgis-close" @click="handleClose">
+        <mapgis-ui-toolbar-command v-if="closable" title="关闭" icon="mapgis-close" size="small" @click="handleClose">
         </mapgis-ui-toolbar-command>
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
@@ -73,7 +100,7 @@
       :dataSource="attributeTableData"
       :pagination="false"
       :showSorterTooltip="false"
-      :rowKey="row => row.attributes[rowKey]"
+      :rowKey="row => row.id"
       :scroll="{
         x: useScrollX ? '100%' : false,
         y: scrollY
@@ -140,8 +167,10 @@ const {
   filterWithMap,
   hightlightSelection,
   isFullscreen,
+  queryShowStyle,
+  selectedShowMode,
   // 下面是计算属性
-  rowKey,
+  hightlightable,
   visibleColumns,
   selectedRowKeys,
   columnSelectIndeterminate,
@@ -154,9 +183,13 @@ const {
   handleSelectChange,
   handleRowClick,
   handleRowDbClick,
+  handleShowModeClick,
+  handleExportMenuClick,
   handleRefreshClick,
   handleColumnAllSelectChange,
   handleResetColumns,
+  handleFilterWithMapChange,
+  handleHightlightSelectionChange,
   handleZoomTo,
   handleClearSelection,
   handleToggleScreen,

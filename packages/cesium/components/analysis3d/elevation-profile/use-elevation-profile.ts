@@ -1,8 +1,9 @@
-import { reactive, toRefs, onUnmounted, onMounted, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, onMounted, onDeactivated, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
 import { useScene, useSceneState, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import * as echarts from 'echarts'
 import profile2dChartOptions from './profile-2d-chart-options'
 
@@ -14,6 +15,7 @@ export const useElevationProfile = (
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { getViewContainer } = useView()
   const { Cesium, viewer, zondy } = useScene()
   const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
@@ -50,6 +52,10 @@ export const useElevationProfile = (
   let profile2dChart = null
   // 剖面2D图表容器的类名
   const profile2dChartContainerClassName = 'mapgis-3d-profile__chart'
+
+  const maskParentDivElement = computed(() => {
+    return getViewContainer()
+  })
 
   onMounted(() => {
     if (state.chartContainerId) {
@@ -213,5 +219,5 @@ export const useElevationProfile = (
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), analysis, clearState }
+  return { ...toRefs(state), maskParentDivElement, analysis, clearState }
 }

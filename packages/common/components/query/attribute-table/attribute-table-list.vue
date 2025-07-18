@@ -1,6 +1,7 @@
 <template>
   <div :class="[ns.b()]">
-    <a-tabs type="card" hide-add size="small" :tabBarGutter="0" :destroyInactiveTabPane="true">
+    <a-skeleton v-if="loading" />
+    <a-tabs v-else v-model:activeKey="activeTabKey" type="card" hide-add size="small" :tabBarGutter="0">
       <a-tab-pane
         v-if="layerParams.sublayers"
         v-for="sublayer in layerParams.sublayers"
@@ -11,7 +12,13 @@
         <mapgis-attribute-table
           :layerParams="sublayer"
           :queryOtherOptions="queryOtherOptions"
+          :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
+          :isActive="activeTabKey === getLayerProperty(sublayer.layer, 'id')"
+          @attributeTableRowClick="emit('attributeTableRowClick', $event)"
+          @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
+          @beforePopupOpen="emit('beforePopupOpen', $event)"
+          @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
           <template #toolbar>
             <slot name="toolbar" />
@@ -21,11 +28,12 @@
       <template #rightExtra>
         <a-row>
           <mapgis-ui-icon-identity
+            v-if="exportable"
             title="导出所有属性表"
             :class="[ns.e('operation')]"
             icon="mapgis-export"
-            :width="16"
-            :height="16"
+            :width="18"
+            :height="18"
             @click="handleExport"
           />
           <mapgis-ui-icon-identity
@@ -33,13 +41,14 @@
             title="关闭"
             :class="[ns.e('operation')]"
             icon="mapgis-close"
-            :width="16"
-            :height="16"
+            :width="18"
+            :height="18"
             @click="emit('close')"
           />
         </a-row>
       </template>
     </a-tabs>
+    <mapgis-ui-mask :parentDivElement="maskParentDivElement" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -57,7 +66,8 @@ const emit = defineEmits(attributeTableListEmits)
 
 const ns = useNamespace('attribute-table-list')
 
-const { getLayerProperty, handleExport } = useAttributeTableList(props, emit)
+const { activeTabKey, loading, exportable, maskShow, maskText, getLayerProperty, maskParentDivElement, handleExport } =
+  useAttributeTableList(props, emit)
 </script>
 
 <style lang="less" scoped>

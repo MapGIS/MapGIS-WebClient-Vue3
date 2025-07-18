@@ -36,7 +36,7 @@
       <a-button type="primary" @click="analysis">分析</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
-    <mapgis-ui-mask parentDivClass="mapgis-web-scene" :loading="maskShow" :text="maskText" />
+    <mapgis-ui-mask :parentDivElement="maskParentDivElement" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -66,6 +66,7 @@ const {
   polygonHeight,
   maskShow,
   maskText,
+  maskParentDivElement,
   analysis,
   clearState
 } = useElevationProfile(props, emit)

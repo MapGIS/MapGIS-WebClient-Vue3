@@ -43,3 +43,36 @@ export function toRgbaStringWithAlpha(color, alpha) {
 
   return `rgba(${rgb.r},${rgb.g},${rgb.b},${rgb.a})`
 }
+
+/**
+ * 获取图片的宽高（支持 URL、Base64、SVG、Blob）
+ * @param {string | File | Blob} imageSource
+ * @returns {Promise<{width: number, height: number}>}
+ */
+export function getImageDimensions(imageSource) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+
+    if (typeof imageSource === 'string') {
+      // URL、Base64、SVG字符串
+      img.src = imageSource
+    } else if (imageSource instanceof Blob || (typeof File !== 'undefined' && imageSource instanceof File)) {
+      // File 或 Blob
+      img.src = URL.createObjectURL(imageSource)
+    } else {
+      reject(new Error('Unsupported image source type.'))
+      return
+    }
+
+    img.onload = () => {
+      const { naturalWidth: width, naturalHeight: height } = img
+      URL.revokeObjectURL(img.src) // 清理内存
+      resolve({ width, height })
+    }
+
+    img.onerror = err => {
+      URL.revokeObjectURL(img.src) // 清理
+      reject(new Error('Failed to load image: ' + err))
+    }
+  })
+}

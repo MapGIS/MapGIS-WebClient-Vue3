@@ -2,7 +2,7 @@ import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'v
 import type { SetupContext } from 'vue'
 import type { ExcavationProps, ExcavationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
-import { useSketchEditor, useLayers } from '@mapgis/webclient-vue3-common-hooks'
+import { useSketchEditor, useLayers, useView } from '@mapgis/webclient-vue3-common-hooks'
 import { getCartesian3FromDegrees } from '@mapgis/webclient-vue3-cesium-utils'
 import { isModelCache, isScene, isSceneSubLayerM3d } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
@@ -17,6 +17,7 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { getViewContainer } = useView()
   const { sceneView, zondy, Cesium, viewer } = useScene()
   const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
   const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneView, 'cesium')
@@ -97,6 +98,10 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
       { label: '剖面纹理2', value: wallImg2 }
     ]
   }
+
+  const maskParentDivElement = computed(() => {
+    return getViewContainer()
+  })
 
   // 可以进行开挖的图层列表
   const excavateLayers = computed(() => {
@@ -594,5 +599,5 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), fieldNames, excavateLayers, analysis, clearState }
+  return { ...toRefs(state), fieldNames, maskParentDivElement, excavateLayers, analysis, clearState }
 }

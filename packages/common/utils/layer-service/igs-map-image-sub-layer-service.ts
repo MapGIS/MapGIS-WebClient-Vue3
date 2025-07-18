@@ -1,5 +1,6 @@
+import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
-import type { LayerField, LayerQueryOptions } from './layer-service'
+import { exportLayerAttributes } from './layer-export'
 
 export class IGSMapImageSubLayerService extends LayerService {
   parentLayer
@@ -71,6 +72,12 @@ export class IGSMapImageSubLayerService extends LayerService {
     const queryResult = await this._queryFeatures(options)
 
     return queryResult.features
+  }
+
+  async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
+    const queryResult = await this._queryFeatures({ ...queryOptions })
+
+    await exportLayerAttributes(this.layer, queryResult.features, exportOptions)
   }
 
   async _queryFeatures(options) {

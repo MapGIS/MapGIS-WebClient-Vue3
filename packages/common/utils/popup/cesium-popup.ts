@@ -1,3 +1,4 @@
+import type { ComponentInternalInstance } from 'vue'
 import type { EngineContext } from '../types'
 import type { PopupOptions, PopupPosition } from './popup'
 import { MapPopup } from './popup'
@@ -10,8 +11,13 @@ export class CesiumMapPopup extends MapPopup {
   preHeight
   sizeValid = false
 
-  constructor(engineContext: EngineContext, position: PopupPosition, options: PopupOptions) {
-    super(position, options)
+  constructor(
+    engineContext: EngineContext,
+    position: PopupPosition,
+    options: PopupOptions,
+    parentComponentInstance: ComponentInternalInstance
+  ) {
+    super(position, options, parentComponentInstance)
 
     this.Cesium = engineContext.cesium.Cesium
     this.viewer = engineContext.cesium.viewer
@@ -91,17 +97,17 @@ export class CesiumMapPopup extends MapPopup {
       switch (options.anchor) {
         case 'top-left':
           x = screenPos.x
-          y = screenPos.y - rect.height
+          y = screenPos.y
           break
         case 'top-right':
           x = screenPos.x - rect.width
-          y = screenPos.y - rect.height
+          y = screenPos.y
           break
         case 'center-left':
           x = screenPos.x
           y = screenPos.y - rect.height / 2
           break
-        case 'center':
+        case 'center-center':
           x = screenPos.x - rect.width / 2
           y = screenPos.y - rect.height / 2
           break
@@ -111,19 +117,20 @@ export class CesiumMapPopup extends MapPopup {
           break
         case 'bottom-left':
           x = screenPos.x
-          y = screenPos.y
+          y = screenPos.y - rect.height
           break
         case 'bottom-right':
           x = screenPos.x - rect.width
-          y = screenPos.y
+          y = screenPos.y - rect.height
           break
         case 'bottom-center':
           x = screenPos.x - rect.width / 2
-          y = screenPos.y
+          y = screenPos.y - rect.height
+          break
         default:
           // 'top-center'
           x = screenPos.x - rect.width / 2
-          y = screenPos.y - rect.height
+          y = screenPos.y
       }
 
       // 叠加Offset偏移

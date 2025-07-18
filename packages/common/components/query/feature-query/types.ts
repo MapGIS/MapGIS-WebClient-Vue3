@@ -1,5 +1,8 @@
 import { isArray, isObject, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
+import { zondy } from '@mapgis/webclient-common'
+
+const { SymbolType } = zondy.enum
 
 export const defaultQueryResult = {
   inAttributeTable: true,
@@ -19,6 +22,114 @@ export const defaultQueryDrawStyle = {
   // 面填充颜色
   fillColor: 'rgba(24, 144, 255, 0.3)'
 }
+
+// 默认的查询结果显示样式
+export const defaultQueryShowStyle = {
+  // 显示模式，可取值markerHighlight：标注高亮模式、featureHighlight：要素高亮模式
+  showMode: 'markerHighlight',
+  // 标注样式，用于标注高亮模式
+  markerStyle: {
+    // 默认图标，为空时使用内置的默认图标
+    defaultImage: '',
+    // 高亮图标，为空时使用内置的高亮图标
+    highlightImage: '',
+    // 图标宽度，为0时自动计算实际宽度
+    width: 0,
+    // 图标高度，为0时自动计算实际高度
+    height: 0
+  },
+  // 弹窗样式
+  popupStyle: {
+    // 弹窗组件，可为Component类型或string类型，为null时使用内置的弹窗组件
+    component: null,
+    // 弹窗锚点，可取值如下：'top-left' | 'top-center' | 'top-right' | 'center-center' | 'center-left' | 'center-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+    // 默认为bottom-center
+    anchor: 'bottom-center',
+    // 弹窗展示的属性名宽度，单位像素
+    nameWidth: 100,
+    // 弹窗展示的属性值宽度，单位像素
+    valueWidth: 140
+  },
+  // 要素样式，仅仅用于要素高亮模式下的要素默认样式
+  featureStyle: {
+    // 标记，用于点图形
+    marker: {
+      type: SymbolType.simpleMarker,
+      // 颜色
+      color: 'rgba(24, 144, 255, 0.6)',
+      // 大小
+      size: 10,
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(24, 144, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    },
+    // 线，用于线图形
+    line: {
+      type: SymbolType.simpleLine,
+      // 颜色
+      color: 'rgba(24, 144, 255, 1)',
+      // 宽度
+      width: 3
+    },
+    // 填充，用于圆、矩形和多边形图形
+    fill: {
+      type: SymbolType.simpleFill,
+      // 填充颜色
+      color: 'rgba(24, 144, 255, 0.6)',
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(24, 144, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    }
+  },
+  // 要素高亮样式，应用于标注高亮模式和要素高亮模式下的要素高亮
+  highlightFeatureStyle: {
+    // 标记，用于点图形
+    marker: {
+      type: SymbolType.simpleMarker,
+      // 颜色
+      color: 'rgba(1, 255, 255, 0.6)',
+      // 大小
+      size: 10,
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(1, 255, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    },
+    // 线，用于线图形
+    line: {
+      type: SymbolType.simpleLine,
+      // 颜色
+      color: 'rgba(1, 255, 255, 1)',
+      // 宽度
+      width: 3
+    },
+    // 填充，用于圆、矩形和多边形图形
+    fill: {
+      type: SymbolType.simpleFill,
+      // 填充颜色
+      color: 'rgba(1, 255, 255, 0.6)',
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(1, 255, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    }
+  }
+}
+
 export interface QueryItem {
   id: string
   label?: string
@@ -43,13 +154,13 @@ export interface QueryResultParams {
   position:
     | 'top-right'
     | 'top-left'
-    | 'bottom-right'
-    | 'bottom-left'
     | 'top-center'
-    | 'bottom-center'
     | 'center-right'
     | 'center-left'
-    | 'center-center' // 属性表位置，默认时'bottom-center'
+    | 'center-center'
+    | 'bottom-right'
+    | 'bottom-left'
+    | 'bottom-center' // 属性表位置，默认时'bottom-center'
   customAttributeTableMaxHeight: ({ viewContainerElement, tableContainerElement, tableElement }) => number // 自定义属性表最大高度
 }
 
@@ -102,6 +213,17 @@ export const featureQueryProps = {
     default: () => {
       return {
         ...defaultQueryDrawStyle
+      }
+    }
+  },
+  /**
+   * @description 显示样式
+   */
+  queryShowStyle: {
+    type: Object,
+    default: () => {
+      return {
+        ...defaultQueryShowStyle
       }
     }
   },

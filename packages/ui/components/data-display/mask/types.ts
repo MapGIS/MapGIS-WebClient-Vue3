@@ -10,6 +10,12 @@ export const maskProps = {
     default: ''
   },
   /**
+   * @description 父级区块元素
+   */
+  parentDivElement: {
+    type: HTMLElement
+  },
+  /**
    * @description	加载状态
    */
   loading: {

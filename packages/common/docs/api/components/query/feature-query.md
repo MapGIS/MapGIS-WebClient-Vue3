@@ -23,9 +23,11 @@
 | geometryVisible      | 是否显示查询区域                                                                                                                                                              | boolean                                 | true                                                                                             |      |
 | continueDrawing      | 是否开启连续绘制                                                                                                                                                              | boolean                                 | true                                                                                             |      |
 | queryDrawStyle       | 绘制样式                                                                                                                                                                      | object                                  | {lineStyle:'solid',lineColor:'rgba(24,144,255,1)',lineWidth:2,fillColor:'rgba(24,144,255,0.3)'\} |      |
+| queryShowStyle       | 查询结果显示样式                                                                                                                                                              | [QueryShowStyle](#queryshowstyle)       |                                                                                                  |      |
 | bufferDistance       | 缓冲距离，当查询类型为点和线时有效                                                                                                                                            | number                                  | 5                                                                                                |      |
 | bufferUnit           | 缓冲单位，当查询类型为点和线时有效，可取值为像素、厘米、米、千米，默认为像素                                                                                                  | pixel\|centimeter\|meter\|kilometer     | pixel                                                                                            |      |
 | config               | 查询配置                                                                                                                                                                      | slot                                    |                                                                                                  |      |
+| queryResult          | 查询结果控制参数                                                                                                                                                              | [QueryResultParams](#queryresultparams) |                                                                                                  |      |
 
 ### 事件
 
@@ -65,6 +67,141 @@ export interface QueryLayerParams {
 
 ```javascript
 export interface QueryOtherOptions {
+}
+```
+
+### QueryShowStyle
+
+查询显示样式
+
+```javascript
+// 默认的查询结果显示样式
+export const defaultQueryShowStyle = {
+  // 显示模式，可取值markerHighlight：标注高亮模式、featureHighlight：要素高亮模式
+  showMode: 'markerHighlight',
+  // 标注样式，用于标注高亮模式
+  markerStyle: {
+    // 默认图标，为空时使用内置的默认图标
+    defaultImage: '',
+    // 高亮图标，为空时使用内置的高亮图标
+    highlightImage: '',
+    // 图标宽度，为0时自动计算实际宽度
+    width: 0,
+    // 图标高度，为0时自动计算实际高度
+    height: 0
+  },
+  // 弹窗样式
+  popupStyle: {
+    // 弹窗组件，可为Component类型或string类型，为null时使用内置的弹窗组件
+    component: null,
+    // 弹窗锚点，可取值如下：'top-left' | 'top-center' | 'top-right' | 'center-center' | 'center-left' | 'center-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+    // 默认为bottom-center
+    anchor: 'bottom-center',
+    // 弹窗展示的属性名宽度，单位像素
+    nameWidth: 100,
+    // 弹窗展示的属性值宽度，单位像素
+    valueWidth: 140
+  },
+  // 要素样式，仅仅用于要素高亮模式下的要素默认样式
+  featureStyle: {
+    // 标记，用于点图形
+    marker: {
+      type: SymbolType.simpleMarker,
+      // 颜色
+      color: 'rgba(24, 144, 255, 0.6)',
+      // 大小
+      size: 10,
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(24, 144, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    },
+    // 线，用于线图形
+    line: {
+      type: SymbolType.simpleLine,
+      // 颜色
+      color: 'rgba(24, 144, 255, 1)',
+      // 宽度
+      width: 3
+    },
+    // 填充，用于圆、矩形和多边形图形
+    fill: {
+      type: SymbolType.simpleFill,
+      // 填充颜色
+      color: 'rgba(24, 144, 255, 0.6)',
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(24, 144, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    }
+  },
+  // 要素高亮样式，应用于标注高亮模式和要素高亮模式下的要素高亮
+  highlightFeatureStyle: {
+    // 标记，用于点图形
+    marker: {
+      type: SymbolType.simpleMarker,
+      // 颜色
+      color: 'rgba(1, 255, 255, 0.6)',
+      // 大小
+      size: 10,
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(1, 255, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    },
+    // 线，用于线图形
+    line: {
+      type: SymbolType.simpleLine,
+      // 颜色
+      color: 'rgba(1, 255, 255, 1)',
+      // 宽度
+      width: 3
+    },
+    // 填充，用于圆、矩形和多边形图形
+    fill: {
+      type: SymbolType.simpleFill,
+      // 填充颜色
+      color: 'rgba(1, 255, 255, 0.6)',
+      // 轮廓
+      outline: {
+        // 颜色
+        color: 'rgba(1, 255, 255, 1)',
+        // 宽度
+        width: 2
+      }
+    }
+  }
+}
+```
+
+### QueryResultParams
+
+查询结果配置项
+
+```javascript
+export interface QueryResultParams {
+  inAttributeTable: boolean // 是否显示查询结果在属性表中，默认是候为true
+  style: string // 属性表样式，默认是'position: absolute; width: 100%; height: 50%;'
+  position:
+    | 'top-right'
+    | 'top-left'
+    | 'top-center'
+    | 'center-right'
+    | 'center-left'
+    | 'center-center'
+    | 'bottom-right'
+    | 'bottom-left'
+    | 'bottom-center' // 属性表位置，默认时'bottom-center'
+  customAttributeTableMaxHeight: ({ viewContainerElement, tableContainerElement, tableElement }) => number // 自定义属性表最大高度
 }
 ```
 

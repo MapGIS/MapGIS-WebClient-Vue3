@@ -1,10 +1,16 @@
+import type { ComponentInternalInstance } from 'vue'
 import type { EngineContext } from '../types'
 import type { AnchorType, PopupOptions, PopupPosition } from './popup'
 import { MapPopup } from './popup'
 
 export class LeafletMapPopup extends MapPopup {
-  constructor(engineContext: EngineContext, position: PopupPosition, options: PopupOptions) {
-    super(position, options)
+  constructor(
+    engineContext: EngineContext,
+    position: PopupPosition,
+    options: PopupOptions,
+    parentComponentInstance: ComponentInternalInstance
+  ) {
+    super(position, options, parentComponentInstance)
 
     console.log(engineContext)
   }
@@ -28,8 +34,8 @@ export class LeafletMapPopup extends MapPopup {
         return { anchor: [0.5, 0], anchorOrigin: 'top-center', anchorXUnits: 'fraction', anchorYUnits: 'pixels' }
       case 'top-right':
         return { anchor: [1, 0], anchorOrigin: 'top-right', anchorXUnits: 'fraction', anchorYUnits: 'pixels' }
-      case 'center':
-        return { anchor: [0.5, 0.5], anchorOrigin: 'center', anchorXUnits: 'fraction', anchorYUnits: 'pixels' }
+      case 'center-center':
+        return { anchor: [0.5, 0.5], anchorOrigin: 'center-center', anchorXUnits: 'fraction', anchorYUnits: 'pixels' }
       case 'center-left':
         return { anchor: [0, 0.5], anchorOrigin: 'center-left', anchorXUnits: 'fraction', anchorYUnits: 'pixels' }
       case 'center-right':

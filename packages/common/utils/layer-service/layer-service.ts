@@ -30,6 +30,16 @@ export interface LayerQueryOptions {
   pageSize?: number
 }
 
+export interface ExportOptions {
+  f?: string
+  fileName?: string
+}
+
+export interface GroupLayerQueryOptions {
+  geometry?: object
+  distance?: number
+}
+
 /**
  * 图层服务基类
  */
@@ -82,5 +92,34 @@ export abstract class LayerService {
    */
   queryFeatures(options: LayerQueryOptions): Promise<any> {
     throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: options = ${options}`)
+  }
+
+  /**
+   * 导出属性表
+   * @param queryOptions 查询选项
+   * @param exportOptions 导出选项
+   */
+  exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
+    throw new Error(
+      `Method 'exportAttributes()' must be implemented in a subclass. args: queryOptions = ${queryOptions}; exportOptions = ${exportOptions}`
+    )
+  }
+}
+
+export abstract class GroupLayerService {
+  layer: any
+  constructor(layer) {
+    this.layer = layer
+  }
+
+  /**
+   * 导出属性表
+   * @param queryOptions 查询选项
+   * @param exportOptions 导出选项
+   */
+  exportAttributes(queryOptions: GroupLayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
+    throw new Error(
+      `Method 'exportAttributes()' must be implemented in a subclass. args: queryOptions = ${queryOptions}; exportOptions = ${exportOptions}`
+    )
   }
 }

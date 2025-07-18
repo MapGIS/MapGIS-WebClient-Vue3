@@ -14,11 +14,12 @@
 
 ### 属性
 
-| 参数           | 说明               | 类型    | 默认值     | 版本 |
-| -------------- | ------------------ | ------- | ---------- | ---- |
-| parentDivClass | 父级区块的类选择器 | string  |            |      |
-| loading        | 加载状态           | boolean | false      |      |
-| text           | 加载文本           | string  | Loading... |      |
+| 参数             | 说明               | 类型        | 默认值     | 版本 |
+| ---------------- | ------------------ | ----------- | ---------- | ---- |
+| parentDivClass   | 父级区块的类选择器 | string      |            |      |
+| parentDivElement | 父级区块元素       | HTMLElement |            |      |
+| loading          | 加载状态           | boolean     | false      |      |
+| text             | 加载文本           | string      | Loading... |      |
 
 ### 方法
 

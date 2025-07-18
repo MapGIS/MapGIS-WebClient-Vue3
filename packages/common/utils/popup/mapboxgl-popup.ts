@@ -1,3 +1,4 @@
+import type { ComponentInternalInstance } from 'vue'
 import type { EngineContext } from '../types'
 import type { AnchorType, PopupOptions, PopupPosition } from './popup'
 import { MapPopup } from './popup'
@@ -7,8 +8,13 @@ export class MapboxGLMapPopup extends MapPopup {
   mglMap
   popup
 
-  constructor(engineContext: EngineContext, position: PopupPosition, options: PopupOptions) {
-    super(position, options)
+  constructor(
+    engineContext: EngineContext,
+    position: PopupPosition,
+    options: PopupOptions,
+    parentComponentInstance: ComponentInternalInstance
+  ) {
+    super(position, options, parentComponentInstance)
 
     this.mapboxgl = engineContext.mapboxgl.mapboxgl
     this.mglMap = engineContext.mapboxgl.mapView.getInnerView()
@@ -16,13 +22,13 @@ export class MapboxGLMapPopup extends MapPopup {
 
   protected addPopup() {
     this.popup = new this.mapboxgl.Popup({
+      className: 'mapgis-custom-mapboxgl-popup',
       offset: this.instance.options.offset,
       anchor: this.convertAnchor(this.instance.options.anchor)
     })
       .setLngLat([this.instance.position.longitude, this.instance.position.latitude])
       .setDOMContent(this.instance.element)
       .addTo(this.mglMap)
-    this.popup.open()
   }
 
   protected removePopup() {
@@ -37,23 +43,23 @@ export class MapboxGLMapPopup extends MapPopup {
       case 'top-left':
         return 'top-left'
       case 'top-center':
-        return 'top-center'
+        return 'top'
       case 'top-right':
         return 'top-right'
-      case 'center':
+      case 'center-center':
         return 'center'
       case 'center-left':
-        return 'center-left'
+        return 'left'
       case 'center-right':
-        return 'center-right'
+        return 'right'
       case 'bottom-left':
         return 'bottom-left'
       case 'bottom-center':
-        return 'bottom-center'
+        return 'bottom'
       case 'bottom-right':
         return 'bottom-right'
       default:
-        return 'center'
+        return 'bottom'
     }
   }
 }

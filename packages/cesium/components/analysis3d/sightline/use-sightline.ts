@@ -1,7 +1,8 @@
-import { reactive, toRefs, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SightlineProps, SightlineEmits } from './types'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
 
 /**
  * 1. 点击分析按钮时，注册事件，点击鼠标右键，清除事件
@@ -18,6 +19,7 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { getViewContainer } = useView()
   const { zondy, Cesium, viewer } = useScene()
   const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
@@ -47,6 +49,10 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
   let tooltip = null
   // 环形通视分析绘制工具
   let omnidirectionalDrawTool = null
+
+  const maskParentDivElement = computed(() => {
+    return getViewContainer()
+  })
 
   watch(
     () => state.additionalHeight,
@@ -294,5 +300,5 @@ export const useSightline = (props: SightlineProps, emit: SetupContext<Sightline
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), analysis, omnidirectionalAnalysis, clearState }
+  return { ...toRefs(state), maskParentDivElement, analysis, omnidirectionalAnalysis, clearState }
 }

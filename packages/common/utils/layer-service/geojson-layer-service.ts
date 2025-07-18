@@ -1,5 +1,5 @@
-import { LayerGeometryType, LayerService } from './layer-service'
 import type { LayerField } from './layer-service'
+import { LayerGeometryType, LayerService } from './layer-service'
 import { zondy } from '@mapgis/webclient-common'
 
 const { GeometryType } = zondy.enum

@@ -32,7 +32,7 @@
     <a-flex :class="ns.e('footer')">
       <a-button :class="ns.em('footer', 'full')" @click="clearState">清除</a-button>
     </a-flex>
-    <mapgis-ui-mask parentDivClass="mapgis-web-scene" :loading="maskShow" :text="maskText" />
+    <mapgis-ui-mask :parentDivElement="maskParentDivElement" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -60,6 +60,7 @@ const {
   hintSurfaceColor,
   maskShow,
   maskText,
+  maskParentDivElement,
   analysis,
   omnidirectionalAnalysis,
   clearState

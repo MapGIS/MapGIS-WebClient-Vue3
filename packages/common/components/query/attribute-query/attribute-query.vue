@@ -156,6 +156,7 @@
       <mapgis-attribute-table-composer
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
+        :queryShowStyle="queryShowStyle"
         :customMaxHeight="getAttributeTableMaxHeight"
         closable
         @close="destroyAttributeTable"

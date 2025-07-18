@@ -1,5 +1,6 @@
+import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
-import type { LayerField, LayerQueryOptions } from './layer-service'
+import { exportLayerAttributes } from './layer-export'
 import { zondy } from '@mapgis/webclient-common'
 
 const { GeometryType, FetchMethod } = zondy.enum
@@ -193,6 +194,12 @@ export class IGSFeatureLayerService extends LayerService {
     const queryResult = await this.layer.queryFeatures(this._convertQueryOptions(options))
 
     return queryResult.features
+  }
+
+  async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
+    const queryResult = await this.layer.queryFeatures(this._convertQueryOptions(queryOptions))
+
+    await exportLayerAttributes(this.layer, queryResult.features, exportOptions)
   }
 
   /**

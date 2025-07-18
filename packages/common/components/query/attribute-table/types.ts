@@ -1,6 +1,8 @@
-import {} from '@mapgis/webclient-vue3-ui-utils'
+import { isObject, isNil, isString, isBoolean } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
+import { defaultQueryShowStyle } from '../feature-query/types'
+import { isNumber } from '@turf/helpers'
 
 export const attributeTableBaseProps = {
   /**
@@ -14,6 +16,17 @@ export const attributeTableBaseProps = {
    */
   queryOtherOptions: {
     type: Object as PropType<QueryOtherOptions>
+  },
+  /**
+   * @description 显示样式
+   */
+  queryShowStyle: {
+    type: Object,
+    default: () => {
+      return {
+        ...defaultQueryShowStyle
+      }
+    }
   },
   /**
    * @description 自定义属性表容器高度
@@ -34,11 +47,35 @@ export const attributeTableBaseProps = {
 }
 
 export const attributeTableBaseEmits = {
+  // 属性表行单击
+  attributeTableRowClick: ({ layer, feature, prevent }) => isObject(layer) && isObject(feature) && isBoolean(prevent),
+  // 属性表行双击
+  attributeTableRowDoubleClick: ({ layer, feature, prevent }) =>
+    isObject(layer) && isObject(feature) && isBoolean(prevent),
+  // 打开弹窗前
+  beforePopupOpen: ({ layer, feature, popupOptions: { component, anchor, nameWidth, valueWidth, prevent } }) =>
+    isObject(layer) &&
+    isObject(feature) &&
+    (isObject(component) || isString(component) || isNil(component)) &&
+    isString(anchor) &&
+    isNumber(nameWidth) &&
+    isNumber(valueWidth) &&
+    isBoolean(prevent),
+  // 关闭弹窗后
+  afterPopupClosed: ({ layer }) => isObject(layer),
+  // 关闭
   close: () => true
 }
 
 export const attributeTableProps = {
-  ...attributeTableBaseProps
+  ...attributeTableBaseProps,
+  /**
+   * @description 是否激活，默认不激活
+   */
+  isActive: {
+    type: Boolean,
+    default: false
+  }
 }
 
 export const attributeTableEmits = {

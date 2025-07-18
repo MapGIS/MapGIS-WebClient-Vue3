@@ -1,6 +1,6 @@
 <template>
   <div :class="[ns.b()]">
-    <a-tabs v-if="layersParams" type="card" hide-add size="small" :tabBarGutter="0" :destroyInactiveTabPane="true">
+    <a-tabs v-if="layersParams" type="card" hide-add size="small" :tabBarGutter="0">
       <a-tab-pane
         v-for="layerParams in layersParams"
         :key="getLayerProperty(layerParams.layer, 'id')"
@@ -10,7 +10,12 @@
           v-if="layerParams.sublayers"
           :layerParams="layerParams"
           :queryOtherOptions="queryOtherOptions"
+          :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
+          @attributeTableRowClick="emit('attributeTableRowClick', $event)"
+          @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
+          @beforePopupOpen="emit('beforePopupOpen', $event)"
+          @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
           <template #toolbar>
             <slot name="toolbar" />
@@ -20,7 +25,12 @@
           v-else
           :layerParams="layerParams"
           :queryOtherOptions="queryOtherOptions"
+          :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
+          @attributeTableRowClick="emit('attributeTableRowClick', $event)"
+          @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
+          @beforePopupOpen="emit('beforePopupOpen', $event)"
+          @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
           <template #toolbar>
             <slot name="toolbar" />
@@ -33,8 +43,8 @@
           title="关闭"
           :class="[ns.e('operation')]"
           icon="mapgis-close"
-          :width="16"
-          :height="16"
+          :width="18"
+          :height="18"
           @click="emit('close')"
         />
       </template>
@@ -44,8 +54,13 @@
         v-if="layerParams.sublayers"
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
+        :queryShowStyle="queryShowStyle"
         :customMaxHeight="customMaxHeight"
         :closable="closable"
+        @attributeTableRowClick="emit('attributeTableRowClick', $event)"
+        @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
+        @beforePopupOpen="emit('beforePopupOpen', $event)"
+        @afterPopupClosed="emit('afterPopupClosed', $event)"
       >
         <template #toolbar>
           <slot name="toolbar" />
@@ -55,9 +70,14 @@
         v-else
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
+        :queryShowStyle="queryShowStyle"
         :customMaxHeight="customMaxHeight"
         :closable="closable"
         @close="emit('close')"
+        @attributeTableRowClick="emit('attributeTableRowClick', $event)"
+        @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
+        @beforePopupOpen="emit('beforePopupOpen', $event)"
+        @afterPopupClosed="emit('afterPopupClosed', $event)"
       >
         <template #toolbar>
           <slot name="toolbar" />

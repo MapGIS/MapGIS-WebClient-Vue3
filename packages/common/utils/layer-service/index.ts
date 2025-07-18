@@ -1,8 +1,9 @@
-import type { LayerService } from './layer-service'
+import type { GroupLayerService, LayerService } from './layer-service'
 import { IGSMapImageSubLayerService } from './igs-map-image-sub-layer-service'
 import { IGSFeatureLayerService } from './igs-feature-layer-service'
 import { GeoJSONLayerService } from './geojson-layer-service'
 import { ArcGISMapImageSubLayerService } from './arcgis-map-image-sub-layer-service'
+import { IGSMapImageLayerService } from './igs-map-image-layer-service'
 
 import { zondy } from '@mapgis/webclient-common'
 
@@ -26,6 +27,15 @@ export function createLayerService(layer): LayerService {
     case LayerType.GeoJSON:
       return new GeoJSONLayerService(layer)
     default:
-      throw new Error(`Unsupported layer type: ${layer}`)
+      return null
+  }
+}
+
+export function createGroupLayerService(layer): GroupLayerService {
+  switch (layer.type) {
+    case LayerType.IGSMapImage:
+      return new IGSMapImageLayerService(layer)
+    default:
+      return null
   }
 }
