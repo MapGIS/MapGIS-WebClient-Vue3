@@ -78,6 +78,10 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326ArcGIS地图文档',
         type: 'arcgis-map-image',
         url: '/igs/rest/services/Map/湖北省4326/arcgis/MapServer',
+        extensionOptions: {
+          // 关闭加载图层后默认开启拾取
+          enablePickFeatures: false
+        },
         thumbnail: '/images/services/commonLayers/hubei4326ArcGISMapDoc.png',
         state: 0
       },
