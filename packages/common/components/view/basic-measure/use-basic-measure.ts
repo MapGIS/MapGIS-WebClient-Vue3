@@ -247,11 +247,14 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       preFeatureId = geometry.id
     }
 
+    // 修改说明: 判断测量区域是不是地理坐标系，如果是则图面长度用度作为量算单位
+    const isGeographic = geometry.spatialReference?.isGeographic
+
     // 计算平面长度
     const planarLength = GeometryEngine.planarLength(
       // 要计算长度的几何对象
       geometry,
-      state.unit
+      ...(isGeographic ? [] : [state.unit])
     )
     // 计算地理长度
     const geodesicLength = GeometryEngine.geodesicLength(
@@ -262,8 +265,8 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
     const unitLabel = state.unitOptions.find(item => item.value === state.unit).label
 
     state.measureResult = [
-      { label: '平面长度', value: planarLength, unit: unitLabel },
-      { label: '地理长度', value: geodesicLength, unit: unitLabel }
+      { label: '图面长度', value: planarLength, unit: isGeographic ? '度' : unitLabel },
+      { label: '实地长度', value: geodesicLength, unit: unitLabel }
     ]
 
     // 连续绘制
@@ -288,14 +291,24 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       preFeatureId = geometry.id
     }
 
+    // 修改说明: 判断测量区域是不是地理坐标系，如果是则平面面积用平方度作为量算单位
+    const isGeographic = geometry.spatialReference?.isGeographic
+
     // 计算平面面积
     const planarArea = GeometryEngine.planarArea(
       // 要计算长度的几何对象
       geometry,
-      state.unit
+      ...(isGeographic ? [] : [state.unit])
     )
+
+    // 计算地理面积
+    const geodesicArea = GeometryEngine.geodesicArea(geometry, state.unit)
     const unitLabel = state.unitOptions.find(item => item.value === state.unit).label
-    const measureResult = [{ label: '平面面积', value: planarArea, unit: unitLabel }]
+    // 修改说明：新增实地面积和实地周长的量算
+    const measureResult = [
+      { label: '图面面积', value: planarArea, unit: isGeographic ? '平方度' : unitLabel },
+      { label: '实地面积', value: geodesicArea, unit: unitLabel }
+    ]
     // 计算长度单位
     const lengthUnitLabel = unitLabel.split('平方')[1]
     const lengthMeasure = state.measureItems.find(item => item.id == 'length')
@@ -306,9 +319,13 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
       const planarLength = GeometryEngine.planarLength(
         // 要计算长度的几何对象
         geometry,
-        lengthUnit.value
+        ...(isGeographic ? [] : [lengthUnit.value])
       )
-      measureResult.push({ label: '平面周长', value: planarLength, unit: lengthUnitLabel })
+
+      // 计算实地长度(周长)
+      const geodesicLength = GeometryEngine.geodesicLength(geometry, lengthUnit.value)
+      measureResult.push({ label: '图面周长', value: planarLength, unit: isGeographic ? '度' : lengthUnitLabel })
+      measureResult.push({ label: '实地周长', value: geodesicLength, unit: lengthUnitLabel })
     }
 
     state.measureResult = measureResult
