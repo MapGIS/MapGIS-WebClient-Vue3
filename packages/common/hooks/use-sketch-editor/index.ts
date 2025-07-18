@@ -50,7 +50,6 @@ export const useSketchEditor = (
   sketchOptions?: SketchOption,
   sketchCallbacks?: SketchCallbacks
 ) => {
-  const { map } = geoView
   const { GraphicsLayer } = zondy.layer
   const {
     // 草图捕获配置项
@@ -117,7 +116,7 @@ export const useSketchEditor = (
    */
   function initSketchEditor() {
     graphicsLayer = new GraphicsLayer()
-    map.add(graphicsLayer)
+    geoView.graphicsLayers.add(graphicsLayer)
 
     const option = {
       view: geoView,
