@@ -6,7 +6,9 @@
           <span style="padding-right: 3px">M3D模型</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>要求模型缓存中每个图元(primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致</span>
+              <span
+                >只支持M3D2.0及以上模型，要求模型缓存中每个图元(primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致</span
+              >
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
@@ -14,6 +16,8 @@
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="checkedLayerId"
+          :layerTypes="layerTypes"
+          :filterLayerCallBack="filterLayerCallBack"
           :multiple="false"
           treeDefaultExpandAll
         />
@@ -58,6 +62,8 @@ const {
   sectionDescription,
   checkedLayerId,
   isAnalysisDisabled,
+  layerTypes,
+  filterLayerCallBack,
   updateLayers,
   analysis,
   clearState

@@ -2,7 +2,6 @@ import { computed, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { LayerSelectProps, LayerSelectEmits } from './types'
 import { useView, useLayers } from '@mapgis/webclient-vue3-common-hooks'
-import { isScene } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 import { cloneDeep } from 'lodash-es'
 
@@ -18,7 +17,12 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   const treeLayers = computed(() => {
     // 防止layerList被引用更改
     const layerListClone = cloneDeep(layerList.value)
-    const filterLayers = _getTreeLayers(layerListClone, props.layerTypes, props.sublayerTypes)
+    const filterLayers = _getTreeLayers(
+      layerListClone,
+      props.layerTypes,
+      props.sublayerTypes,
+      props.filterLayerCallBack
+    )
 
     return _transformTreeLayers(filterLayers)
   })
@@ -120,22 +124,45 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
    * @param layers 要筛选类型的图层
    * @param layerTypes 要筛选的图层类型
    * @param sublayerTypes 要筛选的子图层类型
+   * @param filterLayerCallBack 自定义的筛选函数，可以筛选特定需求的图层，比如版本要求是m3d2.0等等
    * @returns 符合类型的图层列表
    */
-  function _getTreeLayers(layers: Layer[], layerTypes: string[], sublayerTypes: string[], level = 1): Layer[] {
+  function _getTreeLayers(
+    layers: Layer[],
+    layerTypes: string[],
+    sublayerTypes: string[],
+    filterLayerCallBack,
+    level = 1,
+    rootId?: string
+  ): Layer[] {
     return layers.filter((layer: Layer) => {
+      const parentLayerId = rootId ?? layer.id
+
       if (layer.sublayers?.length) {
         if (!props.multiple) {
           layer.selectable = false
         }
 
-        layer.sublayers = _getTreeLayers(layer.sublayers, layerTypes, sublayerTypes, level + 1)
+        layer.sublayers = _getTreeLayers(
+          layer.sublayers,
+          layerTypes,
+          sublayerTypes,
+          filterLayerCallBack,
+          level + 1,
+          parentLayerId
+        )
       }
+
       if (level > 1) {
         // 说明是场景图层的子图层
-        return layer.visible && sublayerTypes.includes(layer.type)
+        return layer.visible && sublayerTypes.includes(layer.type) && filterLayerCallBack(parentLayerId, layer.id)
       }
-      return layer.visible && (layerTypes.includes(layer.type) || (isScene(layer.type) && layer.sublayers?.length))
+
+      return (
+        layer.visible &&
+        (layerTypes.includes(layer.type) || layer.sublayers?.length) &&
+        (layer.sublayers?.length ? true : filterLayerCallBack(parentLayerId))
+      )
     })
   }
 
