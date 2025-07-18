@@ -1,5 +1,5 @@
 <template>
-  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
+  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
     <mapgis-layer-select
       v-model:value="selectedLayerIds"
       :layerTypes="[LayerType.IGSImage, LayerType.IGSTile, LayerType.IGSVectorTile, LayerType.WMS, LayerType.WMTS]"
@@ -37,7 +37,7 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 

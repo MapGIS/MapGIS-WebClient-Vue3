@@ -1,11 +1,11 @@
 <template>
-  <mapgis-web-scene v-bind="$attrs" @load="handLoad"></mapgis-web-scene>
+  <mapgis-web-scene v-bind="$attrs" @load="handleLoad"></mapgis-web-scene>
 </template>
 
 <script setup lang="ts">
 import { zondy } from '@mapgis/webclient-common'
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const map = payload.map
 

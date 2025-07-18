@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene @load="handLoad">
+  <mapgis-web-scene @load="handleLoad">
     <mapgis-3d-excavation class="mapgis-component-panel"></mapgis-3d-excavation>
   </mapgis-web-scene>
 </template>
@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { zondy } from '@mapgis/webclient-common'
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const map = payload.map
 
   // 添加天地图

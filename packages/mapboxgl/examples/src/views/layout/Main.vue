@@ -2,7 +2,7 @@
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
       <div class="web-map-wrapper">
-        <mapgis-web-map :statusbar="true" :map="map" @load="handLoad">
+        <mapgis-web-map :statusbar="true" :map="map" @load="handleLoad">
           <!-- 各种功能组件 -->
           <keep-alive>
             <component
@@ -185,7 +185,7 @@ onMounted(() => {
   init()
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   mapView = payload.mapView
 
   mapView.flyTo({

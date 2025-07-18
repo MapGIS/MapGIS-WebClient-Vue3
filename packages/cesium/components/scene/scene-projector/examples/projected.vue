@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene @load="handLoad">
+  <mapgis-web-scene @load="handleLoad">
     <mapgis-3d-scene-projector class="mapgis-component-panel" v-bind="props"></mapgis-3d-scene-projector>
   </mapgis-web-scene>
 </template>
@@ -177,7 +177,7 @@ const props = {
   modelScale: 2
 }
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const map = payload.map
 
   // 添加天地图

@@ -1,5 +1,5 @@
 <template>
-  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
+  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
     <mapgis-feature-query
       class="mapgis-component-panel"
       @queryParamsChange="handleQueryParamsChange"
@@ -32,7 +32,7 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 

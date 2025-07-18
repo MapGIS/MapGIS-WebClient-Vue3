@@ -2,7 +2,7 @@
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
       <div class="web-scene-wrapper">
-        <mapgis-web-scene :statusbar="true" :map="map" @load="handLoad">
+        <mapgis-web-scene :statusbar="true" :map="map" @load="handleLoad">
           <!-- 各种功能组件 -->
           <keep-alive>
             <component
@@ -189,7 +189,7 @@ onMounted(() => {
   init()
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   sceneView = payload.sceneView
 
   sceneView.flyTo({

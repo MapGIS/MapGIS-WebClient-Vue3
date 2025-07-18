@@ -1,5 +1,5 @@
 <template>
-  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
+  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
     <mapgis-basemap-manager :basemapList="basemapList" class="mapgis-component-panel"></mapgis-basemap-manager>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
@@ -121,7 +121,7 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 

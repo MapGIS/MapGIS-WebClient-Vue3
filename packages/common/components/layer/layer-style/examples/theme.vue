@@ -1,5 +1,5 @@
 <template>
-  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handLoad">
+  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
     <mapgis-layer-style-range-theme
       v-if="layer"
       class="mapgis-component-panel"
@@ -38,7 +38,7 @@ const viewComponentName = computed(() => {
   return ''
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 

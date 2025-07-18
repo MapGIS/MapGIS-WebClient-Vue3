@@ -2,7 +2,7 @@
   <a-layout>
     <a-layout-content class="layout-content-wrapper">
       <div class="web-view-wrapper">
-        <component :is="viewComponentName" :key="viewComponentName" :statusbar="true" :map="map" @load="handLoad">
+        <component :is="viewComponentName" :key="viewComponentName" :statusbar="true" :map="map" @load="handleLoad">
           <keep-alive>
             <component
               :is="featureComponentName"
@@ -207,7 +207,7 @@ onMounted(() => {
   init()
 })
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const sceneView = payload.sceneView
   const mapView = payload.mapView
 

@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene @load="handLoad">
+  <mapgis-web-scene @load="handleLoad">
     <mapgis-3d-model-setting
       class="mapgis-component-panel"
       :show-popup="true"
@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { zondy } from '@mapgis/webclient-common'
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const map = payload.map
 
   // 添加天地图

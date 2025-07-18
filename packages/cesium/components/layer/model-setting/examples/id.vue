@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene @load="handLoad">
+  <mapgis-web-scene @load="handleLoad">
     <mapgis-3d-model-setting
       :layerId="layerId"
       sublayerId="0"
@@ -15,7 +15,7 @@ import { zondy } from '@mapgis/webclient-common'
 
 const layerId = 'dizhiti'
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const map = payload.map
   const viewer = payload.viewer
 

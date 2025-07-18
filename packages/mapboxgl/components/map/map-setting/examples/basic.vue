@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-map @load="handLoad">
+  <mapgis-web-map @load="handleLoad">
     <mapgis-map-setting class="mapgis-component-panel"></mapgis-map-setting>
   </mapgis-web-map>
 </template>
@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { zondy, LayerEventType } from '@mapgis/webclient-common'
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const mapView = payload.mapView
   const map = payload.map
 

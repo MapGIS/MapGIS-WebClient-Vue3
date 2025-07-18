@@ -1,5 +1,5 @@
 <template>
-  <mapgis-web-scene @load="handLoad">
+  <mapgis-web-scene @load="handleLoad">
     <mapgis-3d-scene-path-roaming
       class="mapgis-component-panel"
       :paths="paths"
@@ -86,7 +86,7 @@ const models = [
   }
 ]
 
-function handLoad(payload) {
+function handleLoad(payload) {
   const map = payload.map
 
   // 添加天地图
