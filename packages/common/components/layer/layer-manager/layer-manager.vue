@@ -24,7 +24,12 @@
             @click="handleLayerClick(layerTreeItem, $event)"
           >
             <!-- 图层图标 -->
-            <mapgis-ui-icon-identity :class="ns.em('tree-item', 'icon')" icon="mapgis-layer" :width="14" :height="14">
+            <mapgis-ui-icon-identity
+              :class="ns.em('tree-item', 'icon')"
+              :icon="layerIcon(layerTreeItem)"
+              :width="14"
+              :height="14"
+            >
             </mapgis-ui-icon-identity>
             <div :title="layerTreeItem.title" :class="ns.em('tree-item', 'title')">
               <span v-if="layerTreeItem.title.indexOf(searchValue) > -1">
@@ -159,6 +164,7 @@ const {
   attributeTableContainerElement,
   // 下面是计算属性
   isLayerOperationComponentValid,
+  layerIcon,
   // 下面是方法
   handleLayerExpand,
   handleLayerDrop,

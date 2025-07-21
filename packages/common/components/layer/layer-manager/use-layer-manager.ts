@@ -13,6 +13,28 @@ import {
   getLayerOperationActionByOperationType,
   getLayerOperationComponentByOperationType
 } from './layer-manager-tool'
+import igsMapImageImg from './images/igs-map-image.svg'
+import igsTileImg from './images/igs-tile.svg'
+import igsVectorTileImg from './images/igs-vector-tile.svg'
+import igsImageImg from './images/igs-image.svg'
+import igsFeatureImg from './images/igs-feature.svg'
+import igsSceneImg from './images/igs-scene.svg'
+import arcgisMapImageImg from './images/arcgis-map-image.svg'
+import arcgisVectorTileImg from './images/arcgis-vector-tile.svg'
+import wmtsImg from './images/wmts.svg'
+import wmsImg from './images/wms.svg'
+import wfsImg from './images/wfs.svg'
+import geojsonImg from './images/geojson.svg'
+import cesium3DTilesImg from './images/cesium-3dtiles-model-cache.svg'
+import m3dImg from './images/m3d-model-cache.svg'
+import terrainImg from './images/terrain.svg'
+import layerImg from './images/layer.svg'
+import groupLayerImg from './images/group-layer.svg'
+import pntLayerImg from './images/pnt-layer.svg'
+import linLayerImg from './images/lin-layer.svg'
+import regLayerImg from './images/reg-layer.svg'
+import surfaceLayerImg from './images/surface-layer.svg'
+import annLayerImg from './images/ann-layer.svg'
 
 export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<LayerManagerEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -96,6 +118,85 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     _flattenTree(state.layerTreeData, listData)
 
     return listData
+  })
+
+  //  图层图标
+  const layerIcon = computed(() => {
+    return function (layer) {
+      switch (layer.type) {
+        case LayerType.IGSMapImage:
+          return igsMapImageImg
+        case LayerType.IGSTile:
+          return igsTileImg
+        case LayerType.IGSVectorTile:
+          return igsVectorTileImg
+        case LayerType.IGSImage:
+          return igsImageImg
+        case LayerType.IGSFeature:
+          return igsFeatureImg
+        case LayerType.IGSScene:
+          return igsSceneImg
+        case LayerType.ArcGISMapImage:
+          return arcgisMapImageImg
+        // case LayerType.ArcGISTile:
+        //   return arcgisTileImg
+        case LayerType.ArcGISVectorTile:
+          return arcgisVectorTileImg
+        case LayerType.WMTS:
+          return wmtsImg
+        case LayerType.WMS:
+          return wmsImg
+        case LayerType.WFS:
+          return wfsImg
+        case LayerType.GeoJSON:
+          return geojsonImg
+        case LayerType.M3DModelCache:
+          return m3dImg
+        case LayerType.cesium3DTilesModelCache:
+          return cesium3DTilesImg
+        case LayerType.terrain:
+          return terrainImg
+        case LayerType.group:
+          return groupLayerImg
+        // case LayerType.webTile:
+        //   return webTileImg
+        // case LayerType.graphics:
+        //   return graphicsLayerImg
+        case SubLayerType.IGSSceneSubM3DCache:
+          return m3dImg
+        case SubLayerType.IGSSceneSubLabel:
+          return annLayerImg
+        case SubLayerType.IGSSceneSubTerrian:
+          return terrainImg
+        case SubLayerType.IGSMapImageSub:
+          if (layer.originLayerType === 'Group') {
+            return groupLayerImg
+          } else {
+            switch (layer.geomType) {
+              case 'Pnt':
+                return pntLayerImg
+              case 'Lin':
+                return linLayerImg
+              case 'Reg':
+                return regLayerImg
+              case 'Ann':
+                return annLayerImg
+              case 'Surface':
+                return surfaceLayerImg
+              default:
+                return layerImg
+            }
+          }
+        case SubLayerType.ArcGISMapImageSub:
+          if (layer.originLayerType === 'Group Layer') {
+            return groupLayerImg
+          } else {
+            return layerImg
+          }
+        default:
+          return layerImg
+      }
+    }
   })
 
   // 监听搜索值变化
@@ -486,6 +587,9 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           layerId: null,
           sublayerId: null,
           type: layer.type,
+          originLayerType: layer.originLayerType,
+          // geomType不一定每个图层都有，对于MapGIS地图服务子图层和ArcGIS地图服务子图层存在
+          geomType: layer.geomType,
           visible: layer.visible,
           isMultiChoosed: false,
           showTitle: false,
@@ -554,11 +658,11 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
 
           _updateLayers(layerId, sublayerId, layer => {
             /*
-            * fix(26990): 【common】-【图层管理】对于三维服务图层执行缩放至，结果失败
-            * 修改说明: 通过图层对象进行跳转，若跳转失败则goTo方法会给出失败回调，在回调中显示错误提示，错误提示功能在@mapgis/webclient-common@17.5.42版本提供
-            * 版权所有: 武汉中地数码科技有限公司
-            * 修改人: 杨琨 2025-7-18
-            */
+             * fix(26990): 【common】-【图层管理】对于三维服务图层执行缩放至，结果失败
+             * 修改说明: 通过图层对象进行跳转，若跳转失败则goTo方法会给出失败回调，在回调中显示错误提示，错误提示功能在@mapgis/webclient-common@17.5.42版本提供
+             * 版权所有: 武汉中地数码科技有限公司
+             * 修改人: 杨琨 2025-7-18
+             */
             viewState.view.goTo({
               layer
             })
@@ -912,6 +1016,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     attributeTableContainerElement,
     // 下面是计算属性
     isLayerOperationComponentValid,
+    layerIcon,
     // 下面是方法
     handleLayerExpand,
     handleLayerDrop,
