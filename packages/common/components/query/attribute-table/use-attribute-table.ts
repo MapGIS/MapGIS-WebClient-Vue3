@@ -1068,7 +1068,13 @@ export const useAttributeTable = (
    */
   function _popupWhenHitTestMarker(hitTestResult) {
     if (hitTestResult.length > 0) {
-      const graphicInfo = hitTestResult.find(graphicInfo => markerIds.includes(graphicInfo.graphic?.id))
+      const graphicInfo = hitTestResult.find(graphicInfo => {
+        if (graphicInfo.graphic && typeof graphicInfo.graphic.id === 'string') {
+          return markerIds.includes(graphicInfo.graphic?.id)
+        }
+
+        return false
+      })
 
       if (graphicInfo) {
         // 获取到要素
@@ -1099,7 +1105,13 @@ export const useAttributeTable = (
    */
   function _popupWhenHitTestFeature(hitTestResult) {
     if (hitTestResult.length > 0) {
-      const graphicInfo = hitTestResult.find(graphicInfo => featureIds.includes(graphicInfo.graphic?.id))
+      const graphicInfo = hitTestResult.find(graphicInfo => {
+        if (graphicInfo.graphic && typeof graphicInfo.graphic.id === 'string') {
+          return featureIds.includes(graphicInfo.graphic?.id)
+        }
+
+        return false
+      })
 
       if (graphicInfo) {
         const feature = graphicsLayer.findGraphicById(graphicInfo.graphic.id)
