@@ -62,6 +62,10 @@ export interface LayerOperation {
    */
   mode?: LayerShowMode
   /**
+   * @description 支持的原始图层类型，不同图层类型支持的原始图层类型不一样，多个通过逗号分隔，如果不传或者为空串则不进行筛选
+   */
+  supportedOriginLayerTypes?: string
+  /**
    * @description 操作项打开的组件，与action属性二选一，存在时打开该组件
    * @type Component | string
    */
@@ -70,7 +74,7 @@ export interface LayerOperation {
 
 export const layerManagerProps = {
   /**
-   * @description 图层操作列表配置，每一类图层都有自己的操作列表，可以通过此参数进行覆盖和扩展，形如[{id,label,tip,icon,action,component,mode}]，对于外部命令需要传入完整属性，对内置命令只需要传入ID，action为函数，component为组件，当id为divider时，表示分割线，监听属性
+   * @description 图层操作列表配置，每一类图层都有自己的操作列表，可以通过此参数进行覆盖和扩展，形如[{id,label,tip,icon,action,mode,supportedOriginLayerTypes,component}]，对于外部命令需要传入完整属性，对内置命令只需要传入ID，action为函数，component为组件，当id为divider时，表示分割线，监听属性
    * @type Array
    */
   layerOperations: {

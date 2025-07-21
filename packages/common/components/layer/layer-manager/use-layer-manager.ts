@@ -252,6 +252,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         prechoosedLayerItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           'multiChooseLayer',
+          '',
           zondy,
           viewState
         )
@@ -268,6 +269,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           layerTreeItem.type,
+          layerTreeItem.originLayerType,
           zondy,
           viewState
         )
@@ -279,6 +281,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
           state.layerOperations,
           'multiChooseLayer',
+          '',
           zondy,
           viewState
         )
@@ -598,6 +601,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           operationConfig: getLayerOperationConfigByLayerTypeString(
             state.layerOperations,
             layer.type,
+            layer.originLayerType,
             zondy,
             viewState
           ),
@@ -618,6 +622,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           layerTreeItem.operationConfig = getLayerOperationConfigByLayerTypeString(
             state.layerOperations,
             'multiChooseLayer',
+            '',
             zondy,
             viewState
           )
@@ -886,6 +891,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
       layerItem.operationConfig = getLayerOperationConfigByLayerTypeString(
         state.layerOperations,
         layerItem.type,
+        layerItem.originLayerType,
         zondy,
         viewState
       )

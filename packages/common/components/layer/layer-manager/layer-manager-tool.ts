@@ -47,7 +47,12 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.rename
     ],
-    showModes: {}
+    showModes: {},
+    supportedOriginLayerTypes: {
+      layerStyle: 'SFeature',
+      query: 'SFeature',
+      table: 'SFeature'
+    }
   },
   ArcGISMapImageLayer: {
     operations: [
@@ -82,7 +87,11 @@ const defaultLayerOperationSet = {
       LayerOperationType.divider,
       LayerOperationType.rename
     ],
-    showModes: {}
+    showModes: {},
+    supportedOriginLayerTypes: {
+      query: 'Feature Layer',
+      table: 'Feature Layer'
+    }
   },
   IGSTileLayer: {
     operations: [
@@ -694,24 +703,42 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
  *
  * @param {Object} layerOperations 图层操作列表配置
  * @param {String} layerType common的图层类型
+ * @param {String} originLayerType common的原始图层类型
  * @param {any} zondy zondy命名空间
  * @return {Array} 图层对应的编辑菜单的配置文件
  * */
 export const getLayerOperationConfigByLayerTypeString = (
   layerOperations: object,
   layerType: string,
+  originLayerType: string | undefined,
   zondy: any,
   viewState: any
 ): object => {
   const operations = layerOperations[getLayerTypeStringByType(layerType, zondy)]
 
   // 需要根据viewState.viewMode对每一个操作中的mode进行过滤拿到符合当前视图模式的操作
-  return operations.filter(operation => {
-    if (operation.mode === undefined || operation.mode === LayerShowMode.all) {
-      return true
-    }
-    return operation.mode === viewState.viewMode
-  })
+  // 对于存在supportedOriginLayerTypes的还需要过滤出支持originLayerType的操作
+  return operations
+    .filter(operation => {
+      if (operation.mode === undefined || operation.mode === LayerShowMode.all) {
+        return true
+      }
+      return operation.mode === viewState.viewMode
+    })
+    .filter(operation => {
+      if (operation.supportedOriginLayerTypes === undefined || operation.supportedOriginLayerTypes === '') {
+        return true
+      }
+
+      return operation.supportedOriginLayerTypes.split(',').includes(originLayerType)
+    })
+    .reduce((acc, current, index) => {
+      // 如果是第一个元素，或者当前元素的 id 与前一个不同
+      if (index === 0 || current.id !== acc[acc.length - 1].id) {
+        acc.push(current)
+      }
+      return acc
+    }, [])
 }
 
 /**
@@ -869,6 +896,15 @@ export const getLayerOperations = (layerOperations: object, getActionFunction: F
   Object.keys(defaultLayerOperationSet).forEach(opertionKey => {
     defaultLayerOperationSet[opertionKey].operations.forEach(operation => {
       const mode = defaultLayerOperationSet[opertionKey].showModes[operation]
+      let supportedOriginLayerTypes
+
+      // 如果配置了支持的原始图层类型
+      if (
+        defaultLayerOperationSet[opertionKey].supportedOriginLayerTypes &&
+        defaultLayerOperationSet[opertionKey].supportedOriginLayerTypes[operation]
+      ) {
+        supportedOriginLayerTypes = defaultLayerOperationSet[opertionKey].supportedOriginLayerTypes[operation]
+      }
 
       defaultLayerOperations[opertionKey] = defaultLayerOperations[opertionKey] ?? []
       defaultLayerOperations[opertionKey].push({
@@ -884,6 +920,8 @@ export const getLayerOperations = (layerOperations: object, getActionFunction: F
         action: getActionFunction ? getActionFunction(operation) : null,
         // 操作项显示模式
         mode: mode ? mode : LayerShowMode.all,
+        // 支持的原始图层类型
+        supportedOriginLayerTypes,
         // 操作项打开的组件
         component: getLayerOperationComponent(operation)
       })
