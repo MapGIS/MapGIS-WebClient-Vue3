@@ -9,9 +9,14 @@
       :class="ns.e('form')"
     >
       <a-form-item v-if="isSimpleLineSymbol" label="样式">
-        <a-select v-model:value="symbol.style" @change="updateSymbol">
+        <a-select
+          v-model:value="symbol.style"
+          @change="updateSymbol"
+          :class="ns.e('style')"
+          :popupClassName="ns.e('popup')"
+        >
           <a-select-option v-for="style in lineStyles" :value="style.value" :key="style.value" :title="style.label">
-            <a-image :src="stylePictures[style.value]" :preview="false" :alt="style.label" />
+            <SymbolSvgRenderer :symbol="{ ...symbol, style: style.value }" :height="20"></SymbolSvgRenderer>
           </a-select-option>
         </a-select>
       </a-form-item>
@@ -46,6 +51,7 @@
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { symbolStyleLineProps, symbolStyleLineEmits } from './types'
 import { useSymbolStyleLine } from './use-symbol-style-line'
+import SymbolSvgRenderer from './symbol-svg/symbol-svg-renderer.vue'
 
 defineOptions({
   name: 'MapgisSymbolStyleLine'
@@ -56,8 +62,10 @@ const emit = defineEmits(symbolStyleLineEmits)
 
 const ns = useNamespace('symbol-style-line')
 
-const { lineStyles, stylePictures, symbol, wrapperComponent, isLineSymbol, isSimpleLineSymbol, updateSymbol } =
-  useSymbolStyleLine(props, emit)
+const { lineStyles, symbol, wrapperComponent, isLineSymbol, isSimpleLineSymbol, updateSymbol } = useSymbolStyleLine(
+  props,
+  emit
+)
 </script>
 
 <style lang="less" scoped>

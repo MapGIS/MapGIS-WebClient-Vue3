@@ -23,7 +23,7 @@
           :popupClassName="ns.e('popup')"
         >
           <a-select-option v-for="style in markerStyles" :value="style.value" :key="style.value" :title="style.label">
-            <a-image :src="stylePictures[style.value]" :preview="false" :alt="style.label" />
+            <SymbolSvgRenderer :symbol="{ ...symbol, style: style.value, size: 20 }"></SymbolSvgRenderer>
           </a-select-option>
         </a-select>
       </a-form-item>
@@ -144,6 +144,7 @@
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { symbolStyleMarkerProps, symbolStyleMarkerEmits } from './types'
 import { useSymbolStyleMarker } from './use-symbol-style-marker'
+import SymbolSvgRenderer from './symbol-svg/symbol-svg-renderer.vue'
 
 defineOptions({
   name: 'MapgisSymbolStyleMarker'
@@ -157,7 +158,6 @@ const ns = useNamespace('symbol-style-marker')
 const {
   outline,
   markerStyles,
-  stylePictures,
   symbol,
   wrapperComponent,
   markerTypes,

@@ -35,8 +35,7 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { viewState } = useView()
-
+  const { zondy, viewState } = useView()
   const {
     symbol,
     wrapperComponent,
@@ -47,6 +46,8 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     updateSymbol,
     updateSymbolType
   } = useSymbol(props, emit)
+
+  const { SymbolType } = zondy.enum
 
   const state = reactive({
     outline: symbol.value.outline !== null,
@@ -131,9 +132,14 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     () => state.outline,
     () => {
       if (state.outline) {
-        symbol.value.outline = { color: defaultSymbolOutlineColor, width: defaultSymbolOutlineWidth, style: 'solid' }
+        symbol.value.outline = {
+          type: SymbolType.simpleLine,
+          color: defaultSymbolOutlineColor,
+          width: defaultSymbolOutlineWidth,
+          style: 'solid'
+        }
       } else {
-        symbol.value.outline = { color: defaultSymbolTransparentColor }
+        symbol.value.outline = { type: SymbolType.simpleLine, color: defaultSymbolTransparentColor }
       }
 
       updateSymbol()

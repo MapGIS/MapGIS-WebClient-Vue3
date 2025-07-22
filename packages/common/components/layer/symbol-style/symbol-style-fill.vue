@@ -23,7 +23,8 @@
           :popupClassName="ns.e('popup')"
         >
           <a-select-option v-for="style in fillStyles" :value="style.value" :key="style.value" :title="style.label">
-            <a-image :src="fillStylePictures[style.value]" :preview="false" :alt="style.label" />
+            <SymbolSvgRenderer :symbol="{ ...symbol, style: style.value }" :width="80" :height="20">
+            </SymbolSvgRenderer>
           </a-select-option>
         </a-select>
       </a-form-item>
@@ -107,9 +108,14 @@
         :wrapperCol="{ span: 16 }"
       >
         <a-form-item v-if="outline && isOutlineStyleConfigurable" label="轮廓样式">
-          <a-select v-model:value="symbol.outline.style" @change="updateSymbol">
+          <a-select
+            v-model:value="symbol.outline.style"
+            @change="updateSymbol"
+            :class="ns.e('style')"
+            :popupClassName="ns.e('popup')"
+          >
             <a-select-option v-for="style in lineStyles" :value="style.value" :key="style.value" :title="style.label">
-              <a-image :src="lineStylePictures[style.value]" :preview="false" :alt="style.label" />
+              <SymbolSvgRenderer :symbol="{ ...symbol.outline, style: style.value }" :height="20"> </SymbolSvgRenderer>
             </a-select-option>
           </a-select>
         </a-form-item>
@@ -143,6 +149,7 @@
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { symbolStyleFillProps, symbolStyleFillEmits } from './types'
 import { useSymbolStyleFill } from './use-symbol-style-fill'
+import SymbolSvgRenderer from './symbol-svg/symbol-svg-renderer.vue'
 
 defineOptions({
   name: 'MapgisSymbolStyleFill'
@@ -155,9 +162,7 @@ const ns = useNamespace('symbol-style-fill')
 
 const {
   fillStyles,
-  fillStylePictures,
   lineStyles,
-  lineStylePictures,
   outline,
   symbol,
   wrapperComponent,
