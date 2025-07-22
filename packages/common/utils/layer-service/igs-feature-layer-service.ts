@@ -39,6 +39,39 @@ export class IGSFeatureLayerService extends LayerService {
           case 3:
             return LayerGeometryType.polygon
         }
+      } else if (this.layer._igsVersion === '2.0') {
+        // 2.0 gdbp
+        // 明明layer已经处于loaded为true状态，却拿不到geometryType，没办法，只能在这里获取
+        const layerInfo = await this.layer._resourceServer.queryTempDataInfo({
+          method: FetchMethod.get,
+          url: this.layer.gdbp
+        })
+
+        switch (layerInfo.data.geomType) {
+          case 'Pnt':
+            return LayerGeometryType.point
+          case 'Lin':
+            return LayerGeometryType.line
+          case 'Reg':
+            return LayerGeometryType.polygon
+        }
+      }
+    } else {
+      if (this.layer._igsVersion === '2.0') {
+        // 2.0 FeatureServer
+        // 明明layer已经处于loaded为true状态，却拿不到geometryType，没办法，只能在这里获取
+        const layerInfo = await this.layer._featureServer.queryLayerInfo({
+          layerId: `${this.layer.sublayerId}`
+        })
+
+        switch (layerInfo.data.geometryType) {
+          case 'Pnt':
+            return LayerGeometryType.point
+          case 'Lin':
+            return LayerGeometryType.line
+          case 'Reg':
+            return LayerGeometryType.polygon
+        }
       }
     }
 
