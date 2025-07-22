@@ -7,11 +7,21 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item label="模型缓存图层" v-if="showLayerSelect">
+      <a-form-item v-if="showLayerSelect">
+        <template #label>
+          <span style="padding-right: 3px">模型缓存图层</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>该功能目前只支持M3D1.0, M3D2.0, cesium3DTiles</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
-          :layerTypes="['m3d-cache']"
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
           :multiple="false"
           treeDefaultExpandAll
           @change="handleLayerSelectChange"
@@ -219,6 +229,8 @@ const {
   modelScale,
   transformLayerTitlePair,
   showLayerSelect,
+  layerTypes,
+  sublayerTypes,
   enableTranslateTool,
   enableRotateTool,
   enableScaleTool,

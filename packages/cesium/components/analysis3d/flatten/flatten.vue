@@ -3,7 +3,7 @@
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item>
         <template #label>
-          <span style="padding-right: 3px">模型图层</span>
+          <span style="padding-right: 3px">模型缓存图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
               <span>该功能目前只支持M3D1.0, M3D2.0, cesium3DTiles</span>

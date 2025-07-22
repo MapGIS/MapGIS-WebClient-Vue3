@@ -3,6 +3,7 @@ import type { SetupContext } from 'vue'
 import type { ModelSettingProps, ModelSettingEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { getInnerLayerAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
 export const useModelSetting = (
   props: ModelSettingProps,
@@ -31,7 +32,11 @@ export const useModelSetting = (
     gridNumZ: 10,
     modelCoordinateGridStyle: 'coordinate',
     // 模型设置图层标题对
-    settingLayerTitlePair: { title: '', tip: '' }
+    settingLayerTitlePair: { title: '', tip: '' },
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 模型设置图层
@@ -97,7 +102,13 @@ export const useModelSetting = (
    */
   function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
     if (settingInnerLayer) {
-      settingInnerLayer.cacheBytes = maximumMemoryUsage
+      /*
+       * feat(7438):  模型变换等组件模型缓存类型要支持3DTiles
+       * 修改说明: 模型设置组件中，设置模型的最大内存使用量时，需要做一次单位转换，将MB转为Bytes，1MB等于1024×1024字节，即1,048,576字节
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2025-7-22
+       */
+      settingInnerLayer.cacheBytes = maximumMemoryUsage * 1048576
     }
     _updateExtendProps('cacheBytes', maximumMemoryUsage)
   }
