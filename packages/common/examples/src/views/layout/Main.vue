@@ -533,7 +533,7 @@ function _isAutoJump(service) {
   .engine-select-wrapper {
     position: fixed;
     right: 16px;
-    bottom: 16px;
+    bottom: 46px;
     z-index: 1000;
     display: flex;
   }
