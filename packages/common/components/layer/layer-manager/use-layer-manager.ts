@@ -21,10 +21,13 @@ import igsFeatureImg from './images/igs-feature.svg'
 import igsSceneImg from './images/igs-scene.svg'
 import arcgisMapImageImg from './images/arcgis-map-image.svg'
 import arcgisVectorTileImg from './images/arcgis-vector-tile.svg'
+import arcgisTileImg from './images/arcgis-tile.svg'
 import wmtsImg from './images/wmts.svg'
 import wmsImg from './images/wms.svg'
 import wfsImg from './images/wfs.svg'
+import webTileImg from './images/web-tile.svg'
 import geojsonImg from './images/geojson.svg'
+import graphicsImg from './images/graphics.svg'
 import cesium3DTilesImg from './images/cesium-3dtiles-model-cache.svg'
 import m3dImg from './images/m3d-model-cache.svg'
 import terrainImg from './images/terrain.svg'
@@ -138,8 +141,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           return igsSceneImg
         case LayerType.ArcGISMapImage:
           return arcgisMapImageImg
-        // case LayerType.ArcGISTile:
-        //   return arcgisTileImg
+        case LayerType.ArcGISTile:
+          return arcgisTileImg
         case LayerType.ArcGISVectorTile:
           return arcgisVectorTileImg
         case LayerType.WMTS:
@@ -158,10 +161,10 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           return terrainImg
         case LayerType.group:
           return groupLayerImg
-        // case LayerType.webTile:
-        //   return webTileImg
-        // case LayerType.graphics:
-        //   return graphicsLayerImg
+        case LayerType.webTile:
+          return webTileImg
+        case LayerType.graphics:
+          return graphicsImg
         case SubLayerType.IGSSceneSubM3DCache:
           return m3dImg
         case SubLayerType.IGSSceneSubLabel:
