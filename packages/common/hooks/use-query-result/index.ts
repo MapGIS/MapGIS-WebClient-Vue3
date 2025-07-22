@@ -1,5 +1,10 @@
-import { toRefs, reactive, onUnmounted } from 'vue'
+import { toRefs, reactive, onUnmounted, onMounted, computed } from 'vue'
 import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
+import { uuid } from '@mapgis/webclient-vue3-ui-utils'
+
+// 属性表容器元素映射表，以viewId为key，其值是属性表容器元素列表，类似{id1: [e1, e2, e3, ...], id2: [e1, e2, e3, ...], ...}
+// 由于每次打开属性表会销毁之前的，所以实际每个viewId对应的元素列表中只有1个元素
+const attributeTableContainerElementMap = reactive({})
 
 export const useQueryResult = props => {
   const { getViewContainer } = useView()
@@ -9,8 +14,29 @@ export const useQueryResult = props => {
   const state = reactive({
     // 查询结果参数
     queryResult: props.queryResult,
-    // 属性表的容器元素
-    attributeTableContainerElement: null
+    // 视图ID
+    viewId: '',
+    // 元素ID
+    elementId: ''
+  })
+
+  /**
+   * 属性表元素
+   */
+  const attributeTableContainerElement = computed(() => {
+    if (attributeTableContainerElementMap[state.viewId]) {
+      return attributeTableContainerElementMap[state.viewId].find(element => element.id === state.elementId)
+    }
+
+    return null
+  })
+
+  /**
+   * 组件挂载后
+   */
+  onMounted(() => {
+    state.viewId = getViewContainer().id
+    state.elementId = uuid()
   })
 
   function tryOpenAttributeTable() {
@@ -27,7 +53,12 @@ export const useQueryResult = props => {
       return
     }
 
-    state.attributeTableContainerElement = containerElement
+    if (!attributeTableContainerElementMap[state.viewId]) {
+      attributeTableContainerElementMap[state.viewId] = []
+    }
+
+    containerElement.id = state.elementId
+    attributeTableContainerElementMap[state.viewId].push(containerElement)
   }
 
   function getAttributeTableMaxHeight(tableElement) {
@@ -77,9 +108,19 @@ export const useQueryResult = props => {
 
     if (containerElement) {
       destroyAttributeTableElement()
-      state.attributeTableContainerElement = null
+
+      // 需要清除所有元素
+      if (attributeTableContainerElementMap[state.viewId]) {
+        return attributeTableContainerElementMap[state.viewId].splice(0)
+      }
     }
   }
 
-  return { ...toRefs(state), tryOpenAttributeTable, getAttributeTableMaxHeight, destroyAttributeTable }
+  return {
+    ...toRefs(state),
+    attributeTableContainerElement,
+    tryOpenAttributeTable,
+    getAttributeTableMaxHeight,
+    destroyAttributeTable
+  }
 }
