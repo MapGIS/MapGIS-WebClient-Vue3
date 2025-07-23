@@ -124,7 +124,7 @@
         />
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
-    <a-row v-if="activeId" align="center" :class="[ns.e('renderer')]">
+    <a-row v-if="activeId" align="middle" :class="[ns.e('renderer')]">
       <a-col span="8">符号样式</a-col>
       <a-col span="16" :class="[ns.em('renderer', 'content')]">
         <mapgis-symbol-style-renderer
