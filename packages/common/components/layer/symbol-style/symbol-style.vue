@@ -42,6 +42,7 @@
         :symbol="symbol"
         :hasFormWrapper="false"
         :typeSwitchEnabled="typeSwitchEnabled"
+        :showText="attrs.showText"
         @change="emit('change', $event)"
       >
         <template #color>
@@ -53,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAttrs } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { symbolStyleProps, symbolStyleEmits } from './types'
 import { useSymbolStyle } from './use-symbol-style'
@@ -63,6 +65,7 @@ defineOptions({
 
 const props = defineProps(symbolStyleProps)
 const emit = defineEmits(symbolStyleEmits)
+const attrs = useAttrs()
 
 const ns = useNamespace('symbol-style')
 

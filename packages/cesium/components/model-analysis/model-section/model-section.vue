@@ -6,9 +6,10 @@
           <span style="padding-right: 3px">M3D模型</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span
-                >只支持M3D2.0及以上模型，要求模型缓存中每个图元(primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致</span
-              >
+              <span>
+                当前功能目前仅支持M3D 2.0 及以上版本格式，
+                要求模型缓存中每个图元(Primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致
+              </span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>

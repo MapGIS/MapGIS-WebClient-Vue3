@@ -51,6 +51,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { uuid } from '@mapgis/webclient-vue3-ui-utils'
 
 const props = defineProps({
   width: { type: Number, default: 160 },
@@ -85,5 +86,5 @@ const dashArrayMap = {
   'long-dash-dot-dot': '16,6,2,6,2,6'
 }
 
-const patternId = computed(() => `pattern-${props.fillStyle}`)
+const patternId = computed(() => `pattern-${props.fillStyle}-${uuid()}`)
 </script>

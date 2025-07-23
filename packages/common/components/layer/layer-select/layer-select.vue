@@ -17,10 +17,10 @@
 </template>
 
 <script setup lang="ts">
+import { useAttrs } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { layerSelectProps, layerSelectEmits } from './types'
 import { useLayerSelect } from './use-layer-select'
-import { useAttrs } from 'vue'
 
 defineOptions({
   name: 'MapgisLayerSelect',
@@ -29,8 +29,8 @@ defineOptions({
 
 const props = defineProps(layerSelectProps)
 const emit = defineEmits(layerSelectEmits)
-
 const attrs = useAttrs()
+
 const ns = useNamespace('layer-select')
 
 const {

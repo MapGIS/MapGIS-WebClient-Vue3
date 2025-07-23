@@ -86,7 +86,7 @@ export const useModelSection = (
   }
 
   /**
-   * 对图层选择器进行额外的筛选函数，筛选只支持m3d2.0及以上版本
+   * 对图层选择器进行额外的筛选函数，筛选只支持M3D 2.0 及以上版本
    */
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)

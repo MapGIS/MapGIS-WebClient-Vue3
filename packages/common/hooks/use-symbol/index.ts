@@ -47,7 +47,8 @@ export const useSymbol = (props, emit) => {
     () => props.symbol,
     () => {
       symbolState.symbol = formatSymbol(props.symbol, zondy)
-    }
+    },
+    { deep: true }
   )
 
   /**

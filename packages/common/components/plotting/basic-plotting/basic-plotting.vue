@@ -101,7 +101,7 @@
     </a-select>
     <!-- 绘制方式 -->
     <mapgis-ui-toolbar v-show="!parametersVisible" :class="[ns.e('toolbar')]" size="small">
-      <mapgis-ui-toolbar-command-group>
+      <mapgis-ui-toolbar-command-group :removeFirstCommandLeftMargin="false" :removeLastCommandRightMargin="false">
         <mapgis-ui-toolbar-command
           v-for="(item, i) in plottingItems"
           :key="i"
@@ -114,7 +114,7 @@
         />
       </mapgis-ui-toolbar-command-group>
       <mapgis-ui-toolbar-space></mapgis-ui-toolbar-space>
-      <mapgis-ui-toolbar-command-group>
+      <mapgis-ui-toolbar-command-group :removeFirstCommandLeftMargin="false" :removeLastCommandRightMargin="false">
         <mapgis-ui-toolbar-command
           title="选择标绘"
           :disabled="!currentSelectedLayerId"
@@ -124,6 +124,15 @@
         />
       </mapgis-ui-toolbar-command-group>
     </mapgis-ui-toolbar>
+    <a-row v-if="activeId" align="center" :class="[ns.e('renderer')]">
+      <a-col span="8">符号样式</a-col>
+      <a-col span="16" :class="[ns.em('renderer', 'content')]">
+        <mapgis-symbol-style-renderer
+          :symbol="activeSymbol"
+          @change="handleDefaultSymbolChange"
+        ></mapgis-symbol-style-renderer>
+      </a-col>
+    </a-row>
     <div v-show="!parametersVisible">
       <a-list
         item-layout="horizontal"
@@ -331,6 +340,7 @@ const {
   isGraphicSelected,
   graphicIcon,
   graphicTypeDesc,
+  activeSymbol,
   // 下面是普通数据
   emptyImage,
   pagination,
@@ -361,7 +371,8 @@ const {
   handleMoreOperationClick,
   handleReturnGraphicList,
   handleGraphicNameChange,
-  handleSymbolChange
+  handleSymbolChange,
+  handleDefaultSymbolChange
 } = useBasicPlotting(props, emit, newLayerNameInputRef)
 
 defineExpose({

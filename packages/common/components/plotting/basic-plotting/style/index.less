@@ -7,7 +7,20 @@
   &__toolbar {
     margin: 8px 0 0 0;
     background: var(--mapgis-color-bg-layout);
-    height: 32px;
+    height: 38px;
+    border: 1px solid var(--mapgis-color-split);
+  }
+  &__renderer {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--mapgis-color-split);
+    &--content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      &:hover {
+        border: 1px solid var(--mapgis-color-split);
+      }
+    }
   }
   &--home {
     color: var(--mapgis-color-text);
@@ -156,7 +169,7 @@
       padding: 0;
     }
     .ant-list-item {
-      padding: 2px 0;
+      padding: 2px;
     }
     .ant-list-pagination {
       margin-block-start: 8px;

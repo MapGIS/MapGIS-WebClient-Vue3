@@ -124,7 +124,7 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
    * @param layers 要筛选类型的图层
    * @param layerTypes 要筛选的图层类型
    * @param sublayerTypes 要筛选的子图层类型
-   * @param filterLayerCallBack 自定义的筛选函数，可以筛选特定需求的图层，比如版本要求是m3d2.0等等
+   * @param filterLayerCallBack 自定义的筛选函数，可以筛选特定需求的图层，比如版本要求是M3D 2.0 等等
    * @returns 符合类型的图层列表
    */
   function _getTreeLayers(

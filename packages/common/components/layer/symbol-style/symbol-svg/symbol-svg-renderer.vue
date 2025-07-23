@@ -8,6 +8,7 @@ import { zondy } from '@mapgis/webclient-common'
 import SymbolSvgMarker from './symbol-svg-marker.vue'
 import SymbolSvgLine from './symbol-svg-line.vue'
 import SymbolSvgFill from './symbol-svg-fill.vue'
+import SymbolSvgText from './symbol-svg-text.vue'
 
 const { SymbolType } = zondy.enum
 
@@ -28,7 +29,7 @@ const symbolSvgComponent = computed(() => {
     case SymbolType.simpleFill:
       return SymbolSvgFill
     case SymbolType.text:
-      return SymbolSvgMarker
+      return SymbolSvgText
     default:
       return null
   }
@@ -58,7 +59,12 @@ const svgProps = computed(() => {
         strokeColor: symbol.outline?.color
       }
     case SymbolType.text:
-      return {}
+      return {
+        size: symbol.size,
+        color: symbol.color,
+        fontFamily: symbol.font?.family
+      }
+
     default:
       return {}
   }

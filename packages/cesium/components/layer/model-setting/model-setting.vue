@@ -12,7 +12,7 @@
           <span style="padding-right: 3px">模型缓存图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>该功能目前只支持M3D1.0, M3D2.0, cesium3DTiles</span>
+              <span>当前功能目前仅支持M3D 1.0、M3D 2.0、3D Tiles 格式</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>

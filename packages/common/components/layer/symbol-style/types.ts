@@ -101,3 +101,20 @@ export const symbolStyleTextEmits = {
 
 export type SymbolStyleTextProps = ExtractPropTypes<typeof symbolStyleTextProps>
 export type SymbolStyleTextEmits = typeof symbolStyleTextEmits
+
+export const symbolStyleRendererProps = {
+  /**
+   * @description 符号对象或符号JSON对象
+   */
+  symbol: {
+    type: Object,
+    default: () => ({})
+  }
+}
+
+export const symbolStyleRendererEmits = {
+  ...symbolStyleBaseEmits
+}
+
+export type SymbolStyleRendererProps = ExtractPropTypes<typeof symbolStyleRendererProps>
+export type SymbolStyleRendererEmits = typeof symbolStyleRendererEmits

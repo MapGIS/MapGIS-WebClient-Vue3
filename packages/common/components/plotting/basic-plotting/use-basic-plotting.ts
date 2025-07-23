@@ -250,6 +250,13 @@ export const useBasicPlotting = (
     }
   })
 
+  const activeSymbol = computed(() => {
+    const { plottingItems } = state
+    const findItem = plottingItems.find(item => item.id === state.activeId)
+
+    return findItem ? findItem.symbol : null
+  })
+
   watch(() => layerList.value, _getPlottingLayers)
 
   watch(() => state.currentSelectedLayerId, _updateCurrentLayer)
@@ -664,6 +671,19 @@ export const useBasicPlotting = (
     state.currentGraphicObject.symbol = symbol
   }
 
+  function handleDefaultSymbolChange({ symbol }) {
+    const { plottingItems } = state
+
+    plottingItems.find(item => {
+      if (item.id === state.activeId) {
+        item.symbol = symbol
+
+        // 更新草图编辑器样式
+        item.action()
+      }
+    })
+  }
+
   /**
    * 组件初始化
    */
@@ -880,6 +900,7 @@ export const useBasicPlotting = (
     isGraphicSelected,
     graphicIcon,
     graphicTypeDesc,
+    activeSymbol,
     // 下面是普通数据
     emptyImage,
     pagination,
@@ -910,6 +931,7 @@ export const useBasicPlotting = (
     handleMoreOperationClick,
     handleReturnGraphicList,
     handleGraphicNameChange,
-    handleSymbolChange
+    handleSymbolChange,
+    handleDefaultSymbolChange
   }
 }
