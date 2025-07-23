@@ -124,7 +124,7 @@ export class IGSMapImageSubLayerService extends LayerService {
   }
 
   async _queryFeatures(options) {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
     let queryResult
     const queryOptions = {
@@ -134,7 +134,7 @@ export class IGSMapImageSubLayerService extends LayerService {
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
       returnCountOnly,
-      resultOffset: (pageNumber - 1) * pageSize,
+      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
     }
     if (this.parentLayer._igsVersion === '1.0') {

@@ -35,17 +35,17 @@ export class ArcGISMapImageSubLayerService extends LayerService {
   async queryFeatures(options: LayerQueryOptions): Promise<any> {
     const queryResult = await this._queryFeatures(options)
 
-    return queryResult.features
+    return queryResult.featureSet.features
   }
 
   async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
     const queryResult = await this._queryFeatures(queryOptions)
 
-    await exportLayerAttributes(this.layer, queryResult.features, exportOptions)
+    await exportLayerAttributes(this.layer, queryResult.featureSet.features, exportOptions)
   }
 
   async _queryFeatures(options: LayerQueryOptions): Promise<any> {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
     const queryResult = await this.parentLayer._mapServer.queryFeaturesInLayers({
       layerId: this.layer.id,
@@ -54,7 +54,7 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
       returnCountOnly,
-      resultOffset: (pageNumber - 1) * pageSize,
+      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
     })
 

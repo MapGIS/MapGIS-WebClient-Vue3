@@ -771,11 +771,13 @@ export const useAttributeTable = (
     }
 
     // 添加要素
-    const features = state.attributeTableData.map(feature => {
-      const newFeature = new Feature(feature)
-      newFeature.visible = false
-      return newFeature
-    })
+    const features = state.attributeTableData
+      .map(feature => {
+        const newFeature = new Feature(feature)
+        newFeature.visible = false
+        return newFeature
+      })
+      .filter(feature => feature.geometry)
 
     // 记录要素的id
     featureIds = features.map(feature => feature.id)
@@ -877,6 +879,10 @@ export const useAttributeTable = (
   function _updateFeatureStyle(feature, showStyle) {
     const { geometry } = feature
     let symbol
+
+    if (geometry === null) {
+      return
+    }
 
     switch (geometry.type) {
       case GeometryType.point:
@@ -1070,7 +1076,7 @@ export const useAttributeTable = (
     if (hitTestResult.length > 0) {
       const graphicInfo = hitTestResult.find(graphicInfo => {
         if (graphicInfo.graphic && typeof graphicInfo.graphic.id === 'string') {
-          return markerIds.includes(graphicInfo.graphic?.id)
+          return markerIds.includes(graphicInfo.graphic.id)
         }
 
         return false
@@ -1107,7 +1113,7 @@ export const useAttributeTable = (
     if (hitTestResult.length > 0) {
       const graphicInfo = hitTestResult.find(graphicInfo => {
         if (graphicInfo.graphic && typeof graphicInfo.graphic.id === 'string') {
-          return featureIds.includes(graphicInfo.graphic?.id)
+          return featureIds.includes(graphicInfo.graphic.id)
         }
 
         return false
@@ -1156,7 +1162,13 @@ export const useAttributeTable = (
   function hightlightWhenHitTestMarker(hitTestResult) {
     if (hitTestResult.length > 0) {
       // 查找是否拾取到marker
-      const graphicInfo = hitTestResult.find(graphicInfo => graphicInfo.graphic.id.endsWith('_marker'))
+      const graphicInfo = hitTestResult.find(graphicInfo => {
+        if (graphicInfo.graphic && typeof graphicInfo.graphic.id === 'string') {
+          return graphicInfo.graphic.id.endsWith('_marker')
+        }
+
+        return false
+      })
 
       // 拾取到marker进行高亮对应的feature
       if (graphicInfo) {

@@ -263,7 +263,7 @@ export class IGSFeatureLayerService extends LayerService {
    * @returns 转换后的查询选项
    */
   _convertQueryOptions(options: LayerQueryOptions) {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber = 1, pageSize = 20 } = options
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
     return {
       geometry,
@@ -271,7 +271,7 @@ export class IGSFeatureLayerService extends LayerService {
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
       returnCountOnly,
-      resultOffset: (pageNumber - 1) * pageSize,
+      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
     }
   }
