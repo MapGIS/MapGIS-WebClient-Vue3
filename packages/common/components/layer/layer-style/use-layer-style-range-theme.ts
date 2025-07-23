@@ -225,11 +225,21 @@ export const useLayerStyleRangeTheme = (
     const rangeValues = splitMinMaxValue(minMaxValues.min, minMaxValues.max, state.classBreakCount)
     const symbol = defaultSymbol ? defaultSymbol : createRendererSymbol()
     const rangeValueInfos = rangeValues.map(({ min, max }) => {
+      /*
+       * feat(7438): MapBoxgl上IGS要素图层、WFS图层以及GeoJSON图层专题图设置后显示异常
+       * 修改说明:
+       * 1、克隆symbol对象后，删除其Id属性，symbol的Id属性通过后续的Renderer.fromJSON自行生成
+       * 2、后续webclient-javascript库优化MapBoxgl专题图渲染逻辑后更新此处代码
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2025-7-23
+       */
+      const symbolClone = cloneDeep(symbol)
+      delete symbolClone.id
       return {
         minValue: min,
         maxValue: max,
         visible: true,
-        symbol: cloneDeep(symbol)
+        symbol: symbolClone
       }
     })
 
