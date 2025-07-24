@@ -335,7 +335,7 @@ function _jumpService(service) {
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
-      if (service.jump && layer.extent) {
+      if (service.jump) {
         mapView.goTo({
           layer
         })

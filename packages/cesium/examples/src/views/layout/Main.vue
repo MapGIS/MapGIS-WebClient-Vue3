@@ -389,9 +389,11 @@ function _jumpService(service) {
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
-      sceneView.goTo({
-        layer
-      })
+      if (service.jump) {
+        sceneView.goTo({
+          layer
+        })
+      }
     }
   } else {
     sceneView.goTo({
