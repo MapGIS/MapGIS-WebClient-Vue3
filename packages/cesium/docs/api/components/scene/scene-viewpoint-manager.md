@@ -14,11 +14,11 @@
 
 ### 属性
 
-| 参数       | 说明                                                                                                                                                                    | 类型  | 默认值                                         | 版本 |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------- | ---- |
-| commands   | 视点命令列表，形如[{id,label,icon,action\}]，存在内置flyTo、edit、delete命令ID，对于外部命令需要传入完整属性，对内置命令只需要传入ID，action为函数，参数形如(viewpoint) | array | [{id: 'flyTo'\},{id: 'edit'\},{id: 'delete'\}] |      |
-| viewpoints | 视点列表                                                                                                                                                                | array | []                                             |      |
-| toolbar    | 工具栏                                                                                                                                                                  | slot  |                                                |      |
+| 参数       | 说明                                                                                                                                                                    | 类型                                | 默认值                                         | 版本 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------- | ---- |
+| commands   | 视点命令列表，形如[{id,label,icon,action\}]，存在内置flyTo、edit、delete命令ID，对于外部命令需要传入完整属性，对内置命令只需要传入ID，action为函数，参数形如(viewpoint) | array                               | [{id: 'flyTo'\},{id: 'edit'\},{id: 'delete'\}] |      |
+| viewpoints | 视点列表                                                                                                                                                                | [ViewpointGroup[]](#ViewpointGroup) | []                                             |      |
+| toolbar    | 工具栏                                                                                                                                                                  | slot                                |                                                |      |
 
 ### 方法
 
@@ -29,3 +29,40 @@
 | clear         | 清除视点飞行状态和视点数据 |      |
 
 :::
+
+### ViewpointGroup
+
+视点分组。
+
+```typescript
+export interface ViewpointGroup {
+  id: string // id
+  name: string // 名称
+  items: Viewpoint[] // 视点集合
+}
+```
+
+### Viewpoint
+
+视点对象。
+
+```typescript
+export interface Viewpoint {
+  id: string // id
+  name: string // 名称
+  image: string // 视点缩略图的路径
+  duration: number // 视点跳转所需的时间（秒）
+  // 视点位置
+  destination: {
+    x: number
+    y: number
+    z: number
+  }
+  // 视点朝向
+  orientation: {
+    heading: number
+    pitch: number
+    roll: number
+  }
+}
+```
