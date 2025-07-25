@@ -48,7 +48,7 @@ export const useModelCutting = (
     minCutting: 0,
     maxCutting: 0,
     // 图层类型列表
-    layerTypes: [LayerType.M3DModelCache],
+    layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
