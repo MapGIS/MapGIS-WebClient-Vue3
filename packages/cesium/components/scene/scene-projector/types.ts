@@ -1,17 +1,19 @@
 import {} from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 
-export interface ProjectorLayerList {
+export interface ProjectorLayer {
   id: string
   name: string
-  projectorList: ProjectorList[]
+  projectorList: Projector[]
 }
 
-export interface ProjectorList {
+export interface Projector {
   id: string
   name: string
+  description: string
   isProjected: boolean
   projectorType: string
+  image: string
   videoSource: {
     protocol: string
     videoUrl: string
@@ -32,6 +34,7 @@ export interface ProjectorList {
   pass: number
   showLine: boolean
   areaCoords: Array<any>
+  areaType: string
   heightReference: number
   offsetHeight: number
 }
@@ -41,7 +44,7 @@ export const sceneProjectorProps = {
    * @description 投放列表，以图层分类
    */
   projectors: {
-    type: Array as PropType<ProjectorLayerList[]>,
+    type: Array as PropType<ProjectorLayer[]>,
     default: () => []
   },
   /**
