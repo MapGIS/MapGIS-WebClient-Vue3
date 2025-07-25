@@ -26,7 +26,7 @@
 
 | 参数           | 说明                                                             | 类型                  | 默认值 | 版本 |
 | -------------- | ---------------------------------------------------------------- | --------------------- | ------ | ---- |
-| basemapList    | 底图列表                                                         | [Basemap[]](#Basemap) | []     |      |
+| basemapList    | 底图列表                                                         | [Basemap[]](#basemap) | []     |      |
 | indexBasemapId | 索引底图标识，与底图列表中其中一项的id保持一致，始终添加在最上面 | string                | ''     |      |
 | singleMode     | 单底图模式                                                       | boolean               | false  |      |
 | show           | 显示底图                                                         | boolean               | true   |      |

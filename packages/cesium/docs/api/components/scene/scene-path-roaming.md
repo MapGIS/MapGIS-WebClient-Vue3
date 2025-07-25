@@ -25,8 +25,8 @@
 | 参数     | 说明                                                                                                                                            | 类型                                    | 默认值                            | 版本 |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------- | ---- |
 | commands | 工具栏命令列表，形如[{id,label,icon,action\}]，存在内置import、export命令ID，对于外部命令需要传入完整属性，对内置命令只需要传入ID，action为函数 | array                                   | [{id: 'import'\},{id: 'export'\}] |      |
-| paths    | 漫游路线列表                                                                                                                                    | [PathRoamingPath[]](#PathRoamingPath)   | []                                |      |
-| models   | 漫游模型列表                                                                                                                                    | [PathRoamingModel[]](#PathRoamingModel) | []                                |      |
+| paths    | 漫游路线列表                                                                                                                                    | [PathRoamingPath[]](#pathroamingpath)   | []                                |      |
+| models   | 漫游模型列表                                                                                                                                    | [PathRoamingModel[]](#pathroamingmodel) | []                                |      |
 
 ### 方法
 

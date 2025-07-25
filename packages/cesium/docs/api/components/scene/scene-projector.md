@@ -20,7 +20,7 @@
 
 | 参数                   | 说明                                     | 类型                                | 默认值                                                 | 版本 |
 | ---------------------- | ---------------------------------------- | ----------------------------------- | ------------------------------------------------------ | ---- |
-| projectors             | 投放列表，以图层分类                     | [ProjectorLayer[]](#ProjectorLayer) | []                                                     |      |
+| projectors             | 投放列表，以图层分类                     | [ProjectorLayer[]](#projectorlayer) | []                                                     |      |
 | defaultSelectedLayerId | 默认选择的图层ID                         | string                              | ''                                                     |      |
 | maxProjectedNum        | 最大处于投放状态的投放数量，超出后会提示 | number                              | 10                                                     |      |
 | disabledImageUrlInput  | 是否禁止输入图片地址                     | boolean                             | false                                                  |      |
