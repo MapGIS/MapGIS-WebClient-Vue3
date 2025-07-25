@@ -12,6 +12,7 @@
           ref="layerSelectRef"
           v-model:value="checkedLayerId"
           :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
           :multiple="false"
           treeDefaultExpandAll
         />
@@ -547,8 +548,11 @@ const {
   extendPropsDataSource,
   extensionOptionsDataSource,
   checkedLayerId,
+  // 下面是计算属性
   showLayerSelect,
+  // 下面是普通数据
   layerTypes,
+  sublayerTypes,
   lengthUnitOptions,
   pictureFormatOptions,
   elevationInfoModeOptions,
@@ -565,6 +569,7 @@ const {
   activeLayerUIConfig,
   opacityUIConfig,
   collapseUIConfig,
+  // 下面是方法
   changeLayerAttribute,
   changeElevationInfo,
   changeExtent,

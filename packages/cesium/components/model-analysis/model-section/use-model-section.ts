@@ -17,7 +17,7 @@ export const useModelSection = (
 
   const { zondy, Cesium, viewer, sceneView } = useScene()
   const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
-  const { LayerType } = zondy.enum
+  const { LayerType, SubLayerType } = zondy.enum
 
   // 状态数据
   const state = reactive({
@@ -25,11 +25,13 @@ export const useModelSection = (
     sectionDirection: SectionDirectionEnum.Vertical,
     sectionSize: 1000,
     // 当前选中图层的id
-    checkedLayerId: ''
+    checkedLayerId: '',
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
 
-  // 支持的图层类型
-  const layerTypes = [LayerType.M3DModelCache]
   // 绘制工具
   let drawTool = null
 
@@ -147,7 +149,6 @@ export const useModelSection = (
 
   return {
     ...toRefs(state),
-    layerTypes,
     sectionDescription,
     isAnalysisDisabled,
     updateLayers,

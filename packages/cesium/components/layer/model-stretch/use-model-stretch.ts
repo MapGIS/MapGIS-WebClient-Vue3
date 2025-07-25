@@ -3,6 +3,7 @@ import type { SetupContext } from 'vue'
 import type { ModelStretchProps, ModelStretchEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { getInnerLayerAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
 export const useModelStretch = (
   props: ModelStretchProps,
@@ -22,7 +23,11 @@ export const useModelStretch = (
     stretchReferenceHeight: props.stretchReferenceHeight,
     enableModelTextureScale: props.enableModelTextureScale,
     // 模型拉伸图层标题对
-    stretchLayerTitlePair: { title: '', tip: '' }
+    stretchLayerTitlePair: { title: '', tip: '' },
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 模型拉伸图层

@@ -4,7 +4,7 @@ import type { LayerAttributeProps, LayerAttributeEmits } from './types'
 import { LayerAttributeTitle, LayerAttributeType } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
-import { LayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
 
 interface UIConfigItem {
   label: string
@@ -88,6 +88,20 @@ export const useLayerAttribute = (
     LayerType.IGSScene,
     LayerType.M3DModelCache,
     LayerType.cesium3DTilesModelCache
+  ]
+
+  // 子图层类型
+  const sublayerTypes = [
+    SubLayerType.IGSMapImageSub,
+    SubLayerType.IGSVectorTileSub,
+    SubLayerType.IGSSceneSub,
+    SubLayerType.IGSSceneSubMapRef,
+    SubLayerType.IGSSceneSubM3DCache,
+    SubLayerType.IGSSceneSubTerrian,
+    SubLayerType.IGSSceneSubLabel,
+    SubLayerType.ArcGISMapImageSub,
+    SubLayerType.ArcGISVectorTileSub,
+    SubLayerType.WMSSub
   ]
 
   // 长度单位选择项
@@ -1197,8 +1211,11 @@ export const useLayerAttribute = (
 
   return {
     ...toRefs(state),
+    // 下面是计算属性
     showLayerSelect,
+    // 下面是普通数据
     layerTypes,
+    sublayerTypes,
     lengthUnitOptions,
     pictureFormatOptions,
     elevationInfoModeOptions,
@@ -1209,6 +1226,7 @@ export const useLayerAttribute = (
     outFieldsColumns,
     extendPropsColumns,
     extensionOptionsColumns,
+    // 下面是方法
     changeLayerAttribute,
     changeElevationInfo,
     changeExtent,

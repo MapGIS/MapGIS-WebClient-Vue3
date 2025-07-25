@@ -1,10 +1,11 @@
 import { reactive, toRefs, computed, onUnmounted, watch, onDeactivated } from 'vue'
+import type { SetupContext } from 'vue'
+import type { ModelCuttingProps, ModelCuttingEmits } from './types'
+import { CuttingTypeEnum } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
-import { CuttingTypeEnum } from './types'
-import type { SetupContext } from 'vue'
-import type { ModelCuttingProps, ModelCuttingEmits } from './types'
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
 export const useModelCutting = (
   props: ModelCuttingProps,
@@ -45,7 +46,11 @@ export const useModelCutting = (
     minHeight: 0,
     maxHeight: 0,
     minCutting: 0,
-    maxCutting: 0
+    maxCutting: 0,
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 分析工具

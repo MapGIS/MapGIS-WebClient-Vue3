@@ -5,7 +5,7 @@ import { CompareModeEnum } from './types'
 import { zondy } from '@mapgis/webclient-common'
 import { useScene, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 
-const { LayerType } = zondy.enum
+const { LayerType, SubLayerType } = zondy.enum
 
 export const useSceneCompare = (
   props: SceneCompareProps,
@@ -23,56 +23,51 @@ export const useSceneCompare = (
   const state = reactive({
     // 选中图层Id集合
     checkedLayerIds: [],
-    // 参与卷帘的图层类型
-    layerTypes: [],
     // 是否使用卷帘
     useCompare: true,
     // 卷帘模式
     mode: props.mode || CompareModeEnum.vertical,
     // 卷帘模式选项
-    modeOptions: [],
+    modeOptions: [
+      {
+        label: '左右结构',
+        value: CompareModeEnum.vertical
+      },
+      {
+        label: '上下结构',
+        value: CompareModeEnum.horizontal
+      }
+    ],
     // 屏蔽方向,值为1和2
     // 当卷帘模式为'vertical'(左右结构)时,1表示屏蔽左侧,2表示屏蔽右侧
     // 当卷帘模式为'horizontal'(上下结构)时,1表示屏蔽上侧,2表示屏蔽下侧
-    direction: props.direction || 1
+    direction: props.direction || 1,
+    // 参与卷帘的图层类型
+    layerTypes: [
+      LayerType.ArcGISMapImage,
+      LayerType.ArcGISTile,
+      LayerType.ArcGISVectorTile,
+      LayerType.IGSFeature,
+      LayerType.GeoJSON,
+      LayerType.IGSImage,
+      LayerType.IGSImageTile,
+      LayerType.IGSMapImage,
+      LayerType.IGSTile,
+      LayerType.IGSVectorTile,
+      LayerType.WMS,
+      LayerType.WMTS,
+      LayerType.WFS,
+      LayerType.webTile,
+      LayerType.IGSScene,
+      LayerType.M3DModelCache,
+      LayerType.cesium3DTilesModelCache
+    ],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
-
-  // 参与卷帘的图层类型
-  state.layerTypes = [
-    LayerType.ArcGISMapImage,
-    LayerType.ArcGISTile,
-    LayerType.ArcGISVectorTile,
-    LayerType.IGSFeature,
-    LayerType.GeoJSON,
-    LayerType.IGSImage,
-    LayerType.IGSImageTile,
-    LayerType.IGSMapImage,
-    LayerType.IGSTile,
-    LayerType.IGSVectorTile,
-    LayerType.WMS,
-    LayerType.WMTS,
-    LayerType.WFS,
-    LayerType.webTile,
-    LayerType.IGSScene,
-    LayerType.M3DModelCache,
-    LayerType.cesium3DTilesModelCache
-  ]
-
-  // 卷帘模式选项
-  state.modeOptions = [
-    {
-      label: '左右结构',
-      value: CompareModeEnum.vertical
-    },
-    {
-      label: '上下结构',
-      value: CompareModeEnum.horizontal
-    }
-  ]
 
   // 参与卷帘的图层对象集
   let innerLayers
-
   // 卷帘操控元素
   let sliderElement
   // 卷帘操控元素的class类

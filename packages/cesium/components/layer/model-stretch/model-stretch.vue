@@ -5,7 +5,8 @@
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
-          :layerTypes="['m3d-cache']"
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
           :multiple="false"
           treeDefaultExpandAll
           @change="handleLayerSelectChange"
@@ -61,6 +62,8 @@ const {
   stretchReferenceHeight,
   enableModelTextureScale,
   stretchLayerTitlePair,
+  layerTypes,
+  sublayerTypes,
   showLayerSelect,
   handleLayerSelectChange,
   stretch

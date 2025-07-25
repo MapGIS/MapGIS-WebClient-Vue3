@@ -12,6 +12,7 @@
           ref="layerSelectRef"
           v-model:value="checkedLayerId"
           :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
           :multiple="false"
           treeDefaultExpandAll
         />
@@ -524,14 +525,19 @@ const layerSelectRef = ref()
 const {
   layerInfo,
   checkedLayerId,
+  // 下面是计算属性
   showLayerSelect,
+  // 下面是普通数据
+  defined,
   layerTypes,
+  sublayerTypes,
   tileInfoTableColumns,
   headersTableColumns,
   arrayColumns,
   colormapColumns,
   labelUIConfig,
   collapseUIConfig,
+  // 下面是方法
   getTableDataSourceByTileInfo,
   getTableDataSourceByHeaders,
   getTableDataSourceByArray,
@@ -540,8 +546,7 @@ const {
   getSpatialReferenceType,
   getElevationInfoMode,
   getElevationInfoUnit,
-  getLabelTitle,
-  defined
+  getLabelTitle
 } = useLayerInfo(props, emit, layerSelectRef)
 </script>
 

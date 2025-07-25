@@ -3,7 +3,12 @@
     <div :class="[ns.b()]">
       <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
         <a-form-item label="图层">
-          <mapgis-layer-select ref="layerSelectRef" :layerTypes="layerTypes" v-model:value="checkedLayerIds" />
+          <mapgis-layer-select
+            ref="layerSelectRef"
+            :layerTypes="layerTypes"
+            :sublayerTypes="sublayerTypes"
+            v-model:value="checkedLayerIds"
+          />
         </a-form-item>
         <a-form-item label="使用卷帘">
           <a-switch v-model:checked="useCompare" size="small" />
@@ -64,6 +69,7 @@ const {
   modeOptions,
   direction,
   layerTypes,
+  sublayerTypes,
   teleportTo,
   fullExtent,
   handleFirstMapViewLoad,

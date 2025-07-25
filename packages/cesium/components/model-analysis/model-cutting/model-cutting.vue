@@ -8,7 +8,12 @@
       :class="ns.e('form')"
     >
       <a-form-item label="模型缓存图层">
-        <mapgis-layer-select ref="layerSelectRef" v-model:value="checkedLayerIds" />
+        <mapgis-layer-select
+          ref="layerSelectRef"
+          v-model:value="checkedLayerIds"
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
+        />
       </a-form-item>
       <a-form-item label="剖切方式">
         <a-select v-model:value="cuttingType" @change="handleCuttingTypeChange">
@@ -124,6 +129,8 @@ const {
   maxHeight,
   minCutting,
   maxCutting,
+  layerTypes,
+  sublayerTypes,
   cuttingTypeOptions,
   cuttingType,
   isAnalysisDisabled,

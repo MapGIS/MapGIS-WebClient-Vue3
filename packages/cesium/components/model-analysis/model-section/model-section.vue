@@ -18,6 +18,7 @@
           ref="layerSelectRef"
           v-model:value="checkedLayerId"
           :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
           :filterLayerCallBack="filterLayerCallBack"
           :multiple="false"
           treeDefaultExpandAll
@@ -64,6 +65,7 @@ const {
   checkedLayerId,
   isAnalysisDisabled,
   layerTypes,
+  sublayerTypes,
   filterLayerCallBack,
   updateLayers,
   analysis,

@@ -5,7 +5,7 @@ import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync, getLayerName } from '@mapgis/webclient-vue3-common-utils'
 import { LayerInfoShowType, LayerIndoShowTitle } from './types'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
-import { LayerType, defined } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType, defined } from '@mapgis/webclient-common'
 
 export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfoEmits>['emit'], layerSelectRef) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -34,13 +34,27 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     LayerType.IGSMapImage,
     LayerType.IGSTile,
     LayerType.IGSVectorTile,
-    LayerType.WMS,
     LayerType.WMTS,
+    LayerType.WMS,
     LayerType.WFS,
     LayerType.webTile,
     LayerType.IGSScene,
     LayerType.M3DModelCache,
     LayerType.cesium3DTilesModelCache
+  ]
+
+  // 子图层类型
+  const sublayerTypes = [
+    SubLayerType.IGSMapImageSub,
+    SubLayerType.IGSVectorTileSub,
+    SubLayerType.IGSSceneSub,
+    SubLayerType.IGSSceneSubMapRef,
+    SubLayerType.IGSSceneSubM3DCache,
+    SubLayerType.IGSSceneSubTerrian,
+    SubLayerType.IGSSceneSubLabel,
+    SubLayerType.ArcGISMapImageSub,
+    SubLayerType.ArcGISVectorTileSub,
+    SubLayerType.WMSSub
   ]
 
   // 瓦片lods表格列
@@ -814,14 +828,19 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
 
   return {
     ...toRefs(state),
+    // 下面是计算属性
     showLayerSelect,
+    // 下面是普通数据
+    defined,
     layerTypes,
+    sublayerTypes,
     tileInfoTableColumns,
     headersTableColumns,
     arrayColumns,
     colormapColumns,
     labelUIConfig,
     collapseUIConfig,
+    // 下面是方法
     getTableDataSourceByTileInfo,
     getTableDataSourceByHeaders,
     getTableDataSourceByArray,
@@ -830,7 +849,6 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     getSpatialReferenceType,
     getElevationInfoMode,
     getElevationInfoUnit,
-    getLabelTitle,
-    defined
+    getLabelTitle
   }
 }

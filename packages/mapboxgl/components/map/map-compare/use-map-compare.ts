@@ -25,14 +25,21 @@ export const useMapCompare = (
   const state = reactive({
     // 选中图层Id集合
     checkedLayerIds: [],
-    // 参与卷帘的图层类型
-    layerTypes: [],
     // 是否使用卷帘
     useCompare: true,
     // 卷帘模式
     mode: props.mode || CompareModeEnum.vertical,
     // 卷帘模式选项
-    modeOptions: [],
+    modeOptions: [
+      {
+        label: '左右结构',
+        value: CompareModeEnum.vertical
+      },
+      {
+        label: '上下结构',
+        value: CompareModeEnum.horizontal
+      }
+    ],
     // 屏蔽方向,值为1和2
     // 当卷帘模式为'vertical'(左右结构)时,1表示屏蔽左侧,2表示屏蔽右侧
     // 当卷帘模式为'horizontal'(上下结构)时,1表示屏蔽上侧,2表示屏蔽下侧
@@ -40,37 +47,26 @@ export const useMapCompare = (
     // 卷帘视图目标容器的id或者className
     teleportTo: undefined,
     // 地图视图最大显示范围
-    fullExtent: undefined
+    fullExtent: undefined,
+    // 参与卷帘的图层类型
+    layerTypes: [
+      LayerType.ArcGISMapImage,
+      LayerType.ArcGISTile,
+      LayerType.ArcGISVectorTile,
+      LayerType.IGSFeature,
+      LayerType.GeoJSON,
+      LayerType.IGSImage,
+      LayerType.IGSImageTile,
+      LayerType.IGSMapImage,
+      LayerType.IGSTile,
+      LayerType.IGSVectorTile,
+      LayerType.WMS,
+      LayerType.WMTS,
+      LayerType.webTile
+    ],
+    // 子图层类型列表
+    sublayerTypes: []
   })
-
-  // 参与卷帘的图层类型
-  state.layerTypes = [
-    LayerType.ArcGISMapImage,
-    LayerType.ArcGISTile,
-    LayerType.ArcGISVectorTile,
-    LayerType.IGSFeature,
-    LayerType.GeoJSON,
-    LayerType.IGSImage,
-    LayerType.IGSImageTile,
-    LayerType.IGSMapImage,
-    LayerType.IGSTile,
-    LayerType.IGSVectorTile,
-    LayerType.WMS,
-    LayerType.WMTS,
-    LayerType.webTile
-  ]
-
-  // 卷帘模式选项
-  state.modeOptions = [
-    {
-      label: '左右结构',
-      value: CompareModeEnum.vertical
-    },
-    {
-      label: '上下结构',
-      value: CompareModeEnum.horizontal
-    }
-  ]
 
   // 第一个卷帘视图
   let firstMapView
