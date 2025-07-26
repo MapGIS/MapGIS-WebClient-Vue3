@@ -29,7 +29,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326地图文档',
         type: 'igs-map-image',
         url: '/igs/rest/services/Map/湖北省4326/MapServer',
-        thumbnail: '/images/services/commonLayers/hubei4326MapDoc.png',
+        thumbnail: './images/services/commonLayers/hubei4326MapDoc.png',
         state: 0
       },
       {
@@ -37,7 +37,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326瓦片服务',
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/湖北省_4326_normal_3-10/TileServer',
-        thumbnail: '/images/services/commonLayers/hubei4326Tile.png',
+        thumbnail: './images/services/commonLayers/hubei4326Tile.png',
         state: 0
       },
       {
@@ -45,7 +45,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326矢量瓦片',
         type: 'igs-vector-tile',
         url: '/igs/rest/services/VectorTile/湖北省4326矢量瓦片/VectorTileServer',
-        thumbnail: '/images/services/commonLayers/hubei4326VectorTile.png',
+        thumbnail: './images/services/commonLayers/hubei4326VectorTile.png',
         state: 0
       },
       {
@@ -53,7 +53,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326WMS',
         type: 'wms',
         url: '/igs/rest/services/Map/湖北省4326/WMSServer',
-        thumbnail: '/images/services/commonLayers/hubei4326WMS.png',
+        thumbnail: './images/services/commonLayers/hubei4326WMS.png',
         state: 0
       },
       {
@@ -61,7 +61,7 @@ window.SERVICES_CONFIG = [
         title: 'HuBei_4326WMTS',
         type: 'wmts',
         url: '/igs/rest/services/Tile/HuBei_4326/WMTSServer',
-        thumbnail: '/images/services/commonLayers/hubei4326WMTS.png',
+        thumbnail: './images/services/commonLayers/hubei4326WMTS.png',
         state: 0
       },
       {
@@ -73,7 +73,7 @@ window.SERVICES_CONFIG = [
           // 关闭加载图层后默认开启拾取
           enablePickFeatures: false
         },
-        thumbnail: '/images/services/commonLayers/hubei4326ArcGISMapDoc.png',
+        thumbnail: './images/services/commonLayers/hubei4326ArcGISMapDoc.png',
         state: 0
       },
       {
@@ -81,7 +81,7 @@ window.SERVICES_CONFIG = [
         title: '武汉市4547瓦片服务',
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
-        thumbnail: '/images/services/commonLayers/wuhan4547Tile.png',
+        thumbnail: './images/services/commonLayers/wuhan4547Tile.png',
         state: 0
       },
       {
@@ -89,7 +89,7 @@ window.SERVICES_CONFIG = [
         title: '湖北省4326要素服务V2a',
         type: 'igs-feature',
         url: '/igs/rest/services/Map/湖北省4326/FeatureServer/0',
-        thumbnail: '/images/services/commonLayers/hubei4326FeatureV2.png',
+        thumbnail: './images/services/commonLayers/hubei4326FeatureV2.png',
         state: 0
       },
       {
@@ -98,7 +98,7 @@ window.SERVICES_CONFIG = [
         type: 'igs-feature',
         url: '/igs/rest/system/ResourceServer/tempData',
         gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
-        thumbnail: '/images/services/commonLayers/hubei4326FeatureV2.png',
+        thumbnail: './images/services/commonLayers/hubei4326FeatureV2.png',
         state: 0
       },
       {
@@ -107,7 +107,7 @@ window.SERVICES_CONFIG = [
         type: 'igs-feature',
         url: '/igs/rest/mrfs/docs/Map:湖北省4326',
         sublayerId: '0',
-        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
+        thumbnail: './images/services/commonLayers/hubei4326Feature.png',
         state: 0
       },
       {
@@ -117,7 +117,7 @@ window.SERVICES_CONFIG = [
         url: '/igs/rest/mrfs/layer',
         gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
         renderMode: 'server',
-        thumbnail: '/images/services/commonLayers/hubei4326Feature.png',
+        thumbnail: './images/services/commonLayers/hubei4326Feature.png',
         state: 0
       }
     ]
@@ -132,7 +132,7 @@ window.SERVICES_CONFIG = [
         title: '天地图影像',
         type: 'wmts',
         url: 'http://t6.tianditu.gov.cn/img_c/wmts',
-        thumbnail: '/images/services/baseLayers/tiandituImg.png',
+        thumbnail: './images/services/baseLayers/tiandituImg.png',
         state: 1,
         tokenKey: 'tk',
         tokenValue: window.SERVERS_CONFIG.TIANDITU_TOKEN

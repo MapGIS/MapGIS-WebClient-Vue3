@@ -26,8 +26,8 @@ const config = {
 
     return mergeConfig(config, {
       define: {
-        CESIUM_BASE_URL: JSON.stringify('/cesiumStatic'),
-        MAPGIS_BASE_URL: JSON.stringify('/')
+        CESIUM_BASE_URL: JSON.stringify('./cesiumStatic'),
+        MAPGIS_BASE_URL: JSON.stringify('./')
       },
       plugins: [
         vue(),

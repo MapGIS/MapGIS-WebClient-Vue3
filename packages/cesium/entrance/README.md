@@ -113,8 +113,8 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 export default defineConfig({
   define: {
-    CESIUM_BASE_URL: JSON.stringify('/cesiumStatic'),
-    MAPGIS_BASE_URL: JSON.stringify('/')
+    CESIUM_BASE_URL: JSON.stringify('./cesiumStatic'),
+    MAPGIS_BASE_URL: JSON.stringify('./')
   },
   plugins: [
     vue(),

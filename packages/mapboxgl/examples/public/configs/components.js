@@ -20,12 +20,12 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisMapSetting',
         name: '地图设置',
-        thumbnail: '/images/components/map/mapSetting.png'
+        thumbnail: './images/components/map/mapSetting.png'
       },
       {
         component: 'MapgisMapCompare',
         name: '地图卷帘',
-        thumbnail: '/images/components/map/mapCompare.png'
+        thumbnail: './images/components/map/mapCompare.png'
       }
     ]
   }

@@ -20,42 +20,42 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dSceneSetting',
         name: '场景设置',
-        thumbnail: '/images/components/scene/sceneSetting.png'
+        thumbnail: './images/components/scene/sceneSetting.png'
       },
       {
         component: 'Mapgis3dSceneRotate',
         name: '场景旋转',
-        thumbnail: '/images/components/scene/sceneRotate.png'
+        thumbnail: './images/components/scene/sceneRotate.png'
       },
       {
         component: 'Mapgis3dSceneProjector',
         name: '场景投放',
-        thumbnail: '/images/components/scene/sceneProjector.png'
+        thumbnail: './images/components/scene/sceneProjector.png'
       },
       {
         component: 'Mapgis3dScenePathRoaming',
         name: '路线漫游',
-        thumbnail: '/images/components/scene/scenePathRoaming.png'
+        thumbnail: './images/components/scene/scenePathRoaming.png'
       },
       {
         component: 'Mapgis3dSceneFreeRoaming',
         name: '自由漫游',
-        thumbnail: '/images/components/scene/sceneFreeRoaming.png'
+        thumbnail: './images/components/scene/sceneFreeRoaming.png'
       },
       {
         component: 'Mapgis3dSceneViewpointManager',
         name: '视点管理',
-        thumbnail: '/images/components/scene/sceneViewpointManager.png'
+        thumbnail: './images/components/scene/sceneViewpointManager.png'
       },
       {
         component: 'Mapgis3dSceneMeasure',
         name: '场景量算',
-        thumbnail: '/images/components/scene/sceneMeasure.png'
+        thumbnail: './images/components/scene/sceneMeasure.png'
       },
       {
         component: 'Mapgis3dSceneCompare',
         name: '场景卷帘',
-        thumbnail: '/images/components/scene/sceneCompare.png'
+        thumbnail: './images/components/scene/sceneCompare.png'
       }
     ]
   },
@@ -67,17 +67,17 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dModelStretch',
         name: '模型拉伸',
-        thumbnail: '/images/components/layer/modelStretch.png'
+        thumbnail: './images/components/layer/modelStretch.png'
       },
       {
         component: 'Mapgis3dModelTransform',
         name: '模型变换',
-        thumbnail: '/images/components/layer/modelTransform.png'
+        thumbnail: './images/components/layer/modelTransform.png'
       },
       {
         component: 'Mapgis3dModelSetting',
         name: '模型设置',
-        thumbnail: '/images/components/layer/modelSetting.png'
+        thumbnail: './images/components/layer/modelSetting.png'
       }
     ]
   },
@@ -89,37 +89,37 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dSightline',
         name: '通视分析',
-        thumbnail: '/images/components/analysis3d/sightline.png'
+        thumbnail: './images/components/analysis3d/sightline.png'
       },
       {
         component: 'Mapgis3dViewshed',
         name: '可视域分析',
-        thumbnail: '/images/components/analysis3d/viewshed.png'
+        thumbnail: './images/components/analysis3d/viewshed.png'
       },
       {
         component: 'Mapgis3dShadow',
         name: '阴影分析',
-        thumbnail: '/images/components/analysis3d/shadow.png'
+        thumbnail: './images/components/analysis3d/shadow.png'
       },
       {
         component: 'Mapgis3dSkyline',
         name: '天际线分析',
-        thumbnail: '/images/components/analysis3d/skyline.png'
+        thumbnail: './images/components/analysis3d/skyline.png'
       },
       {
         component: 'Mapgis3dElevationProfile',
         name: '高程剖面分析',
-        thumbnail: '/images/components/analysis3d/elevationProfile.png'
+        thumbnail: './images/components/analysis3d/elevationProfile.png'
       },
       {
         component: 'Mapgis3dExcavation',
         name: '开挖分析',
-        thumbnail: '/images/components/analysis3d/excavation.png'
+        thumbnail: './images/components/analysis3d/excavation.png'
       },
       {
         component: 'Mapgis3dFlatten',
         name: '压平分析',
-        thumbnail: '/images/components/analysis3d/flatten.png'
+        thumbnail: './images/components/analysis3d/flatten.png'
       }
     ]
   },
@@ -131,22 +131,22 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dTerrainSlope',
         name: '坡度坡向分析',
-        thumbnail: '/images/components/terrainAnalysis/terrainSlope.png'
+        thumbnail: './images/components/terrainAnalysis/terrainSlope.png'
       },
       {
         component: 'Mapgis3dTerrainIsoline',
         name: '等值线分析',
-        thumbnail: '/images/components/terrainAnalysis/terrainIsoline.png'
+        thumbnail: './images/components/terrainAnalysis/terrainIsoline.png'
       },
       {
         component: 'Mapgis3dTerrainInundation',
         name: '淹没分析',
-        thumbnail: '/images/components/terrainAnalysis/terrainInundation.png'
+        thumbnail: './images/components/terrainAnalysis/terrainInundation.png'
       },
       {
         component: 'Mapgis3dTerrainEarthwork',
         name: '填挖方分析',
-        thumbnail: '/images/components/terrainAnalysis/terrainEarthwork.png'
+        thumbnail: './images/components/terrainAnalysis/terrainEarthwork.png'
       }
     ]
   },
@@ -158,17 +158,17 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dModelHeightLimited',
         name: '限高分析',
-        thumbnail: '/images/components/modelAnalysis/heightLimited.png'
+        thumbnail: './images/components/modelAnalysis/heightLimited.png'
       },
       {
         component: 'Mapgis3dModelCutting',
         name: '剖切分析',
-        thumbnail: '/images/components/modelAnalysis/cutting.png'
+        thumbnail: './images/components/modelAnalysis/cutting.png'
       },
       {
         component: 'Mapgis3dModelSection',
         name: '剖面分析',
-        thumbnail: '/images/components/modelAnalysis/section.png'
+        thumbnail: './images/components/modelAnalysis/section.png'
       }
     ]
   },
@@ -180,7 +180,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dParticleSystem',
         name: '粒子系统',
-        thumbnail: '/images/components/specialEffects/particleSystem.png'
+        thumbnail: './images/components/specialEffects/particleSystem.png'
       }
     ]
   }

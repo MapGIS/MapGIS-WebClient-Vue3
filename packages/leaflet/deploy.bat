@@ -35,7 +35,7 @@ call yarn storybook:build
 
 robocopy "%EXAMPLES_RELEASE_DIR%" "%SERVER_DIR%\examples" /E /MIR /IT
 
-robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\mapgis-webclient-vue3-leaflet-docs" /E /MIR /IT
+robocopy "%DOCS_RELEASE_DIR%" "%SERVER_DIR%\docs" /E /MIR /IT
 
 robocopy "%STORYBOOK_RELEASE_DIR%" "%SERVER_DIR%\storybook" /E /MIR /IT
 

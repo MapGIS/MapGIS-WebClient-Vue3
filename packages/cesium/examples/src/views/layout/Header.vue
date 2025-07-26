@@ -10,10 +10,10 @@
           <ThemeSetting></ThemeSetting>
         </div>
         <div class="item">
-          <a href="/mapgis-webclient-vue3-cesium-docs" target="_blank">文档</a>
+          <a href="../docs" target="_blank">文档</a>
         </div>
         <div class="item">
-          <a href="/storybook" target="_blank">Storybook</a>
+          <a href="../storybook" target="_blank">Storybook</a>
         </div>
       </a-space>
     </div>

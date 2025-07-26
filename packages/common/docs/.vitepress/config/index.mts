@@ -26,8 +26,8 @@ export default defineConfigWithTheme({
   },
   vite: {
     define: {
-      CESIUM_BASE_URL: JSON.stringify(shared.base ? `${shared.base}cesiumStatic` : '/cesiumStatic'),
-      MAPGIS_BASE_URL: JSON.stringify(shared.base || '/')
+      CESIUM_BASE_URL: JSON.stringify(shared.base ? `${shared.base}cesiumStatic` : './cesiumStatic'),
+      MAPGIS_BASE_URL: JSON.stringify(shared.base || './')
     },
     plugins: [
       {

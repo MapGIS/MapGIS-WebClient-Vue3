@@ -899,7 +899,7 @@ export const SizeStory: Story = {
 
 ```text
 ├── examples                        // 组件库示例项目静态资源
-├── mapgis-webclient-vue3-ui-docs    // 组件库文档项目静态资源
+├── docs                            // 组件库文档项目静态资源
 ├── storybook                       // 组件库故事项目静态资源
 ```
 
@@ -908,22 +908,22 @@ export const SizeStory: Story = {
 ```js
 	server {
         listen       8888;
-        location / {
+        location /vue3/ui/examples {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI/examples;
-            try_files $uri $uri/ /index.html;
+            alias  D:/MapGIS-WebClient-Vue3-UI/examples;
+            try_files $uri $uri/ /vue3/ui/examples/index.html;
         }
 
-        location /mapgis-webclient-vue3-ui-docs {
+        location /vue3/ui/docs {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI;
-            try_files $uri $uri/ /mapgis-webclient-vue3-ui-docs/index.html;
+            alias  D:/MapGIS-WebClient-Vue3-UI/docs;
+            try_files $uri $uri/ /vue3/ui/docs/index.html;
         }
 
-        location /storybook {
+        location /vue3/ui/storybook {
             index  index.html;
-            root  D:/MapGIS-WebClient-Vue3-UI;
-            try_files $uri $uri/ /storybook/index.html;
+            alias  D:/MapGIS-WebClient-Vue3-UI/storybook;
+            try_files $uri $uri/ /vue3/ui/storybook/index.html;
         }
 
         location @router {

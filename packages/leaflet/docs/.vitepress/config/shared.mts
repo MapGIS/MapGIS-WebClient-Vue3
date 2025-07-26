@@ -7,8 +7,8 @@ import container from 'markdown-it-container'
 export const shared = defineConfig({
   title: 'MapGIS WebClient Vue3 Leaflet',
   description: 'MapGIS WebClient Vue3 Leaflet by Vue3 + TS',
-  base: '/mapgis-webclient-vue3-leaflet-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-leaflet-docs/favicon.ico' }]],
+  base: '/vue3/leaflet/docs/',
+  head: [['link', { rel: 'icon', href: '/vue3/leaflet/docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',

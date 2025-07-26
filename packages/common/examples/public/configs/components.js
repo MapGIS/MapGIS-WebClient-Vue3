@@ -20,22 +20,22 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisZoom',
         name: '缩放',
-        thumbnail: '/images/components/view/zoom.png'
+        thumbnail: './images/components/view/zoom.png'
       },
       {
         component: 'MapgisScreenshot',
         name: '屏幕快照',
-        thumbnail: '/images/components/view/screenshot.png'
+        thumbnail: './images/components/view/screenshot.png'
       },
       {
         component: 'MapgisBasicMeasure',
         name: '量算',
-        thumbnail: '/images/components/view/basicMeasure.png'
+        thumbnail: './images/components/view/basicMeasure.png'
       },
       {
         component: 'MapgisScale',
         name: '比例尺',
-        thumbnail: '/images/components/view/scale.png'
+        thumbnail: './images/components/view/scale.png'
       }
     ]
   },
@@ -47,37 +47,37 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisLayerManager',
         name: '图层管理',
-        thumbnail: '/images/components/layer/layerManager.png'
+        thumbnail: './images/components/layer/layerManager.png'
       },
       {
         component: 'MapgisLayerInfo',
         name: '图层信息',
-        thumbnail: '/images/components/layer/layerInfo.png'
+        thumbnail: './images/components/layer/layerInfo.png'
       },
       {
         component: 'MapgisLayerAttribute',
         name: '图层属性',
-        thumbnail: '/images/components/layer/layerAttribute.png'
+        thumbnail: './images/components/layer/layerAttribute.png'
       },
       {
         component: 'MapgisLayerStyle',
         name: '图层样式',
-        thumbnail: '/images/components/layer/layerStyle.png'
+        thumbnail: './images/components/layer/layerStyle.png'
       },
       {
         component: 'MapgisSymbolStyle',
         name: '符号样式',
-        thumbnail: '/images/components/layer/symbolStyle.png'
+        thumbnail: './images/components/layer/symbolStyle.png'
       },
       {
         component: 'MapgisLabelStyle',
         name: '注记样式',
-        thumbnail: '/images/components/layer/labelStyle.png'
+        thumbnail: './images/components/layer/labelStyle.png'
       },
       {
         component: 'MapgisBasemapManager',
         name: '底图管理',
-        thumbnail: '/images/components/layer/basemapManager.png'
+        thumbnail: './images/components/layer/basemapManager.png'
       }
     ]
   },
@@ -89,12 +89,12 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisFeatureQuery',
         name: '要素查询',
-        thumbnail: '/images/components/query/featureQuery.png'
+        thumbnail: './images/components/query/featureQuery.png'
       },
       {
         component: 'MapgisAttributeQuery',
         name: '属性查询',
-        thumbnail: '/images/components/query/attributeQuery.png'
+        thumbnail: './images/components/query/attributeQuery.png'
       }
     ]
   },
@@ -106,7 +106,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisBasicPlotting',
         name: '基础标绘',
-        thumbnail: '/images/components/plotting/basicPlotting.png'
+        thumbnail: './images/components/plotting/basicPlotting.png'
       }
     ]
   }

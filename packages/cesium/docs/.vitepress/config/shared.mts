@@ -7,8 +7,8 @@ import container from 'markdown-it-container'
 export const shared = defineConfig({
   title: 'MapGIS WebClient Vue3 Cesium',
   description: 'MapGIS WebClient Vue3 Cesium by Vue3 + TS',
-  base: '/mapgis-webclient-vue3-cesium-docs/',
-  head: [['link', { rel: 'icon', href: '/mapgis-webclient-vue3-cesium-docs/favicon.ico' }]],
+  base: '/vue3/cesium/docs/',
+  head: [['link', { rel: 'icon', href: '/vue3/cesium/docs/favicon.ico' }]],
   themeConfig: {
     i18nRouting: true,
     logo: '/logo.png',
