@@ -34,3 +34,5 @@ pnpm-debug.log*
 /**/public/webclient-cesium-plugin-resource
 
 stats.html
+
+*-lock.yaml
