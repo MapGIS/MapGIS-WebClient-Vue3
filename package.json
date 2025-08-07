@@ -152,6 +152,7 @@
     "@turf/boolean-contains": "^6.5.0",
     "@turf/boolean-disjoint": "^6.5.0",
     "@turf/helpers": "^6.5.0",
+    "@turf/turf": "^6.5.0",
     "@vueuse/core": "^10.11.1",
     "ant-design-vue": "^4.2.6",
     "dayjs": "^1.11.13",

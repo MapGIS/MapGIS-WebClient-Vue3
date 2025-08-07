@@ -183,5 +183,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: './images/components/specialEffects/particleSystem.png'
       }
     ]
+  },
+  {
+    id: 'simulation',
+    name: '模拟仿真',
+    icon: 'specialEffects',
+    children: [
+      {
+        component: 'Mapgis3dPondingSimulation',
+        name: '积水仿真',
+        thumbnail: './images/components/specialEffects/particleSystem.png'
+      }
+    ]
   }
 ]

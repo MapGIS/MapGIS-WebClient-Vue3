@@ -148,5 +148,16 @@
         "link": "particle-system"
       }
     ]
+  },
+  {
+    "text": "模拟仿真",
+    "collapsed": false,
+    "base": "/api/components/simulation/",
+    "items": [
+      {
+        "text": "PondingSimulation 积水仿真",
+        "link": "ponding-simulation"
+      }
+    ]
   }
 ]
