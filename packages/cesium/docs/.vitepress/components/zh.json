@@ -148,5 +148,16 @@
         "link": "particle-system"
       }
     ]
+  },
+  {
+    "text": "Simulation 模拟仿真",
+    "collapsed": false,
+    "base": "/api/components/simulation/",
+    "items": [
+      {
+        "text": "FlowField 流场可视化",
+        "link": "flow-field"
+      }
+    ]
   }
 ]

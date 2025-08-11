@@ -183,5 +183,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: './images/components/specialEffects/particleSystem.png'
       }
     ]
+  },
+  {
+    id: 'simulation',
+    name: '模拟仿真',
+    icon: 'specialEffects',
+    children: [
+      {
+        component: 'Mapgis3dFlowField',
+        name: '流场可视化',
+        thumbnail: './images/components/specialEffects/particleSystem.png'
+      }
+    ]
   }
 ]
