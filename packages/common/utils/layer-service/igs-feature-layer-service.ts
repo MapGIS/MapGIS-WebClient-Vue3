@@ -1,4 +1,4 @@
-import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
+import type { ExportOptions, LayerField, LayerQueryOptions, LayerStatisticsOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
 import { exportLayerAttributes } from './layer-export'
 import { zondy } from '@mapgis/webclient-common'
@@ -225,6 +225,18 @@ export class IGSFeatureLayerService extends LayerService {
 
   async queryFeatures(options: LayerQueryOptions): Promise<any> {
     const queryResult = await this.layer.queryFeatures(this._convertQueryOptions(options))
+
+    return queryResult.features
+  }
+
+  async queryStatistics(options: LayerStatisticsOptions): Promise<any> {
+    const { outStatistics, groupFields } = options
+    const queryOptions = {
+      outStatistics,
+      groupByFieldsForStatistics: groupFields
+    }
+
+    const queryResult = await this.layer.queryFeatures(queryOptions)
 
     return queryResult.features
   }

@@ -1,0 +1,75 @@
+<template>
+  <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
+    <mapgis-attribute-statistics class="mapgis-component-panel" v-bind="props"></mapgis-attribute-statistics>
+    <div class="engine-select-wrapper">
+      <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
+        <a-radio-button value="cesium">cesium</a-radio-button>
+      </a-radio-group>
+    </div>
+  </component>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { zondy, Map } from '@mapgis/webclient-common'
+
+const { StatisticType } = zondy.enum
+const props = {
+  layerId: 'hubei4326MapDoc',
+  sublayerId: '0',
+  initGroupField: 'ID',
+  initGroupMode: 'single',
+  initStatisticsField: ['mpArea'],
+  initStatisticsType: StatisticType.functionSum
+}
+
+const test = ref(false)
+
+const map = new Map()
+
+let engine = ref('cesium')
+
+const viewComponentName = computed(() => {
+  switch (engine.value) {
+    case 'mapboxgl':
+      return 'MapgisMapboxglWebMap'
+    case 'cesium':
+      return 'MapgisCesiumWebScene'
+  }
+
+  return ''
+})
+
+function handleLoad(payload) {
+  const sceneView = payload.sceneView
+  const mapView = payload.mapView
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  let tiandituImgLayer = map.findLayerById(tiandituImg.id)
+  if (!tiandituImgLayer) {
+    tiandituImgLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+    map.add(tiandituImgLayer)
+  }
+
+  // 添加湖北省地图服务
+  const hubei4326MapDoc = globalThis.getServiceURL('hubei4326MapDoc')
+  let hubei4326MapDocLayer = map.findLayerById(hubei4326MapDoc.id)
+  if (!hubei4326MapDocLayer) {
+    hubei4326MapDocLayer = new zondy.layer.IGSMapImageLayer({ ...hubei4326MapDoc })
+    map.add(hubei4326MapDocLayer)
+  }
+
+  if (sceneView) {
+    sceneView.flyTo({
+      center: [112.246, 31.072, 1200000]
+    })
+  } else if (mapView) {
+    mapView.flyTo({
+      center: [112.246, 31.072],
+      zoom: 5
+    })
+  }
+}
+</script>

@@ -30,6 +30,11 @@ export interface LayerQueryOptions {
   pageSize?: number
 }
 
+export interface LayerStatisticsOptions {
+  outStatistics?: object[]
+  groupFields?: string
+}
+
 export interface ExportOptions {
   f?: string
   fileName?: string
@@ -103,6 +108,13 @@ export abstract class LayerService {
     throw new Error(
       `Method 'exportAttributes()' must be implemented in a subclass. args: queryOptions = ${queryOptions}; exportOptions = ${exportOptions}`
     )
+  }
+
+  /**
+   * 获取图层统计信息
+   */
+  queryStatistics(options: LayerStatisticsOptions): Promise<any> {
+    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: options = ${options}`)
   }
 }
 
