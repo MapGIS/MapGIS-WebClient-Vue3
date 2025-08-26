@@ -1,0 +1,116 @@
+import { ref, watch, provide, onMounted, toRaw } from 'vue'
+import type { SetupContext } from 'vue'
+import type { WebMapProps, WebMapEmits } from './types'
+import { Point, ViewEventType } from '@mapgis/webclient-common'
+import { MapViewLeaflet } from '@mapgis/webclient-leaflet-plugin'
+import { useStatusbar } from '@mapgis/webclient-vue3-leaflet-hooks'
+import L from '@mapgis/leaflet'
+import '@mapgis/leaflet/dist/leaflet.css'
+
+export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['emit']) => {
+  const { createStatusbar } = useStatusbar()
+
+  const initialized = ref(false)
+  const selfCenter = ref<Point>(undefined)
+  let mapView
+
+  watch(
+    () => props.center,
+    () => {
+      if (props.center instanceof Array) {
+        selfCenter.value = new Point({ coordinates: props.center })
+      } else {
+        selfCenter.value = props.center
+      }
+      if (mapView) {
+        mapView.setCenter(selfCenter.value)
+      }
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => props.map,
+    val => {
+      if (!val) return
+      if (mapView) {
+        mapView.setMap(toRaw(val))
+      }
+    }
+  )
+
+  watch(
+    () => props.extent,
+    val => {
+      if (mapView) {
+        mapView.setExtent(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.scale,
+    val => {
+      if (mapView) {
+        mapView.setScale(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.zoom,
+    val => {
+      if (mapView) {
+        mapView.setZoom(val)
+      }
+    }
+  )
+
+  onMounted(() => {
+    init()
+  })
+
+  function init() {
+    mapView = new MapViewLeaflet({
+      zoomControl: false,
+      ...props,
+      map: toRaw(props.map),
+      center: selfCenter.value,
+      viewId: props.viewId
+    })
+
+    //提供给子组件
+    provide('zondy', globalThis.zondy)
+    provide('L', L)
+    provide('mapView', mapView)
+    provide('map', mapView.map)
+
+    // 初始化状态栏
+    if (props.statusbar) {
+      createStatusbar(mapView)
+    }
+
+    // 完成初始化
+    initialized.value = true
+
+    mapView.on(ViewEventType.loaded, () => {
+      // 发送已加载事件
+      emit('load', {
+        zondy: globalThis.zondy,
+        L,
+        mapView,
+        map: mapView.map
+      })
+    })
+
+    // 发送初始化事件
+    emit('initialized', {
+      zondy: globalThis.zondy,
+      L,
+      mapView,
+      map: mapView.map
+    })
+  }
+
+  return { initialized }
+}

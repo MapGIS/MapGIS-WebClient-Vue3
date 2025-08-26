@@ -6,6 +6,7 @@
     ></mapgis-attribute-query>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
@@ -23,6 +24,8 @@ let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':

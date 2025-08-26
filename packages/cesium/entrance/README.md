@@ -79,7 +79,7 @@ createApp(App).use(Antd).use(MapGISUIComponents).use(MapGISCommonComponents).use
             position: absolute;
             left: 12px;
             top: 12px;
-            z-index: 10;
+            z-index: 1000;
             background: rgba(255, 255, 255, 0.5);
             padding: 12px;
           "

@@ -1,0 +1,34 @@
+.mapgis-web-map {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  &__container {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  :deep(.leaflet-statusbar-container) {
+    position: absolute;
+    height: fit-content;
+    width: 100%;
+    bottom: 0px;
+    z-index: 9999;
+    line-height: 30px;
+    font-size: 13px;
+    opacity: 0.85;
+    color: var(--mapgis-color-text);
+    background: var(--mapgis-color-bg-container);
+    span {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+}
