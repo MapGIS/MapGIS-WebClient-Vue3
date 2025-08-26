@@ -77,6 +77,10 @@
       {
         "text": "AttributeTable 属性表",
         "link": "attribute-table"
+      },
+      {
+        "text": "AttributeFilter 过滤器",
+        "link": "attribute-filter"
       }
     ]
   },

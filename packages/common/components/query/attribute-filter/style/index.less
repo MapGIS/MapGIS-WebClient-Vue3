@@ -1,0 +1,40 @@
+.mapgis-attribute-filter {
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__layer-name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  &__filter-content {
+    max-height: 30vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+.mapgis-attribute-filter-item {
+  &__operation {
+    color: var(--mapgis-color-text);
+    &--close {
+      cursor: pointer;
+      color: var(--mapgis-color-error-text);
+    }
+  }
+}
+.mapgis-attribute-filter-group {
+  &__operation {
+    color: var(--mapgis-color-text);
+    &--close {
+      cursor: pointer;
+      color: var(--mapgis-color-error-text);
+    }
+    &--plus {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+    }
+  }
+}
