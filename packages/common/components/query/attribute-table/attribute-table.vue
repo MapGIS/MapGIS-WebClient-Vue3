@@ -25,7 +25,7 @@
       </mapgis-ui-toolbar-command>
       <mapgis-ui-toolbar-space />
       <mapgis-ui-toolbar-command-group>
-        <slot name="toolbar" :layer="layerParams.layer" :filterAttributes="filterAttributes"></slot>
+        <slot name="toolbar" :layer="layerParams?.layer" :filterAttributes="filterAttributes"></slot>
         <mapgis-ui-toolbar-command
           v-if="enableFilter"
           title="过滤器"
