@@ -1,5 +1,5 @@
 import { IGSFeatureLayer } from '@mapgis/webclient-common'
-import type { ExportOptions, LayerField, LayerQueryOptions } from './layer-service'
+import type { ExportOptions, LayerField, LayerQueryOptions, LayerStatisticsOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
 import { exportLayerAttributes } from './layer-export'
 
@@ -117,6 +117,12 @@ export class IGSMapImageSubLayerService extends LayerService {
     return queryResult.features
   }
 
+  async queryStatistics(options: LayerStatisticsOptions): Promise<any> {
+    const queryResult = await this._queryStatistics(options)
+
+    return queryResult.features
+  }
+
   async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
     const queryResult = await this._queryFeatures({ ...queryOptions })
 
@@ -144,6 +150,24 @@ export class IGSMapImageSubLayerService extends LayerService {
         queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
         return queryResult
       }
+    } else {
+      queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+    }
+    return queryResult.data
+  }
+
+  async _queryStatistics(options) {
+    const { outStatistics, groupFields } = options
+
+    let queryResult
+    const queryOptions = {
+      layerId: this.layer.id,
+      outStatistics,
+      groupByFieldsForStatistics: groupFields
+    }
+    if (this.parentLayer._igsVersion === '1.0') {
+      queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
+      return queryResult
     } else {
       queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
     }

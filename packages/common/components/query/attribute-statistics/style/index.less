@@ -1,0 +1,46 @@
+.mapgis-attribute-statistics {
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__layer-name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  &--home {
+    color: var(--mapgis-color-text);
+    &:hover {
+      cursor: pointer;
+      color: var(--mapgis-color-primary);
+      :deep(.mapgis-ui-group-tab__title) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+  &--result-content-type {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  &__result-content {
+    height: 250px;
+    &--chart-container {
+      height: inherit;
+    }
+    &--table-container {
+      margin-top: 8px;
+    }
+  }
+  :deep(.ant-table) {
+    margin: 0;
+    background: transparent;
+    .ant-table-tbody > tr > td {
+      padding: 3px 4px;
+    }
+    .ant-table-thead > tr > th {
+      padding: 6px 4px;
+    }
+  }
+}

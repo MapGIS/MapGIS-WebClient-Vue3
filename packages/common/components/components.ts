@@ -17,6 +17,7 @@ import AttributeTable from './query/attribute-table'
 import BasicPlotting from './plotting/basic-plotting'
 import LabelStyle from './layer/label-style'
 import AttributeFilter from './query/attribute-filter'
+import AttributeStatistics from './query/attribute-statistics'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -38,7 +39,11 @@ const components: Plugin[] = [
   AttributeTable,
   BasicPlotting,
   LabelStyle,
+<<<<<<< packages/common/components/components.ts
+  AttributeStatistics
+=======
   AttributeFilter
+>>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -72,7 +77,11 @@ export {
   AttributeTable,
   BasicPlotting,
   LabelStyle,
+<<<<<<< packages/common/components/components.ts
+  AttributeStatistics
+=======
   AttributeFilter
+>>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
