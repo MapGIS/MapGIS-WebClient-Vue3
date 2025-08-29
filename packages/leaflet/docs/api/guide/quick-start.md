@@ -24,27 +24,38 @@ mapgis-webclient-vue3-leaflet 中涵盖以下 vue 的技术点，建议先掌握
 ```js
 import { createApp } from 'vue'
 import App from './App.vue'
+
+import '@mapgis/webclient-common'
+import '@mapgis/webclient-leaflet-plugin'
+
+import Antd from 'ant-design-vue'
+import MapGISUIComponents from '@mapgis/webclient-vue3-ui'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
 import MapGISLeafletComponents from '@mapgis/webclient-vue3-leaflet'
+
+import 'ant-design-vue/dist/reset.css'
+import '@mapgis/webclient-vue3-ui/dist/index.css'
+import '@mapgis/webclient-vue3-common/dist/index.css'
 import '@mapgis/webclient-vue3-leaflet/dist/index.css'
 
-createApp(App).use(MapGISLeafletComponents).mount('#app')
+createApp(App).use(Antd).use(MapGISUIComponents).use(MapGISCommonComponents).use(MapGISLeafletComponents).mount('#app')
 ```
 
 ### 按需导入
 
-默认支持基于 ES modules 的 tree shaking，直接引入 import { Aaa } from '@mapgis/webclient-vue3-leaflet'; 就会有按需加载的效果
+默认支持基于 ES modules 的 tree shaking，直接引入 import { WebMap } from '@mapgis/webclient-vue3-leaflet'; 就会有按需加载的效果
 
 ```vue
 <template>
-  <aaa></aaa>
+  <a-config-provider>
+    <mapgis-theme-provider>
+      <WebMap></WebMap>
+    </mapgis-theme-provider>
+  </a-config-provider>
 </template>
 
 <script>
-import { Aaa } from '@mapgis/webclient-vue3-leaflet'
-export default {
-  components: { Aaa }
-}
+import { WebMap } from '@mapgis/webclient-vue3-leaflet'
+import '@mapgis/webclient-vue3-leaflet/dist/theme/web-map.css'
 </script>
 ```
-
-## 入门示例

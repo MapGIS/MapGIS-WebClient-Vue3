@@ -118,6 +118,7 @@
       </div>
       <div class="engine-select-wrapper">
         <a-radio-group v-model:value="engine" button-style="solid">
+          <a-radio-button value="leaflet">leaflet</a-radio-button>
           <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
           <a-radio-button value="cesium">cesium</a-radio-button>
         </a-radio-group>
@@ -180,6 +181,8 @@ let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':
@@ -520,7 +523,7 @@ function _isAutoJump(service) {
     right: 16px;
     width: 280px;
     max-height: calc(100% - 158px);
-    z-index: 10;
+    z-index: 1000;
     border-radius: 4px;
     padding: 12px;
     overflow: auto;
@@ -530,7 +533,7 @@ function _isAutoJump(service) {
     position: absolute;
     top: 128px;
     right: 16px;
-    z-index: 10;
+    z-index: 1000;
   }
   .engine-select-wrapper {
     position: fixed;

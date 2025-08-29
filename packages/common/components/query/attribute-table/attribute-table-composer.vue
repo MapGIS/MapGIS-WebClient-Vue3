@@ -12,13 +12,14 @@
           :queryOtherOptions="queryOtherOptions"
           :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
+          :enableFilter="enableFilter"
           @attributeTableRowClick="emit('attributeTableRowClick', $event)"
           @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
           @beforePopupOpen="emit('beforePopupOpen', $event)"
           @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
-          <template #toolbar>
-            <slot name="toolbar" />
+          <template #toolbar="toolbarProps">
+            <slot name="toolbar" v-bind="toolbarProps"></slot>
           </template>
         </mapgis-attribute-table-list>
         <mapgis-attribute-table
@@ -27,13 +28,14 @@
           :queryOtherOptions="queryOtherOptions"
           :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
+          :enableFilter="enableFilter"
           @attributeTableRowClick="emit('attributeTableRowClick', $event)"
           @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
           @beforePopupOpen="emit('beforePopupOpen', $event)"
           @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
-          <template #toolbar>
-            <slot name="toolbar" />
+          <template #toolbar="toolbarProps">
+            <slot name="toolbar" v-bind="toolbarProps"></slot>
           </template>
         </mapgis-attribute-table>
       </a-tab-pane>
@@ -57,13 +59,14 @@
         :queryShowStyle="queryShowStyle"
         :customMaxHeight="customMaxHeight"
         :closable="closable"
+        :enableFilter="enableFilter"
         @attributeTableRowClick="emit('attributeTableRowClick', $event)"
         @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
         @beforePopupOpen="emit('beforePopupOpen', $event)"
         @afterPopupClosed="emit('afterPopupClosed', $event)"
       >
-        <template #toolbar>
-          <slot name="toolbar" />
+        <template #toolbar="toolbarProps">
+          <slot name="toolbar" v-bind="toolbarProps"></slot>
         </template>
       </mapgis-attribute-table-list>
       <mapgis-attribute-table
@@ -73,14 +76,15 @@
         :queryShowStyle="queryShowStyle"
         :customMaxHeight="customMaxHeight"
         :closable="closable"
+        :enableFilter="enableFilter"
         @close="emit('close')"
         @attributeTableRowClick="emit('attributeTableRowClick', $event)"
         @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
         @beforePopupOpen="emit('beforePopupOpen', $event)"
         @afterPopupClosed="emit('afterPopupClosed', $event)"
       >
-        <template #toolbar>
-          <slot name="toolbar" />
+        <template #toolbar="toolbarProps">
+          <slot name="toolbar" v-bind="toolbarProps"></slot>
         </template>
       </mapgis-attribute-table>
     </template>

@@ -1,4 +1,4 @@
-import { computed, onMounted, reactive, toRefs, watch, watchEffect, onUnmounted, onDeactivated } from 'vue'
+import { computed, onMounted, reactive, toRefs, watch, watchEffect, onUnmounted, onDeactivated, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
@@ -40,8 +40,6 @@ export const useAttributeQuery = (
     fieldTableData: [],
     // 属性值表格数据
     fieldValueTableData: [],
-    // 当前进行属性查询的图层
-    attributeQueryLayer: null,
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
@@ -51,6 +49,10 @@ export const useAttributeQuery = (
     // 构建的其他查询选项
     queryOtherOptions: null
   })
+
+  // 当前进行属性查询的图层
+  const attributeQueryLayer = shallowRef(props.layer)
+
   // 当前选中的字段信息表格中的行
   let fieldCurrentRow
   // 图层服务
@@ -105,18 +107,16 @@ export const useAttributeQuery = (
 
   // 属性查询的图层名
   const attributeQueryLayerTitlePair = computed(() => {
-    const { attributeQueryLayer } = state
-
-    if (attributeQueryLayer) {
-      if (isSublayer(attributeQueryLayer, zondy)) {
+    if (attributeQueryLayer.value) {
+      if (isSublayer(attributeQueryLayer.value, zondy)) {
         return {
-          title: attributeQueryLayer.title,
-          tip: `${attributeQueryLayer.layer.title}/${attributeQueryLayer.title}`
+          title: attributeQueryLayer.value.title,
+          tip: `${attributeQueryLayer.value.layer.title}/${attributeQueryLayer.value.title}`
         }
       } else {
         return {
-          title: attributeQueryLayer.title,
-          tip: attributeQueryLayer.title
+          title: attributeQueryLayer.value.title,
+          tip: attributeQueryLayer.value.title
         }
       }
     }
@@ -126,7 +126,7 @@ export const useAttributeQuery = (
 
   // 当前是否能够进行属性查询
   const attributeQueryEnabled = computed(() => {
-    return !!state.attributeQueryLayer
+    return !!attributeQueryLayer.value
   })
 
   // 是否显示图层选择器
@@ -151,15 +151,13 @@ export const useAttributeQuery = (
   watch(
     () => props.layer,
     () => {
-      state.attributeQueryLayer = props.layer
+      attributeQueryLayer.value = props.layer
       _init()
     }
   )
 
   watchEffect(async () => {
-    const { attributeQueryLayer } = state
-
-    if (!attributeQueryLayer) {
+    if (!attributeQueryLayer.value) {
       // 清除上一次的记录
       _clearLastRecord()
       return
@@ -169,7 +167,7 @@ export const useAttributeQuery = (
     _clearLastRecord()
 
     // 图层服务创建
-    layerService = createLayerService(attributeQueryLayer)
+    layerService = createLayerService(attributeQueryLayer.value)
 
     // 获取字段信息
     state.fieldTableData = await layerService.getFields()
@@ -189,12 +187,12 @@ export const useAttributeQuery = (
   })
 
   /**
-   * 清除绘制
+   * 清除状态
    */
   function clearState() {}
 
   function handleLayerSelectChange() {
-    state.attributeQueryLayer = layerSelectRef.value.getSelectLayers()[0]
+    attributeQueryLayer.value = layerSelectRef.value.getSelectLayers()[0]
     _init()
   }
 
@@ -209,11 +207,11 @@ export const useAttributeQuery = (
    * 查询按钮点击事件
    */
   function handleAttributeQueryClick() {
-    const { attributeFilter, attributeQueryLayer } = state
+    const { attributeFilter } = state
 
     // 构建查询对象
     state.layerParams = {
-      layer: attributeQueryLayer,
+      layer: attributeQueryLayer.value,
       attributeFilter,
       fieldList: state.fieldList
     }
@@ -277,13 +275,13 @@ export const useAttributeQuery = (
    */
   function _init() {
     // 如果有layer对象则直接使用
-    if (!state.attributeQueryLayer) {
+    if (!attributeQueryLayer.value) {
       findLayerByIdAsync({
         layerId: props.layerId,
         sublayerId: props.sublayerId,
         map,
         callback: layer => {
-          state.attributeQueryLayer = layer
+          attributeQueryLayer.value = layer
         }
       })
     }

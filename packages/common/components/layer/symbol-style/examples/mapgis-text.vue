@@ -22,6 +22,8 @@ let feature
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':

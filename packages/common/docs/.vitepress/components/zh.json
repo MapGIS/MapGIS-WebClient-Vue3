@@ -79,6 +79,10 @@
         "link": "attribute-table"
       },
       {
+        "text": "AttributeFilter 属性过滤器",
+        "link": "attribute-filter"
+      },
+      {
         "text": "AttributeStatistics 属性统计",
         "link": "attribute-statistics"
       }

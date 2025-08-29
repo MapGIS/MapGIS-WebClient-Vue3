@@ -1,0 +1,188 @@
+.mapgis-attribute-filter {
+  &__form {
+    max-height: 50vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  &__layer-name {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  &__filter-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    > div {
+      display: flex;
+    }
+    :deep(.ant-btn) {
+      margin-right: 8px;
+    }
+  }
+  &__filter-action {
+    color: var(--mapgis-color-primary);
+    cursor: pointer;
+    padding: 4px 1px;
+    border-radius: 4px;
+    > span {
+      margin: 0 8px 0 4px;
+    }
+    &:hover {
+      background: var(--mapgis-color-bg-layout);
+    }
+    &--disabled {
+      color: var(--mapgis-color-text-disabled);
+      cursor: not-allowed;
+      &:hover {
+        color: var(--mapgis-color-text-disabled);
+        background: unset;
+      }
+    }
+  }
+  &__filter-action-clear {
+    padding: 8px;
+  }
+  &__footer {
+    width: 100%;
+    margin-top: 8px;
+  }
+  &__operator-switch {
+    margin-bottom: 8px;
+    :deep(.ant-select) {
+      width: 100%;
+      .ant-select-selector {
+        font-size: 13px;
+      }
+    }
+  }
+  :deep(.ant-btn-sm) {
+    font-size: 13px;
+  }
+  :deep(.ant-collapse) {
+    background-color: unset;
+    border: unset;
+    border-radius: 0px;
+    .ant-collapse-item {
+      border-bottom: unset;
+      .ant-collapse-header {
+        padding: unset;
+        margin-bottom: 6px;
+        height: 32px;
+        align-items: center;
+        border-radius: 8px;
+        background-color: var(--mapgis-color-bg-container);
+        .ant-collapse-header-text {
+          min-width: 0;
+        }
+        .ant-collapse-expand-icon {
+          padding-inline-end: 6px;
+          padding-inline-start: 6px;
+        }
+      }
+      .ant-collapse-content {
+        background-color: unset;
+        border-top: unset;
+        padding: 0 6px;
+        .ant-collapse-content-box {
+          padding: unset;
+          .ant-table {
+            margin: 0;
+            background: transparent;
+            .ant-table-tbody > tr > td {
+              padding: 3px 4px;
+            }
+            .ant-table-thead > tr > th {
+              padding: 6px 4px;
+            }
+          }
+        }
+      }
+    }
+    .ant-collapse-item-active {
+      border: 1px solid var(--mapgis-color-border-secondary);
+      margin-bottom: 3px;
+      border-radius: 8px;
+    }
+  }
+}
+
+.mapgis-attribute-filter-item {
+  margin-bottom: 3px;
+  &__expression {
+    width: 100%;
+    :deep(.ant-select) {
+      width: 100%;
+      .ant-select-selector {
+        font-size: 13px;
+      }
+    }
+  }
+  &__options {
+    :deep(.ant-input-group-addon),
+    :deep(.ant-input-number-group-addon) {
+      padding: 0px;
+      width: 32px;
+      .ant-select-selector {
+        .ant-select-selection-item {
+          display: none;
+        }
+      }
+    }
+  }
+}
+
+.mapgis-attribute-filter-group {
+  &__operator-switch {
+    margin-bottom: 8px;
+    :deep(.ant-select) {
+      width: 100%;
+      .ant-select-selector {
+        font-size: 13px;
+      }
+    }
+  }
+}
+
+.mapgis-attribute-filter-item-header,
+.mapgis-attribute-filter-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: 4px;
+  font-size: 13px;
+  &__icon {
+    color: var(--mapgis-color-primary);
+  }
+  > span {
+    padding-left: 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    flex: 1;
+  }
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  &__action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    &:hover {
+      background: var(--mapgis-color-bg-layout);
+      border-radius: 2px;
+      :deep(.mapgis-ui-iconfont) {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--icon {
+      display: inline-block;
+      cursor: pointer;
+    }
+  }
+}

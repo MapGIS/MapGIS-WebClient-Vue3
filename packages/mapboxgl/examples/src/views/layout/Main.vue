@@ -425,7 +425,7 @@ function _jumpService(service) {
     right: 16px;
     width: 280px;
     max-height: calc(100% - 158px);
-    z-index: 10;
+    z-index: 1000;
     border-radius: 4px;
     padding: 12px;
     overflow: auto;
@@ -435,7 +435,7 @@ function _jumpService(service) {
     position: absolute;
     top: 128px;
     right: 16px;
-    z-index: 10;
+    z-index: 1000;
   }
 }
 </style>

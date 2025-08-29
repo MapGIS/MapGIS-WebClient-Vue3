@@ -43,7 +43,10 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
         _cesiumZoom(ZoomTypeEnum.ZoomIn)
         break
       case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomIn)
+        _mapboxglZoom(ZoomTypeEnum.ZoomIn)
+        break
+      case EngineEnum.Leaflet:
+        _leafletZoom(ZoomTypeEnum.ZoomIn)
         break
     }
   }
@@ -57,7 +60,10 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
         _cesiumZoom(ZoomTypeEnum.ZoomOut)
         break
       case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomOut)
+        _mapboxglZoom(ZoomTypeEnum.ZoomOut)
+        break
+      case EngineEnum.Leaflet:
+        _leafletZoom(ZoomTypeEnum.ZoomOut)
         break
     }
   }
@@ -71,7 +77,10 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
         _cesiumZoom(ZoomTypeEnum.ZoomReset)
         break
       case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomReset)
+        _mapboxglZoom(ZoomTypeEnum.ZoomReset)
+        break
+      case EngineEnum.Leaflet:
+        _leafletZoom(ZoomTypeEnum.ZoomReset)
         break
     }
   }
@@ -84,9 +93,16 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
   }
 
   /**
-   * 引擎是mapbox的zoom事件
+   * 引擎是mapboxgl的zoom事件
    */
-  function _mapboxZoom(zoomType: ZoomTypeEnum) {
+  function _mapboxglZoom(zoomType: ZoomTypeEnum) {
+    _handleZoom(zoomType)
+  }
+
+  /**
+   * 引擎是leaflet的zoom事件
+   */
+  function _leafletZoom(zoomType: ZoomTypeEnum) {
     _handleZoom(zoomType)
   }
 

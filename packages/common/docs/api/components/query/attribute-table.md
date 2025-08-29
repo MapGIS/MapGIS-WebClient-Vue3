@@ -35,6 +35,7 @@
 | queryShowStyle    | 查询结果显示样式               | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle)       |                                                                                                   |      |
 | customMaxHeight   | 自定义属性表容器高度           | function                                                                        | tableElement => { return document.body.clientHeight - tableElement.getBoundingClientRect().top \} |      |
 | closable          | 是否可关闭，默认不显示关闭按钮 | boolean                                                                         | false                                                                                             |      |
+| enableFilter      | 是否启用属性过滤器，默认启用   | boolean                                                                         | true                                                                                              |      |
 
 ### 事件
 

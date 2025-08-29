@@ -22,7 +22,7 @@
             {{ attributeQueryLayerTitlePair.title }}
           </div>
         </a-form-item>
-        <mapgis-ui-group-tab title="查询条件">
+        <mapgis-ui-group-tab title="查询条件" :isTitleBold="false">
           <template #handle>
             <mapgis-ui-iconfont
               type="mapgis-bianji"

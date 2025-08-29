@@ -5,7 +5,7 @@ import { useMap, useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 
 export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { mapboxgl, mapView } = useMap()

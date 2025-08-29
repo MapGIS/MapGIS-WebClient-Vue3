@@ -11,7 +11,7 @@ export const webMapProps = {
   viewId: {
     type: String,
     default() {
-      return `map-${('' + Math.random()).split('.')[1]}`
+      return `mapboxgl-${('' + Math.random()).split('.')[1]}`
     }
   },
   /**
