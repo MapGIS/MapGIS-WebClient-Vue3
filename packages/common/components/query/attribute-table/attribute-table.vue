@@ -25,7 +25,15 @@
       </mapgis-ui-toolbar-command>
       <mapgis-ui-toolbar-space />
       <mapgis-ui-toolbar-command-group>
-        <slot name="toolbar"></slot>
+        <slot name="toolbar" :layer="layerParams.layer" :filterAttributes="filterAttributes"></slot>
+        <mapgis-ui-toolbar-command
+          v-if="enableFilter"
+          title="过滤器"
+          icon="mapgis-filter"
+          size="small"
+          @click="filterVisible = true"
+        >
+        </mapgis-ui-toolbar-command>
         <mapgis-ui-toolbar-space />
         <a-dropdown>
           <mapgis-ui-toolbar-command
@@ -136,6 +144,21 @@
       @showSizeChange="handlePaginationShowSizeChange"
       @change="handlePaginationChange"
     />
+    <a-modal
+      :open="filterVisible"
+      title="过滤器"
+      :width="360"
+      :mask="false"
+      :footer="null"
+      @cancel="filterVisible = false"
+    >
+      <mapgis-attribute-filter
+        v-model:filterExpression="filterExpression"
+        :layer="layerParams.layer"
+        @submit="handleFilterSubmit"
+      >
+      </mapgis-attribute-filter>
+    </a-modal>
   </div>
 </template>
 
@@ -169,6 +192,8 @@ const {
   isFullscreen,
   queryShowStyle,
   selectedShowMode,
+  filterVisible,
+  filterExpression,
   // 下面是计算属性
   hightlightable,
   visibleColumns,
@@ -177,6 +202,7 @@ const {
   isColumnAllSelected,
   selectedDescription,
   // 下面是方法
+  filterAttributes,
   showPaginationTotal,
   handlePaginationShowSizeChange,
   handlePaginationChange,
@@ -193,7 +219,8 @@ const {
   handleZoomTo,
   handleClearSelection,
   handleToggleScreen,
-  handleClose
+  handleClose,
+  handleFilterSubmit
 } = useAttributeTable(props, emit, attributeTableContainerRef, attributeTableRef)
 </script>
 

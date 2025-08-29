@@ -99,7 +99,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'MapgisAttributeFilter',
         name: '属性过滤',
-        thumbnail: './images/components/query/attributeQuery.png'
+        thumbnail: './images/components/query/attributeFilter.png'
       }
     ]
   },

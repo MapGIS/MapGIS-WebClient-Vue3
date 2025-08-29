@@ -66,7 +66,12 @@ export const useAttributeTable = (
     // 查询结果显示样式
     queryShowStyle: undefined,
     // 显示模式
-    selectedShowMode: []
+    selectedShowMode: [],
+    // 内置的过滤器相关参数
+    // 过滤器是否显示
+    filterVisible: false,
+    // 过滤器表达式
+    filterExpression: ''
   })
 
   // 图层服务
@@ -200,6 +205,19 @@ export const useAttributeTable = (
     // 清除
     _clear()
   })
+
+  /**
+   * 过滤属性
+   * @param filterExpression 过滤条件
+   */
+  function filterAttributes(filterExpression) {
+    state.filterExpression = filterExpression
+
+    // 重置分页page
+    state.pagination.current = 1
+    // 重新查询
+    _query()
+  }
 
   /**
    * 分页信息
@@ -449,6 +467,18 @@ export const useAttributeTable = (
 
     // 发送关闭事件
     emit('close')
+  }
+
+  /**
+   * 过滤器提交
+   */
+  function handleFilterSubmit() {
+    state.filterVisible = false
+
+    // 重置分页page
+    state.pagination.current = 1
+    // 重新查询
+    _query()
   }
 
   /**
@@ -745,10 +775,22 @@ export const useAttributeTable = (
    * 构造查询选项
    */
   function _buildQueryOptions() {
+    // 属性过滤条件需要考虑传入的条件和过滤器条件
+    let attributeFilter = queryFilter
+
+    if (state.filterExpression && state.filterExpression.trim().length > 0) {
+      if (queryFilter && queryFilter.trim().length > 0) {
+        // AND前后通过括号括起来
+        attributeFilter = `(${queryFilter}) AND (${state.filterExpression})`
+      } else {
+        attributeFilter = state.filterExpression
+      }
+    }
+
     const queryOptions = {
       geometry: state.filterWithMap ? filterWithMapQueryGeometry : queryGeometry,
       distance: props.layerParams.distance,
-      attributeFilter: queryFilter,
+      attributeFilter,
       fieldList: props.layerParams.fieldList,
       pageNumber: state.pagination.current,
       pageSize: state.pagination.pageSize
@@ -1241,6 +1283,7 @@ export const useAttributeTable = (
     isColumnAllSelected,
     selectedDescription,
     // 下面是方法
+    filterAttributes,
     showPaginationTotal,
     handlePaginationShowSizeChange,
     handlePaginationChange,
@@ -1257,6 +1300,7 @@ export const useAttributeTable = (
     handleZoomTo,
     handleClearSelection,
     handleToggleScreen,
-    handleClose
+    handleClose,
+    handleFilterSubmit
   }
 }

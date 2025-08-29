@@ -3,10 +3,11 @@
     <mapgis-attribute-filter
       class="mapgis-component-panel"
       v-bind="props"
-      @queryParamsChange="handleQueryParamsChange"
+      @submit="handleFilterSubmit"
     ></mapgis-attribute-filter>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
@@ -20,7 +21,9 @@ import { zondy, Map } from '@mapgis/webclient-common'
 
 const props = {
   layerId: 'hubei4326MapDoc',
-  sublayerId: '0'
+  sublayerId: '0',
+  filterExpression:
+    "(ID = 1 OR mpArea <> 2 OR mpPerimeter > 3) AND CODE = '429006' AND (NAME LIKE '%市' AND GDP2011 <= 1000 AND GDP2012 >= 800) AND (GDP2014 BETWEEN 500 AND 2000 AND GDP2015 NOT BETWEEN 2000 AND 3000 AND GDP2016 IS NULL AND 分类索引 IS NOT NULL AND 第一产业增加值2013 <= 500 AND 第一产业增加值2014 < 600 AND COLOR_INDEX <= 2) AND (mpLayer = 1)"
 }
 
 const map = new Map()
@@ -29,6 +32,8 @@ let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':
@@ -70,8 +75,7 @@ function handleLoad(payload) {
   }
 }
 
-function handleQueryParamsChange({ queryLayer, options }) {
-  console.log('queryLayer', queryLayer)
-  console.log('options', options)
+function handleFilterSubmit(filterExpression) {
+  console.log('filterExpression', filterExpression)
 }
 </script>

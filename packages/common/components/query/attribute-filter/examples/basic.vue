@@ -1,11 +1,9 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-attribute-filter
-      class="mapgis-component-panel"
-      @queryParamsChange="handleQueryParamsChange"
-    ></mapgis-attribute-filter>
+    <mapgis-attribute-filter class="mapgis-component-panel" @submit="handleFilterSubmit"></mapgis-attribute-filter>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
@@ -23,6 +21,8 @@ let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':
@@ -64,8 +64,7 @@ function handleLoad(payload) {
   }
 }
 
-function handleQueryParamsChange({ queryLayer, options }) {
-  console.log('queryLayer', queryLayer)
-  console.log('options', options)
+function handleFilterSubmit(filterExpression) {
+  console.log('filterExpression', filterExpression)
 }
 </script>
