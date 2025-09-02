@@ -98,7 +98,7 @@ export class IGSFeatureLayerService extends LayerService {
 
         const featureInfos = queryResult?.data?.featureInfos
         if (featureInfos && featureInfos[0]) {
-          return this._fieldStructV1ToV2(featureInfos[0])
+          return this._fieldStructV1ToV2(featureInfos[0].AttStruct)
         }
       } else {
         // 2.0 gdbp
@@ -147,9 +147,8 @@ export class IGSFeatureLayerService extends LayerService {
           resultRecordCount: 1
         })
 
-        const featureInfos = queryResult?.data?.featureInfos
-        if (featureInfos && featureInfos[0]) {
-          return this._fieldStructV1ToV2(featureInfos[0])
+        if (queryResult.data.AttStruct) {
+          return this._fieldStructV1ToV2(queryResult.data.AttStruct)
         }
       }
     }
@@ -214,7 +213,7 @@ export class IGSFeatureLayerService extends LayerService {
           ...this._convertQueryOptions({ ...options, returnCountOnly: true })
         })
 
-        return queryResult.data?.featureInfos[0].TotalCount
+        return queryResult.data.TotalCount
       } else {
         const count = await this.layer.queryFeaturesCount(this._convertQueryOptions(options))
 
