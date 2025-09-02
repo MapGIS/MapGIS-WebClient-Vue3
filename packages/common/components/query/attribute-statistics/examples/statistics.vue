@@ -1,8 +1,14 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-attribute-statistics class="mapgis-component-panel" v-bind="props"></mapgis-attribute-statistics>
+    <mapgis-attribute-statistics
+      ref="attributeStatisticsRef"
+      class="mapgis-component-panel"
+      v-bind="props"
+      @layerChange="handleStatisticsLayerChange"
+    ></mapgis-attribute-statistics>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
@@ -18,20 +24,21 @@ const { StatisticType } = zondy.enum
 const props = {
   layerId: 'hubei4326MapDoc',
   sublayerId: '0',
-  initGroupField: 'ID',
-  initGroupMode: 'single',
-  initStatisticsField: ['mpArea'],
-  initStatisticsType: StatisticType.functionSum
+  groupField: 'ID',
+  groupMode: 'unique',
+  statisticsFields: ['mpArea'],
+  statisticsType: StatisticType.functionSum
 }
-
-const test = ref(false)
 
 const map = new Map()
 
 let engine = ref('cesium')
+let attributeStatisticsRef = ref()
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':
@@ -71,5 +78,9 @@ function handleLoad(payload) {
       zoom: 5
     })
   }
+}
+
+function handleStatisticsLayerChange() {
+  attributeStatisticsRef.value.statistics()
 }
 </script>

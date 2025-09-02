@@ -165,6 +165,7 @@ export const useAttributeFilter = (
   function handleLayerSelectChange() {
     attributeFilterLayer.value = layerSelectRef.value.getSelectLayers()[0]
     _init()
+
     // 图层切换后重新初始化compoundExpression
     state.compoundExpression = createCompoundExpression('AND', [])
   }

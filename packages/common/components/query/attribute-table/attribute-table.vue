@@ -27,8 +27,16 @@
       <mapgis-ui-toolbar-command-group>
         <slot name="toolbar" :layer="layerParams?.layer" :filterAttributes="filterAttributes"></slot>
         <mapgis-ui-toolbar-command
+          v-if="enableStatistics"
+          title="属性统计"
+          icon="mapgis-barchart"
+          size="small"
+          @click="statisticsVisible = true"
+        >
+        </mapgis-ui-toolbar-command>
+        <mapgis-ui-toolbar-command
           v-if="enableFilter"
-          title="过滤器"
+          title="属性过滤"
           icon="mapgis-filter"
           size="small"
           @click="filterVisible = true"
@@ -146,7 +154,7 @@
     />
     <a-modal
       :open="filterVisible"
-      title="过滤器"
+      title="属性过滤"
       :width="360"
       :mask="false"
       :footer="null"
@@ -158,6 +166,16 @@
         @submit="handleFilterSubmit"
       >
       </mapgis-attribute-filter>
+    </a-modal>
+    <a-modal
+      :open="statisticsVisible"
+      title="属性统计"
+      :width="480"
+      :mask="false"
+      :footer="null"
+      @cancel="statisticsVisible = false"
+    >
+      <mapgis-attribute-statistics :layer="layerParams.layer"> </mapgis-attribute-statistics>
     </a-modal>
   </div>
 </template>
@@ -194,6 +212,7 @@ const {
   selectedShowMode,
   filterVisible,
   filterExpression,
+  statisticsVisible,
   // 下面是计算属性
   hightlightable,
   visibleColumns,

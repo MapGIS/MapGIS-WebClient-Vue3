@@ -1,6 +1,7 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { GradientColorSelectProps, GradientColorSelectEmits, GradientColorOption } from './types'
+import { generateColorSequence as generateColorSequenceUtil } from '@mapgis/webclient-vue3-ui-utils'
 import defaultColorsOptions from './default-colors'
 
 export const useGradientColorSelect = (
@@ -31,64 +32,7 @@ export const useGradientColorSelect = (
    * @returns {string[]} 包含 count 个 rgba 颜色的数组
    */
   function generateColorSequence(colorStr, opacity = 1.0, count = 10) {
-    // 解析颜色字符串
-    const hexColors = colorStr.split(',').map(c => c.trim().replace(/^#/, ''))
-
-    if (hexColors.length < 2 && count !== 1) {
-      throw new Error('至少需要两个颜色来生成序列')
-    }
-
-    // 特殊情况处理: 当只需要一个颜色时
-    if (count === 1) {
-      const firstHex = hexColors[0]
-      let normalizedHex = firstHex
-      if (firstHex.length === 3) {
-        normalizedHex = firstHex
-          .split('')
-          .map(c => c + c)
-          .join('')
-      }
-      const bigint = parseInt(normalizedHex, 16)
-      return [`rgba(${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}, ${opacity.toFixed(2)})`]
-    }
-
-    // 将 hex 转为 r,g,b 对象
-    const rgbColors = hexColors.map(hex => {
-      let normalizedHex = hex
-      if (hex.length === 3) {
-        // Handle shorthand hex colors like #abc
-        normalizedHex = hex
-          .split('')
-          .map(c => c + c)
-          .join('')
-      }
-      const bigint = parseInt(normalizedHex, 16)
-      return {
-        r: (bigint >> 16) & 255,
-        g: (bigint >> 8) & 255,
-        b: bigint & 255
-      }
-    })
-
-    // 生成渐变色序列
-    const result = []
-    for (let i = 0; i < count; i++) {
-      const ratio = i / (count - 1)
-      const fromIndex = Math.floor(ratio * (rgbColors.length - 1))
-      const toIndex = Math.ceil(ratio * (rgbColors.length - 1))
-      const blend = ratio * (rgbColors.length - 1) - fromIndex
-
-      const from = rgbColors[fromIndex]
-      const to = rgbColors[toIndex]
-
-      const r = Math.round(from.r + (to.r - from.r) * blend)
-      const g = Math.round(from.g + (to.g - from.g) * blend)
-      const b = Math.round(from.b + (to.b - from.b) * blend)
-
-      result.push(`rgba(${r}, ${g}, ${b}, ${opacity.toFixed(2)})`)
-    }
-
-    return result
+    return generateColorSequenceUtil(colorStr, opacity, count)
   }
 
   function handleColorsChange(colors: string, isAuto) {

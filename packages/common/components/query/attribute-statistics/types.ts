@@ -24,53 +24,58 @@ export const attributeStatisticsProps = {
     type: Object
   },
   /**
-   * @description 统计字段在echarts图表上的颜色显示区间
+   * @description 分组字段
+   * @type String
+   */
+  groupField: {
+    type: String
+  },
+  /**
+   * @description 分组模式，unique：一值一类；range：分段分类
+   * @type String
+   */
+  groupMode: {
+    type: String,
+    validator(v) {
+      return ['unique', 'range'].includes(v)
+    }
+  },
+  /**
+   * @description 分组模式为分段分类时的分段数量
+   * @type Number
+   */
+  rangeNum: {
+    type: Number,
+    default: 5
+  },
+  /**
+   * @description 统计字段
+   * @type Array
+   */
+  statisticsFields: {
+    type: Array,
+    default: () => []
+  },
+  /**
+   * @description 统计方式，同zondy.enum.StatisticType
+   * @type String
+   */
+  statisticsType: {
+    type: String
+  },
+  /**
+   * @description 统计字段在图表上的颜色区间
    * @type Object
    */
   statisticsFieldColorRange: {
     type: Array,
     default: () => ['#ff0000', '#0000ff']
-  },
-  /**
-   * @description 初始化分组字段
-   * @type String
-   */
-  initGroupField: {
-    type: String
-  },
-  /**
-   * @description 初始化分组模式
-   * @type String
-   */
-  initGroupMode: {
-    type: String
-  },
-  /**
-   * @description 初始化分组模式为分类分段时的分段数量
-   * @type Number
-   */
-  initRangeNum: {
-    type: Number,
-    default: 5
-  },
-  /**
-   * @description 初始化统计字段
-   * @type Array
-   */
-  initStatisticsField: {
-    type: Array,
-    default: () => []
-  },
-  /**
-   * @description 初始化统计方法
-   * @type String
-   */
-  initStatisticsType: {
-    type: String
   }
 }
 
-export const attributeStatisticsEmits = {}
+export const attributeStatisticsEmits = {
+  layerChange: () => true
+}
 
 export type AttributeStatisticsProps = ExtractPropTypes<typeof attributeStatisticsProps>
 export type AttributeStatisticsEmits = typeof attributeStatisticsEmits

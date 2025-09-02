@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="查询图层" v-if="showLayerSelect">
+      <a-form-item label="过滤图层" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -12,7 +12,7 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
-      <a-form-item label="查询图层" v-else>
+      <a-form-item label="过滤图层" v-else>
         <div
           v-if="attributeFilterLayerTitlePair"
           :title="attributeFilterLayerTitlePair.tip"

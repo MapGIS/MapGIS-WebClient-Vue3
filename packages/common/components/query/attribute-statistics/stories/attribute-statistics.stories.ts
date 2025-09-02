@@ -60,7 +60,7 @@ export const LayerStory: Story = {
 }
 
 export const StatisticsStory: Story = {
-  name: '传入图层ID及初始化统计参数',
+  name: '传入统计参数',
   args: {},
   parameters: {
     docs: {

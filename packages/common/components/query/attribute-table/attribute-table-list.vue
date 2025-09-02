@@ -16,6 +16,7 @@
           :customMaxHeight="customMaxHeight"
           :isActive="activeTabKey === getLayerProperty(sublayer.layer, 'id')"
           :enableFilter="enableFilter"
+          :enableStatistics="enableStatistics"
           @attributeTableRowClick="emit('attributeTableRowClick', $event)"
           @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
           @beforePopupOpen="emit('beforePopupOpen', $event)"

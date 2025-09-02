@@ -1,24 +1,31 @@
-import { computed, nextTick, onMounted, reactive, toRefs, watch, watchEffect } from 'vue'
+import {
+  computed,
+  nextTick,
+  onDeactivated,
+  onMounted,
+  onUnmounted,
+  reactive,
+  toRefs,
+  watch,
+  watchEffect,
+  shallowRef
+} from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeStatisticsProps, AttributeStatisticsEmits } from './types'
 import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
 import { findLayerByIdAsync, isSublayer, createLayerService } from '@mapgis/webclient-vue3-common-utils'
+import { generateColorSequence, getCSSVar } from '@mapgis/webclient-vue3-ui-utils'
 import * as echarts from 'echarts'
 import { saveAs } from 'file-saver'
 import json2csv from 'json2csv/dist/json2csv.umd'
-import chartOptions from './statistics-chart-optons'
+import chartOptions from './statistics-chart-options'
 
 export const useAttributeStatistics = (
   props: AttributeStatisticsProps,
   emit: SetupContext<AttributeStatisticsEmits>['emit'],
   layerSelectRef
 ) => {
-  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
-  void emit
-
   const { zondy, map } = useView()
   const { LayerType, SubLayerType, StatisticType } = zondy.enum
 
@@ -31,38 +38,43 @@ export const useAttributeStatistics = (
     sublayerId: props.sublayerId,
     // 当前进行属性统计的图层
     attributeStatisticsLayerLayer: null,
+    // 字段列表
+    fields: [],
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
     // 分组字段
-    groupField: props.initGroupField,
-    // 统计字段信息
-    fieldData: [],
+    groupField: props.groupField,
     // 统计字段表格数据
     statisticsFieldTableData: [],
     // 分组模式
-    groupMode: props.initGroupMode,
+    groupMode: props.groupMode,
     // 分组模式为分类分段时的分组数量
-    rangeNum: props.initRangeNum,
+    rangeNum: props.rangeNum,
     // 统计字段
-    statisticsField: props.initStatisticsField,
+    statisticsFields: props.statisticsFields,
     // 统计方式
-    statisticsType: props.initStatisticsType,
+    statisticsType: props.statisticsType,
     // 统计字段颜色显示区间
     statisticsFieldColorRange: props.statisticsFieldColorRange,
     // 是否显示统计结果
     showStatisticsResult: false,
     // 统计结果显示类型 chart | dataView
-    showStatisticsResultType: 'chart',
+    statisticsResultShowType: 'chart',
     // 统计结果表格表头
     statisticsResultTableColumns: [],
     // 统计结果表格数据
     statisticsResultTableData: []
   })
 
+  // 当前进行属性统计的图层
+  const attributeStatisticsLayerLayer = shallowRef(props.layer)
+
   // 图层服务
   let layerService: LayerService
+  // 统计结果图表
+  let statisticsChart = null
 
   // 统计字段信息表头
   const statisticsFieldTableColumn = [
@@ -84,10 +96,10 @@ export const useAttributeStatistics = (
   ]
 
   // 分组模式
-  const groupModeData = [
+  const groupModeOptions = [
     {
       label: '一值一类',
-      value: 'single'
+      value: 'unique'
     },
     {
       label: '分段分类',
@@ -96,7 +108,7 @@ export const useAttributeStatistics = (
   ]
 
   // 统计方式
-  const statisticsTypeData = [
+  const statisticsTypeOptions = [
     {
       label: '求和',
       value: StatisticType.functionSum
@@ -127,8 +139,24 @@ export const useAttributeStatistics = (
     }
   ]
 
-  // 统计结果图表
-  let statisticsChart = null
+  // 属性统计的图层名
+  const attributeStatisticsLayerTitlePair = computed(() => {
+    if (attributeStatisticsLayerLayer.value) {
+      if (isSublayer(attributeStatisticsLayerLayer.value, zondy)) {
+        return {
+          title: attributeStatisticsLayerLayer.value.title,
+          tip: `${attributeStatisticsLayerLayer.value.layer.title}/${attributeStatisticsLayerLayer.value.title}`
+        }
+      } else {
+        return {
+          title: attributeStatisticsLayerLayer.value.title,
+          tip: attributeStatisticsLayerLayer.value.title
+        }
+      }
+    }
+
+    return null
+  })
 
   // 是否显示图层选择器
   const showLayerSelect = computed(() => {
@@ -143,25 +171,10 @@ export const useAttributeStatistics = (
     return true
   })
 
-  // 数据图层的图层名
-  const attributeStatisticsLayerTitlePair = computed(() => {
-    const { attributeStatisticsLayerLayer } = state
-
-    if (attributeStatisticsLayerLayer) {
-      if (isSublayer(attributeStatisticsLayerLayer, zondy)) {
-        return {
-          title: attributeStatisticsLayerLayer.title,
-          tip: `${attributeStatisticsLayerLayer.layer.title}/${attributeStatisticsLayerLayer.title}`
-        }
-      } else {
-        return {
-          title: attributeStatisticsLayerLayer.title,
-          tip: attributeStatisticsLayerLayer.title
-        }
-      }
-    }
-
-    return null
+  // 统计按钮是否可点击
+  const canStatistics = computed(() => {
+    const { groupField, groupMode, statisticsFields, statisticsType } = state
+    return attributeStatisticsLayerLayer.value && groupField && groupMode && statisticsFields.length && statisticsType
   })
 
   // 是否显示分段数选项
@@ -169,20 +182,14 @@ export const useAttributeStatistics = (
     return state.groupMode === 'range'
   })
 
-  // 统计按钮是否可点击
-  const canStatistics = computed(() => {
-    const { attributeStatisticsLayerLayer, groupField, groupMode, statisticsField, statisticsType } = state
-    return attributeStatisticsLayerLayer && groupField && groupMode && statisticsField.length && statisticsType
-  })
-
   // 是否显示统计图
   const showStatisticsChart = computed(() => {
-    return state.showStatisticsResultType === 'chart'
+    return state.statisticsResultShowType === 'chart'
   })
 
   // 是否显示统计数据视图
   const showStatisticsDataView = computed(() => {
-    return state.showStatisticsResultType === 'dataView'
+    return state.statisticsResultShowType === 'dataView'
   })
 
   // 监听layerId、sublayerId的变化
@@ -194,81 +201,104 @@ export const useAttributeStatistics = (
   watch(
     () => props.layer,
     () => {
-      state.attributeStatisticsLayerLayer = props.layer
+      attributeStatisticsLayerLayer.value = props.layer
       _init()
     }
   )
 
   watchEffect(async () => {
-    const { attributeStatisticsLayerLayer } = state
-
     // 清除上一次的记录
     _clearLastRecord()
-    if (!attributeStatisticsLayerLayer) {
+    if (!attributeStatisticsLayerLayer.value) {
       return
     }
 
     // 图层服务创建
-    layerService = createLayerService(attributeStatisticsLayerLayer)
+    layerService = createLayerService(attributeStatisticsLayerLayer.value)
 
     // 获取字段信息
-    state.fieldData = await layerService.getFields()
-    // 初始化时统计所需条件满足直接执行查询
-    _initStatistics()
+    state.fields = await layerService.getFields()
+
+    emit('layerChange')
   })
 
+  watch(
+    () => [
+      props.groupField,
+      props.groupMode,
+      props.rangeNum,
+      props.statisticsFields,
+      props.statisticsType,
+      props.statisticsFieldColorRange
+    ],
+    () => {
+      state.groupField = props.groupField
+      state.groupMode = props.groupMode
+      state.rangeNum = props.rangeNum
+      state.statisticsFields = [...props.statisticsFields]
+      state.statisticsType = props.statisticsType
+      state.statisticsFieldColorRange = [...props.statisticsFieldColorRange]
+
+      // 返回统计设置页面
+      handleReturnStatisticsSetting()
+    }
+  )
+
+  watch(
+    () => [state.statisticsFields, state.fields],
+    () => {
+      const colors = generateColorSequence(
+        state.statisticsFieldColorRange.join(','),
+        1.0,
+        state.statisticsFields.length
+      )
+
+      state.statisticsFieldTableData = state.statisticsFields.map((statisticsField, index) => {
+        return {
+          field: _getFieldDisplayName(statisticsField),
+          color: colors[index]
+        }
+      })
+    },
+    {
+      immediate: true
+    }
+  )
+
+  // 组件加载完毕事件
   onMounted(() => {
     _init()
   })
 
-  /**
-   * 清除事件
-   */
-  function clear() {
-    _clearLastRecord()
-  }
+  onUnmounted(() => {
+    clearState()
+  })
 
-  /**
-   * 图层选择组件值改变事件
-   */
-  function handleLayerSelectChange() {
-    state.attributeStatisticsLayerLayer = layerSelectRef.value.getSelectLayers()[0]
-    _init()
-  }
-
-  /**
-   * 统计字段改变事件
-   */
-  function handlestatisticsFieldChange() {
-    const fieldColors = _gradientColor()
-    const fieldLenght = state.statisticsField.length
-    const fieldData = []
-    for (let i = 0; i < fieldLenght; i += 1) {
-      fieldData.push({ field: state.statisticsField[i], color: fieldColors[i] })
-    }
-    state.statisticsFieldTableData = fieldData
-  }
+  onDeactivated(() => {
+    clearState()
+  })
 
   /**
    * 开始统计
    */
-  async function handleStatisticsClick() {
+  async function statistics() {
     state.showStatisticsResult = true
+
     await nextTick()
-    const outStatistics = state.statisticsField.map(item => {
-      const field = state.fieldData.find(fieldItem => fieldItem.name === item || fieldItem.alias === item)
+    const outStatistics = state.statisticsFields.map(statisticsField => {
       return {
         statisticType: state.statisticsType,
-        onStatisticField: field.name,
-        outStatisticFieldName: `${field.name}统计结果`
+        onStatisticField: statisticsField,
+        outStatisticFieldName: `${_getFieldDisplayName(statisticsField)}统计结果`
       }
     })
-    const queryOptions = {
+    const statisticsOptions = {
       outStatistics,
       groupFields: state.groupField
     }
-    const queryResult = await layerService.queryStatistics(queryOptions)
+    const queryResult = await layerService.queryStatistics(statisticsOptions)
     const statisticsResult = _getStatisticsResult(queryResult)
+
     if (statisticsResult) {
       // 初始化统计图表
       _statisticsChartInit(statisticsResult.data)
@@ -278,13 +308,33 @@ export const useAttributeStatistics = (
   }
 
   /**
-   * 返回统计面板
+   * 清除状态
    */
-  function handleReturnStatistics() {
+  function clearState() {}
+
+  /**
+   * 图层选择器change事件
+   */
+  function handleLayerSelectChange() {
+    attributeStatisticsLayerLayer.value = layerSelectRef.value.getSelectLayers()[0]
+    _init()
+
+    // 图层切换后重新初始化
+    state.groupField = undefined
+    state.groupMode = undefined
+    state.statisticsType = undefined
+    state.statisticsFields = []
+    state.statisticsFieldTableData = []
+  }
+
+  /**
+   * 返回统计设置面板
+   */
+  function handleReturnStatisticsSetting() {
     // 销毁统计数据
     _destroyStatisticsData()
     // 统计显示切换到图表
-    state.showStatisticsResultType = 'chart'
+    state.statisticsResultShowType = 'chart'
     state.showStatisticsResult = false
   }
 
@@ -294,47 +344,27 @@ export const useAttributeStatistics = (
    */
   function handleExportMenuClick({ key }) {
     switch (key) {
-      case 'jsonData':
+      case 'json':
         _exportJson()
         break
-      case 'csvData':
+      case 'csv':
         _exportCsv()
         break
     }
   }
 
   /**
-   * 初始化时统计所需条件满足直接执行查询
-   */
-  function _initStatistics() {
-    const { initGroupField, initGroupMode, initStatisticsField, initRangeNum, initStatisticsType } = props
-    if (initGroupField && initGroupMode && initStatisticsField.length && initStatisticsType) {
-      state.groupField = initGroupField
-      state.groupMode = initGroupMode
-      state.statisticsField = initStatisticsField.map(item => {
-        const field = state.fieldData.find(fieldItem => fieldItem.name === item || fieldItem.alias === item)
-        return field.alias || field.name
-      })
-      state.statisticsType = initStatisticsType
-      state.rangeNum = initRangeNum
-      // 同步统计字段表格
-      handlestatisticsFieldChange()
-      // 执行统计
-      handleStatisticsClick()
-    }
-  }
-  /**
    * 初始化获取图层
    */
   function _init() {
     // 如果有layer对象则直接使用
-    if (!state.attributeStatisticsLayerLayer) {
+    if (!attributeStatisticsLayerLayer.value) {
       findLayerByIdAsync({
         layerId: props.layerId,
         sublayerId: props.sublayerId,
         map,
         callback: layer => {
-          state.attributeStatisticsLayerLayer = layer
+          attributeStatisticsLayerLayer.value = layer
         }
       })
     }
@@ -350,22 +380,23 @@ export const useAttributeStatistics = (
       return null
     }
 
-    const { groupField, groupMode, rangeNum, statisticsField, statisticsType } = state
+    const { groupField, groupMode, rangeNum, statisticsFields, statisticsType } = state
 
     let statisticsResultData
     const resultData = []
     const resultDataset = []
 
-    statisticsField.forEach(field => {
+    statisticsFields.forEach(statisticsField => {
       const data = {}
-      const fieldObj = state.fieldData.find(fieldItem => fieldItem.name === field || fieldItem.alias === field)
+
       queryResult.forEach(feature => {
-        data[feature.attributes[groupField]] = feature.attributes[`${fieldObj.name}统计结果`]
+        data[feature.attributes[groupField]] = feature.attributes[`${_getFieldDisplayName(statisticsField)}统计结果`]
       })
+
       resultData.push(data)
     })
 
-    if (groupMode === 'single') {
+    if (groupMode === 'unique') {
       statisticsResultData = resultData
     } else {
       statisticsResultData = resultData.map(item => {
@@ -375,11 +406,13 @@ export const useAttributeStatistics = (
         const num = (max - min) / rangeNum
         const limistArr: any = []
         const dataObjPart = {}
+
         for (let index = 1; index <= rangeNum; index++) {
           const arr1 = Number(keys[0]) + (index - 1) * num
           const arr2 = Number(keys[0]) + index * num
           limistArr.push([arr1, arr2])
         }
+
         for (let index = 0; index < limistArr.length; index++) {
           const limits = limistArr[index]
           const arr: any = []
@@ -415,10 +448,9 @@ export const useAttributeStatistics = (
     }
 
     resultDataset.push([
-      `${groupField}(分组)`,
-      ...statisticsField.map(field => {
-        const fieldObj = state.fieldData.find(fieldItem => fieldItem.name === field || fieldItem.alias === field)
-        return fieldObj.name
+      `${_getFieldDisplayName(groupField)}(分组)`,
+      ...statisticsFields.map(statisticsField => {
+        return _getFieldDisplayName(statisticsField)
       })
     ])
     const keys = Object.keys(statisticsResultData[0])
@@ -430,136 +462,64 @@ export const useAttributeStatistics = (
         })
       ]
     })
+
     resultDataset.push(...items)
     return { data: statisticsResultData, dataset: resultDataset }
   }
 
   /**
-   * 根据字段长度在颜色显示区间生成字段的渐变色
-   */
-  function _gradientColor() {
-    const [start, end] = state.statisticsFieldColorRange
-    const fieldLenght = state.statisticsField.length
-    if (fieldLenght === 0) return []
-    if (fieldLenght === 1) return [start]
-    if (fieldLenght === 2) return [start, end]
-
-    const startRgba = _getColorObject(start, undefined)
-    const endRgba = _getColorObject(end, undefined)
-    const rgbArr = []
-    for (let i = 0; i < fieldLenght; i += 1) {
-      const r = startRgba.r + i * Math.floor((endRgba.r - startRgba.r) / fieldLenght)
-      const g = startRgba.g + i * Math.floor((endRgba.g - startRgba.g) / fieldLenght)
-      const b = startRgba.b + i * Math.floor((endRgba.b - startRgba.b) / fieldLenght)
-      const rgb = `rgb(${r},${g},${b})`
-      rgbArr.push(rgb)
-    }
-    return rgbArr
-  }
-
-  /**
-   * 获取颜色的r g b a,支持#16进制模式和rgb字符串模式
-   * @param color 颜色
-   * @param opacity 透明度
-   * @returns
-   */
-  function _getColorObject(color, opacity) {
-    let tempColor = color
-    if (color.indexOf('rgb') === -1) {
-      tempColor = _hexToRgba(color, opacity)
-    }
-    const strs = tempColor.split(',')
-    const r = Number(strs[0].split('(')[1])
-    const g = Number(strs[1])
-    let b = 0
-    let a = opacity !== undefined ? opacity : 1
-    if (strs.length > 3) {
-      b = Number(strs[2])
-      a = Number(strs[3].split(')')[0])
-    } else if (strs.length == 3) {
-      b = Number(strs[2].split(')')[0])
-    }
-    return {
-      r,
-      g,
-      b,
-      a
-    }
-  }
-
-  /**
-   * 16进制颜色转rgba
-   * @param color 颜色
-   * @param opacity 透明度
-   * @returns
-   */
-  function _hexToRgba(color, opacity) {
-    if (opacity === undefined) {
-      opacity = 1
-    }
-    let sColor = color.toLowerCase()
-    // 十六进制颜色值的正则表达式
-    const reg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/
-    // 如果是16进制颜色
-    if (sColor && reg.test(sColor)) {
-      if (sColor.length === 4) {
-        let sColorNew = '#'
-        for (let i = 1; i < 4; i += 1) {
-          sColorNew += sColor.slice(i, i + 1).concat(sColor.slice(i, i + 1))
-        }
-        sColor = sColorNew
-      }
-      // 处理六位的颜色值
-      const sColorChange = []
-      for (let i = 1; i < 7; i += 2) {
-        sColorChange.push(parseInt(`0x${sColor.slice(i, i + 2)}`))
-      }
-      return `rgba(${sColorChange.join(',')},${opacity})`
-    }
-    return sColor
-  }
-  /**
    * 清除上一个图层的统计记录
    */
   function _clearLastRecord() {
-    state.groupField = undefined
-    state.groupMode = undefined
-    state.statisticsType = undefined
-    state.statisticsField = []
-    state.fieldData = []
-    state.statisticsFieldTableData = []
+    state.fields = []
     layerService = null
-    // 返回初始统计页面
-    handleReturnStatistics()
+
+    // 返回统计设置页面
+    handleReturnStatisticsSetting()
   }
 
+  /**
+   * 获取字段显示名称
+   * @param fieldName 字段名称
+   * @returns 字段显示名称
+   */
+  function _getFieldDisplayName(fieldName) {
+    const findField = state.fields.find(field => field.name === fieldName)
+
+    if (!findField) return fieldName
+    return findField.alias || findField.name
+  }
   /**
    * 初始化统计图表
    * @param echartData 图表数据
    */
   function _statisticsChartInit(echartData) {
     if (statisticsChart) {
-      // 销毁图表
       statisticsChart.dispose()
+      statisticsChart = null
     }
+
     statisticsChart = echarts.init(document.getElementById('attributeStatisticsChart'))
-    const statisticsChartOptions = chartOptions()
+    const statisticsChartOptions = chartOptions(getCSSVar('--mapgis-color-text'), getCSSVar('--mapgis-color-border'))
+
     statisticsChartOptions.color = state.statisticsFieldTableData.map(item => item.color)
     statisticsChartOptions.xAxis.data = Object.keys(echartData[0])
     statisticsChartOptions.xAxis.title = state.groupField
 
     const keys = Object.keys(echartData[0])
-    for (let n = 0; n < state.statisticsField.length; n++) {
+    for (let n = 0; n < state.statisticsFields.length; n++) {
       const option = {
         type: 'bar',
         barMaxWidth: 30,
         data: keys.map(key => {
           return echartData[n][key]
         }),
-        name: state.statisticsField[n]
+        name: _getFieldDisplayName(state.statisticsFields[n])
       }
       statisticsChartOptions.series[n] = option
-      statisticsChartOptions.legend.data = state.statisticsField
+      statisticsChartOptions.legend.data = state.statisticsFields.map(statisticsField =>
+        _getFieldDisplayName(statisticsField)
+      )
       if (keys.length > 10) {
         statisticsChartOptions.dataZoom = [
           {
@@ -581,6 +541,7 @@ export const useAttributeStatistics = (
         statisticsChartOptions.dataZoom = []
       }
     }
+
     statisticsChart.setOption(statisticsChartOptions, true)
     statisticsChart.resize()
   }
@@ -623,6 +584,7 @@ export const useAttributeStatistics = (
     // 清除echarts图
     if (statisticsChart) {
       statisticsChart.dispose()
+      statisticsChart = null
     }
     // 清除数据视图
     state.statisticsResultTableColumns = []
@@ -654,20 +616,22 @@ export const useAttributeStatistics = (
 
   return {
     ...toRefs(state),
+    // 下面是普通数据
     statisticsFieldTableColumn,
-    groupModeData,
-    statisticsTypeData,
+    groupModeOptions,
+    statisticsTypeOptions,
+    // 下面是计算属性
     showLayerSelect,
     attributeStatisticsLayerTitlePair,
-    showRangeNum,
     canStatistics,
+    showRangeNum,
     showStatisticsChart,
     showStatisticsDataView,
+    // 下面是方法
+    statistics,
+    clearState,
     handleLayerSelectChange,
-    handlestatisticsFieldChange,
-    handleStatisticsClick,
-    handleReturnStatistics,
-    handleExportMenuClick,
-    clear
+    handleReturnStatisticsSetting,
+    handleExportMenuClick
   }
 }

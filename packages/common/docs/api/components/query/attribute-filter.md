@@ -1,4 +1,4 @@
-# AttributeFilter 属性过滤器
+# AttributeFilter 属性过滤
 
 对用户传入的待查询图层，根据图层属性字段构建SQL表达式。
 

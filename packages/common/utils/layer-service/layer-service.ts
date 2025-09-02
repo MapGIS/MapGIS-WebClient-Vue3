@@ -114,7 +114,7 @@ export abstract class LayerService {
    * 获取图层统计信息
    */
   queryStatistics(options: LayerStatisticsOptions): Promise<any> {
-    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: options = ${options}`)
+    throw new Error(`Method 'queryStatistics()' must be implemented in a subclass. args: options = ${options}`)
   }
 }
 

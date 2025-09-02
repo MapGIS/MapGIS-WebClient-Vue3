@@ -2,7 +2,7 @@
   <div :class="[ns.b()]">
     <div v-show="!showStatisticsResult">
       <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-        <a-form-item label="数据图层" v-if="showLayerSelect">
+        <a-form-item label="统计图层" v-if="showLayerSelect">
           <mapgis-layer-select
             ref="layerSelectRef"
             v-model:value="selectedLayerId"
@@ -13,7 +13,7 @@
             @change="handleLayerSelectChange"
           />
         </a-form-item>
-        <a-form-item label="数据图层" v-if="!showLayerSelect">
+        <a-form-item label="过滤图层" v-else>
           <div
             v-if="attributeStatisticsLayerTitlePair"
             :title="attributeStatisticsLayerTitlePair.tip"
@@ -23,66 +23,45 @@
           </div>
         </a-form-item>
         <a-form-item label="分组字段">
-          <a-select placeholder="请选择分组字段" v-model:value="groupField" size="small">
-            <a-select-option
-              v-for="(item, index) in fieldData"
-              :key="index"
-              :value="item.name"
-              :title="item.alias || item.name"
-            >
-              {{ item.alias || item.name }}
+          <a-select placeholder="请选择分组字段" v-model:value="groupField">
+            <a-select-option v-for="field in fields" :key="field.name">
+              <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
             </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="分组模式">
-          <a-select placeholder="请选择分组模式" v-model:value="groupMode" size="small">
-            <a-select-option
-              v-for="(item, index) in groupModeData"
-              :key="index"
-              :value="item.value"
-              :title="item.label"
-            >
+          <a-select placeholder="请选择分组模式" v-model:value="groupMode">
+            <a-select-option v-for="item in groupModeOptions" :key="item.value" :value="item.value" :title="item.label">
               {{ item.label }}
             </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item v-if="showRangeNum" label="分段数">
-          <a-input-number placeholder="请输入分段数" v-model:value="rangeNum" size="small" />
+          <a-input-number placeholder="请输入分段数" v-model:value="rangeNum" />
         </a-form-item>
         <a-form-item label="统计字段">
           <a-select
-            v-model:value="statisticsField"
+            v-model:value="statisticsFields"
             mode="multiple"
             placeholder="请选择统计字段"
-            :max-tag-count="4"
-            size="small"
+            :max-tag-count="2"
             allowClear
-            @change="handlestatisticsFieldChange"
           >
-            <a-select-option
-              v-for="(item, index) in fieldData"
-              :key="index"
-              :value="item.alias || item.name"
-              :title="item.alias || item.name"
-            >
-              {{ item.alias || item.name }}
+            <a-select-option v-for="field in fields" :key="field.name">
+              <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
             </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="统计方式">
-          <a-flex gap="small">
-            <a-select placeholder="请选择" v-model:value="statisticsType" size="small">
-              <a-select-option v-for="(item, index) in statisticsTypeData" :key="index" :value="item.value">
-                {{ item.label }}
-              </a-select-option>
-            </a-select>
-            <a-button size="small" type="primary" :disabled="!canStatistics" @click="handleStatisticsClick">
-              统计
-            </a-button>
-          </a-flex>
+          <a-select placeholder="请选择" v-model:value="statisticsType">
+            <a-select-option v-for="(item, index) in statisticsTypeOptions" :key="index" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
+          </a-select>
         </a-form-item>
       </mapgis-ui-setting-form>
       <a-table
+        v-if="statisticsFields.length"
         bordered
         size="small"
         :pagination="false"
@@ -101,27 +80,34 @@
           </template>
         </template>
       </a-table>
+      <a-button :class="ns.m('submit')" block type="primary" :disabled="!canStatistics" @click="statistics">
+        统计
+      </a-button>
     </div>
-
     <div v-if="showStatisticsResult">
-      <mapgis-ui-group-tab title="返回" :hasLeftMargin="false" :class="ns.m('home')" @click="handleReturnStatistics">
+      <mapgis-ui-group-tab
+        title="返回"
+        :hasLeftMargin="false"
+        :class="ns.m('home')"
+        @click="handleReturnStatisticsSetting"
+      >
         <template #front>
           <mapgis-ui-iconfont type="mapgis-left" />
         </template>
       </mapgis-ui-group-tab>
-      <div :class="ns.m('result-content-type')">
-        <a-radio-group v-model:value="showStatisticsResultType" size="small">
-          <a-radio-button value="chart">统计图</a-radio-button>
-          <a-radio-button value="dataView">数据视图</a-radio-button>
+      <div :class="ns.e('result-type')">
+        <a-radio-group v-model:value="statisticsResultShowType" size="small">
+          <a-radio-button value="chart"> 统计图 </a-radio-button>
+          <a-radio-button value="dataView"> 数据视图 </a-radio-button>
         </a-radio-group>
         <a-dropdown>
-          <a-button v-if="showStatisticsDataView" size="small" type="link">
+          <a-button v-if="showStatisticsDataView" shape="circle" size="small">
             <mapgis-ui-iconfont type="mapgis-download" />
           </a-button>
           <template #overlay>
             <a-menu @click="handleExportMenuClick">
-              <a-menu-item key="jsonData"> json文件导出 </a-menu-item>
-              <a-menu-item key="csvData"> csv文件导出 </a-menu-item>
+              <a-menu-item key="json"> 导出为JSON </a-menu-item>
+              <a-menu-item key="csv"> 导出为CSV </a-menu-item>
             </a-menu>
           </template>
         </a-dropdown>
@@ -136,11 +122,12 @@
           <a-table
             bordered
             size="small"
-            :pagination="{ size: 'small', showSizeChanger: false }"
+            :pagination="{ size: 'small', showSizeChanger: false, showLessItems: true }"
             :columns="statisticsResultTableColumns"
             :data-source="statisticsResultTableData"
             :scroll="{ y: 150 }"
-          ></a-table>
+          >
+          </a-table>
         </div>
       </div>
     </div>
@@ -165,39 +152,41 @@ const ns = useNamespace('attribute-statistics')
 const layerSelectRef = ref()
 
 const {
-  showStatisticsResult,
   selectedLayerId,
   layerTypes,
   sublayerTypes,
-  showLayerSelect,
-  attributeStatisticsLayerTitlePair,
-  showRangeNum,
+  fields,
   groupField,
-  fieldData,
   groupMode,
+  groupModeOptions,
   rangeNum,
-  groupModeData,
   statisticsType,
-  statisticsTypeData,
-  canStatistics,
-  statisticsField,
+  statisticsTypeOptions,
+  statisticsFields,
   statisticsFieldTableColumn,
   statisticsFieldTableData,
-  showStatisticsResultType,
-  showStatisticsChart,
-  showStatisticsDataView,
+  showStatisticsResult,
+  statisticsResultShowType,
   statisticsResultTableColumns,
   statisticsResultTableData,
+  // 下面是计算属性
+  showLayerSelect,
+  attributeStatisticsLayerTitlePair,
+  canStatistics,
+  showRangeNum,
+  showStatisticsChart,
+  showStatisticsDataView,
+  // 下面是方法
+  statistics,
+  clearState,
   handleLayerSelectChange,
-  handlestatisticsFieldChange,
-  handleStatisticsClick,
-  handleReturnStatistics,
-  handleExportMenuClick,
-  clear
+  handleReturnStatisticsSetting,
+  handleExportMenuClick
 } = useAttributeStatistics(props, emit, layerSelectRef)
 
 defineExpose({
-  clear
+  statistics,
+  clearState
 })
 </script>
 

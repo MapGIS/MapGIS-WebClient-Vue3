@@ -67,11 +67,13 @@ export const useAttributeTable = (
     queryShowStyle: undefined,
     // 显示模式
     selectedShowMode: [],
-    // 内置的过滤器相关参数
-    // 过滤器是否显示
+    // 内置的属性过滤相关参数
+    // 属性过滤是否显示
     filterVisible: false,
-    // 过滤器表达式
-    filterExpression: ''
+    // 属性过滤表达式
+    filterExpression: '',
+    // 内置的属性统计相关参数
+    statisticsVisible: false
   })
 
   // 图层服务
@@ -470,7 +472,7 @@ export const useAttributeTable = (
   }
 
   /**
-   * 过滤器提交
+   * 属性过滤提交
    */
   function handleFilterSubmit() {
     state.filterVisible = false
@@ -775,7 +777,7 @@ export const useAttributeTable = (
    * 构造查询选项
    */
   function _buildQueryOptions() {
-    // 属性过滤条件需要考虑传入的条件和过滤器条件
+    // 属性条件需要考虑传入的条件和过滤条件
     let attributeFilter = queryFilter
 
     if (state.filterExpression && state.filterExpression.trim().length > 0) {

@@ -28,14 +28,16 @@
 
 ### 属性
 
-| 参数              | 说明                           | 类型                                                                            | 默认值                                                                                            | 版本 |
-| ----------------- | ------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| layerParams       | 图层参数                       | [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)   |                                                                                                   |      |
-| queryOtherOptions | 其他查询选项                   | [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions) |                                                                                                   |      |
-| queryShowStyle    | 查询结果显示样式               | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle)       |                                                                                                   |      |
-| customMaxHeight   | 自定义属性表容器高度           | function                                                                        | tableElement => { return document.body.clientHeight - tableElement.getBoundingClientRect().top \} |      |
-| closable          | 是否可关闭，默认不显示关闭按钮 | boolean                                                                         | false                                                                                             |      |
-| enableFilter      | 是否启用属性过滤器，默认启用   | boolean                                                                         | true                                                                                              |      |
+| 参数              | 说明                                         | 类型                                                                            | 默认值                                                                                            | 版本 |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
+| layerParams       | 图层参数                                     | [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)   |                                                                                                   |      |
+| queryOtherOptions | 其他查询选项                                 | [QueryOtherOptions](/api/components/query/feature-query.html#queryotheroptions) |                                                                                                   |      |
+| queryShowStyle    | 查询结果显示样式                             | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle)       |                                                                                                   |      |
+| customMaxHeight   | 自定义属性表容器高度                         | function                                                                        | tableElement => { return document.body.clientHeight - tableElement.getBoundingClientRect().top \} |      |
+| closable          | 是否可关闭，默认不显示关闭按钮               | boolean                                                                         | false                                                                                             |      |
+| toolbar           | 工具栏作用域插槽，{layer, filterAttributes\} | slot                                                                            | true                                                                                              |      |
+| enableFilter      | 是否启用属性过滤，默认启用                   | boolean                                                                         | true                                                                                              |      |
+| enableStatistics  | 是否启用属性统计，默认启用                   | boolean                                                                         | true                                                                                              |      |
 
 ### 事件
 

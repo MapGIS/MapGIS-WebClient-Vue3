@@ -10,7 +10,7 @@
 
 ## 传入图层ID
 
-<preview path="../../../../components/query/attribute-query/examples/statistics.vue"></preview>
+<preview path="../../../../components/query/attribute-query/examples/layer.vue"></preview>
 
 :::api
 
