@@ -169,7 +169,7 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref(JSON.parse(localStorage.getItem('cesium-custom-data')) || [])
 // 无面板基于位置的组件名称列表
-let positionComponentNames = []
+let positionComponentNames = ['Mapgis3dSceneModePicker']
 
 const hasComponentPanel = computed(() => {
   return !positionComponentNames.includes(featureComponentName.value)
@@ -499,7 +499,7 @@ function _isAutoJump(service) {
   .mapgis-component-position {
     position: absolute;
     top: 128px;
-    right: 16px;
+    right: 70px;
     z-index: 1000;
   }
 }
