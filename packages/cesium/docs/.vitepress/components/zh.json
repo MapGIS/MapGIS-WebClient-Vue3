@@ -148,5 +148,16 @@
         "link": "particle-system"
       }
     ]
+  },
+  {
+    "text": "Model",
+    "collapsed": false,
+    "base": "/api/components/model/",
+    "items": [
+      {
+        "text": "ModelExplosion 爆炸分析",
+        "link": "model-explosion"
+      }
+    ]
   }
 ]
