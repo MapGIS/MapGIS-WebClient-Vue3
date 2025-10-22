@@ -602,6 +602,19 @@ const defaultLayerOperationSet = {
       LayerOperationType.delete
     ],
     showModes: {}
+  },
+  SubLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
   }
 }
 
@@ -693,6 +706,8 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
       return 'UnknownLayer'
     case 'multiChooseLayer':
       return 'MultiChooseLayer'
+    case SubLayerType.baseSub:
+      return 'SubLayer'
     default:
       return null
   }
