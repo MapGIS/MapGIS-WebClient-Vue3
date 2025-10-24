@@ -4,6 +4,7 @@
   "scripts": {
     "cc": "node scripts/component-generator.js",
     "commit": "czg",
+    "update:mapgis": "pnpm update \"@mapgis/*\" --recursive --no-save",
     "ui:publish": "packages\\ui\\publish.bat",
     "ui:publish:private": "packages\\ui\\publish.bat private",
     "ui:deploy": "packages\\ui\\deploy.bat",
