@@ -26,8 +26,6 @@ export const useFeatureQuery = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const Cesium = inject('Cesium', null)
-
   const { viewState, zondy } = useView()
   const {
     queryResult,
@@ -671,7 +669,8 @@ export const useFeatureQuery = (
    * @returns 当前显示级别和分辨率
    */
   function _getZoomAndResolutionOnCesium(lnglat) {
-    const viewer = viewState.view.getInnerView()
+    const Cesium = viewState.engineContext.cesium.Cesium
+    const viewer = viewState.engineContext.cesium.viewer
     if (Cesium && viewer) {
       const tileList = viewer.scene.globe._surface._tilesToRender
       const coords = {

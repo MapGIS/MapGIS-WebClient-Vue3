@@ -1,4 +1,4 @@
-import { ref, watch, provide, onMounted, toRaw } from 'vue'
+import { ref, watch, provide, onMounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
 import { Point, ViewEventType } from '@mapgis/webclient-common'
@@ -34,7 +34,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     val => {
       if (!val) return
       if (mapView) {
-        mapView.setMap(toRaw(val))
+        mapView.setMap(val)
       }
     }
   )
@@ -74,16 +74,16 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     mapView = new MapViewLeaflet({
       zoomControl: false,
       ...props,
-      map: toRaw(props.map),
+      map: props.map,
       center: selfCenter.value,
       viewId: props.viewId
     })
 
     //提供给子组件
-    provide('zondy', globalThis.zondy)
-    provide('L', L)
-    provide('mapView', mapView)
-    provide('map', mapView.map)
+    provide('zondy', shallowRef(globalThis.zondy))
+    provide('L', shallowRef(L))
+    provide('mapView', shallowRef(mapView))
+    provide('map', shallowRef(mapView.map))
 
     // 初始化状态栏
     if (props.statusbar) {

@@ -117,9 +117,6 @@
     "preinstall": "npx only-allow pnpm -y",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s"
   },
-  "peerDependencies": {
-    "vue": "^3.2.0"
-  },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
     "@ckpack/vue-color": "^1.6.0",

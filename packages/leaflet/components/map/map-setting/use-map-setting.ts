@@ -1,7 +1,8 @@
-import { onMounted, reactive, toRefs, watch, toRaw } from 'vue'
+import { onMounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { MapSettingProps, MapSettingEmits } from './types'
 import { useMap, useStatusbar } from '@mapgis/webclient-vue3-leaflet-hooks'
+import { cloneDeep } from 'lodash-es'
 
 export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -45,7 +46,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    */
   function getSettingConfig() {
     _refresh()
-    return toRaw(state)
+    return cloneDeep(state)
   }
 
   /**

@@ -1,7 +1,8 @@
-import { reactive, watch, onMounted, toRefs, toRaw } from 'vue'
+import { reactive, watch, onMounted, toRefs } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneSettingProps, SceneSettingEmits } from './types'
 import { useScene, useStatusbar, useTimeline } from '@mapgis/webclient-vue3-cesium-hooks'
+import { cloneDeep } from 'lodash-es'
 
 export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<SceneSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -553,7 +554,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
    */
   function getSettingConfig() {
     refresh()
-    return toRaw(state)
+    return cloneDeep(state)
   }
 
   function setEarth(config) {

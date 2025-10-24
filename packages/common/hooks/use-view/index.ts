@@ -1,73 +1,57 @@
-import { computed, inject, watch, isRef, shallowReactive } from 'vue'
+import { computed, inject, watch, shallowReactive, unref } from 'vue'
 import type { EngineContext } from '@mapgis/webclient-vue3-common-utils'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 export const useView = () => {
   // 引擎公共
-  const zondy = inject('zondy', null)
-  const map = inject('map', null)
-  const sceneView = inject('sceneView', null)
-  const mapView = inject('mapView', null)
+  const zondyRef = inject('zondy', null)
+  const mapRef = inject('map', null)
+  const sceneViewRef = inject('sceneView', null)
+  const mapViewRef = inject('mapView', null)
 
   // Cesium
-  const Cesium = inject('Cesium', null)
-  const viewer = inject('viewer', null)
+  const CesiumRef = inject('Cesium', null)
+  const viewerRef = inject('viewer', null)
 
   // MapboxGL
-  const mapboxgl = inject('mapboxgl', null)
+  const mapboxglRef = inject('mapboxgl', null)
 
   // Leaflet
-  const L = inject('L', null)
+  const LRef = inject('L', null)
 
   // External外部直接provide，存在外部provide的直接用外部的，但是外部需要确保响应式的，否则可能无法更新
-  const externalView = inject('view', null)
-  const externalEngine = inject('engine', null)
+  const externalViewRef = inject('view', null)
+  const externalEngineRef = inject('engine', null)
 
   const view = computed(() => {
-    if (externalView) {
-      if (isRef(externalView)) {
-        return externalView.value
-      } else {
-        return externalView
-      }
+    if (externalViewRef) {
+      return unref(externalViewRef)
     }
 
-    if (sceneView) {
-      if (isRef(sceneView)) {
-        return sceneView.value
-      } else {
-        return sceneView
-      }
+    if (sceneViewRef) {
+      return unref(sceneViewRef)
     }
 
-    if (mapView) {
-      if (isRef(mapView)) {
-        return mapView.value
-      } else {
-        return mapView
-      }
+    if (mapViewRef) {
+      return unref(mapViewRef)
     }
 
     return null
   })
 
   const engine = computed(() => {
-    if (externalEngine) {
-      if (isRef(externalEngine)) {
-        return externalEngine.value
-      } else {
-        return externalEngine
-      }
+    if (externalEngineRef) {
+      return unref(externalEngineRef)
     }
 
-    if (Cesium) {
+    if (CesiumRef) {
       return EngineEnum.Cesium
     }
 
-    if (mapboxgl) {
+    if (mapboxglRef) {
       return EngineEnum.MapboxGL
     }
 
-    if (L) {
+    if (LRef) {
       return EngineEnum.Leaflet
     }
 
@@ -103,16 +87,16 @@ export const useView = () => {
     engine: engine.value,
     engineContext: {
       cesium: {
-        Cesium,
-        viewer,
+        Cesium: unref(CesiumRef),
+        viewer: unref(viewerRef),
         sceneView: view.value
       },
       mapboxgl: {
-        mapboxgl,
+        mapboxgl: unref(mapboxglRef),
         mapView: view.value
       },
       leaflet: {
-        L,
+        L: unref(LRef),
         mapView: view.value
       }
     } as EngineContext,
@@ -121,15 +105,15 @@ export const useView = () => {
 
   function getViewContainer() {
     if (viewState.engine === EngineEnum.Cesium) {
-      return viewer.container
+      return unref(viewerRef).container
     } else if (viewState.engine === EngineEnum.MapboxGL) {
-      return mapView.getInnerView().getContainer()
+      return unref(mapViewRef).getInnerView().getContainer()
     } else if (viewState.engine === EngineEnum.Leaflet) {
-      return mapView.getInnerView().getContainer().parentElement
+      return unref(mapViewRef).getInnerView().getContainer().parentElement
     }
 
     return null
   }
 
-  return { zondy, map, viewState, getViewContainer }
+  return { zondy: unref(zondyRef), map: unref(mapRef), viewState, getViewContainer }
 }

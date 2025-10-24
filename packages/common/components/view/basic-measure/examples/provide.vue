@@ -1,8 +1,8 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-basic-measure class="mapgis-component-panel"></mapgis-basic-measure>
+    <mapgis-basic-measure v-if="mapInitialized" class="mapgis-component-panel"></mapgis-basic-measure>
     <div class="engine-select-wrapper">
-      <a-radio-group v-model:value="engine" button-style="solid">
+      <a-radio-group v-model:value="engine" button-style="solid" @change="handleEngineChange">
         <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
@@ -12,14 +12,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, provide } from 'vue'
+import { ref, computed, provide, shallowRef } from 'vue'
 import { zondy, Map } from '@mapgis/webclient-common'
 
 const map = new Map()
 
 let engine = ref('cesium')
+let engineRef = ref(null)
+let viewRef = shallowRef(null)
+let mapInitialized = ref(false)
 
-provide('engine', engine)
+provide('engine', engineRef)
+provide('view', viewRef)
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
@@ -33,6 +37,10 @@ const viewComponentName = computed(() => {
 
   return ''
 })
+
+function handleEngineChange() {
+  mapInitialized.value = false
+}
 
 function handleLoad(payload) {
   const sceneView = payload.sceneView
@@ -57,6 +65,9 @@ function handleLoad(payload) {
     })
   }
 
-  provide('view', sceneView || mapView)
+  engineRef.value = engine.value
+  viewRef.value = sceneView || mapView
+
+  mapInitialized.value = true
 }
 </script>

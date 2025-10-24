@@ -40,6 +40,8 @@
 
 ### provide
 
+provide的是shallowRef对象，如果自己inject，需要使用.value
+
 | 名称      | 描述              | 版本 |
 | --------- | ----------------- | ---- |
 | zondy     | zondy命名空间     |      |

@@ -1,8 +1,9 @@
-import { reactive, toRefs, onMounted, onUnmounted, computed, toRaw, onDeactivated } from 'vue'
+import { reactive, toRefs, onMounted, onUnmounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ParticleSystemProps, ParticleSystemEmits } from './types'
 import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
+import { cloneDeep } from 'lodash-es'
 import fireImg from './images/fire.png'
 import smokeImg from './images/smoke.png'
 import fountainImg from './images/fountain.png'
@@ -187,7 +188,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
   })
 
   function getParticles() {
-    return toRaw(state.particles)
+    return cloneDeep(state.particles)
   }
 
   function clearState() {
