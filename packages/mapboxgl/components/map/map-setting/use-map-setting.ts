@@ -9,7 +9,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { mapboxgl, mapView } = useMap()
+  const { mapboxgl, mapViewMapboxgl } = useMap()
   const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
 
   const state = reactive({
@@ -93,11 +93,11 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   function _setStatusbar(config: boolean) {
     if (config !== undefined) {
       if (config) {
-        if (!isStatusbarVisible(mapView)) {
-          createStatusbar(mapView, false)
+        if (!isStatusbarVisible(mapViewMapboxgl)) {
+          createStatusbar(mapViewMapboxgl, false)
         }
       } else {
-        destroyStatusbar(mapView)
+        destroyStatusbar(mapViewMapboxgl)
       }
     }
   }
@@ -106,7 +106,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    * 获取状态栏显隐
    */
   function _getStatusbar() {
-    return isStatusbarVisible(mapView)
+    return isStatusbarVisible(mapViewMapboxgl)
   }
 
   /**
@@ -130,15 +130,15 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
     return str.charAt(0).toUpperCase() + str.slice(1)
   }
 
-  function _getMapboxGLMap(mapView) {
-    return mapView.getInnerView()
+  function _getMapboxGLMap(mapViewMapboxgl) {
+    return mapViewMapboxgl.getInnerView()
   }
 
   /**
    * 添加控件
    */
   function _setNavigationControl() {
-    const mapboxglMap = _getMapboxGLMap(mapView)
+    const mapboxglMap = _getMapboxGLMap(mapViewMapboxgl)
 
     if (mapboxglMap._controls.includes(nav)) {
       mapboxglMap.removeControl(nav)

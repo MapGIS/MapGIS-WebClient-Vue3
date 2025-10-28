@@ -10,7 +10,7 @@ export const useModelSetting = (
   emit: SetupContext<ModelSettingEmits>['emit'],
   layerSelectRef
 ) => {
-  const { sceneView, zondy, viewer, Cesium } = useScene()
+  const { sceneViewCesium, zondy, viewer, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -623,7 +623,7 @@ export const useModelSetting = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: settingLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         settingLayer = result.layer

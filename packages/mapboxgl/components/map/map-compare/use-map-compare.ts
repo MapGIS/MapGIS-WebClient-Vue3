@@ -19,7 +19,7 @@ export const useMapCompare = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { mapView, map } = useMap()
+  const { mapViewMapboxgl, map } = useMap()
 
   // 状态数据
   const state = reactive({
@@ -90,7 +90,7 @@ export const useMapCompare = (
   let preCheckedLayerIds
 
   // 获取MapboxGL地图元素
-  state.teleportTo = `#${mapView.getInnerView().getContainer().id}`
+  state.teleportTo = `#${mapViewMapboxgl.getInnerView().getContainer().id}`
 
   watch([() => state.checkedLayerIds, () => state.direction], () => {
     const unCheckedLayerIds = layerSelectRef.value.getUnselectedLayerIds()
@@ -152,7 +152,7 @@ export const useMapCompare = (
    * @param payload
    */
   function handleFirstMapViewLoad(payload) {
-    firstMapView = payload.mapView
+    firstMapView = payload.mapViewMapboxgl
     firstMap = payload.map
 
     _initCompareMap()
@@ -163,7 +163,7 @@ export const useMapCompare = (
    * @param payload
    */
   function handleSecondMapViewLoad(payload) {
-    secondMapView = payload.mapView
+    secondMapView = payload.mapViewMapboxgl
     secondMap = payload.map
 
     _initCompareMap()

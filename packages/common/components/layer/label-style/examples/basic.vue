@@ -31,7 +31,7 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
+  const sceneViewCesium = payload.sceneViewCesium
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
@@ -91,8 +91,8 @@ function handleLoad(payload) {
     map.add(hkPOILayer)
   }
 
-  if (sceneView) {
-    sceneView.flyTo(hkPOI.jump)
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo(hkPOI.jump)
   }
 }
 

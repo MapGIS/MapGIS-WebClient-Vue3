@@ -211,22 +211,30 @@ onMounted(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
-  if (sceneView) {
-    sceneView.flyTo({
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [113, 30, 20000000]
     })
 
-    baseView = sceneView
-  } else if (mapView) {
-    mapView.flyTo({
+    baseView = sceneViewCesium
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
       center: [113, 30],
       zoom: 2
     })
 
-    baseView = mapView
+    baseView = mapViewMapboxgl
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
+      center: [113, 30],
+      zoom: 2
+    })
+
+    baseView = mapViewLeaflet
   }
 }
 

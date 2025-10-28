@@ -92,7 +92,7 @@ export abstract class MapPopup {
 
     const div = document.createElement('div')
 
-    // 5. 渲染到DOM
+    // 渲染到DOM
     render(vnode, div)
 
     return {

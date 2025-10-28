@@ -15,7 +15,7 @@ export const useModelTransform = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, zondy, Cesium, viewer } = useScene()
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -360,7 +360,7 @@ export const useModelTransform = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: transformLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         transformLayer = result.layer

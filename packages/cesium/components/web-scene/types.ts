@@ -85,8 +85,13 @@ export const webSceneProps = {
 }
 
 export const webSceneEmits = {
-  load: (payload: { zondy: zondy; Cesium: Cesium; viewer: Cesium.Viewer; sceneView: SceneViewCesium; map: Map }) =>
-    payload
+  load: (payload: {
+    zondy: zondy
+    Cesium: Cesium
+    viewer: Cesium.Viewer
+    sceneViewCesium: SceneViewCesium
+    map: Map
+  }) => payload
 }
 
 export type WebSceneProps = ExtractPropTypes<typeof webSceneProps>

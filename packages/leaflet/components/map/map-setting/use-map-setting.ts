@@ -9,7 +9,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { mapView } = useMap()
+  const { mapViewLeaflet } = useMap()
   const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
 
   const state = reactive({
@@ -69,11 +69,11 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   function _setStatusbar(config: boolean) {
     if (config !== undefined) {
       if (config) {
-        if (!isStatusbarVisible(mapView)) {
-          createStatusbar(mapView, false)
+        if (!isStatusbarVisible(mapViewLeaflet)) {
+          createStatusbar(mapViewLeaflet, false)
         }
       } else {
-        destroyStatusbar(mapView)
+        destroyStatusbar(mapViewLeaflet)
       }
     }
   }
@@ -82,7 +82,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    * 获取状态栏显隐
    */
   function _getStatusbar() {
-    return isStatusbarVisible(mapView)
+    return isStatusbarVisible(mapViewLeaflet)
   }
 
   return { ...toRefs(state), setSettingConfig, getSettingConfig }

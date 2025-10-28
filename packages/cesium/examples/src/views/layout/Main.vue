@@ -154,7 +154,7 @@ defineOptions({
   name: 'LayoutMain'
 })
 
-let sceneView
+let sceneViewCesium
 const map = new Map()
 // 数据服务配置
 const servicesConfig = globalThis.getServciesConfig()
@@ -190,9 +190,9 @@ onMounted(() => {
 })
 
 function handleLoad(payload) {
-  sceneView = payload.sceneView
+  sceneViewCesium = payload.sceneViewCesium
 
-  sceneView.flyTo({
+  sceneViewCesium.flyTo({
     center: [113, 30, 20000000]
   })
 }
@@ -385,18 +385,18 @@ function _jumpService(service) {
 
   if (service.jump !== undefined) {
     if (typeof service.jump === 'object') {
-      sceneView.flyTo({
+      sceneViewCesium.flyTo({
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
       if (service.jump) {
-        sceneView.goTo({
+        sceneViewCesium.goTo({
           layer
         })
       }
     }
   } else {
-    sceneView.goTo({
+    sceneViewCesium.goTo({
       layer
     })
   }

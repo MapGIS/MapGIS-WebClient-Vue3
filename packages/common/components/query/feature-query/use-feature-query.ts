@@ -1,4 +1,4 @@
-import { computed, inject, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { defaultQueryDrawStyle } from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'

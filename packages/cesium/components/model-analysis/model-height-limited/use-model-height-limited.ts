@@ -14,9 +14,9 @@ export const useModelHeightLimited = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, Cesium, zondy, viewer } = useScene()
+  const { sceneViewCesium, Cesium, zondy, viewer } = useScene()
   const { addPolygon, addCircle, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(
-    sceneView,
+    sceneViewCesium,
     'cesium'
   )
 

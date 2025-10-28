@@ -1,12 +1,12 @@
 import { computed, inject, watch, shallowReactive, unref } from 'vue'
-import type { EngineContext } from '@mapgis/webclient-vue3-common-utils'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 export const useView = () => {
   // 引擎公共
   const zondyRef = inject('zondy', null)
   const mapRef = inject('map', null)
-  const sceneViewRef = inject('sceneView', null)
-  const mapViewRef = inject('mapView', null)
+  const cesiumSceneViewRef = inject('sceneViewCesium', null)
+  const mapboxglMapViewRef = inject('mapViewMapboxgl', null)
+  const leafletMapViewRef = inject('mapViewLeaflet', null)
 
   // Cesium
   const CesiumRef = inject('Cesium', null)
@@ -27,12 +27,16 @@ export const useView = () => {
       return unref(externalViewRef)
     }
 
-    if (sceneViewRef) {
-      return unref(sceneViewRef)
+    if (cesiumSceneViewRef) {
+      return unref(cesiumSceneViewRef)
     }
 
-    if (mapViewRef) {
-      return unref(mapViewRef)
+    if (mapboxglMapViewRef) {
+      return unref(mapboxglMapViewRef)
+    }
+
+    if (leafletMapViewRef) {
+      return unref(leafletMapViewRef)
     }
 
     return null
@@ -60,6 +64,22 @@ export const useView = () => {
 
   const viewMode = computed(() => (engine.value === EngineEnum.Cesium ? '3D' : '2D'))
 
+  const engineContext = computed(() => ({
+    cesium: {
+      Cesium: unref(CesiumRef),
+      viewer: unref(viewerRef),
+      sceneView: view.value
+    },
+    mapboxgl: {
+      mapboxgl: unref(mapboxglRef),
+      mapView: view.value
+    },
+    leaflet: {
+      L: unref(LRef),
+      mapView: view.value
+    }
+  }))
+
   watch(
     () => view.value,
     newVal => {
@@ -81,25 +101,18 @@ export const useView = () => {
     }
   )
 
+  watch(
+    () => engineContext.value,
+    newVal => {
+      viewState.engineContext = newVal
+    }
+  )
+
   // 视图状态
   const viewState = shallowReactive({
     view: view.value,
     engine: engine.value,
-    engineContext: {
-      cesium: {
-        Cesium: unref(CesiumRef),
-        viewer: unref(viewerRef),
-        sceneView: view.value
-      },
-      mapboxgl: {
-        mapboxgl: unref(mapboxglRef),
-        mapView: view.value
-      },
-      leaflet: {
-        L: unref(LRef),
-        mapView: view.value
-      }
-    } as EngineContext,
+    engineContext: engineContext.value,
     viewMode: viewMode.value
   })
 
@@ -107,9 +120,9 @@ export const useView = () => {
     if (viewState.engine === EngineEnum.Cesium) {
       return unref(viewerRef).container
     } else if (viewState.engine === EngineEnum.MapboxGL) {
-      return unref(mapViewRef).getInnerView().getContainer()
+      return viewState.view.getInnerView().getContainer()
     } else if (viewState.engine === EngineEnum.Leaflet) {
-      return unref(mapViewRef).getInnerView().getContainer().parentElement
+      return viewState.view.getInnerView().getContainer().parentElement
     }
 
     return null

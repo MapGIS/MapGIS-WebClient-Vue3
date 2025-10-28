@@ -86,8 +86,8 @@ export const webMapProps = {
 }
 
 export const webMapEmits = {
-  load: (payload: { zondy: zondy; mapboxgl: mapboxgl; mapView: MapViewMapboxgl; map: Map }) => payload,
-  initialized: (payload: { zondy: zondy; mapboxgl: mapboxgl; mapView: MapViewMapboxgl; map: Map }) => payload
+  load: (payload: { zondy: zondy; mapboxgl: mapboxgl; mapViewMapboxgl: MapViewMapboxgl; map: Map }) => payload,
+  initialized: (payload: { zondy: zondy; mapboxgl: mapboxgl; mapViewMapboxgl: MapViewMapboxgl; map: Map }) => payload
 }
 
 export type WebMapProps = ExtractPropTypes<typeof webMapProps>

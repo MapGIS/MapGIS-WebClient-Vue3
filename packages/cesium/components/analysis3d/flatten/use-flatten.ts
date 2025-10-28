@@ -11,9 +11,9 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, Cesium, viewer, zondy } = useScene()
-  const { layerList, getInnerLayer, getLayerById } = useLayers(sceneView)
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneView, 'cesium')
+  const { sceneViewCesium, Cesium, viewer, zondy } = useScene()
+  const { layerList, getInnerLayer, getLayerById } = useLayers(sceneViewCesium)
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneViewCesium, 'cesium')
   const { LayerType } = zondy.enum
 
   // 状态数据

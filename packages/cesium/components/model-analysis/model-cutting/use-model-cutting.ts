@@ -17,9 +17,9 @@ export const useModelCutting = (
   void props
   void emit
 
-  const { sceneView, zondy, Cesium, viewer } = useScene()
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
-  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(sceneView, 'cesium')
+  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(sceneViewCesium, 'cesium')
 
   // 状态数据
   const state = reactive({

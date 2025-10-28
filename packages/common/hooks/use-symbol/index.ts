@@ -1,4 +1,4 @@
-import { reactive, toRefs, computed, watch, inject } from 'vue'
+import { reactive, toRefs, computed, watch } from 'vue'
 import { formatSymbol } from '@mapgis/webclient-vue3-common-utils'
 import { useView } from '../use-view'
 

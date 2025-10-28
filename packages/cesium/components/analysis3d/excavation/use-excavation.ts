@@ -18,9 +18,9 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   void emit
 
   const { getViewContainer } = useView()
-  const { sceneView, zondy, Cesium, viewer } = useScene()
-  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneView, 'cesium')
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
+  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneViewCesium, 'cesium')
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据

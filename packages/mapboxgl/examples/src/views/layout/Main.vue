@@ -150,7 +150,7 @@ defineOptions({
   name: 'LayoutMain'
 })
 
-let mapView
+let mapViewMapboxgl
 const map = new Map()
 // 数据服务配置
 const servicesConfig = globalThis.getServciesConfig()
@@ -186,9 +186,9 @@ onMounted(() => {
 })
 
 function handleLoad(payload) {
-  mapView = payload.mapView
+  mapViewMapboxgl = payload.mapViewMapboxgl
 
-  mapView.flyTo({
+  mapViewMapboxgl.flyTo({
     center: [113, 30],
     zoom: 2
   })
@@ -331,18 +331,18 @@ function _jumpService(service) {
 
   if (service.jump !== undefined) {
     if (typeof service.jump === 'object') {
-      mapView.flyTo({
+      mapViewMapboxgl.flyTo({
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
       if (service.jump) {
-        mapView.goTo({
+        mapViewMapboxgl.goTo({
           layer
         })
       }
     }
   } else {
-    mapView.goTo({
+    mapViewMapboxgl.goTo({
       layer
     })
   }
