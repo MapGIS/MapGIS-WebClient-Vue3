@@ -38,7 +38,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
         const m3dLayer = getLayerById(layer.id)
         const innerLayer = getInnerLayer(m3dLayer)
 
-        return innerLayer.version === '1.0' || innerLayer.version === '2.0'
+        return innerLayer?.version === '1.0' || innerLayer?.version === '2.0'
       }
       return layer.type === LayerType.cesium3DTilesModelCache
     })

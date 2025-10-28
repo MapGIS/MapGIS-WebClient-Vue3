@@ -93,7 +93,7 @@ export const useModelSection = (
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
 
-    return innerLayer.version && innerLayer.version.startsWith('2.')
+    return innerLayer?.version && innerLayer?.version.startsWith('2.')
   }
 
   /**

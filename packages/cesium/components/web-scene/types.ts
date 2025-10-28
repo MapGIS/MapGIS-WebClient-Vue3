@@ -33,10 +33,7 @@ export const webSceneProps = {
    * @description 场景视图中心点
    */
   center: {
-    type: [Point, Array],
-    default() {
-      return new Point({ coordinates: [113, 30, 10000] })
-    }
+    type: [Point, Array]
   },
   /**
    * @description 场景视图比例尺
