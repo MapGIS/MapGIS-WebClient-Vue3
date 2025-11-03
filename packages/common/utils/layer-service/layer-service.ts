@@ -21,6 +21,7 @@ export interface LayerField {
  * 图层查询选项
  */
 export interface LayerQueryOptions {
+  layerId?: string
   geometry?: object
   distance?: number
   attributeFilter?: string
@@ -31,6 +32,7 @@ export interface LayerQueryOptions {
 }
 
 export interface LayerStatisticsOptions {
+  layerId?: string
   outStatistics?: object[]
   groupFields?: string
 }
