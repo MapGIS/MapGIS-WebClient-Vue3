@@ -42,6 +42,15 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'buildingGrow',
+        title: '单体建筑',
+        type: 'm3d-cache',
+        url: '/igs/rest/services/M3Dv2/BIM单体建筑生长time/M3dServer',
+        thumbnail: './images/services/commonLayers/buildingGrow.png',
+        state: 0
+      },
+
+      {
         id: 'dizhiti',
         title: '地质体模型',
         type: 'igs-scene',

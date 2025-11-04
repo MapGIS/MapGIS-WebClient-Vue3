@@ -1,4 +1,5 @@
 export * from './layer/model-setting'
+export * from './simulation/building-grow'
 export * from './web-scene'
 export * from './scene/scene-setting'
 export * from './analysis3d/sightline'

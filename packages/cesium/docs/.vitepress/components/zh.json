@@ -148,5 +148,16 @@
         "link": "particle-system"
       }
     ]
+  },
+  {
+    "text": "Simulation",
+    "collapsed": false,
+    "base": "/api/components/simulation/",
+    "items": [
+      {
+        "text": "BuildingGrow 单体建筑生长",
+        "link": "building-grow"
+      }
+    ]
   }
 ]
