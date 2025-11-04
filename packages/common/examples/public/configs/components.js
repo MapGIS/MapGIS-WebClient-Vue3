@@ -114,5 +114,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: './images/components/plotting/basicPlotting.png'
       }
     ]
+  },
+  {
+    id: 'services',
+    name: '服务',
+    icon: 'view',
+    children: [
+      {
+        component: 'MapgisServiceSelect',
+        name: '服务选择',
+        thumbnail: './images/components/services/serviceSelect.png'
+      }
+    ]
   }
 ]
