@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ExcavationProps, ExcavationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -20,7 +20,11 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
   const { getViewContainer } = useView()
   const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
   const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneViewCesium, 'cesium')
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据

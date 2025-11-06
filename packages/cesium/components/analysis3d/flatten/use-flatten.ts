@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch, computed, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, onUnmounted, watch, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FlattenProps, FlattenEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -13,7 +13,11 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
 
   const { sceneViewCesium, Cesium, viewer, zondy } = useScene()
   const { layerList, getInnerLayer, getLayerById } = useLayers(sceneViewCesium)
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneViewCesium, 'cesium')
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
   const { LayerType } = zondy.enum
 
   // 状态数据

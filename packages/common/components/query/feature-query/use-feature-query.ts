@@ -49,7 +49,7 @@ export const useFeatureQuery = (
     removeAllDraw,
     stopDraw,
     setSketchStyle
-  } = useSketchEditor(viewState.view, viewState.engine, { editable: false })
+  } = useSketchEditor(viewState, { editable: false })
 
   const state = reactive({
     // 查询功能项列表

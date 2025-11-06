@@ -38,8 +38,7 @@ export const useBasicPlotting = (
     setSnapOption,
     selectFeatureById
   } = useSketchEditor(
-    viewState.view,
-    viewState.engine,
+    viewState,
     { editable: true },
     {
       selectFeature: _selectGraphicCallBack,

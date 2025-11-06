@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, onUnmounted, computed, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { HeightLimitedAreaEnum } from './types'
 import type { ModelHeightLimitedProps, ModelHeightLimitedEmits } from './types'
@@ -15,10 +15,11 @@ export const useModelHeightLimited = (
   void emit
 
   const { sceneViewCesium, Cesium, zondy, viewer } = useScene()
-  const { addPolygon, addCircle, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(
-    sceneViewCesium,
-    'cesium'
-  )
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, addCircle, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
 
   // 状态数据
   const state = reactive({
