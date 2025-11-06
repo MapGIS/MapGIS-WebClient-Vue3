@@ -124,6 +124,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisServiceSelect',
         name: '服务选择',
         thumbnail: './images/components/services/serviceSelect.png'
+      },
+      {
+        component: 'MapgisAddData',
+        name: '添加数据',
+        thumbnail: './images/components/services/addData.png'
       }
     ]
   }

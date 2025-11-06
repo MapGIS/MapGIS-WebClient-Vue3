@@ -18,6 +18,7 @@ import BasicPlotting from './plotting/basic-plotting'
 import LabelStyle from './layer/label-style'
 import AttributeFilter from './query/attribute-filter'
 import ServiceSelect from './services/service-select'
+import AddData from './services/add-data'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -40,7 +41,8 @@ const components: Plugin[] = [
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-  ServiceSelect
+  ServiceSelect,
+  AddData
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -75,7 +77,8 @@ export {
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-  ServiceSelect
+  ServiceSelect,
+  AddData
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
