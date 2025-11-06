@@ -54,10 +54,10 @@ export class ArcGISMapImageSubLayerService extends LayerService {
   async _queryFeatures(options: LayerQueryOptions): Promise<any> {
     const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
-    const queryResult = await this.parentLayer._mapServer.queryFeaturesInLayers({
+    const queryResult = await this.parentLayer._mapServer.queryFeatures({
       layerId: this.layer.id,
-      ...this._geometryToArcGISGeometry(geometry),
-      distance: distance?.toString(),
+      geometry: this._convertGeometry(geometry),
+      distance,
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
       returnCountOnly,
@@ -77,90 +77,21 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       groupByFieldsForStatistics: groupFields
     }
 
-    const queryResult = await this.parentLayer._mapServer.queryFeaturesInLayers(queryOptions)
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
 
     return queryResult.data
   }
 
   /**
-   * @param geometry 几何转ArcGIS几何
+   * @param geometry 几何转换(如果是圆，要转化成多边形， arcgis不支持圆)
    */
-  _geometryToArcGISGeometry(geometry) {
-    let arcgisGeometry: { geometry?; geometryType? } = {}
-    const points = []
-
-    if (!geometry) {
-      return arcgisGeometry
-    }
-
+  _convertGeometry(geometry) {
     switch (geometry.getType()) {
-      case GeometryType.point:
-        arcgisGeometry = {
-          geometry: JSON.stringify({
-            x: geometry.coordinates[0],
-            y: geometry.coordinates[1]
-          }),
-          geometryType: 'esriGeometryPoint'
-        }
-        break
-      case GeometryType.lineString:
-        geometry.coordinates.forEach(coordinate => {
-          points.push([coordinate[0], coordinate[1]])
-        })
-        arcgisGeometry = {
-          geometry: JSON.stringify({
-            paths: [points]
-          }),
-          geometryType: 'esriGeometryPolyline'
-        }
-        break
-      case GeometryType.polygon:
-        geometry.coordinates[0].forEach(coordinate => {
-          points.push([coordinate[0], coordinate[1]])
-        })
-        arcgisGeometry = {
-          geometry: JSON.stringify({
-            rings: [points]
-          }),
-          geometryType: 'esriGeometryPolygon'
-        }
-        break
-      case GeometryType.extent:
-        arcgisGeometry = {
-          geometry: JSON.stringify({
-            xmin: geometry.xmin,
-            ymin: geometry.ymin,
-            xmax: geometry.xmax,
-            ymax: geometry.ymax
-          }),
-          geometryType: 'esriGeometryEnvelope'
-        }
-        break
       case GeometryType.circle:
-        arcgisGeometry = {
-          geometry: JSON.stringify({
-            rings: [this._circleToPolygon(geometry.center[0], geometry.center[1], geometry.radius)]
-          }),
-          geometryType: 'esriGeometryPolygon'
-        }
-        break
+        return geometry.toPolygon()
+      default:
+        return geometry
     }
-
-    return arcgisGeometry
-  }
-
-  _circleToPolygon(centerX, centerY, radius, numSides = 64) {
-    const coords = []
-    for (let i = 0; i < numSides; i++) {
-      const angle = (Math.PI * 2 * i) / numSides
-      const x = centerX + radius * Math.cos(angle)
-      const y = centerY + radius * Math.sin(angle)
-      coords.push([x, y])
-    }
-    // 首尾相连
-    coords.push(coords[0])
-
-    return coords
   }
 
   /**

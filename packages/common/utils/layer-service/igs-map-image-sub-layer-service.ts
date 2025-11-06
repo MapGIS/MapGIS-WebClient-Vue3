@@ -1,19 +1,20 @@
 import { IGSFeatureLayer } from '@mapgis/webclient-common'
 import type { ExportOptions, LayerField, LayerQueryOptions, LayerStatisticsOptions } from './layer-service'
 import { LayerGeometryType, LayerService } from './layer-service'
+import { IGSFeatureLayerService } from './igs-feature-layer-service'
 import { exportLayerAttributes } from './layer-export'
 
 export class IGSMapImageSubLayerService extends LayerService {
   parentLayer
 
-  igsFeatureLayer
+  igsFeatureLayerService
 
   constructor(public layer: any) {
     super(layer)
     this.parentLayer = layer.layer
     // 1.0的服务创建igsFeatureLayer，利用该对象上的查询方法进行接口调用
     if (this.parentLayer._igsVersion === '1.0') {
-      this._createIGSFeatureLayer()
+      this._createIGSFeatureService()
     }
   }
 
@@ -31,21 +32,12 @@ export class IGSMapImageSubLayerService extends LayerService {
   }
 
   async getFields(): Promise<LayerField[]> {
-    if (this.parentLayer._igsVersion === '1.0') {
-      const queryResult = await this.igsFeatureLayer._featureServer.queryFeatures({
-        layerId: this.layer.id,
-        returnGeometry: true,
-        returnAttribute: true,
-        returnStyle: false,
-        resultRecordCount: 1
-      })
-
-      const featureInfos = queryResult?.data?.featureInfos
-      if (featureInfos && featureInfos[0]) {
-        return this._fieldStructV1ToV2(featureInfos[0])
-      }
-      return []
+    if (this.igsFeatureLayerService) {
+      // 处理igs1.0
+      const queryResult = await this.igsFeatureLayerService.getFields(this.layer.id)
+      return queryResult
     } else {
+      // 处理igs2.0
       return this.layer.fields.map(field => {
         return {
           name: field.name,
@@ -69,21 +61,19 @@ export class IGSMapImageSubLayerService extends LayerService {
 
     let minValueResult, maxValueResult, minValue, maxValue
 
-    if (this.parentLayer._igsVersion === '1.0') {
-      minValueResult = await this.igsFeatureLayer.queryFeatures(minValueOptions)
-      maxValueResult = await this.igsFeatureLayer.queryFeatures(maxValueOptions)
-      minValue = Number(minValueResult.features[0].attributes[field])
-      maxValue = Number(maxValueResult.features[0].attributes[field])
+    if (this.igsFeatureLayerService) {
+      const queryResult = await this.igsFeatureLayerService.getMinMaxValue(field, this.layer.id)
+      return queryResult
     } else {
       minValueResult = await this.parentLayer._mapServer.queryFeatures(minValueOptions)
       maxValueResult = await this.parentLayer._mapServer.queryFeatures(maxValueOptions)
-      minValue = Number(minValueResult.data.features[0].attributes[field])
-      maxValue = Number(maxValueResult.data.features[0].attributes[field])
-    }
+      minValue = Number(minValueResult.data.featureSet?.features[0].attributes[field])
+      maxValue = Number(maxValueResult.data.featureSet?.features[0].attributes[field])
 
-    return {
-      min: isNaN(minValue) ? 0 : minValue,
-      max: isNaN(maxValue) ? 0 : maxValue
+      return {
+        min: isNaN(minValue) ? 0 : minValue,
+        max: isNaN(maxValue) ? 0 : maxValue
+      }
     }
   }
 
@@ -91,114 +81,100 @@ export class IGSMapImageSubLayerService extends LayerService {
     let queryResult, uniqueValues
 
     const queryOptions = { layerId: this.layer.id, returnStyle: false }
-    if (this.parentLayer._igsVersion === '1.0') {
-      queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
-      uniqueValues = queryResult.features.map(feature => feature.attributes[field])
+    if (this.igsFeatureLayerService) {
+      uniqueValues = await this.igsFeatureLayerService.getUniqueValues(field, this.layer.id)
+      return uniqueValues
     } else {
       queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
-      uniqueValues = queryResult.data.features.map(feature => feature.attributes[field])
+      const features = queryResult?.data.featureSet?.features
+      uniqueValues = features.map(feature => feature.attributes[field])
+      return [...new Set(uniqueValues)]
     }
-
-    return [...new Set(uniqueValues)]
   }
 
   async queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
-    const queryResult = await this._queryFeatures({
-      ...options,
-      returnCountOnly: true
-    })
+    if (this.igsFeatureLayerService) {
+      const queryResult = await this.igsFeatureLayerService.queryFeaturesCount({ ...options, layerId: this.layer.id })
 
-    return this.parentLayer._igsVersion === '1.0' ? queryResult.featureInfos[0].TotalCount : queryResult.count
+      return queryResult
+    } else {
+      const result = await this._queryFeaturesByMapServer({ ...options, returnCountOnly: true })
+      return result?.count
+    }
   }
 
   async queryFeatures(options: LayerQueryOptions): Promise<any> {
-    const queryResult = await this._queryFeatures(options)
+    if (this.igsFeatureLayerService) {
+      const queryResult = await this.igsFeatureLayerService.queryFeatures({ ...options, layerId: this.layer.id })
 
-    return queryResult.features
+      return queryResult
+    } else {
+      const result = await this._queryFeaturesByMapServer(options)
+      return result?.featureSet?.features
+    }
   }
 
   async queryStatistics(options: LayerStatisticsOptions): Promise<any> {
-    const queryResult = await this._queryStatistics(options)
+    if (this.igsFeatureLayerService) {
+      const queryResult = await this.igsFeatureLayerService.queryStatistics({ ...options, layerId: this.layer.id })
 
-    return queryResult.features
+      return queryResult
+    } else {
+      const queryResult = await this._queryStatisticsByMapServer(options)
+
+      return queryResult?.featureSet?.features
+    }
   }
 
   async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
-    const queryResult = await this._queryFeatures({ ...queryOptions })
+    const queryResult = await this.queryFeatures({ ...queryOptions })
 
-    await exportLayerAttributes(this.layer, queryResult.features, exportOptions)
+    await exportLayerAttributes(this.layer, queryResult, exportOptions)
   }
 
-  async _queryFeatures(options) {
+  async _queryFeaturesByMapServer(options) {
     const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
-    let queryResult
     const queryOptions = {
       layerId: this.layer.id,
       geometry,
       distance,
+      returnCountOnly,
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
-      returnCountOnly,
       resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
     }
-    if (this.parentLayer._igsVersion === '1.0') {
-      if (returnCountOnly) {
-        queryResult = await this.igsFeatureLayer._featureServer.queryFeatures(queryOptions)
-      } else {
-        queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
-        return queryResult
-      }
-    } else {
-      queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
-    }
-    return queryResult.data
+
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+
+    return queryResult?.data
   }
 
-  async _queryStatistics(options) {
+  async _queryStatisticsByMapServer(options) {
     const { outStatistics, groupFields } = options
-
-    let queryResult
     const queryOptions = {
       layerId: this.layer.id,
       outStatistics,
       groupByFieldsForStatistics: groupFields
     }
-    if (this.parentLayer._igsVersion === '1.0') {
-      queryResult = await this.igsFeatureLayer.queryFeatures(queryOptions)
-      return queryResult
-    } else {
-      queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
-    }
+
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+
     return queryResult.data
   }
 
-  _createIGSFeatureLayer() {
+  _createIGSFeatureService() {
     const { url, mapName, headers, tokenKey, tokenValue, tokenAttachType } = this.parentLayer
     const { origin } = new URL(url)
     // 构造featureLayer对象直接使用featureServer
-    this.igsFeatureLayer = new IGSFeatureLayer({
+    const featureLayer = new IGSFeatureLayer({
       url: `${origin}/igs/rest/mrfs/docs/${mapName}`,
       headers,
       tokenKey,
       tokenValue,
       tokenAttachType
     })
-  }
-
-  _fieldStructV1ToV2(fieldsV1) {
-    const { FldAlias, FldName, FldType } = fieldsV1
-    const fields = []
-
-    FldName.forEach((_fld, index) => {
-      fields.push({
-        name: FldName[index],
-        alias: FldAlias[index],
-        type: FldType[index]
-      })
-    })
-
-    return fields
+    this.igsFeatureLayerService = new IGSFeatureLayerService(featureLayer)
   }
 }
