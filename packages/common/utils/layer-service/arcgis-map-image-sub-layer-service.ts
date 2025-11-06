@@ -26,6 +26,7 @@ export class ArcGISMapImageSubLayerService extends LayerService {
   async queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
     const queryResult = await this._queryFeatures({
       ...options,
+      pageSize: 100000,
       returnCountOnly: true
     })
 

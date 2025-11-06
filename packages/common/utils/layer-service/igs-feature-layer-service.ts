@@ -10,46 +10,33 @@ export class IGSFeatureLayerService extends LayerService {
     super(layer)
   }
 
-  async getGeometryType(geometryType?: string): Promise<LayerGeometryType> {
-    const type = geometryType || this.layer.geometryType
+  async getGeometryType(): Promise<LayerGeometryType> {
+    const geometryType = this._convertGeometryType(this.layer.geometryType)
 
-    switch (type) {
-      case GeometryType.point:
-      case GeometryType.multiPoint:
-        return LayerGeometryType.point
-      case GeometryType.lineString:
-      case GeometryType.multiLineString:
-        return LayerGeometryType.line
-      case GeometryType.polygon:
-      case GeometryType.multiPolygon:
-        return LayerGeometryType.polygon
+    if (geometryType === LayerGeometryType.null) {
+      const queryResult = await this.layer.queryFeatures()
+
+      if (queryResult?.geometryType) {
+        return this._convertGeometryType(queryResult?.geometryType)
+      }
     }
 
-    const queryResult = await this.layer.queryFeatures()
-
-    if (queryResult?.geometryType) {
-      return this.getGeometryType(queryResult?.geometryType)
-    }
-
-    return LayerGeometryType.null
+    return geometryType
   }
 
-  async getFields(layerId?: string): Promise<LayerField[]> {
+  async getFields(): Promise<LayerField[]> {
     const queryResult = await this.layer.queryFeatures({
-      resultRecordCount: 1,
-      ...(layerId && { layerId })
+      resultRecordCount: 1
     })
 
     return queryResult?.fields
   }
 
-  async getMinMaxValue(field: string, layerId?: string): Promise<{ min: number; max: number }> {
+  async getMinMaxValue(field: string): Promise<{ min: number; max: number }> {
     const minValueResult = await this.layer.queryFeatures({
-      ...(layerId && { layerId }),
       outStatistics: [{ statisticType: 'FUNCTION_MIN', onStatisticField: field, outStatisticFieldName: field }]
     })
     const maxValueResult = await this.layer.queryFeatures({
-      ...(layerId && { layerId }),
       outStatistics: [{ statisticType: 'FUNCTION_MAX', onStatisticField: field, outStatisticFieldName: field }]
     })
 
@@ -62,8 +49,8 @@ export class IGSFeatureLayerService extends LayerService {
     }
   }
 
-  async getUniqueValues(field: string, layerId?: string): Promise<any[]> {
-    const queryResult = await this.layer.queryFeatures({ returnStyle: false, ...(layerId && { layerId }) })
+  async getUniqueValues(field: string): Promise<any[]> {
+    const queryResult = await this.layer.queryFeatures({ returnStyle: false })
     const uniqueValues = queryResult.features.map(feature => feature.attributes[field])
 
     return [...new Set(uniqueValues)]
@@ -82,11 +69,10 @@ export class IGSFeatureLayerService extends LayerService {
   }
 
   async queryStatistics(options: LayerStatisticsOptions): Promise<any> {
-    const { outStatistics, groupFields, layerId } = options
+    const { outStatistics, groupFields } = options
     const queryOptions = {
       outStatistics,
-      groupByFieldsForStatistics: groupFields,
-      ...(layerId && { layerId })
+      groupByFieldsForStatistics: groupFields
     }
 
     const queryResult = await this.layer.queryFeatures(queryOptions)
@@ -107,7 +93,7 @@ export class IGSFeatureLayerService extends LayerService {
    * @returns 转换后的查询选项
    */
   _convertQueryOptions(options: LayerQueryOptions) {
-    const { layerId, geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
+    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
 
     return {
       geometry,
@@ -116,8 +102,29 @@ export class IGSFeatureLayerService extends LayerService {
       outfields: fieldList ? fieldList.toString() : undefined,
       returnCountOnly,
       resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
-      resultRecordCount: pageSize,
-      ...(layerId && { layerId })
+      resultRecordCount: pageSize
     }
+  }
+
+  /**
+   * 几何类型
+   *
+   * @param geometryType 原始几何类型
+   * @returns 转换后的几何类型
+   */
+  _convertGeometryType(geometryType) {
+    switch (geometryType) {
+      case GeometryType.point:
+      case GeometryType.multiPoint:
+        return LayerGeometryType.point
+      case GeometryType.lineString:
+      case GeometryType.multiLineString:
+        return LayerGeometryType.line
+      case GeometryType.polygon:
+      case GeometryType.multiPolygon:
+        return LayerGeometryType.polygon
+    }
+
+    return LayerGeometryType.null
   }
 }
