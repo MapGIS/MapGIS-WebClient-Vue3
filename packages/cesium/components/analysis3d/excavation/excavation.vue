@@ -17,18 +17,12 @@
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
         </template>
-        <a-tree-select
+        <mapgis-layer-select
+          ref="layerSelectRef"
           v-model:value="checkedLayerIds"
-          tree-checkable
-          :height="300"
-          :tree-data="excavateLayers"
-          :max-tag-count="1"
-          :max-tag-text-length="6"
-          :fieldNames="fieldNames"
-          :dropdownMatchSelectWidth="false"
-          tree-node-filter-prop="title"
-        >
-        </a-tree-select>
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
+        />
       </a-form-item>
       <a-form-item label="选择模式">
         <a-select v-model:value="layerSelectMode">
@@ -117,6 +111,7 @@
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { excavationProps, excavationEmits } from './types'
 import { useExcavation } from './use-excavation'
+import { ref } from 'vue'
 
 defineOptions({
   name: 'Mapgis3dExcavation'
@@ -126,6 +121,8 @@ const props = defineProps(excavationProps)
 const emit = defineEmits(excavationEmits)
 
 const ns = useNamespace('3d-excavation')
+
+const layerSelectRef = ref()
 
 const {
   checkedLayerIds,
@@ -141,12 +138,12 @@ const {
   selectModelWall,
   maskText,
   maskShow,
-  fieldNames,
+  layerTypes,
+  sublayerTypes,
   maskParentDivElement,
-  excavateLayers,
   analysis,
   clearState
-} = useExcavation(props, emit)
+} = useExcavation(props, emit, layerSelectRef)
 
 defineExpose({
   analysis,
