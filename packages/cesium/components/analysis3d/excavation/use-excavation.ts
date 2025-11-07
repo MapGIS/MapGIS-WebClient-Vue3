@@ -2,24 +2,21 @@ import { reactive, shallowReactive, toRefs, onUnmounted, computed, watch, onDeac
 import type { SetupContext } from 'vue'
 import type { ExcavationProps, ExcavationEmits } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
-import { useSketchEditor, useLayers, useView } from '@mapgis/webclient-vue3-common-hooks'
+import { useSketchEditor, useView } from '@mapgis/webclient-vue3-common-hooks'
 import { getCartesian3FromDegrees } from '@mapgis/webclient-vue3-cesium-utils'
-import { isModelCache, isScene, isSceneSubLayerM3d } from '@mapgis/webclient-vue3-common-utils'
-import type { Layer } from '@mapgis/webclient-vue3-common-utils'
-import { cloneDeep } from 'lodash-es'
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 import groundImg1 from './images/ground-texture-1.jpg'
 import groundImg2 from './images/ground-texture-2.jpg'
 import wallImg1 from './images/wall-texture-1.jpg'
 import wallImg2 from './images/wall-texture-2.jpg'
 
-export const useExcavation = (props: ExcavationProps, emit: SetupContext<ExcavationEmits>['emit']) => {
+export const useExcavation = (props: ExcavationProps, emit: SetupContext<ExcavationEmits>['emit'], layerSelectRef) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { getViewContainer } = useView()
   const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
-  const { layerList, getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
   const viewState = shallowReactive({
     view: sceneViewCesium,
     engine: 'cesium'
@@ -47,15 +44,12 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
     selectModelWall: wallImg1,
     // 遮罩
     maskShow: false,
-    maskText: '正在分析中, 请稍等...'
+    maskText: '正在分析中, 请稍等...',
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
-
-  // tree-select字段映射规则
-  const fieldNames = {
-    children: 'sublayers',
-    label: 'title',
-    value: 'id'
-  }
 
   // 当前开挖分析对象
   let currentExcavateAnalysis = null
@@ -105,13 +99,6 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
 
   const maskParentDivElement = computed(() => {
     return getViewContainer()
-  })
-
-  // 可以进行开挖的图层列表
-  const excavateLayers = computed(() => {
-    // 防止layerList被引用更改
-    const layerListClone = cloneDeep(layerList.value)
-    return _getExcavateLayers(layerListClone)
   })
 
   watch(
@@ -182,104 +169,6 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
       clearTimeout(analysisTimer)
       analysisTimer = null
     }
-  }
-
-  /**
-   *
-   * @param rootId 一级父节点layerid
-   * @param id 自身layerid
-   * @returns innerlayer
-   */
-  function _getInnerLayerByRootId(rootId: string, id: string) {
-    const layer = getLayerById(rootId)
-    let innerLayer
-
-    if (rootId === id) {
-      innerLayer = getInnerLayer(layer)
-    } else {
-      innerLayer = getInnerLayerByParent(layer, id)
-      if (Array.isArray(innerLayer)) {
-        innerLayer = innerLayer[0]
-      }
-    }
-
-    return innerLayer
-  }
-
-  // 递归筛选属性
-  function _getExcavateLayers(layers: Layer[], level = 1): Layer[] {
-    return layers.filter((layer: Layer) => {
-      if (layer.sublayers?.length) {
-        layer.sublayers = _getExcavateLayers(layer.sublayers, level + 1)
-      }
-      if (level > 1) {
-        // 说明是场景图层的子图层
-        return layer.visible && isSceneSubLayerM3d(layer.type)
-      }
-      return layer.visible && (isModelCache(layer.type) || (isScene(layer.type) && layer.sublayers?.length))
-    })
-  }
-
-  /**
-   * 获取实际需要开挖的图层列表
-   *
-   * @param tree 图层列表
-   * @param selectedIds 选中的id
-   * @param fn 回调函数
-   * @param rootId 一级父节点id
-   * @returns 被选中的图层的innerLayers
-   */
-  function _collectSelectedLayers<T>(
-    tree: Layer[],
-    selectedIds: Array<string>,
-    fn: (rootParentId: string, selectedId: string) => T,
-    rootId?: string
-  ): T[] {
-    const result: T[] = []
-
-    for (const node of tree) {
-      const currentRootId = rootId ?? node.id
-
-      if (node.sublayers?.length) {
-        result.push(..._collectSelectedLayers(node.sublayers, selectedIds, fn, currentRootId))
-      }
-
-      if (selectedIds.includes(node.id)) {
-        result.push(fn(currentRootId, node.id))
-      }
-    }
-    return result
-  }
-
-  /**
-   * 获取实际需要开挖的图层列表（选择的图层被保留）
-   *
-   * @param tree 图层列表
-   * @param selectedIds 选中的id
-   * @param fn 回调函数
-   * @param rootId 一级父节点id
-   * @returns 未被选中的图层的innerLayers
-   */
-  function _collectUnSelectedLayers<T>(
-    tree: Layer[],
-    selectedIds: Array<string>,
-    fn: (rootParentId: string, selectedId: string) => T,
-    rootId?: string
-  ): T[] {
-    const result: T[] = []
-
-    for (const node of tree) {
-      const currentRootId = rootId ?? node.id
-
-      if (node.sublayers?.length) {
-        result.push(..._collectUnSelectedLayers(node.sublayers, selectedIds, fn, currentRootId))
-      }
-
-      if (!selectedIds.includes(node.id)) {
-        result.push(fn(currentRootId, node.id))
-      }
-    }
-    return result
   }
 
   /**
@@ -473,16 +362,11 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
    */
   function _createAnalysis() {
     if (state.layerSelectMode === 1) {
-      // 保留选择图层，需要反向选择
-      analysisInnerLayers = _collectSelectedLayers(excavateLayers.value, state.checkedLayerIds, _getInnerLayerByRootId)
       // 挖开选择图层
+      analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
     } else {
       // 保留选择图层，需要反向选择
-      analysisInnerLayers = _collectUnSelectedLayers(
-        excavateLayers.value,
-        state.checkedLayerIds,
-        _getInnerLayerByRootId
-      )
+      analysisInnerLayers = layerSelectRef.value.getUnSelectInnerLayers()
     }
 
     return new zondy.cesium.CuttingTool(viewer, [...analysisInnerLayers], {
@@ -603,5 +487,5 @@ export const useExcavation = (props: ExcavationProps, emit: SetupContext<Excavat
     restoreDepthTest()
   }
 
-  return { ...toRefs(state), fieldNames, maskParentDivElement, excavateLayers, analysis, clearState }
+  return { ...toRefs(state), maskParentDivElement, analysis, clearState }
 }
