@@ -227,6 +227,14 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     }
   )
 
+  // 监听sharedOperations的变化
+  watch(
+    () => props.sharedOperations,
+    () => {
+      _initLayerOperations()
+    }
+  )
+
   // 组件加载生命周期函数
   onMounted(() => {
     // 注册图层多选事件
@@ -420,7 +428,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * @param {any} event 点击事件对象
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerOperationClick({ layerOperationType }, layerTreeItem: any) {
+  async function handleLayerOperationClick({ layerOperationType }, layerTreeItem: any) {
     let payload
     let action
     let component
@@ -428,7 +436,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     switch (layerOperationType) {
       case LayerOperationType.visible:
         layerTreeItem.visible = !layerTreeItem.visible
-        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        payload = await _getMultiChooseLayerPayload(layerTreeItem)
         payload.visible = layerTreeItem.visible
         action = getLayerOperationActionByOperationType(
           state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
@@ -457,7 +465,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         _showTitlePanel(layerTreeItem.key, state.layerTreeData)
         break
       default:
-        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        payload = await _getMultiChooseLayerPayload(layerTreeItem)
         action = getLayerOperationActionByOperationType(
           state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
           layerOperationType
@@ -483,8 +491,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * 图层透明度变化事件
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerOpacityChange(layerTreeItem: any) {
-    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+  async function handleLayerOpacityChange(layerTreeItem: any) {
+    const payload = await _getMultiChooseLayerPayload(layerTreeItem)
 
     payload.opacity = layerTreeItem.opacity
 
@@ -501,8 +509,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    *
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerTitleChange(layerTreeItem: any) {
-    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+  async function handleLayerTitleChange(layerTreeItem: any) {
+    const payload = await _getMultiChooseLayerPayload(layerTreeItem)
 
     payload.title = layerTreeItem.title
 
@@ -648,7 +656,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * 初始化各类图层操作列表
    */
   function _initLayerOperations() {
-    state.layerOperations = getLayerOperations(props.layerOperations, _getActionByOperationType)
+    state.layerOperations = getLayerOperations(props.layerOperations, props.sharedOperations, _getActionByOperationType)
   }
 
   /**
@@ -910,11 +918,12 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * @param {any} layerTreeItem 图层树中一个图层对应的JSON对象
    * @return {any} 多选图层事件对象
    */
-  function _getMultiChooseLayerPayload(layerTreeItem: any): any {
+  async function _getMultiChooseLayerPayload(layerTreeItem: any): Promise<any> {
     const payload = {
       layerId: layerTreeItem.layerId,
       sublayerId: layerTreeItem.sublayerId,
-      layerType: layerTreeItem.type
+      layerType: layerTreeItem.type,
+      layer: null
     }
 
     if (choosedLayerItemList.length > 0) {
@@ -929,6 +938,15 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
       payload.layerId = layerIds
       payload.sublayerId = sublayerIds
       payload.layerType = 'multiChooseLayer'
+    } else {
+      await findLayerByIdAsync({
+        layerId: payload.layerId,
+        sublayerId: payload.sublayerId,
+        map,
+        callback: layer => {
+          payload.layer = layer
+        }
+      })
     }
     return payload
   }
