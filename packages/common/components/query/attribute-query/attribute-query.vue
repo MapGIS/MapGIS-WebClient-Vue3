@@ -118,7 +118,7 @@
                 type="primary"
                 :class="ns.e('symbol-button')"
                 size="small"
-                @click="handleaddSqlStrClick(symbol)"
+                @click="handleAddSqlStrClick(symbol)"
               >
                 {{ symbol }}
               </a-button>
@@ -210,7 +210,7 @@ const {
   handleShowAttributeFilterBuilderChange,
   handleAttributeQueryClick,
   handleClickFieldTable,
-  handleaddSqlStrClick,
+  handleAddSqlStrClick,
   handleGetFieldValueClick,
   handleClickFieldValueTable,
   handleClearAttributeFilterClick,

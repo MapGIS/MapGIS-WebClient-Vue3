@@ -1,4 +1,15 @@
-import { computed, onMounted, reactive, toRefs, watch, watchEffect, onUnmounted, onDeactivated, shallowRef } from 'vue'
+import {
+  computed,
+  onMounted,
+  reactive,
+  toRefs,
+  watch,
+  watchEffect,
+  onUnmounted,
+  onDeactivated,
+  shallowRef,
+  shallowReactive
+} from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
@@ -43,7 +54,10 @@ export const useAttributeQuery = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
+  })
+
+  const shallowState = shallowReactive({
     // 构建查询参数
     layerParams: null,
     // 构建的其他查询选项
@@ -170,7 +184,13 @@ export const useAttributeQuery = (
     layerService = createLayerService(attributeQueryLayer.value)
 
     // 获取字段信息
-    state.fieldTableData = await layerService.getFields()
+    const fields = await layerService.getFields()
+    state.fieldTableData = fields.map(field => {
+      return {
+        ...field,
+        type: fieldTypeCN[field.type.toUpperCase()]
+      }
+    })
   })
 
   // 组件加载完毕事件
@@ -210,15 +230,15 @@ export const useAttributeQuery = (
     const { attributeFilter } = state
 
     // 构建查询对象
-    state.layerParams = {
+    shallowState.layerParams = {
       layer: attributeQueryLayer.value,
       attributeFilter,
       fieldList: state.fieldList
     }
 
-    state.queryOtherOptions = {}
+    shallowState.queryOtherOptions = {}
 
-    emit('queryParamsChange', { queryLayer: state.layerParams, options: state.queryOtherOptions })
+    emit('queryParamsChange', { queryLayer: shallowState.layerParams, options: shallowState.queryOtherOptions })
 
     tryOpenAttributeTable()
   }
@@ -239,7 +259,7 @@ export const useAttributeQuery = (
    * 运算符号点击事件
    * @param symbol 运算符号
    */
-  function handleaddSqlStrClick(symbol) {
+  function handleAddSqlStrClick(symbol) {
     _addSqlStr(symbol)
   }
 
@@ -303,13 +323,13 @@ export const useAttributeQuery = (
    */
   function _addSqlStr(str) {
     let { attributeFilter } = state
-    const { DOUBLE, INT, LONG } = fieldTypeCN
+    const { DOUBLE, INT, LONG, SHORT, FLOAT } = fieldTypeCN
     const lastFieldType = fieldCurrentRow?.type
 
     // 是否按照符号处理, %比较特殊m, 是作为值跟在like后面的
     const isSymbol = symbols.includes(str) && str !== '%'
     const connectSymbol = ['>=', '<=', '>', '<', '=', '!=', 'like']
-    const numberType = [DOUBLE, INT, LONG]
+    const numberType = [DOUBLE, INT, LONG, SHORT, FLOAT]
 
     if (connectSymbol.includes(str)) {
       if (numberType.includes(lastFieldType)) {
@@ -373,6 +393,7 @@ export const useAttributeQuery = (
 
   return {
     ...toRefs(state),
+    ...toRefs(shallowState),
     queryResult,
     attributeTableContainerElement,
     // 下面是普通数据
@@ -389,7 +410,7 @@ export const useAttributeQuery = (
     handleShowAttributeFilterBuilderChange,
     handleAttributeQueryClick,
     handleClickFieldTable,
-    handleaddSqlStrClick,
+    handleAddSqlStrClick,
     handleGetFieldValueClick,
     handleClickFieldValueTable,
     handleClearAttributeFilterClick,
