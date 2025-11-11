@@ -1,7 +1,7 @@
 import { computed, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated, shallowReactive } from 'vue'
-import type { SetupContext } from 'vue'
+import type { SetupContext, ShallowReactive, ToRefs } from 'vue'
 import { defaultQueryDrawStyle } from './types'
-import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
+import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import {
@@ -76,13 +76,19 @@ export const useFeatureQuery = (
     sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
   })
 
-  const shallowState = shallowReactive({
+  // 显式声明shallowState的类型
+  interface FeatureQueryShallowState {
+    queryLayers: any[] | null
+    geometry: any
+    layersParams: QueryLayerParams[] | null
+    queryOtherOptions: QueryOtherOptions | null
+  }
+
+  const shallowState: ShallowReactive<FeatureQueryShallowState> = shallowReactive({
     // 查询图层列表
     queryLayers: props.queryLayers,
     // 查询几何
-    queryGeometry: {
-      geometry: props.geometry
-    },
+    geometry: props.geometry,
     // 构建查询参数
     layersParams: null,
     // 构建的其他查询选项
@@ -212,7 +218,7 @@ export const useFeatureQuery = (
     // 移除之前的查询几何
     _hideQueryGeometry()
 
-    shallowState.queryGeometry.geometry = cloneDeep(geometry)
+    shallowState.geometry = cloneDeep(geometry)
 
     if (state.geometryVisible) {
       // 如果显示查询区域，则显示更新后的几何
@@ -225,7 +231,7 @@ export const useFeatureQuery = (
    * @param geometry Geometry对象或者Geometry.toJSON对象
    */
   function query() {
-    const geometry = shallowState.queryGeometry.geometry
+    const { geometry } = shallowState
     let queryGeometry
 
     // 判断geometry的类型
@@ -249,7 +255,7 @@ export const useFeatureQuery = (
     state.activeId = ''
     // 隐藏并重置绘制区域
     _hideQueryGeometry()
-    shallowState.queryGeometry.geometry = null
+    shallowState.geometry = null
     // 停止绘制
     stopDraw()
     // 删除绘制
@@ -319,8 +325,8 @@ export const useFeatureQuery = (
   async function _startQueryDrawing(draw, disableDrawWrapper?: boolean) {
     if (!disableDrawWrapper) {
       // 激活绘制工具进行绘制
-      shallowState.queryGeometry.geometry = await asyncDrawWrapper(draw)
-      preFeatureId = shallowState.queryGeometry.geometry.id
+      shallowState.geometry = await asyncDrawWrapper(draw)
+      preFeatureId = shallowState.geometry.id
     }
 
     // 不显示查询区域，则移除绘制内容
@@ -330,22 +336,22 @@ export const useFeatureQuery = (
     }
 
     // 构造查询条件
-    _buildQueryParams(shallowState.queryGeometry.geometry)
+    _buildQueryParams(shallowState.geometry)
 
     if (state.continueDrawing) {
       if (draw === addPoint) {
         // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容
         // 这里需要单独处理
-        shallowState.queryGeometry.geometry = await asyncDrawWrapper(draw)
+        shallowState.geometry = await asyncDrawWrapper(draw)
         const graphicsLayer = getGraphicsLayer()
         const preFeature = graphicsLayer.findGraphicById(preFeatureId)
         if (preFeature) {
           graphicsLayer.remove(preFeature)
         }
       } else {
-        shallowState.queryGeometry.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
+        shallowState.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
       }
-      preFeatureId = shallowState.queryGeometry.geometry.id
+      preFeatureId = shallowState.geometry.id
       // 再次开启量算
       _startQueryDrawing(draw, true)
     } else {
@@ -363,7 +369,7 @@ export const useFeatureQuery = (
 
     // 三维视图下，去除geometry对象中的高度
     if (viewState.viewMode === '3D') {
-      queryGeometry = shallowState.queryGeometry.geometry.clone()
+      queryGeometry = shallowState.geometry.clone()
       // 将三维的Geometry对象转换为二维的Geometry对象
       queryGeometry = Geometry.reduceDimension(queryGeometry)
     } else {
@@ -460,11 +466,11 @@ export const useFeatureQuery = (
 
     // 三维视图下，去除geometry对象中的高度
     if (viewState.viewMode === '3D') {
-      queryGeometry = shallowState.queryGeometry.geometry.clone()
+      queryGeometry = shallowState.geometry.clone()
       // 将三维的Geometry对象转换为二维的Geometry对象
       queryGeometry = Geometry.reduceDimension(queryGeometry)
     } else {
-      queryGeometry = shallowState.queryGeometry.geometry
+      queryGeometry = shallowState.geometry
     }
 
     // 遍历后取出真正的layer
@@ -712,7 +718,7 @@ export const useFeatureQuery = (
    * 显示查询的几何区域
    */
   function _showQueryGeometry() {
-    const geometry = shallowState.queryGeometry.geometry
+    const { geometry } = shallowState
     const sketchStyle = _createSketchStyle()
     let symbol
 
@@ -753,7 +759,7 @@ export const useFeatureQuery = (
    * 隐藏查询的几何区域
    */
   function _hideQueryGeometry() {
-    const geometry = shallowState.queryGeometry.geometry
+    const { geometry } = shallowState
 
     if (geometry) {
       removeAllDraw()
@@ -786,7 +792,7 @@ export const useFeatureQuery = (
 
   return {
     ...toRefs(state),
-    ...toRefs(shallowState),
+    ...(toRefs(shallowState) as ToRefs<FeatureQueryShallowState>),
     queryResult,
     attributeTableContainerElement,
     // 下面是普通数据

@@ -1,7 +1,7 @@
 import { ref, watch, provide, onMounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
-import { Point, ViewEventType } from '@mapgis/webclient-common'
+import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
 import { MapViewLeaflet } from '@mapgis/webclient-leaflet-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-leaflet-hooks'
 import L from '@mapgis/leaflet'
@@ -80,7 +80,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     })
 
     //提供给子组件
-    provide('zondy', shallowRef(globalThis.zondy))
+    provide('zondy', shallowRef(zondy))
     provide('L', shallowRef(L))
     provide('mapViewLeaflet', shallowRef(mapViewLeaflet))
     provide('map', shallowRef(mapViewLeaflet.map))
@@ -96,7 +96,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     mapViewLeaflet.on(ViewEventType.loaded, () => {
       // 发送已加载事件
       emit('load', {
-        zondy: globalThis.zondy,
+        zondy,
         L,
         mapViewLeaflet,
         map: mapViewLeaflet.map
@@ -105,7 +105,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
 
     // 发送初始化事件
     emit('initialized', {
-      zondy: globalThis.zondy,
+      zondy,
       L,
       mapViewLeaflet,
       map: mapViewLeaflet.map

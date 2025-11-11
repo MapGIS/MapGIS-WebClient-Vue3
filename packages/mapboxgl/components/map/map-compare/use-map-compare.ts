@@ -2,12 +2,10 @@ import { reactive, toRefs, watch, onUnmounted, onActivated, onDeactivated } from
 import type { SetupContext } from 'vue'
 import type { MapCompareProps, MapCompareEmits } from './types'
 import { CompareModeEnum } from './types'
-import { zondy, Extent } from '@mapgis/webclient-common'
+import { Extent } from '@mapgis/webclient-common'
 import { Compare } from './mapboxgl-compare'
 import './style/mapbox-gl-compare.less'
 import { useMap } from '@mapgis/webclient-vue3-mapboxgl-hooks'
-
-const { LayerType, LayerEventType, LoadStatus } = zondy.enum
 
 export const useMapCompare = (
   props: MapCompareProps,
@@ -19,7 +17,9 @@ export const useMapCompare = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { mapViewMapboxgl, map } = useMap()
+  const { mapViewMapboxgl, map, zondy } = useMap()
+
+  const { LayerType, LayerEventType, LoadStatus } = zondy.enum
 
   // 状态数据
   const state = reactive({

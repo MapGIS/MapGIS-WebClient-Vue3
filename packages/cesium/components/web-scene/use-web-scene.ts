@@ -1,7 +1,7 @@
 import { ref, watch, provide, onMounted, markRaw, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
-import { Point } from '@mapgis/webclient-common'
+import { zondy, Point } from '@mapgis/webclient-common'
 import { SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-cesium-hooks'
 
@@ -90,7 +90,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     // 挂载在window上
     window['viewer'] = viewer
     //提供给子组件
-    provide('zondy', shallowRef(globalThis.zondy))
+    provide('zondy', shallowRef(zondy))
     provide('Cesium', shallowRef(globalThis.Cesium))
     provide('viewer', shallowRef(viewer))
     provide('sceneViewCesium', shallowRef(sceneViewCesium))
@@ -106,7 +106,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
     // 发送已加载事件
     emit('load', {
-      zondy: globalThis.zondy,
+      zondy,
       Cesium: globalThis.Cesium,
       viewer,
       sceneViewCesium,

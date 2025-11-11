@@ -1,6 +1,4 @@
-import { zondy } from '@mapgis/webclient-common'
-
-const { LayerType, SubLayerType } = zondy.enum
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
 /**
  * @description M3D模型缓存图层

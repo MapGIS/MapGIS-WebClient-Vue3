@@ -2,10 +2,8 @@ import { reactive, toRefs, watch, onUnmounted, computed, onActivated, onDeactiva
 import type { SetupContext } from 'vue'
 import type { SceneCompareProps, SceneCompareEmits } from './types'
 import { CompareModeEnum } from './types'
-import { zondy } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 import { useScene, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
-
-const { LayerType, SubLayerType } = zondy.enum
 
 export const useSceneCompare = (
   props: SceneCompareProps,

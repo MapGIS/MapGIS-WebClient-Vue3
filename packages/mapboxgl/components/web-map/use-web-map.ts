@@ -1,7 +1,7 @@
 import { ref, watch, provide, onMounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
-import { Point, ViewEventType } from '@mapgis/webclient-common'
+import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
 import { MapViewMapboxgl } from '@mapgis/webclient-mapboxgl-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 import mapboxgl from '@mapgis/mapbox-gl'
@@ -79,7 +79,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     })
 
     //提供给子组件
-    provide('zondy', shallowRef(globalThis.zondy))
+    provide('zondy', shallowRef(zondy))
     provide('mapboxgl', shallowRef(mapboxgl))
     provide('mapViewMapboxgl', shallowRef(mapViewMapboxgl))
     provide('map', shallowRef(mapViewMapboxgl.map))
@@ -95,7 +95,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     mapViewMapboxgl.on(ViewEventType.loaded, () => {
       // 发送已加载事件
       emit('load', {
-        zondy: globalThis.zondy,
+        zondy,
         mapboxgl,
         mapViewMapboxgl,
         map: mapViewMapboxgl.map
@@ -104,7 +104,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
 
     // 发送初始化事件
     emit('initialized', {
-      zondy: globalThis.zondy,
+      zondy,
       mapboxgl,
       mapViewMapboxgl,
       map: mapViewMapboxgl.map

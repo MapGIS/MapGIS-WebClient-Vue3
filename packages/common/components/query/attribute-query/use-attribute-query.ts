@@ -10,8 +10,9 @@ import {
   shallowRef,
   shallowReactive
 } from 'vue'
-import type { SetupContext } from 'vue'
+import type { SetupContext, ShallowReactive, ToRefs } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
+import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
 import { findLayerByIdAsync, isSublayer, createLayerService } from '@mapgis/webclient-vue3-common-utils'
@@ -57,7 +58,13 @@ export const useAttributeQuery = (
     sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
   })
 
-  const shallowState = shallowReactive({
+  // 显式声明shallowState的类型
+  interface AttributeQueryShallowState {
+    layerParams: QueryLayerParams | null
+    queryOtherOptions: QueryOtherOptions | null
+  }
+
+  const shallowState: ShallowReactive<AttributeQueryShallowState> = shallowReactive({
     // 构建查询参数
     layerParams: null,
     // 构建的其他查询选项
@@ -393,7 +400,7 @@ export const useAttributeQuery = (
 
   return {
     ...toRefs(state),
-    ...toRefs(shallowState),
+    ...(toRefs(shallowState) as ToRefs<AttributeQueryShallowState>),
     queryResult,
     attributeTableContainerElement,
     // 下面是普通数据
