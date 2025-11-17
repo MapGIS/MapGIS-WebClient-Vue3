@@ -92,18 +92,20 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     // 完成初始化
     initialized.value = true
 
-    mapViewMapboxgl.on(ViewEventType.loaded, () => {
-      // 发送已加载事件
-      emit('load', {
-        zondy,
-        mapboxgl,
-        mapViewMapboxgl,
-        map: mapViewMapboxgl.map
-      })
-    })
+    mapViewMapboxgl.on(ViewEventType.loaded, _handleViewLoadedEvent)
 
     // 发送初始化事件
     emit('initialized', {
+      zondy,
+      mapboxgl,
+      mapViewMapboxgl,
+      map: mapViewMapboxgl.map
+    })
+  }
+
+  function _handleViewLoadedEvent() {
+    // 发送已加载事件
+    emit('load', {
       zondy,
       mapboxgl,
       mapViewMapboxgl,
