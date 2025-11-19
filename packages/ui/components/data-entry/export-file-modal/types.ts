@@ -36,6 +36,20 @@ export const exportFileModalProps = {
   fileType: {
     type: String,
     default: ''
+  },
+  /**
+   * @description ok按钮文本
+   */
+  okText: {
+    type: String,
+    default: '确定'
+  },
+  /**
+   * @description cancel按钮文本
+   */
+  cancelText: {
+    type: String,
+    default: '取消'
   }
 }
 
