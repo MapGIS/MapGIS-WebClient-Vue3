@@ -96,7 +96,7 @@ export const useAttributeTable = (
   let markerIds = []
   // 鼠标移动或点击拾取到的前一个要素
   let preFeature
-  //鼠标移动的节流函数
+  // 鼠标移动的节流函数
   let throttlePointerMove
   // 视图变化的节流函数
   let throttleViewChange
@@ -766,11 +766,11 @@ export const useAttributeTable = (
   function _removeMouseEventListener() {
     // 关闭点击事件
     viewState.view.off(ViewEventType.click, _handleMouseClickEvent)
-    if (throttleViewChange) {
+    if (throttlePointerMove) {
       // 关闭鼠标移动事件
       viewState.view.off(ViewEventType.pointerMove, throttlePointerMove)
       // 清除节流函数
-      throttleViewChange.cancel()
+      throttlePointerMove.cancel()
     }
   }
 
