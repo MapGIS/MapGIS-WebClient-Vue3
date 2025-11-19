@@ -93,18 +93,23 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     // 完成初始化
     initialized.value = true
 
-    mapViewLeaflet.on(ViewEventType.loaded, () => {
-      // 发送已加载事件
-      emit('load', {
-        zondy,
-        L,
-        mapViewLeaflet,
-        map: mapViewLeaflet.map
-      })
-    })
+    mapViewLeaflet.on(ViewEventType.loaded, _handleViewLoaded)
 
     // 发送初始化事件
     emit('initialized', {
+      zondy,
+      L,
+      mapViewLeaflet,
+      map: mapViewLeaflet.map
+    })
+  }
+
+  /**
+   * 视图加载完成事件
+   */
+  function _handleViewLoaded() {
+    // 发送已加载事件
+    emit('load', {
       zondy,
       L,
       mapViewLeaflet,

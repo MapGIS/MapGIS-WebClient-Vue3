@@ -90,16 +90,10 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   let prechoosedLayerItem = null
 
   // 注册图层改变事件，监听图层改变顺序事件，同步图层管理UI
-  map.on('map-layer-change', event => {
-    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
-      state.layerTreeData = _generateLayerTreeData(map.layers)
-    }
-  })
+  map.on('map-layer-change', _hanldeMapLayerChange)
 
   // 注册图层加载完毕事件，同步图层管理UI
-  map.on('map-layer-loaded', () => {
-    state.layerTreeData = _generateLayerTreeData(map.layers)
-  })
+  map.on('map-layer-loaded', _handleMapLayerLoaded)
 
   // 图层操作组件是否有效
   const isLayerOperationComponentValid = computed(() => {
@@ -1035,6 +1029,16 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
       }
     })
     return list
+  }
+
+  function _hanldeMapLayerChange(event) {
+    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
+      state.layerTreeData = _generateLayerTreeData(map.layers)
+    }
+  }
+
+  function _handleMapLayerLoaded() {
+    state.layerTreeData = _generateLayerTreeData(map.layers)
   }
 
   return {
