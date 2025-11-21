@@ -12,6 +12,10 @@ import {
 } from 'vue'
 import type { SetupContext, ShallowReactive, ToRefs } from 'vue'
 import type { AttributeQueryProps, AttributeQueryEmits } from './types'
+import {
+  defaultQueryAttributeTableExpandedStyle,
+  defaultQueryAttributeTableCollapsedStyle
+} from '../feature-query/types'
 import type { QueryLayerParams, QueryOtherOptions } from '../feature-query/types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
@@ -28,7 +32,8 @@ export const useAttributeQuery = (
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   } = useQueryResult(props)
 
   const { LayerType, SubLayerType } = zondy.enum
@@ -55,7 +60,9 @@ export const useAttributeQuery = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
+    // 属性表组件是否收起
+    attributeTableCollapsed: false
   })
 
   // 显式声明shallowState的类型
@@ -177,6 +184,15 @@ export const useAttributeQuery = (
     }
   )
 
+  watch(
+    () => state.attributeTableCollapsed,
+    newVal => {
+      updateAttributeTableStyle(
+        newVal ? defaultQueryAttributeTableCollapsedStyle : defaultQueryAttributeTableExpandedStyle
+      )
+    }
+  )
+
   watchEffect(async () => {
     if (!attributeQueryLayer.value) {
       // 清除上一次的记录
@@ -246,6 +262,8 @@ export const useAttributeQuery = (
     shallowState.queryOtherOptions = {}
 
     emit('queryParamsChange', { queryLayer: shallowState.layerParams, options: shallowState.queryOtherOptions })
+
+    state.attributeTableCollapsed = false
 
     tryOpenAttributeTable()
   }

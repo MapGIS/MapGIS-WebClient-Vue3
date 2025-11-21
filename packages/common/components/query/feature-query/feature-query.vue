@@ -71,6 +71,7 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
+      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" />
       <mapgis-attribute-table-composer
         :layersParams="layersParams"
         :queryOtherOptions="queryOtherOptions"
@@ -116,6 +117,7 @@ const {
   queryOtherOptions,
   queryResult,
   attributeTableContainerElement,
+  attributeTableCollapsed,
   // 下面是普通数据
   unitArrayOptions,
   // 下面是计算属性

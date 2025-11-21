@@ -3,7 +3,11 @@ import type { SetupContext } from 'vue'
 import type { LayerManagerProps, LayerManagerEmits } from './types'
 import { LayerOperationType } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { defaultQueryResult } from '../../query/feature-query/types'
+import {
+  defaultQueryResult,
+  defaultQueryAttributeTableExpandedStyle,
+  defaultQueryAttributeTableCollapsedStyle
+} from '../../query/feature-query/types'
 import { findLayerById, findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
 import {
@@ -50,7 +54,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
   const { LayerType, SubLayerType } = zondy.enum
@@ -79,7 +84,9 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     // 属性表构建查询参数
     attributeTableLayerParams: null,
     // 属性表构建的其他查询选项
-    attributeTableQueryOtherOptions: null
+    attributeTableQueryOtherOptions: null,
+    // 属性表组件是否收起
+    attributeTableCollapsed: false
   })
 
   // 是否进入多选模式，按住control开始多选
@@ -226,6 +233,15 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     () => props.sharedOperations,
     () => {
       _initLayerOperations()
+    }
+  )
+
+  watch(
+    () => state.attributeTableCollapsed,
+    newVal => {
+      updateAttributeTableStyle(
+        newVal ? defaultQueryAttributeTableCollapsedStyle : defaultQueryAttributeTableExpandedStyle
+      )
     }
   )
 
@@ -808,6 +824,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
               }
 
               state.attributeTableQueryOtherOptions = {}
+              state.attributeTableCollapsed = false
 
               tryOpenAttributeTable()
             }

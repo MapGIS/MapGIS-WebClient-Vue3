@@ -39,6 +39,13 @@ export const useQueryResult = props => {
     state.elementId = uuid()
   })
 
+  /**
+   * 组件卸载前
+   */
+  onUnmounted(() => {
+    destroyAttributeTable()
+  })
+
   function tryOpenAttributeTable() {
     if (!state.queryResult.inAttributeTable) {
       return
@@ -101,10 +108,6 @@ export const useQueryResult = props => {
     }
   }
 
-  onUnmounted(() => {
-    destroyAttributeTable()
-  })
-
   function destroyAttributeTable() {
     const containerElement = getAttributeTableElement()
 
@@ -118,11 +121,21 @@ export const useQueryResult = props => {
     }
   }
 
+  function updateAttributeTableStyle(style) {
+    const containerElement = getAttributeTableElement()
+
+    if (containerElement) {
+      // 更新样式
+      containerElement.style = style
+    }
+  }
+
   return {
     ...toRefs(state),
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   }
 }

@@ -48,8 +48,8 @@ export function createBaseExpression(
   return {
     id: uuid(),
     type: 'base',
-    field: field ?? '',
-    operator: operator ?? '',
+    field: field ?? undefined,
+    operator: operator ?? undefined,
     value: value ?? null,
     valueType: valueType ?? 'literal'
   }

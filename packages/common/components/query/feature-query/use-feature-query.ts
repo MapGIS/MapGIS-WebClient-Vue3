@@ -1,6 +1,10 @@
 import { computed, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated, shallowReactive } from 'vue'
 import type { SetupContext, ShallowReactive, ToRefs } from 'vue'
-import { defaultQueryDrawStyle } from './types'
+import {
+  defaultQueryDrawStyle,
+  defaultQueryAttributeTableExpandedStyle,
+  defaultQueryAttributeTableCollapsedStyle
+} from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
 import { isSublayer } from '@mapgis/webclient-vue3-common-utils'
@@ -32,7 +36,8 @@ export const useFeatureQuery = (
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   } = useQueryResult(props)
 
   const { Feature } = zondy
@@ -73,7 +78,9 @@ export const useFeatureQuery = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
+    // 属性表组件是否收起
+    attributeTableCollapsed: false
   })
 
   // 显式声明shallowState的类型
@@ -186,6 +193,15 @@ export const useFeatureQuery = (
       } else {
         shallowState.queryLayers = null
       }
+    }
+  )
+
+  watch(
+    () => state.attributeTableCollapsed,
+    newVal => {
+      updateAttributeTableStyle(
+        newVal ? defaultQueryAttributeTableCollapsedStyle : defaultQueryAttributeTableExpandedStyle
+      )
     }
   )
 
@@ -428,6 +444,8 @@ export const useFeatureQuery = (
       geometry: queryGeometry,
       options: shallowState.queryOtherOptions
     })
+
+    state.attributeTableCollapsed = false
 
     tryOpenAttributeTable()
   }
