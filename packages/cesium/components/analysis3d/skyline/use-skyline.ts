@@ -1,4 +1,4 @@
-import { reactive, toRefs, onMounted, onUnmounted, watch, onDeactivated, computed } from 'vue'
+import { reactive, toRefs, onUnmounted, watch, onDeactivated, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SkylineProps, SkylineEmits } from './types'
 import { getCameraPosition } from '@mapgis/webclient-vue3-cesium-utils'
@@ -73,30 +73,6 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     }
   )
 
-  onMounted(() => {
-    if (state.chartContainerId) {
-      skyline2dChart = echarts.init(document.getElementById(state.chartContainerId))
-    } else {
-      // 没有传入容器ID，需要手动创建
-      // 调整元素的高宽比与视图的高宽比一致
-      const chartDomElement = createViewerElement(viewer, 'div', skyline2dChartContainerClassName, 'display:none')
-      const elementHeight = viewer.canvas.height / 4
-      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight
-      chartDomElement.style.height = `${elementHeight}px`
-      chartDomElement.style.width = `${elementWidth}px`
-      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
-
-      skyline2dChart = echarts.init(chartDomElement)
-    }
-
-    window.onresize = function () {
-      //自适应屏幕
-      if (skyline2dChart) {
-        skyline2dChart.resize()
-      }
-    }
-  })
-
   onUnmounted(() => {
     clearState()
     destroyViewerElement(viewer, skyline2dChartContainerClassName)
@@ -115,6 +91,11 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
 
     // 更新UI上的观察者位置
     _updateObserverLocation()
+
+    // 如果天际线2D图表为空则创建
+    if (skyline2dChart === null) {
+      _initSkyline2dChart()
+    }
 
     // 如果天际线分析对象为空则创建
     if (currentSkylineAnalysis === null) {
@@ -219,9 +200,38 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
   function _update2dChartVisible(visible) {
     const skyline2dChartContainer = getViewerElement(viewer, skyline2dChartContainerClassName)
 
-    // 设置可见性
-    skyline2dChartContainer.style.display = visible ? 'block' : 'none'
-    skyline2dChart.resize()
+    if (skyline2dChartContainer) {
+      // 设置可见性
+      skyline2dChartContainer.style.display = visible ? 'block' : 'none'
+      skyline2dChart.resize()
+    }
+  }
+
+  /**
+   * 初始化天际线2D图表
+   */
+  function _initSkyline2dChart() {
+    if (state.chartContainerId) {
+      skyline2dChart = echarts.init(document.getElementById(state.chartContainerId))
+    } else {
+      // 没有传入容器ID，需要手动创建
+      // 调整元素的高宽比与视图的高宽比一致
+      const chartDomElement = createViewerElement(viewer, 'div', skyline2dChartContainerClassName, 'display:none')
+      const elementHeight = viewer.canvas.height / 4
+      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight
+      chartDomElement.style.height = `${elementHeight}px`
+      chartDomElement.style.width = `${elementWidth}px`
+      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
+
+      skyline2dChart = echarts.init(chartDomElement)
+    }
+
+    window.onresize = function () {
+      //自适应屏幕
+      if (skyline2dChart) {
+        skyline2dChart.resize()
+      }
+    }
   }
 
   /**

@@ -126,7 +126,7 @@ export const useQueryResult = props => {
 
     if (containerElement) {
       // 更新样式
-      containerElement.style = style
+      containerElement.setAttribute('style', style)
     }
   }
 

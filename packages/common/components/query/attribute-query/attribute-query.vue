@@ -153,7 +153,7 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
-      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" />
+      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" ghost />
       <mapgis-attribute-table-composer
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"

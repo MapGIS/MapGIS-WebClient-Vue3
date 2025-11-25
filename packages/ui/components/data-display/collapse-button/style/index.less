@@ -9,6 +9,9 @@
     border: 1px solid var(--mapgis-color-border);
     background-color: var(--mapgis-color-bg-layout);
     cursor: pointer;
+    &--ghost {
+      background-color: transparent;
+    }
     &--left {
       height: 64px;
       top: calc(50% - 32px);
@@ -35,9 +38,9 @@
       border-radius: 0 0 4px 4px;
       border-top-color: transparent;
     }
-  }
-
-  &:hover {
-    color: var(--mapgis-color-primary);
+    &:hover {
+      color: var(--mapgis-color-primary);
+      background-color: var(--mapgis-color-bg-layout);
+    }
   }
 }
