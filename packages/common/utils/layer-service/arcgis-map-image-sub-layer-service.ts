@@ -57,7 +57,7 @@ export class ArcGISMapImageSubLayerService extends LayerService {
 
     const queryResult = await this.parentLayer._mapServer.queryFeatures({
       layerId: this.layer.id,
-      geometry: this._convertGeometry(geometry),
+      geometry: geometry ? this._convertGeometry(geometry) : undefined,
       distance,
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,

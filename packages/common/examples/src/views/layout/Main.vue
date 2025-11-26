@@ -141,6 +141,7 @@ import {
   LayerEventType,
   Map,
   IGSMapImageLayer,
+  IGSImageryLayer,
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
@@ -175,7 +176,7 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref(JSON.parse(localStorage.getItem('common-custom-data')) || [])
 // 无面板基于位置的组件名称列表
-let positionComponentNames = ['MapgisZoom', 'MapgisScale']
+let positionComponentNames = ['MapgisZoom', 'MapgisScale', 'MapgisPick']
 // 引擎类型
 let engine = ref('cesium')
 
@@ -306,6 +307,12 @@ function _addService(service) {
     const options = { ...service }
 
     switch (service.type) {
+      // MapGIS 影像服务
+      case LayerType.IGSImage:
+        layer = new IGSImageryLayer({
+          ...options
+        })
+        break
       // MapGIS 地图服务
       case LayerType.IGSMapImage:
         layer = new IGSMapImageLayer({

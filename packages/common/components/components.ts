@@ -18,6 +18,7 @@ import BasicPlotting from './plotting/basic-plotting'
 import LabelStyle from './layer/label-style'
 import AttributeFilter from './query/attribute-filter'
 import AttributeStatistics from './query/attribute-statistics'
+import Pick from './query/pick'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -40,7 +41,8 @@ const components: Plugin[] = [
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-  AttributeStatistics
+  AttributeStatistics,
+  Pick
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -75,7 +77,8 @@ export {
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-  AttributeStatistics
+  AttributeStatistics,
+  Pick
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

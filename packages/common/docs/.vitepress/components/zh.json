@@ -85,6 +85,10 @@
       {
         "text": "AttributeStatistics 属性统计",
         "link": "attribute-statistics"
+      },
+      {
+        "text": "Pick 拾取",
+        "link": "pick"
       }
     ]
   },
