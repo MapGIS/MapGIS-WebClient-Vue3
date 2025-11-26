@@ -183,5 +183,17 @@ window.COMPONENTS_CONFIG = [
         thumbnail: './images/components/specialEffects/particleSystem.png'
       }
     ]
+  },
+  {
+    id: 'simulation',
+    name: '模拟仿真',
+    icon: 'specialEffects',
+    children: [
+      {
+        component: 'Mapgis3dCityGrow',
+        name: '城市生长',
+        thumbnail: './images/components/simulation/cityGrow.png'
+      }
+    ]
   }
 ]
