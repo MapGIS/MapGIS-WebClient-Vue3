@@ -12,6 +12,9 @@ export const useSceneModePicker = (props: SceneModePickerProps, emit: SetupConte
   const { viewer, Cesium } = useScene()
   const { camera } = viewer
 
+  // 容器ID
+  const sceneModePickerContainerId = `cesium-scene-mode-picker-container-${('' + Math.random()).split('.')[1]}`
+  // 场景切换控件
   let sceneModePicker
   // 初始坐标
   let cartesian
@@ -30,10 +33,8 @@ export const useSceneModePicker = (props: SceneModePickerProps, emit: SetupConte
    * 创建场景切换控件
    */
   function _createSceneModePicker() {
-    console.log('hhh')
-
     if (!sceneModePicker) {
-      sceneModePicker = new Cesium.SceneModePicker('sceneModePickerContainer', viewer.scene)
+      sceneModePicker = new Cesium.SceneModePicker(sceneModePickerContainerId, viewer.scene)
       // 去掉切换动画效果，保持视图位置不变
       sceneModePicker.viewModel.duration = 0
     }
@@ -120,5 +121,5 @@ export const useSceneModePicker = (props: SceneModePickerProps, emit: SetupConte
     }
   }
 
-  return {}
+  return { sceneModePickerContainerId }
 }

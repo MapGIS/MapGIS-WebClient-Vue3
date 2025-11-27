@@ -1,6 +1,6 @@
-# SceneModePicker
+# SceneModePicker 场景模式切换
 
-介绍。
+支持3D模式、2D模式和哥伦布视图切换。
 
 > `<mapgis-3d-scene-mode-picker></mapgis-3d-scene-mode-picker>`
 

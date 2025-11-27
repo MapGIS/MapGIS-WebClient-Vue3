@@ -1,6 +1,6 @@
 <template>
   <div :class="[ns.b()]">
-    <div id="sceneModePickerContainer"></div>
+    <div :id="sceneModePickerContainerId"></div>
   </div>
 </template>
 
@@ -18,7 +18,7 @@ const emit = defineEmits(sceneModePickerEmits)
 
 const ns = useNamespace('3d-scene-mode-picker')
 
-const {} = useSceneModePicker(props, emit)
+const { sceneModePickerContainerId } = useSceneModePicker(props, emit)
 </script>
 
 <style lang="less" scoped>

@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/SceneModePicker',
+  title: '场景/SceneModePicker 场景模式切换',
   tags: ['autodocs'],
   argTypes: {}
 }
