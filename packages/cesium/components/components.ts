@@ -27,6 +27,7 @@ import SceneMeasure from './scene/scene-measure'
 import ModelTransform from './layer/model-transform'
 import SceneCompare from './scene/scene-compare'
 import ModelSetting from './layer/model-setting'
+import SceneModePicker from './scene/scene-mode-picker'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -58,7 +59,8 @@ const components: Plugin[] = [
   SceneMeasure,
   ModelTransform,
   SceneCompare,
-  ModelSetting
+  ModelSetting,
+  SceneModePicker
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -102,7 +104,8 @@ export {
   SceneMeasure,
   ModelTransform,
   SceneCompare,
-  ModelSetting
+  ModelSetting,
+  SceneModePicker
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

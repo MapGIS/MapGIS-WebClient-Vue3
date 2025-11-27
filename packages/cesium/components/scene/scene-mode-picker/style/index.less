@@ -1,0 +1,24 @@
+.mapgis-3d-scene-mode-picker {
+  white-space: nowrap;
+  :deep(span.cesium-sceneModePicker-wrapper) {
+    margin: 0px;
+    .cesium-sceneModePicker-selected {
+      border: none;
+      box-shadow: none;
+    }
+    .cesium-button {
+      background: var(--mapgis-color-bg-base);
+      border: none;
+      &:hover {
+        fill: var(--mapgis-color-primary);
+        border: none;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+      }
+      .cesium-svgPath-svg {
+        width: 65%;
+        margin-left: 5px;
+      }
+    }
+  }
+}

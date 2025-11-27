@@ -56,6 +56,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dSceneCompare',
         name: '场景卷帘',
         thumbnail: './images/components/scene/sceneCompare.png'
+      },
+      {
+        component: 'Mapgis3dSceneModePicker',
+        name: '场景模式切换',
+        thumbnail: './images/components/scene/sceneModePicker.png'
       }
     ]
   },
