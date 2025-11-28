@@ -144,6 +144,25 @@ window.SERVICES_CONFIG = [
             roll: 0
           }
         }
+      },
+      {
+        id: 'dayanta',
+        title: '大雁塔',
+        type: 'igs-scene',
+        url: '/igs/rest/services/Scene/DaYanTa-M3D/SceneServer',
+        thumbnail: './images/services/commonLayers/dayanta.png',
+        state: 0,
+        jump: {
+          center: [108.9587, 34.218, 680]
+        }
+      },
+      {
+        id: 'world',
+        title: 'world',
+        type: 'igs-image',
+        url: '/igs/rest/services/Image/world/ImageServer',
+        thumbnail: './images/services/commonLayers/world.png',
+        state: 0
       }
     ]
   },

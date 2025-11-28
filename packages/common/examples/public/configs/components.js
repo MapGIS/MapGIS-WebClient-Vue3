@@ -105,6 +105,11 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisAttributeStatistics',
         name: '属性统计',
         thumbnail: './images/components/query/attributeStatistics.png'
+      },
+      {
+        component: 'MapgisPick',
+        name: '拾取',
+        thumbnail: './images/components/query/pick.png'
       }
     ]
   },
