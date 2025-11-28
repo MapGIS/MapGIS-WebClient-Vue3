@@ -11,7 +11,6 @@ export class ArcGISMapImageLayerService extends GroupLayerService {
     const layerIndexs = layerDefs?.map(layerDef => (layerDef as any).layerId)
     // 获取图层的范围
     const { xmin, ymin, xmax, ymax } = this.layer.extent
-
     const options: any = {
       geometry,
       mapExtent: `${xmin},${ymin},${xmax},${ymax}`,
@@ -22,7 +21,9 @@ export class ArcGISMapImageLayerService extends GroupLayerService {
     if (layerIndexs) {
       options.layers = `visible:${layerIndexs.toString()}`
     }
+
     const queryResult = await this.layer._mapServer.identify(options)
+
     return queryResult?.data?.results || []
   }
 }

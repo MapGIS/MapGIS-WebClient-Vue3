@@ -12,6 +12,7 @@ export class IGSImageLayerService extends LayerService {
       x: Number(x),
       y: Number(y)
     })
+
     return queryResult.data
   }
 }

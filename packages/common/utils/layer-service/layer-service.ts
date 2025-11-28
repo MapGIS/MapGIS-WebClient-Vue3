@@ -30,16 +30,25 @@ export interface LayerQueryOptions {
   pageSize?: number
 }
 
+/**
+ * 图层统计选项
+ */
 export interface LayerStatisticsOptions {
   outStatistics?: object[]
   groupFields?: string
 }
 
+/**
+ * 导出选项
+ */
 export interface ExportOptions {
   f?: string
   fileName?: string
 }
 
+/**
+ * 组图层查询选项
+ */
 export interface GroupLayerQueryOptions {
   geometry?: object
   distance?: number
@@ -49,7 +58,7 @@ export interface GroupLayerQueryOptions {
 }
 
 /**
- * 影像图层查询参数
+ * 影像图层查询选项
  */
 export interface ImageLayerQueryOptions {
   x?: number
@@ -133,7 +142,7 @@ export abstract class LayerService {
    * @param options 查询选项
    */
   getRasterValue(options: ImageLayerQueryOptions): Promise<any> {
-    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: options = ${options}`)
+    throw new Error(`Method 'getRasterValue()' must be implemented in a subclass. args: options = ${options}`)
   }
 }
 

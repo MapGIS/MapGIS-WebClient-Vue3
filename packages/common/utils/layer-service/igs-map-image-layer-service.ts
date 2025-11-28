@@ -33,6 +33,7 @@ export class IGSMapImageLayerService extends GroupLayerService {
       distance,
       layerDefs
     })
+
     return queryResult?.data?.layers || []
   }
 }
