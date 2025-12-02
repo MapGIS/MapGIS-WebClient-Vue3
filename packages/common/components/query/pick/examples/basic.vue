@@ -3,7 +3,7 @@
     <mapgis-pick
       class="mapgis-component-position"
       @pickLayers="handlePickLayers"
-      @pickInfo="handlePickInfo"
+      @pickedFeatures="handlePickedFeatures"
       @beforePopupOpen="handleBeforePopupOpen"
       @afterPopupClosed="handleAfterPopupClosed"
       @queryParamsChange="handleQueryParamsChange"
@@ -52,7 +52,7 @@ function handleLoad(payload) {
     map.add(tiandituImgLayer)
   }
 
-  // 添加影像图层
+  // 添加世界影像
   const imageServer = globalThis.getServiceURL('world')
   let imageServerLayer = map.findLayerById(imageServer.id)
   if (!imageServerLayer) {
@@ -68,7 +68,7 @@ function handleLoad(payload) {
     map.add(hubei4326MapDocLayer)
   }
 
-  // 添加湖北省要素服务
+  // 添加湖北省4326要素服务
   const hubei4326Feature = globalThis.getServiceURL('hubei4326FeatureV2a')
   let hubei4326FeatureLayer = map.findLayerById(hubei4326Feature.id)
   if (!hubei4326FeatureLayer) {
@@ -99,8 +99,8 @@ function handlePickLayers(payload) {
 }
 
 // 拾取到的信息
-function handlePickInfo(payload) {
-  console.log('pickInfo', payload)
+function handlePickedFeatures(payload) {
+  console.log('pickedFeatures', payload)
 }
 
 // 气泡框打开之前

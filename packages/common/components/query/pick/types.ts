@@ -9,7 +9,7 @@ export interface PickLayerId {
   sublayerIds?: string[]
 }
 
-export interface DisplayOption {
+export interface PickedFeatureOption {
   id?: string
   key?: string
   title?: string
@@ -23,50 +23,42 @@ export interface DisplayOption {
 
 export const pickProps = {
   /**
-   * @description 是否开启拾取
+   * @description 拾取的图层列表，默认拾取所有支持的图层，监听属性，pickLayers和pickLayerIds同时存在时优先使用pickLayers
    */
-  enablePick: {
-    type: Boolean,
-    default: true
+  pickLayers: {
+    type: Array as PropType<Layer[]>
   },
   /**
-   * @description 开启拾取的图层列表
+   * @description 拾取的图层ID列表，默认拾取所有支持的图层，监听属性
    */
-  enablePickLayers: {
-    type: Array as PropType<Layer[]>,
-    default: () => []
-  },
-  /**
-   * @description 开启拾取的图层id列表
-   */
-  enbalePickLayerIds: {
-    type: Array as PropType<PickLayerId[]>,
-    default: () => []
+  pickLayerIds: {
+    type: Array as PropType<PickLayerId[]>
   },
 
   /**
-   * @description 查询的几何缓冲的距离
+   * @description 缓冲距离
    */
   bufferDistance: {
     type: Number,
     default: 1
   },
   /**
-   * 像素、厘米、米、千米，默认为像素 pixel|centimeter|meter|kilometer
+   * 缓冲单位，可取值为像素、厘米、米、千米，默认为像素
    */
   bufferUnit: {
     type: String,
-    default: 'pixel'
+    default: 'pixel',
+    validator: v => ['pixel', 'centimeter', 'meter', 'kilometer'].includes(v)
   },
   /**
    * @description 是否开启拾取高亮效果
    */
-  showPickHighlight: {
+  enableHighlight: {
     type: Boolean,
     default: true
   },
   /**
-   * @description 是否开启拾取气泡框
+   * @description 是否显示拾取气泡框
    */
   showPickPopup: {
     type: Boolean,
@@ -84,7 +76,7 @@ export const pickProps = {
     }
   },
   /**
-   * @description 属性表查询结果控制参数
+   * @description 属性表查询结果参数
    */
   queryResult: {
     type: Object as PropType<QueryResultParams>,
@@ -95,13 +87,13 @@ export const pickProps = {
 }
 
 export const pickEmits = {
-  // 地图视图上可进行拾取的图层列表
+  // 可拾取的图层列表
   pickLayers: val => isArray(val),
-  // 拾取信息
-  pickInfo: ({ displayOptions, displayOptionsTree }) => isArray(displayOptions) && isArray(displayOptionsTree),
+  // 拾取到的要素信息
+  pickedFeatures: ({ pickedFeatures, pickedFeaturesTree }) => isArray(pickedFeatures) && isArray(pickedFeaturesTree),
   // 打开弹窗前
-  beforePopupOpen: ({ displayOptions, popupOptions: { component, anchor, nameWidth, valueWidth, prevent } }) =>
-    isArray(displayOptions) &&
+  beforePopupOpen: ({ pickedFeatures, popupOptions: { component, anchor, nameWidth, valueWidth, prevent } }) =>
+    isArray(pickedFeatures) &&
     (isObject(component) || isString(component) || isNil(component)) &&
     isString(anchor) &&
     isNumber(nameWidth) &&

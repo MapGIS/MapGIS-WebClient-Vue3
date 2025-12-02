@@ -7,7 +7,7 @@ import {
 } from './types'
 import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { isSublayer, calcGeometryRange, calcBufferDistance } from '@mapgis/webclient-vue3-common-utils'
 import {
   Geometry,
   SketchStyle,
@@ -17,7 +17,7 @@ import {
   SimpleFillSymbol
 } from '@mapgis/webclient-common'
 import { cloneDeep } from 'lodash-es'
-import { lineString, polygon, point } from '@turf/helpers'
+import { polygon } from '@turf/helpers'
 import booleanDisjoint from '@turf/boolean-disjoint'
 import booleanContains from '@turf/boolean-contains'
 
@@ -404,7 +404,7 @@ export const useFeatureQuery = (
     }
 
     // 获取当前绘制范围
-    const queryRange = _calcGeometryRange(queryGeometry)
+    const queryRange = calcGeometryRange(zondy, queryGeometry)
 
     // 筛选出在查询范围内的图层
     shallowState.layersParams = layers.filter(layer => {
@@ -505,7 +505,14 @@ export const useFeatureQuery = (
     })
 
     return firstLevelLayers.map(firstLevelLayer => {
-      const distance = _calcBufferDistance(queryGeometry, firstLevelLayer)
+      const distance = calcBufferDistance(
+        zondy,
+        viewState,
+        queryGeometry,
+        firstLevelLayer,
+        state.bufferDistance,
+        state.bufferUnit
+      )
       const sublayers = layers.filter(layer => {
         // 组图层需要从sublayers中过滤掉 originLayerType类型:"Group"/"SFeature"
         if (isSublayer(layer, zondy) && layer.originLayerType !== 'Group' && layer.layer.id === firstLevelLayer.id) {
@@ -525,211 +532,6 @@ export const useFeatureQuery = (
 
       return layerParams
     })
-  }
-
-  /**
-   * 计算当前绘制的几何图形对象范围
-   * @param geometry 当前绘制的几何图形对象
-   * @returns 当前绘制的几何图形对象范围
-   */
-  function _calcGeometryRange(geometry) {
-    const geometryInfo = geometry.toJSON()
-    let range
-
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        range = point([geometryInfo.coordinates[0], geometryInfo.coordinates[1]])
-        break
-      case GeometryType.circle:
-        const { xmax, xmin, ymax, ymin } = geometryInfo.extent
-        range = polygon([
-          [
-            [xmin, ymin],
-            [xmax, ymin],
-            [xmax, ymax],
-            [xmin, ymax],
-            [xmin, ymin]
-          ]
-        ])
-        break
-      case GeometryType.extent:
-        range = polygon([
-          [
-            [geometryInfo.xmin, geometryInfo.ymin],
-            [geometryInfo.xmax, geometryInfo.ymin],
-            [geometryInfo.xmax, geometryInfo.ymax],
-            [geometryInfo.xmin, geometryInfo.ymax],
-            [geometryInfo.xmin, geometryInfo.ymin]
-          ]
-        ])
-        break
-      case GeometryType.lineString:
-        range = lineString(geometryInfo.coordinates.map(point => [point[0], point[1]]))
-        break
-      case GeometryType.polygon:
-        range = polygon(geometryInfo.coordinates.map(point => point))
-        break
-      default:
-        break
-    }
-
-    return range
-  }
-
-  /**
-   * 计算缓冲距离
-   *
-   * @param geometry 当前绘制的几何图形对象
-   * @param layer 计算缓冲距离的图层
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistance(geometry, layer) {
-    const { bufferDistance, bufferUnit } = state
-
-    // 默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-      // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-      const metersPerDegree = 103133.845
-      // 是否手动输入
-      switch (bufferUnit) {
-        case 'pixel':
-        default:
-          // 根据分辨率计算缓冲距离
-          calcDistance = _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance)
-          break
-        case 'kilometer':
-          // 将千米转为米，之后计算缓冲距离
-          calcDistance = (bufferDistance * 1000) / metersPerDegree
-          break
-        case 'meter':
-          calcDistance = bufferDistance / metersPerDegree
-          break
-        case 'centimeter':
-          // 将厘米转为米，之后计算缓冲距离
-          calcDistance = bufferDistance / 100 / metersPerDegree
-          break
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * 根据分辨率计算缓冲距离
-   * @param geometry 当前绘制的几何图形对象
-   * @param metersPerDegree 每度多少米
-   * @param bufferDistance 缓冲距离
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance) {
-    const geometryInfo = geometry.toJSON()
-    // 设置默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    // 如果没有metersPerDegree，则直接返回
-    if (!metersPerDegree) {
-      return calcDistance
-    }
-
-    const coordinate = []
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        coordinate.push(geometryInfo.coordinates[0])
-        coordinate.push(geometryInfo.coordinates[1])
-        break
-      case GeometryType.circle:
-        coordinate.push(geometryInfo.center[0])
-        coordinate.push(geometryInfo.center[1])
-        break
-      case GeometryType.extent:
-        coordinate.push((geometryInfo.xmin + geometryInfo.xmax) / 2)
-        coordinate.push((geometryInfo.ymin + geometryInfo.ymax) / 2)
-        break
-      case GeometryType.lineString:
-        coordinate.push(geometryInfo.coordinates[0][0])
-        coordinate.push(geometryInfo.coordinates[0][1])
-        break
-      case GeometryType.polygon:
-        coordinate.push(geometryInfo.coordinates[0][0][0])
-        coordinate.push(geometryInfo.coordinates[0][0][1])
-        break
-    }
-
-    // 在二三维上的处理，根据分辨率计算缓冲距离
-    if (viewState.viewMode === '2D') {
-      // 获取到引擎视图对象
-      const map = viewState.view.getInnerView()
-      // 获取地图中心点经纬度
-      const coord = {
-        lng: coordinate[0],
-        lat: coordinate[1]
-      }
-      // 将坐标点转换为屏幕像素坐标
-      const pixel = map.project(coord)
-
-      // 向右偏移1像素并转换回地理坐标
-      const pixelRight = [pixel.x + 1, pixel.y]
-      const coordRight = map.unproject(pixelRight)
-      const resolutionX = coordRight.lng - coord.lng // 经度方向分辨率（度/像素）
-
-      // 向上偏移1像素并转换回地理坐标（纬度方向）
-      const pixelUp = [pixel.x, pixel.y + 1]
-      const coordUp = map.unproject(pixelUp)
-      const resolutionY = coord.lat - coordUp.lat // 纬度方向分辨率（度/像素）
-      calcDistance = ((resolutionX + resolutionY) / 2) * bufferDistance
-    } else {
-      const zoomAndResolution = _getZoomAndResolutionOnCesium({
-        lng: coordinate[0],
-        lat: coordinate[1]
-      })
-      if (zoomAndResolution) {
-        calcDistance = (zoomAndResolution.resolution * bufferDistance) / metersPerDegree
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * Cesium获取指定点的显示级别和分辨率
-   * @param lnglat 经纬度坐标
-   * @returns 当前显示级别和分辨率
-   */
-  function _getZoomAndResolutionOnCesium(lnglat) {
-    const Cesium = viewState.engineContext.cesium.Cesium
-    const viewer = viewState.engineContext.cesium.viewer
-    if (Cesium && viewer) {
-      const tileList = viewer.scene.globe._surface._tilesToRender
-      const coords = {
-        lng: Cesium.Math.toRadians(lnglat.lng),
-        lat: Cesium.Math.toRadians(lnglat.lat)
-      }
-      let maxLevel = -1
-      let correctTile
-      tileList.forEach(tile => {
-        if (
-          coords.lng >= tile._rectangle.west &&
-          coords.lng <= tile._rectangle.east &&
-          coords.lat >= tile._rectangle.south &&
-          coords.lat <= tile._rectangle.north
-        ) {
-          if (maxLevel < tile._level) {
-            maxLevel = tile._level
-            correctTile = tile
-          }
-        }
-      })
-      let texelSpacing
-      if (maxLevel > -1) {
-        texelSpacing = 1.0 * viewer.terrainProvider.getLevelMaximumGeometricError(correctTile.level)
-      }
-      return {
-        zoom: maxLevel,
-        resolution: texelSpacing
-      }
-    }
   }
 
   /**

@@ -1,4 +1,4 @@
-import { getCurrentInstance, onMounted, onUnmounted, reactive, toRefs, watch } from 'vue'
+import { getCurrentInstance, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { PickProps, PickEmits } from './types'
 import { useView, useQueryResult, useElement } from '@mapgis/webclient-vue3-common-hooks'
@@ -9,9 +9,12 @@ import {
   createGroupLayerService,
   createLayerService,
   createMapPopup,
-  isScene
+  isScene,
+  calcGeometryRange,
+  calcBufferDistance,
+  calcPixelDistance
 } from '@mapgis/webclient-vue3-common-utils'
-import { polygon, point } from '@turf/helpers'
+import { polygon } from '@turf/helpers'
 import booleanDisjoint from '@turf/boolean-disjoint'
 import booleanContains from '@turf/boolean-contains'
 import { bboxPolygon } from '@turf/turf'
@@ -19,10 +22,6 @@ import { defaultQueryShowStyle } from '../feature-query/types'
 import PickPopup from './pick-popup.vue'
 
 export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit']) => {
-  // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void emit
-
   const componentInstance = getCurrentInstance()
 
   const { viewState, zondy, map } = useView()
@@ -47,11 +46,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
 
   const state = reactive({
     // 是否开启拾取
-    enablePick: props.enablePick,
-    // 是否开启拾取高亮效果
-    showPickHighlight: props.showPickHighlight,
-    // 是否开启拾取气泡框
-    showPickPopup: props.showPickPopup,
+    enablePick: false,
     // 拾取显示样式
     pickShowStyle: null,
     // 拾取要素树结构展示数据
@@ -66,9 +61,9 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   let popup: MapPopup
 
   // 进行拾取的图层列表
-  let enablePickLayers = []
+  let pickLayers = []
 
-  // 图层服务缓存对象
+  // 图层服务对象缓存
   const layerServiceCache = {}
 
   // graphicsLayer对象，用于高亮二维要素
@@ -78,10 +73,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   let prevFeature
 
   // 三维图层前一个高亮要素的图层
-  let prevLayer
+  let prevSceneLayer
 
   // 拾取展示loading状态元素的ClassName
-  const loadingElementClassName = 'mapgis-pick--pick-loading'
+  const loadingElementClassName = 'mapgis-pick--loading'
 
   // 拾取展示loading状态元素
   let loadingElement
@@ -105,65 +100,35 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     state.pickShowStyle = { ...defaultQueryShowStyle, ...props.pickShowStyle }
   }
 
-  // 注册图层加载完毕事件，同步拾取图层列表
-  map.on(MapEventType.layerLoaded, () => {
-    _emitPickLayers()
-  })
-
-  // 监听是否开启拾取
+  /**
+   * 监听pickLayers变化
+   */
   watch(
-    () => props.enablePick,
-    val => {
-      state.enablePick = val
-      _pickStatusChange()
-    }
-  )
-
-  // 监听开启拾取的图层列表
-  watch(
-    () => props.enablePickLayers,
+    () => [props.pickLayers, props.pickLayerIds],
     () => {
-      if (props.enablePickLayers && props.enablePickLayers.length) {
-        enablePickLayers = props.enablePickLayers
-      } else {
-        enablePickLayers = []
-      }
-    }
-  )
-
-  watch(
-    () => props.enbalePickLayerIds,
-    () => {
-      // 如果传入开启拾取的图层列表，则不处理
-      if (props.enablePickLayers && !props.enablePickLayers.length) {
-        // 未传入开启拾取的图层列表，则根据enbalePickLayerIds的值进行图层获取
-        enablePickLayers = []
-        _findLayerByIds(props.enbalePickLayerIds)
-      }
-    }
-  )
-
-  // 监听是否开启拾取高亮
-  watch(
-    () => props.showPickHighlight,
-    () => {
-      state.showPickHighlight = props.showPickHighlight
-    }
-  )
-
-  // 监听是否开启拾取气泡框
-  watch(
-    () => props.showPickPopup,
-    () => {
-      state.showPickPopup = props.showPickPopup
+      _initPickLayers()
     }
   )
 
   onMounted(() => {
+    // 注册图层变化事件，同步拾取图层列表
+    map.on(MapEventType.layerChange, _mapLayerChange)
+    // 注册图层加载完毕事件，同步拾取图层列表
+    map.on(MapEventType.layerLoaded, _mapLayerLoaded)
+
     _init()
   })
 
   onUnmounted(() => {
+    clearState()
+
+    // 移除图层变化事件
+    map.off(MapEventType.layerChange, _mapLayerChange)
+    // 移除图层加载完毕事件
+    map.off(MapEventType.layerLoaded, _mapLayerLoaded)
+  })
+
+  onDeactivated(() => {
     clearState()
   })
 
@@ -188,15 +153,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    */
   function handlePickChangeClick() {
     state.enablePick = !state.enablePick
-    _pickStatusChange()
-  }
 
-  /**
-   * 拾取状态变化事件
-   */
-  function _pickStatusChange() {
-    clearState()
-    _closePopup()
+    if (!state.enablePick) {
+      clearState()
+    }
     if (state.enablePick) {
       // 开启点击事件的监听
       _addMouseClickEventListener()
@@ -207,65 +167,92 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    * 初始化
    */
   function _init() {
-    if (props.enablePickLayers && props.enablePickLayers.length) {
-      enablePickLayers = props.enablePickLayers
-      _createLayerServiceCache(enablePickLayers)
-    } else {
-      _findLayerByIds(props.enbalePickLayerIds)
-    }
+    // 初始化能够进行拾取的图层列表
+    _initPickLayers()
 
     if (state.enablePick) {
       // 开启点击事件的监听
       _addMouseClickEventListener()
     }
+  }
 
-    // 传出能够进行拾取的图层
+  /**
+   * 初始化能够进行拾取的图层列表
+   */
+  async function _initPickLayers() {
+    if (props.pickLayers) {
+      pickLayers = [...props.pickLayers]
+    } else if (props.pickLayerIds) {
+      pickLayers = []
+      const promises = props.pickLayerIds.map(async item => {
+        // 此处只查找图层对象，子图层对象使用layer.findSublayerById进行查找即可
+        await findLayerByIdAsync({
+          layerId: item.layerId,
+          sublayerId: undefined,
+          map,
+          callback: layer => {
+            if (layer) {
+              if (item.sublayerIds && item.sublayerIds.length) {
+                item.sublayerIds.forEach(sublayerId => {
+                  const sublayer = layer.findSublayerById(sublayerId)
+                  pickLayers.push(sublayer)
+                })
+              } else {
+                pickLayers.push(layer)
+              }
+            }
+          }
+        })
+      })
+      await Promise.all(promises)
+    }
+
+    // 触发pickLayers变化事件
     _emitPickLayers()
   }
 
   /**
-   * 根据图层id列表查找图层列表
-   * @param layerIds 图层id列表
+   * 图层变化事件
+   * @param event 事件对象
    */
-  function _findLayerByIds(layerIds) {
-    layerIds.forEach(item => {
-      // 此处只查找图层对象，子图层对象使用layer.findSublayerById进行查找即可
-      findLayerByIdAsync({
-        layerId: item.layerId,
-        sublayerId: undefined,
-        map,
-        callback: layer => {
-          if (layer) {
-            if (item.sublayerIds && item.sublayerIds.length) {
-              item.sublayerIds.forEach(sublayerId => {
-                const sublayer = layer.findSublayerById(sublayerId)
-                enablePickLayers.push(sublayer)
-              })
-              _createLayerServiceCache(layer, item.sublayerIds)
-            } else {
-              enablePickLayers.push(layer)
-              _createLayerServiceCache(layer)
-            }
-          }
-        }
-      })
-    })
+  function _mapLayerChange(event) {
+    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
+      // 触发pickLayers变化事件
+      _emitPickLayers()
+    }
+  }
+
+  /**
+   * 图层加载完毕事件
+   */
+  function _mapLayerLoaded() {
+    // 触发pickLayers变化事件
+    _emitPickLayers()
   }
 
   /**
    * 添加鼠标点击事件
    */
   function _addMouseClickEventListener() {
-    viewState.view.on(ViewEventType.click, handleMouseClickEvent)
+    viewState.view.on(ViewEventType.click, _handleMouseClickEventWrapper)
+  }
+
+  /**
+   * 移除鼠标点击事件
+   */
+  function _removeMouseClickEventListener() {
+    // 关闭点击事件
+    viewState.view.off(ViewEventType.click, _handleMouseClickEventWrapper)
   }
 
   /**
    * 鼠标点击事件处理方法
    * @param event 点击事件返回对象
    */
-  async function handleMouseClickEvent(event) {
+  async function _handleMouseClickEventWrapper(event) {
     // 显示loading状态
     _showLoadingStatus(event.x, event.y)
+
     setTimeout(async () => {
       await _handleMouseClickEvent(event)
       // 隐藏loading状态
@@ -282,6 +269,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     if (prevFeature) {
       graphicsLayer.remove(prevFeature)
     }
+
     if (!event) {
       return
     }
@@ -291,27 +279,21 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       y: event.y
     })
 
-    // 查找需要进行要素查询的图层，地图文档是关联查询的服务这种情况下，此处也是处理的图层对象
-    const queryLayers = enablePickLayers.filter(layer => {
-      // arcgis和Igs地图文档图层考虑单独传入子图层的情况
+    // 查找需要进行要素查询的图层（不管是否存在于map中，有些图层的关联图层不存在map中，只要类型符合，就可以进行查询）
+    const queryLayers = pickLayers.filter(layer => {
       if (
         ([SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub].includes(layer.type) &&
           !['Group', 'Group Layer'].includes(layer.originLayerType)) ||
-        [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSImage].includes(layer.type)
+        [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSImage, LayerType.IGSFeature].includes(layer.type)
       ) {
+        // 由于hitTest支持FeatureLayer，所以对于LayerType.IGSFeature，如果它在map则不需要再进行查询
+        if (layer.type === LayerType.IGSFeature && map.findLayerById(layer.id)) {
+          return false
+        }
+
         return true
       }
     })
-
-    // 若要素图层是关联查询的这种情况下，通过hitTest无法拾取到要素，需要通过要素查询接口查询
-    const queryFeatureLayers = enablePickLayers.filter(layer => {
-      // 地图上不存在但传入的拾取图层中存在该图层对象的情况下为要素服务的关联查询
-      const layeriInMap = map.findLayerById(layer.id)
-      return !layeriInMap
-    })
-
-    // 合并需要查询的图层
-    queryLayers.push(...queryFeatureLayers)
 
     // 获取拾取点的geometry对象
     let queryGeometry
@@ -322,10 +304,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     }
 
     // 获取geometry对象的范围
-    const geometryRange = _calcGeometryRange(queryGeometry)
+    const geometryRange = calcGeometryRange(zondy, queryGeometry)
 
     // 获取拾取点在图层范围内的图层进行查询
-    const queryFeaturesLayers = queryLayers.filter(layer => {
+    const queryLayersInExtent = queryLayers.filter(layer => {
       const {
         extent: { xmax, xmin, ymax, ymin }
       } = layer
@@ -346,38 +328,40 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     })
 
     // 图层对象
-    const queryLayer = queryFeaturesLayers.filter(layer =>
+    const layersInExtent = queryLayersInExtent.filter(layer =>
       [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSImage, LayerType.IGSFeature].includes(layer.type)
     )
-    const layerServiceCacheId = queryLayer.map(layer => layer.id)
-    _createLayerServiceCache(queryLayer)
+    const layerServiceCacheId = layersInExtent.map(layer => layer.id)
+    _buildLayerServiceCache(layersInExtent)
 
     // 子图层对象
-    const querySubLayers = queryFeaturesLayers.filter(
+    const subLayersInExtent = queryLayersInExtent.filter(
       layer =>
         [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub].includes(layer.type) &&
         !['Group', 'Group Layer'].includes(layer.originLayerType)
     )
-    const sublayerServiceCacheId = _createSublayerServiceCache(querySubLayers)
+    const sublayerServiceCacheId = _buildSublayerServiceCache(subLayersInExtent)
 
     // 获取图层服务缓存中记录的id
     const queryServiceCacheId = [...layerServiceCacheId, ...sublayerServiceCacheId]
 
     // 根据id查找到对于的图层服务信息
     const queryResult = {}
+
     for (const id of queryServiceCacheId) {
       try {
         const { layerService, layerQueryMethodName, updateLayerQueryOptions } = layerServiceCache[id]
 
-        let queryData = await layerService[layerQueryMethodName](
+        let queryResultData = await layerService[layerQueryMethodName](
           updateLayerQueryOptions({ geometry: queryGeometry, layer: layerService.layer })
         )
-        if (queryData instanceof Array) {
+        if (queryResultData instanceof Array) {
           // ArcGIS地图服务查询结果没有featureSet结构，需要将查询结果中相同图层的要素进行合并
           if (layerService.layer.type === LayerType.ArcGISMapImage) {
-            queryData = _mergeArcGISMapImageQueryResult(queryData)
+            queryResultData = _mergeArcGISMapImageQueryResult(queryResultData)
           }
-          queryResult[id] = queryData.map(item => {
+
+          queryResult[id] = queryResultData.map(item => {
             // 将子图层的layer对象带上
             if ([LayerType.IGSMapImage, LayerType.ArcGISMapImage].includes(layerService.layer.type)) {
               item.layer = layerService.layer.findSublayerById(item.id)
@@ -403,7 +387,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           }
           // 影像图层无graphic对象，通过有无graphic对象展示普通拾取气泡框和影像图层气泡框
           const displayOption = {
-            attributes: { imageCoordinates, graphicCoordinates, ...queryData },
+            attributes: { imageCoordinates, graphicCoordinates, ...queryResultData },
             layer: layerService.layer
           }
           queryResult[id] = [displayOption]
@@ -431,19 +415,19 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     _showFristFeaturePopup(event.mapPoint.coordinates)
 
     // 传出拾取结果
-    emit('pickInfo', { displayOptions: state.currentShowFeatures, displayOptionsTree: state.featureTreeData })
+    emit('pickedFeatures', { pickedFeatures: state.currentShowFeatures, pickedFeaturesTree: state.featureTreeData })
   }
 
   /**
    * 将查询结果进行合并
-   * @param queryData 查询结果
+   * @param queryResultData 查询结果
    * @returns 合并后的查询结果
    */
-  function _mergeArcGISMapImageQueryResult(queryData) {
+  function _mergeArcGISMapImageQueryResult(queryResultData) {
     // 组装成featureSet结构
     const result = []
     const layerGroups = {}
-    queryData.forEach(item => {
+    queryResultData.forEach(item => {
       const layerId = String(item.layerId)
       if (!layerGroups[layerId]) {
         layerGroups[layerId] = []
@@ -492,118 +476,96 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   }
 
   /**
-   * 移除鼠标点击事件
-   */
-  function _removeMouseClickEventListener() {
-    // 关闭点击事件
-    viewState.view.off(ViewEventType.click, handleMouseClickEvent)
-  }
-
-  /**
    * 传出能够进行拾取的图层
    */
   function _emitPickLayers() {
-    const pickLayers = map.layers.items.filter(layer => defaultLayerTypes.includes(layer.type))
+    const allPickLayers = map.layers.items.filter(layer => defaultLayerTypes.includes(layer.type))
+
     // 如果没有传入拾取图层则使用地图视图上能够进行拾取的图层
-    if (!props.enablePickLayers.length && !props.enbalePickLayerIds.length) {
-      enablePickLayers = pickLayers
+    if (!props.pickLayers && !props.pickLayerIds) {
+      pickLayers = allPickLayers
     }
+
+    // 发送可拾取的图层列表
     emit('pickLayers', pickLayers)
+  }
+
+  /**
+   * 根据图层列表构建图层服务缓存
+   * @param layers 图层列表
+   */
+  function _buildLayerServiceCache(layers) {
+    layers.forEach(layer => {
+      // 获取子图层, IGS影像图层无allSublayers属性
+      const sublayers = layer.allSublayers
+        ? layer.allSublayers.items.filter(layer => !['Group', 'Group Layer'].includes(layer.originLayerType))
+        : []
+
+      _buildOrCreateLayerService(
+        layer,
+        sublayers.map(item => item.id)
+      )
+    })
+  }
+
+  /**
+   * 根据子图层列表构建图层服务缓存
+   * @param sublayers 子图层列表
+   */
+  function _buildSublayerServiceCache(sublayers) {
+    const tempCache = {}
+
+    sublayers.forEach(sublayer => {
+      const parentLayerId = sublayer.layer.id
+      if (!tempCache[parentLayerId]) {
+        tempCache[parentLayerId] = { layer: sublayer.layer, sublayerIds: [sublayer.id] }
+      } else {
+        tempCache[parentLayerId].sublayerIds.push(sublayer.id)
+      }
+    })
+
+    Object.keys(tempCache).forEach(parentLayerId => {
+      const record = tempCache[parentLayerId]
+      _buildOrCreateLayerService(record.layer, record.sublayerIds)
+    })
+
+    return Object.keys(tempCache)
   }
 
   /**
    * 创建图层服务缓存
    * @param layer 图层对象
+   * @param sublayerIds 子图层id数组
    */
-  function _createLayerServiceCache(layer, sublayerIds = []) {
-    if (layer instanceof Array) {
-      // 获取layer中的IGS影像图层、IGS地图服务和ArcGIS地图服务及其子图层
-      const layers = layer.filter(item =>
-        [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSImage].includes(item.type)
-      )
-
-      // 获取不存在于map中的要素图层(关联查询的要素图层)
-      const featureLayers = layer.filter(item => {
-        const layerInMap = map.findLayerById(item.id)
-        return !layerInMap
-      })
-
-      layers.push(...featureLayers)
-
-      const sublayers = layer.filter(
-        item =>
-          [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub].includes(item.type) &&
-          !['Group', 'Group Layer'].includes(item.originLayerType)
-      )
-
-      // 不涉及子图层直接创建缓存
-      layers.forEach(item => {
-        // 获取子图层, IGS影像图层无allSublayers属性
-        const sublayers = item.allSublayers
-          ? item.allSublayers.items.filter(item => !['Group', 'Group Layer'].includes(item.originLayerType))
-          : []
-        _createLayerServiceCache(
-          item,
-          sublayers.map(item => item.id)
-        )
-      })
-
-      // 涉及到子图层先进行合并再创建缓存
-      _createSublayerServiceCache(sublayers)
+  function _buildOrCreateLayerService(layer, sublayerIds) {
+    // 不存在则构建图层服务对象
+    if (!layerServiceCache[layer.id]) {
+      _buildLayerService(layer, sublayerIds)
     } else {
-      // 不存在则创建图层的查询服务
-      if (!layerServiceCache[layer.id]) {
-        _createLayerService(layer, sublayerIds)
-      } else {
-        _updateLayerService(layer, sublayerIds)
-      }
+      _updateLayerService(layer, sublayerIds)
     }
   }
 
   /**
-   * 根据子图层对象创建图层服务缓存
-   * @param sublayers 子图层对象
-   */
-  function _createSublayerServiceCache(sublayers) {
-    const tempObj = {}
-    sublayers.forEach(item => {
-      const parentLayerId = item.layer.id
-      if (!tempObj[parentLayerId]) {
-        tempObj[parentLayerId] = { layer: item.layer, sublayerIds: [item.id] }
-      } else {
-        tempObj[parentLayerId].sublayerIds.push(item.id)
-      }
-    })
-
-    Object.keys(tempObj).forEach(item => {
-      const record = tempObj[item]
-      _createLayerServiceCache(record.layer, record.sublayerIds)
-    })
-
-    return Object.keys(tempObj)
-  }
-
-  /**
-   * 创建图层的layerService对象
+   * 构建图层的layerService对象
    * @param layer 图层对象
    * @param sublayerIds 子图层id数组
    */
-  function _createLayerService(layer, sublayerIds) {
+  function _buildLayerService(layer, sublayerIds) {
     const layerType = layer.type
     let layerService
     let layerQueryMethodName
     let layerQueryOptions
     let layerServiceRecord
+
     switch (layerType) {
       case LayerType.IGSMapImage:
       case LayerType.ArcGISMapImage:
         layerService = createGroupLayerService(layer)
-
         layerQueryMethodName = 'queryFeaturesInLayers'
         const layerDefs = [...new Set(sublayerIds)].map(id => {
           return { layerId: id }
         })
-
         layerQueryOptions = {
           layerDefs: layerDefs.length ? layerDefs : null,
           geometry: null,
@@ -625,9 +587,23 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
             if (layer.type === LayerType.ArcGISMapImage) {
               // 获取ArcGIS地图服务查询的imageDisplay参数
               layerQueryOptions.imageDisplay = `${viewState.view.width},${viewState.view.height},96`
-              layerQueryOptions.distance = _calcPixelDistance(geometry, layer)
+              layerQueryOptions.distance = calcPixelDistance(
+                zondy,
+                viewState,
+                geometry,
+                layer,
+                props.bufferDistance,
+                props.bufferUnit
+              )
             } else {
-              layerQueryOptions.distance = _calcBufferDistance(geometry, layer)
+              layerQueryOptions.distance = calcBufferDistance(
+                zondy,
+                viewState,
+                geometry,
+                layer,
+                props.bufferDistance,
+                props.bufferUnit
+              )
             }
             return layerQueryOptions
           }
@@ -635,9 +611,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
         break
       case LayerType.IGSFeature:
         layerService = createLayerService(layer)
-
         layerQueryMethodName = 'queryFeatures'
-
         layerQueryOptions = { geometry: null, distance: undefined }
 
         layerServiceRecord = {
@@ -646,16 +620,22 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           layerQueryOptions,
           updateLayerQueryOptions: ({ geometry, layer }) => {
             layerQueryOptions.geometry = geometry
-            layerQueryOptions.distance = _calcBufferDistance(geometry, layer)
+            layerQueryOptions.distance = calcBufferDistance(
+              zondy,
+              viewState,
+              geometry,
+              layer,
+              props.bufferDistance,
+              props.bufferUnit
+            )
+
             return layerQueryOptions
           }
         }
         break
       case LayerType.IGSImage:
         layerService = createLayerService(layer)
-
         layerQueryMethodName = 'getRasterValue'
-
         layerQueryOptions = {
           x: 0,
           y: 0
@@ -667,8 +647,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           layerQueryOptions,
           updateLayerQueryOptions: ({ geometry }) => {
             const { coordinates } = geometry
+
             layerQueryOptions.x = coordinates[0]
             layerQueryOptions.y = coordinates[1]
+
             return layerQueryOptions
           }
         }
@@ -676,6 +658,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       default:
         break
     }
+
     // 记录在layerServiceCache缓存中
     layerServiceCache[layer.id] = layerServiceRecord
   }
@@ -719,262 +702,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   }
 
   /**
-   * 计算缓冲距离(返回像素值)
-   *
-   * @param geometry 当前绘制的几何图形对象
-   * @param layer 计算缓冲距离的图层
-   * @returns 缓冲距离(像素)
-   */
-  function _calcPixelDistance(geometry, layer) {
-    const { bufferDistance, bufferUnit } = props
-    // 默认缓冲距离(像素)
-    let calcDistance = bufferDistance || 1
-
-    if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-      // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-      const metersPerDegree = 103133.845
-
-      // 根据不同单位将距离转换为像素
-      switch (bufferUnit) {
-        case 'kilometer':
-          // 将千米转为米，再计算像素
-          calcDistance = _convertMeterToPixel((bufferDistance * 1000) / metersPerDegree, geometry)
-          break
-        case 'meter':
-          calcDistance = _convertMeterToPixel(bufferDistance / metersPerDegree, geometry)
-          break
-        case 'centimeter':
-          // 将厘米转为米，再计算像素
-          calcDistance = _convertMeterToPixel(bufferDistance / 100 / metersPerDegree, geometry)
-          break
-        case 'pixel':
-        default:
-          // 已经是像素单位，直接使用
-          calcDistance = bufferDistance
-          break
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * 将经纬度距离转换为像素距离
-   * @param degreeDistance 度数距离
-   * @param geometry 几何对象
-   * @returns 像素距离
-   */
-  function _convertMeterToPixel(degreeDistance, geometry) {
-    // 实现从度数到像素的转换逻辑
-    // 这里需要根据当前视图的分辨率来计算
-    const geometryInfo = geometry.toJSON()
-    const coordinate = []
-
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        coordinate.push(geometryInfo.coordinates[0])
-        coordinate.push(geometryInfo.coordinates[1])
-        break
-      // 其他类型的几何对象处理...
-    }
-
-    let resolution = 1 // 默认分辨率
-
-    if (viewState.viewMode === '2D') {
-      // 在2D模式下获取分辨率
-      const map = viewState.view.getInnerView()
-      const center = { lng: coordinate[0], lat: coordinate[1] }
-      const pixel = map.project(center)
-      const pixelRight = [pixel.x + 1, pixel.y]
-      const coordRight = map.unproject(pixelRight)
-      resolution = Math.abs(coordRight.lng - center.lng)
-    } else {
-      // 在3D模式下获取分辨率
-      const zoomAndResolution = _getZoomAndResolutionOnCesium({
-        lng: coordinate[0],
-        lat: coordinate[1]
-      })
-      if (zoomAndResolution && zoomAndResolution.resolution) {
-        resolution = zoomAndResolution.resolution / 103133.845 // 转换为度数分辨率
-      }
-    }
-
-    return degreeDistance / resolution
-  }
-
-  /**
-   * 计算缓冲距离
-   *
-   * @param geometry 当前绘制的几何图形对象
-   * @param layer 计算缓冲距离的图层
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistance(geometry, layer) {
-    const { bufferDistance, bufferUnit } = props
-    // 默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-      // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-      const metersPerDegree = 103133.845
-      // 是否手动输入
-      switch (bufferUnit) {
-        case 'pixel':
-        default:
-          // 根据分辨率计算缓冲距离
-          calcDistance = _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance)
-          break
-        case 'kilometer':
-          // 将千米转为米，之后计算缓冲距离
-          calcDistance = (bufferDistance * 1000) / metersPerDegree
-          break
-        case 'meter':
-          calcDistance = bufferDistance / metersPerDegree
-          break
-        case 'centimeter':
-          // 将厘米转为米，之后计算缓冲距离
-          calcDistance = bufferDistance / 100 / metersPerDegree
-          break
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * Cesium获取指定点的显示级别和分辨率
-   * @param lnglat 经纬度坐标
-   * @returns 当前显示级别和分辨率
-   */
-  function _getZoomAndResolutionOnCesium(lnglat) {
-    const Cesium = viewState.engineContext.cesium.Cesium
-    const viewer = viewState.engineContext.cesium.viewer
-    if (Cesium && viewer) {
-      const tileList = viewer.scene.globe._surface._tilesToRender
-      const coords = {
-        lng: Cesium.Math.toRadians(lnglat.lng),
-        lat: Cesium.Math.toRadians(lnglat.lat)
-      }
-      let maxLevel = -1
-      let correctTile
-      tileList.forEach(tile => {
-        if (
-          coords.lng >= tile._rectangle.west &&
-          coords.lng <= tile._rectangle.east &&
-          coords.lat >= tile._rectangle.south &&
-          coords.lat <= tile._rectangle.north
-        ) {
-          if (maxLevel < tile._level) {
-            maxLevel = tile._level
-            correctTile = tile
-          }
-        }
-      })
-      let texelSpacing
-      if (maxLevel > -1) {
-        texelSpacing = 1.0 * viewer.terrainProvider.getLevelMaximumGeometricError(correctTile.level)
-      }
-      return {
-        zoom: maxLevel,
-        resolution: texelSpacing
-      }
-    }
-  }
-
-  /**
-   * 根据分辨率计算缓冲距离
-   * @param geometry 当前绘制的几何图形对象
-   * @param metersPerDegree 每度多少米
-   * @param bufferDistance 缓冲距离
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance) {
-    const geometryInfo = geometry.toJSON()
-    // 设置默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    // 如果没有metersPerDegree，则直接返回
-    if (!metersPerDegree) {
-      return calcDistance
-    }
-
-    const coordinate = []
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        coordinate.push(geometryInfo.coordinates[0])
-        coordinate.push(geometryInfo.coordinates[1])
-        break
-      case GeometryType.circle:
-        coordinate.push(geometryInfo.center[0])
-        coordinate.push(geometryInfo.center[1])
-        break
-      case GeometryType.extent:
-        coordinate.push((geometryInfo.xmin + geometryInfo.xmax) / 2)
-        coordinate.push((geometryInfo.ymin + geometryInfo.ymax) / 2)
-        break
-      case GeometryType.lineString:
-        coordinate.push(geometryInfo.coordinates[0][0])
-        coordinate.push(geometryInfo.coordinates[0][1])
-        break
-      case GeometryType.polygon:
-        coordinate.push(geometryInfo.coordinates[0][0][0])
-        coordinate.push(geometryInfo.coordinates[0][0][1])
-        break
-    }
-
-    // 在二三维上的处理，根据分辨率计算缓冲距离
-    if (viewState.viewMode === '2D') {
-      // 获取到引擎视图对象
-      const map = viewState.view.getInnerView()
-      // 获取地图中心点经纬度
-      const coord = {
-        lng: coordinate[0],
-        lat: coordinate[1]
-      }
-      // 将坐标点转换为屏幕像素坐标
-      const pixel = map.project(coord)
-
-      // 向右偏移1像素并转换回地理坐标
-      const pixelRight = [pixel.x + 1, pixel.y]
-      const coordRight = map.unproject(pixelRight)
-      const resolutionX = coordRight.lng - coord.lng // 经度方向分辨率（度/像素）
-
-      // 向上偏移1像素并转换回地理坐标（纬度方向）
-      const pixelUp = [pixel.x, pixel.y + 1]
-      const coordUp = map.unproject(pixelUp)
-      const resolutionY = coord.lat - coordUp.lat // 纬度方向分辨率（度/像素）
-      calcDistance = ((resolutionX + resolutionY) / 2) * bufferDistance
-    } else {
-      const zoomAndResolution = _getZoomAndResolutionOnCesium({
-        lng: coordinate[0],
-        lat: coordinate[1]
-      })
-      if (zoomAndResolution) {
-        calcDistance = (zoomAndResolution.resolution * bufferDistance) / metersPerDegree
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * 计算当前绘制的几何图形对象范围
-   * @param geometry 当前绘制的几何图形对象
-   * @returns 当前绘制的几何图形对象范围
-   */
-  function _calcGeometryRange(geometry) {
-    const geometryInfo = geometry.toJSON()
-
-    let range
-    // 拾取只用计算点对象的范围
-    if (geometryInfo.type === GeometryType.point) {
-      range = point([geometryInfo.coordinates[0], geometryInfo.coordinates[1]])
-    }
-
-    return range
-  }
-
-  /**
    * 组装树结构要素数据
    * @param queryResult 组装树结构数据
    */
@@ -984,19 +711,19 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     state.featureTreeData = []
     if (layerIds && layerIds.length) {
       // 将图层id按照当前视图上图层加载的先后顺序排列
-      let sortId = []
-      // 根据enablePickLayers中的顺序排序
-      enablePickLayers.forEach(layer => {
+      let sortLayerIds = []
+      // 根据pickLayers中的顺序排序
+      pickLayers.forEach(layer => {
         if (layerIds.includes(layer.id)) {
-          sortId.push(layer.id)
+          sortLayerIds.push(layer.id)
         }
       })
       // 由于后加载的图层在上面，会先显示，将排序反过来
-      sortId = sortId.reverse()
+      sortLayerIds = sortLayerIds.reverse()
 
       // 组装树结构
-      sortId.forEach(layerId => {
-        const layer = enablePickLayers.find(layer => layer.id === layerId)
+      sortLayerIds.forEach(layerId => {
+        const layer = pickLayers.find(layer => layer.id === layerId)
         _buildTreeData(layer, queryResult[layerId])
       })
     }
@@ -1075,7 +802,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
               const newFeature = {
                 id: item.id,
                 key: item.id,
-                title: `要素id: ${featureId}`,
+                title: `要素ID: ${featureId}`,
                 graphic: item,
                 layer: currentLeafData.layer,
                 isLeaf: true,
@@ -1106,7 +833,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
               const feature = {
                 id: graphic.id,
                 key: graphic.id,
-                title: `要素id: ${featureId}`,
+                title: `要素ID: ${featureId}`,
                 graphic,
                 layer: sublayer,
                 isLeaf: true,
@@ -1149,9 +876,9 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           const { layer, attributes } = options
           if (LayerType.IGSImage === layer.type) {
             const { row, column } = attributes
-            return `行：${row}，列：${column}`
+            return `行: ${row}，列: ${column}`
           } else {
-            return `要素id: ${getFeatureId(options)}`
+            return `要素ID: ${getFeatureId(options)}`
           }
         }
 
@@ -1182,18 +909,18 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   /**
    * 打开弹窗
    */
-  function _openPopup(displayOptions, longitude, latitude, xoffset, yoffset) {
+  function _openPopup(pickedFeatures, longitude, latitude, xoffset, yoffset) {
     // 如果有已经打开的气泡框先进行关闭
     _closePopup()
 
     const payload = {
-      displayOptions,
+      pickedFeatures,
       popupOptions: {
         component: state.pickShowStyle.popupStyle.component,
         anchor: state.pickShowStyle.popupStyle.anchor,
         nameWidth: state.pickShowStyle.popupStyle.nameWidth,
         valueWidth: state.pickShowStyle.popupStyle.valueWidth,
-        prevent: !state.showPickPopup
+        prevent: !props.showPickPopup
       }
     }
 
@@ -1214,7 +941,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           offset: [xoffset, yoffset],
           content: payload.popupOptions.component || PickPopup,
           props: {
-            displayOptions,
+            pickedFeatures,
             nameWidth: payload.popupOptions.nameWidth,
             valueWidth: payload.popupOptions.valueWidth,
             featureCount: state.currentShowFeatures.length,
@@ -1248,9 +975,9 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     }
 
     // 移除三维要素高亮
-    if (prevLayer) {
-      prevLayer.style = null
-      prevLayer = null
+    if (prevSceneLayer) {
+      prevSceneLayer.style = null
+      prevSceneLayer = null
     }
     emit('afterPopupClosed')
   }
@@ -1316,7 +1043,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    */
   function _openAllAtrributeTable() {
     // 获取当前开启拾取图层中能够进行要素查询的图层
-    const queryLayers = enablePickLayers.filter(layer =>
+    const queryLayers = pickLayers.filter(layer =>
       [
         LayerType.IGSMapImage,
         LayerType.IGSFeature,
@@ -1362,7 +1089,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    * @param displayOption 气泡框展示信息
    */
   function _highlightStyleFeature(displayOption) {
-    if (!state.showPickHighlight) {
+    if (!props.enableHighlight) {
       return
     }
 
@@ -1413,8 +1140,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       // 记录当前高亮要素
       prevFeature = feature
     } else {
-      if (prevLayer) {
-        prevLayer.style = null
+      if (prevSceneLayer) {
+        prevSceneLayer.style = null
       }
 
       // 场景图层获取innerLayer需要传图层对象和场景子图层对象或者对应的图层id
@@ -1440,7 +1167,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
         }
       })
 
-      prevLayer = innerLayer
+      prevSceneLayer = innerLayer
     }
   }
 

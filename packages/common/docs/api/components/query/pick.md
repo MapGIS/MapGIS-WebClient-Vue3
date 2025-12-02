@@ -18,27 +18,26 @@
 
 ### 属性
 
-| 参数               | 说明                                                                                                                                                       | 类型                                                                            | 默认值 | 版本 |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------ | ---- |
-| enablePick         | 是否开启拾取                                                                                                                                               | boolean                                                                         | true   |      |
-| enablePickLayers   | 开启拾取的图层对象列表，可以是webclient-common库的图层对象或者子图层对象，监听属性，enablePickLayers和enbalePickLayerIds同时存在时优先使用enablePickLayers | array<zondy.layer.Layer \|zondy.layer.Sublayer>                                 | []     |      |
-| enbalePickLayerIds | 开启拾取的图层对象id列表，webclient-common库的图层对象或者子图层对象，监听属性                                                                             | [PickLayerId[]](#picklayerid)                                                   | []     |      |
-| bufferDistance     | 缓冲距离                                                                                                                                                   | number                                                                          | 1      |      |
-| bufferUnit         | 缓冲单位，当查询类型为点和线时有效，可取值为像素、厘米、米、千米，默认为像素                                                                               | pixel\|centimeter\|meter\|kilometer                                             | pixel  |      |
-| showPickHighlight  | 是否开启拾取高亮效果                                                                                                                                       | boolean                                                                         | true   |      |
-| showPickPopup      | 是否开启拾取气泡框                                                                                                                                         | boolean                                                                         | true   |      |
-| pickShowStyle      | 拾取显示样式                                                                                                                                               | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle)       |        |      |
-| queryResult        | 属性表查询结果控制参数                                                                                                                                     | [QueryResultParams](/api/components/query/feature-query.html#queryresultparams) |        |      |
+| 参数            | 说明                                                         | 类型                                                         | 默认值 | 版本 |
+| --------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------ | ---- |
+| pickLayers      | 拾取的图层列表，默认拾取所有支持的图层，监听属性，pickLayers和pickLayerIds同时存在时优先使用pickLayers | array<zondy.layer.Layer \|zondy.layer.Sublayer>              | []     |      |
+| pickLayerIds    | 拾取的图层ID列表，默认拾取所有支持的图层，监听属性           | [PickLayerId[]](#picklayerid)                                | []     |      |
+| bufferDistance  | 缓冲距离                                                     | number                                                       | 1      |      |
+| bufferUnit      | 缓冲单位，可取值为像素、厘米、米、千米，默认为像素           | pixel\|centimeter\|meter\|kilometer                          | pixel  |      |
+| enableHighlight | 是否开启拾取高亮效果                                         | boolean                                                      | true   |      |
+| showPickPopup   | 是否开启拾取气泡框                                           | boolean                                                      | true   |      |
+| pickShowStyle   | 拾取显示样式                                                 | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle) |        |      |
+| queryResult     | 属性表查询结果参数                                           | [QueryResultParams](/api/components/query/feature-query.html#queryresultparams) |        |      |
 
 ### 事件
 
-| 事件名称          | 说明                   | 回调参数                                                                                          | 版本 |
-| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| pickLayers        | 视图上可进行拾取的图层 | array<zondy.layer.Layer>                                                                          |      |
-| pickInfo          | 拾取信息               | {displayOptions:[ DisplayOption[]](#displayoption), displayOptionsTree: Array }                   |      |
-| beforePopupOpen   | 打开拾取弹窗前         | { displayOptions, feature, popupOptions: { component, anchor, nameWidth, valueWidth, prevent } \} |      |
-| afterPopupClosed  | 关闭拾取弹窗后         |                                                                                                   |      |
-| queryParamsChange | 属性表查询参数变化     | { queryParams： [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)[]}  |      |
+| 事件名称          | 说明               | 回调参数                                                     | 版本 |
+| ----------------- | ------------------ | ------------------------------------------------------------ | ---- |
+| pickLayers        | 可拾取的图层列表   | array<zondy.layer.Layer>                                     |      |
+| pickedFeatures    | 拾取到的要素信息   | {pickedFeatures:[ PickedFeatureOption[]](#pickedfeatureoption), pickedFeaturesTree: Array } |      |
+| beforePopupOpen   | 打开拾取弹窗前     | { pickedFeatures, feature, popupOptions: { component, anchor, nameWidth, valueWidth, prevent } \} |      |
+| afterPopupClosed  | 关闭拾取弹窗后     |                                                              |      |
+| queryParamsChange | 属性表查询参数变化 | { queryParams： [QueryLayerParams](/api/components/query/feature-query.html#querylayerparams)[]} |      |
 
 ### 方法
 
@@ -48,7 +47,7 @@
 
 ### PickLayerId
 
-开启拾取的图层图层对象id列表参数
+拾取的图层ID参数
 
 ```javascript
 export interface PickLayerId {
@@ -57,12 +56,12 @@ export interface PickLayerId {
 }
 ```
 
-### DisplayOption
+### PickedFeatureOption
 
-拾取结果展示参数
+拾取要素参数
 
 ```javascript
-export interface DisplayOption {
+export interface PickedFeatureOption {
   id?: string // 唯一id值
   key?: string // 唯一key值
   title?: string // 标题名

@@ -4,15 +4,15 @@
       <div :class="ns.e('header')">
         <a-flex justify="space-between" gap="small">
           <span :class="ns.em('header', 'title')" :title="popupFullTitle">{{ popupTitle }}</span>
-          <a-flex gap="small">
+          <a-flex gap="small" align="center">
             <mapgis-ui-icon-identity
-              v-if="displayOption.showAttributeTable"
+              v-if="pickedFeature.showAttributeTable"
               title="打开属性表"
               :class="ns.em('header', 'attribute-table')"
               icon="mapgis-table"
               :width="16"
               :height="16"
-              @click="openAtrributeTable(displayOption.layer)"
+              @click="openAtrributeTable(pickedFeature.layer)"
             />
             <mapgis-ui-icon-identity
               title="关闭"
@@ -59,16 +59,10 @@
             </a-list-item>
           </template>
         </a-list>
-        <a-table
-          :dataSource="attributes.tableData.dataSource"
-          :columns="attributes.tableData.columns"
-          :pagination="false"
-          size="small"
-        />
       </template>
       <div :class="ns.e('footer')">
-        <a-flex justify="space-between" gap="middle">
-          <a-flex gap="middle">
+        <a-flex justify="space-between" gap="middle" align="center">
+          <a-flex gap="middle" align="center">
             <template v-if="!showSingleFeature">
               <a-flex gap="middle">
                 <mapgis-ui-icon-identity
@@ -90,13 +84,13 @@
               </a-flex>
             </template>
             <mapgis-ui-icon-identity
-              v-if="displayOption.showZoomIn"
+              v-if="pickedFeature.showZoomIn"
               title="缩放至"
               :class="ns.em('footer', 'icon')"
-              icon="mapgis-zoomin"
+              icon="mapgis-map"
               :width="16"
               :height="16"
-              @click="zoomIn(displayOption.graphic)"
+              @click="zoomIn(pickedFeature.graphic)"
             />
           </a-flex>
           <div
@@ -105,17 +99,17 @@
             title="显示列表"
             @click="handleShowDisplayListChange"
           >
-            <a-space>
+            <a-flex gap="small" align="center">
               <mapgis-ui-icon-identity icon="mapgis-unorderedlist" :width="16" :height="16" />
               <span>{{ showCountInfo }}</span>
-            </a-space>
+            </a-flex>
           </div>
         </a-flex>
       </div>
     </div>
     <div v-show="isShowList" :style="showListStyle">
       <a-flex justify="space-between" gap="small">
-        <a-flex gap="middle">
+        <a-flex gap="middle" align="center">
           <mapgis-ui-icon-identity
             title="返回"
             :class="ns.em('footer', 'icon')"
@@ -125,7 +119,7 @@
             @click="handleShowDisplayListChange"
           />
           <span>
-            <b>{{ `要素（${displayOptions.length}）` }}</b>
+            <b>{{ `要素（${pickedFeatures.length}）` }}</b>
           </span>
         </a-flex>
         <mapgis-ui-icon-identity
@@ -153,11 +147,11 @@
 import { computed, watch, reactive, ref } from 'vue'
 import type { PropType } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import type { DisplayOption } from './types'
+import type { PickedFeatureOption } from './types'
 
 const props = defineProps({
-  displayOptions: {
-    type: Array as PropType<DisplayOption[]>
+  pickedFeatures: {
+    type: Array as PropType<PickedFeatureOption[]>
   },
   nameWidth: {
     type: Number
@@ -190,8 +184,8 @@ const props = defineProps({
 
 const ns = useNamespace('pick-popup')
 
-// 气泡框展示列表信息索引下标
-const displayIndex = ref(0)
+// 气泡框展示列表要素索引下标
+const featureIndex = ref(0)
 
 // 气泡框展示列表信息列表显示
 const isShowList = ref(false)
@@ -202,20 +196,20 @@ const pickPopupContainerRef = ref(null)
 // 要素列表展示页面css样式
 const showListStyle = reactive({ width: '0', height: '0', overflow: 'hidden' })
 
-// 气泡框展示信息
-const displayOption = computed(() => {
-  return props.displayOptions[displayIndex.value]
+// 气泡框展示要素
+const pickedFeature = computed(() => {
+  return props.pickedFeatures[featureIndex.value]
 })
 
 // 是否展示影像图层气泡框判断
 const isShowImageLayerPopup = computed(() => {
   // 影像图层的展示信息中无graphic对象
-  return !displayOption.value.graphic
+  return !pickedFeature.value.graphic
 })
 
 // 气泡框属性
 const attributes = computed(() => {
-  const { graphic, attributes } = displayOption.value
+  const { graphic, attributes } = pickedFeature.value
   // 区分影像图层的属性展示
   if (graphic) {
     return Object.entries(graphic.attributes).map(([key, value]) => ({
@@ -226,40 +220,33 @@ const attributes = computed(() => {
     const data: any = {
       listData: [
         {
-          name: '图像坐标',
-          value: `${attributes.imageCoordinates.x}，${attributes.imageCoordinates.y}`
+          name: '坐标X',
+          value: attributes.graphicCoordinates.x
         },
         {
-          name: '图形坐标',
-          value: `${attributes.graphicCoordinates.x}，${attributes.graphicCoordinates.y}`
+          name: '坐标Y',
+          value: attributes.graphicCoordinates.y
         },
         {
-          name: 'RGB值',
-          type: 'color',
-          value: `rgb(${attributes.color.red}, ${attributes.color.green}, ${attributes.color.blue})`
+          name: '行',
+          value: attributes.row
+        },
+        {
+          name: '列',
+          value: attributes.column
+        },
+        {
+          name: '波段数',
+          value: attributes.bounds.length
         }
-      ],
-
-      tableData: {
-        columns: [
-          {
-            title: '波段',
-            dataIndex: 'band',
-            key: 'band'
-          },
-          {
-            title: '像元值',
-            dataIndex: 'pixel',
-            key: 'pixel'
-          }
-        ],
-        dataSource: attributes.bounds.map((item, index) => {
+      ].concat(
+        attributes.bounds.map((item, index) => {
           return {
-            band: `波段${index + 1}`,
-            pixel: item
+            name: `波段${index + 1}`,
+            value: item
           }
         })
-      }
+      )
     }
     return data
   }
@@ -267,13 +254,13 @@ const attributes = computed(() => {
 
 // 气泡框标题
 const popupTitle = computed(() => {
-  const { layer } = displayOption.value
+  const { layer } = pickedFeature.value
   return layer.title
 })
 
 // 气泡框完整标题
 const popupFullTitle = computed(() => {
-  const { layer } = displayOption.value
+  const { layer } = pickedFeature.value
   if (layer.layer) {
     return `${layer.layer.title} / ${layer.title}`
   }
@@ -282,32 +269,32 @@ const popupFullTitle = computed(() => {
 
 // 气泡框显示数量信息
 const showCountInfo = computed(() => {
-  return `第${displayIndex.value + 1}条，共${props.displayOptions.length}条`
+  return `第${featureIndex.value + 1}条，共${props.pickedFeatures.length}条`
 })
 
 // 是否展示单个要素
 const showSingleFeature = computed(() => {
-  return props.displayOptions.length === 1
+  return props.pickedFeatures.length === 1
 })
 
 // 是否显示打开全部属性表按钮
 const showOpenAllAttributeTable = computed(() => {
-  return props.displayOptions.some(item => item.showAttributeTable)
+  return props.pickedFeatures.some(item => item.showAttributeTable)
 })
 
 // 树节点选中信息
 const selectFeatureKey = computed(() => {
-  const { key } = displayOption.value
+  const { key } = pickedFeature.value
   return [key]
 })
 
-// 监听displayIndex变化，高亮要素
+// 监听featureIndex变化，高亮要素
 watch(
-  () => displayIndex,
+  () => featureIndex,
   val => {
-    const displayOption = props.displayOptions[val.value]
+    const pickedFeature = props.pickedFeatures[val.value]
     // 高亮要素
-    props.highlightStyleFeature(displayOption)
+    props.highlightStyleFeature(pickedFeature)
   },
   { deep: true, immediate: true }
 )
@@ -316,12 +303,12 @@ watch(
  * 跳转到下一个要素
  */
 function goToNextFeature() {
-  const nextIndex = displayIndex.value + 1
+  const nextIndex = featureIndex.value + 1
   // 如果下一个索引超出范围，则从第一个索引开始循环
-  if (nextIndex === props.displayOptions.length) {
-    displayIndex.value = 0
+  if (nextIndex === props.pickedFeatures.length) {
+    featureIndex.value = 0
   } else {
-    displayIndex.value++
+    featureIndex.value++
   }
 }
 
@@ -329,12 +316,12 @@ function goToNextFeature() {
  * 跳转到上一个要素
  */
 function goToPrevFeature() {
-  const prevIndex = displayIndex.value - 1
+  const prevIndex = featureIndex.value - 1
   // 如果地一个索引超出范围，则从最后一个索引开始循环
   if (prevIndex < 0) {
-    displayIndex.value = props.displayOptions.length - 1
+    featureIndex.value = props.pickedFeatures.length - 1
   } else {
-    displayIndex.value--
+    featureIndex.value--
   }
 }
 
@@ -359,8 +346,8 @@ function handleFeatureSelect(_val, event) {
   if (isLeaf) {
     isShowList.value = !isShowList.value
     // 切换展示的要素信息
-    const index = props.displayOptions.findIndex(item => item.id === id)
-    displayIndex.value = index
+    const index = props.pickedFeatures.findIndex(item => item.id === id)
+    featureIndex.value = index
   }
 }
 

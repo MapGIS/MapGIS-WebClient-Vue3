@@ -2,9 +2,9 @@
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
     <mapgis-pick
       class="mapgis-component-position"
-      :enablePickLayers="enablePickLayers"
+      :pickLayers="pickLayers"
       @pickLayers="handlePickLayers"
-      @pickInfo="handlePickInfo"
+      @pickedFeatures="handlePickedFeatures"
       @beforePopupOpen="handleBeforePopupOpen"
       @afterPopupClosed="handleAfterPopupClosed"
       @queryParamsChange="handleQueryParamsChange"
@@ -32,12 +32,12 @@ const hubei4326MapDoc = globalThis.getServiceURL('hubei4326MapDoc')
 const hubei4326MapDocLayer = new zondy.layer.IGSMapImageLayer({ ...hubei4326MapDoc })
 hubei4326MapDocLayer.load()
 
-// 获取湖北省要素服务
+// 获取湖北省4326要素服务
 const hubei4326FeatureV2a = globalThis.getServiceURL('hubei4326FeatureV2a')
 const hubei4326FeatureLayer = new zondy.layer.IGSFeatureLayer({ ...hubei4326FeatureV2a })
 hubei4326FeatureLayer.load()
 
-const enablePickLayers = [hubei4326MapDocLayer, hubei4326FeatureLayer]
+const pickLayers = [hubei4326MapDocLayer, hubei4326FeatureLayer]
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
@@ -65,7 +65,7 @@ function handleLoad(payload) {
     map.add(tiandituImgLayer)
   }
 
-  // 添加湖北省地图服务
+  // 添加湖北省4326要素服务
   const hubei4326FeatureV1b = globalThis.getServiceURL('hubei4326FeatureV1b')
   let hubei4326FeatureLayer = map.findLayerById(hubei4326FeatureV1b.id)
   if (!hubei4326FeatureLayer) {
@@ -90,14 +90,14 @@ function handleLoad(payload) {
   }
 }
 
-// 地图视图上可进行拾取的图层
+// 可进行拾取的图层
 function handlePickLayers(payload) {
   console.log('pickLayers', payload)
 }
 
 // 拾取到的信息
-function handlePickInfo(payload) {
-  console.log('pickInfo', payload)
+function handlePickedFeatures(payload) {
+  console.log('pickedFeatures', payload)
 }
 
 // 气泡框打开之前
