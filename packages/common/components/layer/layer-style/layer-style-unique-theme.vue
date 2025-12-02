@@ -19,7 +19,7 @@
             @change="handleDefaultSymbolChange"
           >
             <template #color>
-              <a-form-item label="点颜色">
+              <a-form-item label="颜色">
                 <mapgis-ui-gradient-color-select
                   ref="gradientColorSelectRef"
                   v-model:colors="symbolGradientColor"
@@ -27,7 +27,7 @@
                 >
                 </mapgis-ui-gradient-color-select>
               </a-form-item>
-              <a-form-item label="点透明度">
+              <a-form-item label="透明度">
                 <mapgis-ui-input-number-panel
                   v-model:value="symbolColorAlpha"
                   size="medium"
