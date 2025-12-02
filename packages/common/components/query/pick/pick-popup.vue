@@ -6,15 +6,6 @@
           <span :class="ns.em('header', 'title')" :title="popupFullTitle">{{ popupTitle }}</span>
           <a-flex gap="small" align="center">
             <mapgis-ui-icon-identity
-              v-if="pickedFeature.showAttributeTable"
-              title="打开属性表"
-              :class="ns.em('header', 'attribute-table')"
-              icon="mapgis-table"
-              :width="16"
-              :height="16"
-              @click="openAtrributeTable(pickedFeature.layer)"
-            />
-            <mapgis-ui-icon-identity
               title="关闭"
               :class="ns.em('header', 'close')"
               icon="mapgis-close"
@@ -122,15 +113,6 @@
             <b>{{ `要素（${pickedFeatures.length}）` }}</b>
           </span>
         </a-flex>
-        <mapgis-ui-icon-identity
-          v-if="showOpenAllAttributeTable"
-          title="打开属性表"
-          :class="ns.em('footer', 'icon')"
-          icon="mapgis-table"
-          :width="16"
-          :height="16"
-          @click="openAllAtrributeTable()"
-        />
       </a-flex>
       <a-tree
         :class="ns.e('tree-content')"
@@ -161,12 +143,6 @@ const props = defineProps({
   },
   featureTreeData: {
     type: Array
-  },
-  openAtrributeTable: {
-    type: Function
-  },
-  openAllAtrributeTable: {
-    type: Function
   },
   zoomIn: {
     type: Function
@@ -275,11 +251,6 @@ const showCountInfo = computed(() => {
 // 是否展示单个要素
 const showSingleFeature = computed(() => {
   return props.pickedFeatures.length === 1
-})
-
-// 是否显示打开全部属性表按钮
-const showOpenAllAttributeTable = computed(() => {
-  return props.pickedFeatures.some(item => item.showAttributeTable)
 })
 
 // 树节点选中信息

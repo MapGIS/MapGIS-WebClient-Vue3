@@ -5,21 +5,6 @@
         <mapgis-ui-iconfont type="mapgis-search" />
       </div>
     </a-tooltip>
-    <teleport
-      :to="attributeTableContainerElement"
-      v-if="queryResult.inAttributeTable && attributeTableContainerElement"
-    >
-      <!-- 阻止属性表气泡框打开 -->
-      <mapgis-attribute-table-composer
-        :layersParams="layersParams"
-        :queryShowStyle="pickShowStyle"
-        :customMaxHeight="getAttributeTableMaxHeight"
-        closable
-        @beforePopupOpen="payload => (payload.popupOptions.prevent = true)"
-        @close="destroyAttributeTable"
-      >
-      </mapgis-attribute-table-composer>
-    </teleport>
   </div>
 </template>
 
@@ -37,17 +22,7 @@ const emit = defineEmits(pickEmits)
 
 const ns = useNamespace('pick')
 
-const {
-  enablePick,
-  layersParams,
-  pickShowStyle,
-  queryResult,
-  attributeTableContainerElement,
-  handlePickChangeClick,
-  getAttributeTableMaxHeight,
-  destroyAttributeTable,
-  clearState
-} = usePick(props, emit)
+const { enablePick, handlePickChangeClick, clearState } = usePick(props, emit)
 
 defineExpose({
   clearState

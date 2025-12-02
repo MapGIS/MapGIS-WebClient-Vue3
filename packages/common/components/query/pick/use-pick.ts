@@ -1,7 +1,7 @@
 import { getCurrentInstance, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { PickProps, PickEmits } from './types'
-import { useView, useQueryResult, useElement } from '@mapgis/webclient-vue3-common-hooks'
+import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
 import type { MapPopup } from '@mapgis/webclient-vue3-common-utils'
 import { uuid } from '@mapgis/webclient-vue3-ui-utils'
 import {
@@ -29,14 +29,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   const { createMapElement, destroyMapElement } = useElement()
 
   const { Cesium, sceneView } = viewState.engineContext.cesium
-
-  const {
-    queryResult,
-    attributeTableContainerElement,
-    tryOpenAttributeTable,
-    getAttributeTableMaxHeight,
-    destroyAttributeTable
-  } = useQueryResult(props)
 
   const { Feature, FeatureSet } = zondy
 
@@ -138,8 +130,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   function clearState() {
     // 关闭气泡框
     _closePopup()
-    // 关闭属性表
-    destroyAttributeTable()
     // 关闭点击事件
     _removeMouseClickEventListener()
     // 移除graphicLayer
@@ -806,7 +796,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
                 graphic: item,
                 layer: currentLeafData.layer,
                 isLeaf: true,
-                showAttributeTable: true,
                 showZoomIn: true
               }
 
@@ -837,7 +826,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
                 graphic,
                 layer: sublayer,
                 isLeaf: true,
-                showAttributeTable: false,
                 showZoomIn: false
               }
 
@@ -862,8 +850,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           return featureId
         }
 
-        // 是否展示属性表按钮
-        const isShowAttributeTableAndZoomIn = options => {
+        // 是否展示缩放至按钮
+        const isShowZoomIn = options => {
           const { layer } = options
           if ([LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache, LayerType.IGSImage].includes(layer.type)) {
             return false
@@ -886,17 +874,15 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           id: layer.id,
           title: layer.title,
           children: leafData.map(item => {
-            const showAttributeTableAndZoomIn = isShowAttributeTableAndZoomIn(item)
+            const showZoomIn = isShowZoomIn(item)
             // 处理影像图层查询到的信息
             const id = item.graphic?.id || uuid()
             item.title = getNodeTitle(item)
             item.id = id
             item.key = id
             item.isLeaf = true
-            // 三维图层不进行属性表的要素查询
-            item.showAttributeTable = showAttributeTableAndZoomIn
             // 三维要素的包围盒范围通过oid获取不到精确的值，不进行缩放
-            item.showZoomIn = showAttributeTableAndZoomIn
+            item.showZoomIn = showZoomIn
             return item
           })
         }
@@ -946,8 +932,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
             valueWidth: payload.popupOptions.valueWidth,
             featureCount: state.currentShowFeatures.length,
             featureTreeData: state.featureTreeData,
-            openAtrributeTable: _openAtrributeTable,
-            openAllAtrributeTable: _openAllAtrributeTable,
             zoomIn: _zoomIn,
             highlightStyleFeature: _highlightStyleFeature,
             pickPopupClose: _pickPopupClose
@@ -1021,58 +1005,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       leafNodes = leafNodes.concat(_findCurrentShowFeature(child))
     }
     return leafNodes
-  }
-
-  /**
-   * 打开属性表
-   * @param layer 当前要素所属图层
-   */
-  function _openAtrributeTable(layer) {
-    state.layersParams = [{ layer }]
-    const queryOtherOptions = {}
-    emit('queryParamsChange', {
-      queryLayers: state.layersParams,
-      options: queryOtherOptions
-    })
-
-    tryOpenAttributeTable()
-  }
-
-  /**
-   * 打开所有属性表
-   */
-  function _openAllAtrributeTable() {
-    // 获取当前开启拾取图层中能够进行要素查询的图层
-    const queryLayers = pickLayers.filter(layer =>
-      [
-        LayerType.IGSMapImage,
-        LayerType.IGSFeature,
-        LayerType.ArcGISMapImage,
-        SubLayerType.ArcGISMapImageSub,
-        SubLayerType.IGSMapImageSub
-      ].includes(layer.type)
-    )
-
-    // 组装查询参数
-    state.layersParams = queryLayers.map(layer => {
-      const layerParams = {
-        layer,
-        sublayers: layer.allSublayers
-          ? layer.allSublayers.items
-              .filter(sublayer => !['Group', 'Group Layer'].includes(sublayer.originLayerType))
-              .map(sublayer => ({
-                layer: sublayer
-              }))
-          : null
-      }
-      return layerParams
-    })
-    const queryOtherOptions = {}
-    emit('queryParamsChange', {
-      queryLayers: state.layersParams,
-      options: queryOtherOptions
-    })
-    tryOpenAttributeTable()
   }
 
   /**
@@ -1232,11 +1164,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
 
   return {
     ...toRefs(state),
-    queryResult,
-    attributeTableContainerElement,
     handlePickChangeClick,
-    getAttributeTableMaxHeight,
-    destroyAttributeTable,
     clearState
   }
 }

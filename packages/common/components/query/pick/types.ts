@@ -1,8 +1,7 @@
 import { isArray, isBoolean, isNil, isNumber, isObject, isString } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes, PropType } from 'vue'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
-import { defaultQueryResult, defaultQueryShowStyle } from '../feature-query/types'
-import type { QueryLayerParams, QueryOtherOptions, QueryResultParams } from '../feature-query/types'
+import { defaultQueryShowStyle } from '../feature-query/types'
 
 export interface PickLayerId {
   layerId: string
@@ -74,15 +73,6 @@ export const pickProps = {
         ...defaultQueryShowStyle
       }
     }
-  },
-  /**
-   * @description 属性表查询结果参数
-   */
-  queryResult: {
-    type: Object as PropType<QueryResultParams>,
-    default: () => ({
-      ...defaultQueryResult
-    })
   }
 }
 
@@ -100,10 +90,7 @@ export const pickEmits = {
     isNumber(valueWidth) &&
     isBoolean(prevent),
   // 关闭弹窗后
-  afterPopupClosed: () => true,
-  // 属性表查询参数变化
-  queryParamsChange: ({ queryLayers, options }: { queryLayers: QueryLayerParams[]; options: QueryOtherOptions }) =>
-    isArray(queryLayers) && isObject(options)
+  afterPopupClosed: () => true
 }
 
 export type PickProps = ExtractPropTypes<typeof pickProps>
