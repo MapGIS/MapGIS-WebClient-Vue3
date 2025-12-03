@@ -59,7 +59,8 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
     () => state.skylineColor,
     () => {
       if (currentSkylineAnalysis) {
-        currentSkylineAnalysis.color = state.skylineColor
+        const newColor = Cesium.Color.fromCssColorString(state.skylineColor)
+        currentSkylineAnalysis.color = newColor
       }
     }
   )
