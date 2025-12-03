@@ -82,7 +82,7 @@
             :wrapperCol="{ span: 24 }"
             :step="1"
             v-model:value="rotateStep"
-            addonAfter="°"
+            addonAfter="度"
             @change="handleRoamingParameterChange('rotateStep', $event, true)"
           />
         </a-form-item>
