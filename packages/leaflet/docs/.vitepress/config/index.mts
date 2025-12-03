@@ -25,6 +25,9 @@ export default defineConfigWithTheme({
     }
   },
   vite: {
+    define: {
+      MAPGIS_BASE_URL: JSON.stringify(shared.base || './')
+    },
     plugins: [
       {
         name: 'multi-static-dirs',
@@ -50,6 +53,15 @@ export default defineConfigWithTheme({
           {
             src: normalizePath(path.resolve(__dirname, '../../public/*')),
             dest: normalizePath(path.resolve(__dirname, '../dist'))
+          },
+          {
+            src: normalizePath(
+              path.resolve(
+                __dirname,
+                '../../../../../node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*'
+              )
+            ),
+            dest: 'webclient-common-resource'
           }
         ],
         silent: false

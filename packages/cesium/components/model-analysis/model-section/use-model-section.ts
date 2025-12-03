@@ -15,8 +15,8 @@ export const useModelSection = (
   void props
   void emit
 
-  const { zondy, Cesium, viewer, sceneView } = useScene()
-  const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
+  const { zondy, Cesium, viewer, sceneViewCesium } = useScene()
+  const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
   const { LayerType, SubLayerType } = zondy.enum
 
   // 状态数据
@@ -93,7 +93,7 @@ export const useModelSection = (
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
 
-    return innerLayer.version && innerLayer.version.startsWith('2.')
+    return innerLayer?.version && innerLayer?.version.startsWith('2.')
   }
 
   /**

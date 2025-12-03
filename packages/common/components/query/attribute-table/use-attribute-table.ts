@@ -66,7 +66,14 @@ export const useAttributeTable = (
     // 查询结果显示样式
     queryShowStyle: undefined,
     // 显示模式
-    selectedShowMode: []
+    selectedShowMode: [],
+    // 内置的属性过滤相关参数
+    // 属性过滤是否显示
+    filterVisible: false,
+    // 属性过滤表达式
+    filterExpression: '',
+    // 内置的属性统计相关参数
+    statisticsVisible: false
   })
 
   // 图层服务
@@ -89,6 +96,10 @@ export const useAttributeTable = (
   let markerIds = []
   // 鼠标移动或点击拾取到的前一个要素
   let preFeature
+  // 鼠标移动的节流函数
+  let throttlePointerMove
+  // 视图变化的节流函数
+  let throttleViewChange
 
   // 初始化默认的绘查询结果显示样式
   if (!props.queryShowStyle || !Object.keys(props.queryShowStyle).length) {
@@ -200,6 +211,19 @@ export const useAttributeTable = (
     // 清除
     _clear()
   })
+
+  /**
+   * 过滤属性
+   * @param filterExpression 过滤条件
+   */
+  function filterAttributes(filterExpression) {
+    state.filterExpression = filterExpression
+
+    // 重置分页page
+    state.pagination.current = 1
+    // 重新查询
+    _query()
+  }
 
   /**
    * 分页信息
@@ -452,6 +476,18 @@ export const useAttributeTable = (
   }
 
   /**
+   * 属性过滤提交
+   */
+  function handleFilterSubmit() {
+    state.filterVisible = false
+
+    // 重置分页page
+    state.pagination.current = 1
+    // 重新查询
+    _query()
+  }
+
+  /**
    * 属性表查询基本信息
    */
   async function _queryBaseInfo() {
@@ -632,17 +668,20 @@ export const useAttributeTable = (
    * 添加地图视图变化事件
    */
   function _addViewChangeEventListener() {
-    viewState.view.on(
-      ViewEventType.viewChange,
-      throttle(() => {
-        // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
-        filterWithMapQueryGeometry = viewState.view.getExtent()
-        // 重置分页page
-        state.pagination.current = 1
-        // 查询
-        _query()
-      }, 1000)
-    )
+    throttleViewChange = throttle(_handleViewChangeEvent, 1000)
+    viewState.view.on(ViewEventType.viewChange, throttleViewChange)
+  }
+
+  /**
+   * 处理地图视图变化事件
+   */
+  function _handleViewChangeEvent() {
+    // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
+    filterWithMapQueryGeometry = viewState.view.getExtent()
+    // 重置分页page
+    state.pagination.current = 1
+    // 查询
+    _query()
   }
 
   /**
@@ -651,57 +690,74 @@ export const useAttributeTable = (
   function _removeViewChangeEventListener() {
     // 重置范围过滤的geometry
     filterWithMapQueryGeometry = undefined
-    viewState.view.off(ViewEventType.viewChange)
+    if (throttleViewChange) {
+      viewState.view.off(ViewEventType.viewChange, throttleViewChange)
+      // 清除节流函数
+      throttleViewChange.cancel()
+    }
   }
 
   /**
    * 添加鼠标事件
    */
   function _addMouseEventListener() {
-    viewState.view.on(ViewEventType.click, event => {
-      if (!event) {
-        return
-      }
+    viewState.view.on(ViewEventType.click, _handleMouseClickEvent)
 
-      const result = viewState.view.hitTest({
-        x: event.x,
-        y: event.y
-      })
+    throttlePointerMove = throttle(_handleMouseMoveEvent, 100)
+    viewState.view.on(ViewEventType.pointerMove, throttlePointerMove)
+  }
 
-      if (!result) {
-        return
-      }
+  /**
+   * 处理鼠标点击事件函数
+   * @param event Event对象
+   * @returns
+   */
+  function _handleMouseClickEvent(event) {
+    if (!event) {
+      return
+    }
 
-      if (state.queryShowStyle.showMode === 'markerHighlight') {
-        // 如果是《标注高亮》模式下，则直接将Popup弹到标注图片的指定位置上
-        _popupWhenHitTestMarker(result)
-      } else if (state.queryShowStyle.showMode === 'featureHighlight') {
-        // 如果是《要素高亮》模式下，则直接将Popup弹到要素的中心点位置上
-        _popupWhenHitTestFeature(result)
-      }
+    const result = viewState.view.hitTest({
+      x: event.x,
+      y: event.y
     })
-    viewState.view.on(
-      ViewEventType.pointerMove,
-      throttle(event => {
-        if (!event) {
-          return
-        }
 
-        const result = viewState.view.hitTest({
-          x: event.x,
-          y: event.y
-        })
+    if (!result) {
+      return
+    }
 
-        if (!result) {
-          return
-        }
+    if (state.queryShowStyle.showMode === 'markerHighlight') {
+      // 如果是《标注高亮》模式下，则直接将Popup弹到标注图片的指定位置上
+      _popupWhenHitTestMarker(result)
+    } else if (state.queryShowStyle.showMode === 'featureHighlight') {
+      // 如果是《要素高亮》模式下，则直接将Popup弹到要素的中心点位置上
+      _popupWhenHitTestFeature(result)
+    }
+  }
 
-        // 如果当前是《标注高亮》模式下，移动时查看是否移动到了marker上，如果是，则显示，如果没有移动到marker上，则隐藏
-        if (state.queryShowStyle.showMode === 'markerHighlight') {
-          hightlightWhenHitTestMarker(result)
-        }
-      }, 100)
-    )
+  /**
+   * 处理鼠标移动事件函数
+   * @param event Event对象
+   * @returns
+   */
+  function _handleMouseMoveEvent(event) {
+    if (!event) {
+      return
+    }
+
+    const result = viewState.view.hitTest({
+      x: event.x,
+      y: event.y
+    })
+
+    if (!result) {
+      return
+    }
+
+    // 如果当前是《标注高亮》模式下，移动时查看是否移动到了marker上，如果是，则显示，如果没有移动到marker上，则隐藏
+    if (state.queryShowStyle.showMode === 'markerHighlight') {
+      hightlightWhenHitTestMarker(result)
+    }
   }
 
   /**
@@ -709,9 +765,13 @@ export const useAttributeTable = (
    */
   function _removeMouseEventListener() {
     // 关闭点击事件
-    viewState.view.off(ViewEventType.click)
-    // 关闭鼠标移动事件
-    viewState.view.off(ViewEventType.pointerMove)
+    viewState.view.off(ViewEventType.click, _handleMouseClickEvent)
+    if (throttlePointerMove) {
+      // 关闭鼠标移动事件
+      viewState.view.off(ViewEventType.pointerMove, throttlePointerMove)
+      // 清除节流函数
+      throttlePointerMove.cancel()
+    }
   }
 
   /**
@@ -745,10 +805,22 @@ export const useAttributeTable = (
    * 构造查询选项
    */
   function _buildQueryOptions() {
+    // 属性条件需要考虑传入的条件和过滤条件
+    let attributeFilter = queryFilter
+
+    if (state.filterExpression && state.filterExpression.trim().length > 0) {
+      if (queryFilter && queryFilter.trim().length > 0) {
+        // AND前后通过括号括起来
+        attributeFilter = `(${queryFilter}) AND (${state.filterExpression})`
+      } else {
+        attributeFilter = state.filterExpression
+      }
+    }
+
     const queryOptions = {
       geometry: state.filterWithMap ? filterWithMapQueryGeometry : queryGeometry,
       distance: props.layerParams.distance,
-      attributeFilter: queryFilter,
+      attributeFilter,
       fieldList: props.layerParams.fieldList,
       pageNumber: state.pagination.current,
       pageSize: state.pagination.pageSize
@@ -1241,6 +1313,7 @@ export const useAttributeTable = (
     isColumnAllSelected,
     selectedDescription,
     // 下面是方法
+    filterAttributes,
     showPaginationTotal,
     handlePaginationShowSizeChange,
     handlePaginationChange,
@@ -1257,6 +1330,7 @@ export const useAttributeTable = (
     handleZoomTo,
     handleClearSelection,
     handleToggleScreen,
-    handleClose
+    handleClose,
+    handleFilterSubmit
   }
 }

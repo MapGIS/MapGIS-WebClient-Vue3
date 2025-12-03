@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item label="查询图层" v-if="showLayerSelect">
+      <a-form-item label="过滤图层" v-if="showLayerSelect">
         <mapgis-layer-select
           ref="layerSelectRef"
           v-model:value="selectedLayerId"
@@ -12,7 +12,7 @@
           @change="handleLayerSelectChange"
         />
       </a-form-item>
-      <a-form-item label="查询图层" v-else>
+      <a-form-item label="过滤图层" v-else>
         <div
           v-if="attributeFilterLayerTitlePair"
           :title="attributeFilterLayerTitlePair.tip"
@@ -21,76 +21,78 @@
           {{ attributeFilterLayerTitlePair.title }}
         </div>
       </a-form-item>
-      <mapgis-ui-group-tab title="查询条件"></mapgis-ui-group-tab>
-      <a-space direction="vertical" :class="ns.e('filter-content')">
-        <a-button type="link" size="small" @click="handleFilterItemAdd">
-          <template #icon>
-            <PlusOutlined />
-          </template>
-          添加表达式
-        </a-button>
-        <a-radio-group v-if="filterItems.length > 1" v-model:value="itemsOper">
-          <a-radio value="AND"> 匹配所有 </a-radio>
-          <a-radio value="OR"> 匹配任意 </a-radio>
-        </a-radio-group>
-        <a-space direction="vertical" style="width: 100%">
-          <MapgisAttributeFilterItem
-            v-for="(filterItem, index) in filterItems"
-            :key="filterItem.id"
-            :filterItem="filterItem"
-            :fieldData="fieldData"
-            @change="handleQueryExpressionChange($event, index)"
-            @remove="handleQueryExpressionRemove(index)"
-          />
-        </a-space>
-        <a-flex>
-          <a-button type="link" size="small" @click="handleFilterGroupAdd">
+      <div :class="ns.e('filter-actions')">
+        <div>
+          <a-button type="primary" size="small" :disabled="!attributeFilterEnabled" @click="handleAddExpression">
             <template #icon>
-              <PlusOutlined />
+              <mapgis-ui-iconfont type="mapgis-plus" />
+            </template>
+            添加表达式
+          </a-button>
+          <a-button size="small" :disabled="!attributeFilterEnabled" @click="handleAddExpressionGroup">
+            <template #icon>
+              <mapgis-ui-iconfont type="mapgis-plus" />
             </template>
             添加集合
           </a-button>
-          <a-select v-if="filterGroups.length > 1" v-model:value="groupOper" size="small">
-            <a-select-option value="AND">表达式匹配所有</a-select-option>
-            <a-select-option value="OR">表达式匹配任意</a-select-option>
-          </a-select>
-        </a-flex>
-        <a-space direction="vertical" style="width: 100%">
-          <MapgisAttributeFilterGroup
-            v-for="(group, index) in filterGroups"
-            :key="group.id"
-            :fieldData="fieldData"
-            :groupItemOper="group.groupItemOper"
-            :filterGroup="group.filterItems"
-            @update:groupItemOper="handleGroupItemOperChange($event, index)"
-            @update:filterGroup="handleFilterGroupChange"
-            @removeGroup="handleRemoveGroup(index)"
-            @addGroupItem="handleAddGroupItem(index)"
-            @removeGroupItem="handleRemoveGroupItem($event, index)"
-          />
-        </a-space>
-      </a-space>
-      <mapgis-ui-group-tab title="SQL表达式"></mapgis-ui-group-tab>
-      <a-textarea v-model:value="conditions" :auto-size="{ minRows: 2, maxRows: 5 }" />
+        </div>
+        <div
+          :class="[
+            ns.e('filter-action'),
+            ns.e('filter-action-clear'),
+            !attributeFilterEnabled && ns.em('filter-action', 'disabled')
+          ]"
+          @click="handleClearExpressions"
+        >
+          <mapgis-ui-iconfont type="mapgis-clear" title="全部清除" />
+        </div>
+      </div>
+      <div :class="ns.e('operator-switch')">
+        <a-select v-if="compoundExpression.expressions.length > 1" v-model:value="compoundExpression.operator">
+          <a-select-option value="AND"> 匹配所有表达式 </a-select-option>
+          <a-select-option value="OR"> 匹配任意表达式 </a-select-option>
+        </a-select>
+      </div>
+      <a-collapse accordion v-model:activeKey="compoundExpression.activeId">
+        <a-collapse-panel v-for="(expression, index) in compoundExpression.expressions" :key="expression.id">
+          <template #header>
+            <AttributeFilterItemHeader
+              v-if="expression.type === 'base'"
+              :expression="expression"
+              @delete="handleDeleteExpression(index)"
+            >
+            </AttributeFilterItemHeader>
+            <AttributeFilterGroupHeader
+              v-if="expression.type === 'group'"
+              :expression="expression"
+              @add="compoundExpression.activeId = expression.id"
+              @delete="handleDeleteExpression(index)"
+            >
+            </AttributeFilterGroupHeader>
+          </template>
+          <AttributeFilterItem
+            v-if="expression.type === 'base'"
+            :expression="expression"
+            :fields="fields"
+            :layerService="layerService"
+          >
+          </AttributeFilterItem>
+          <AttributeFilterGroup
+            v-if="expression.type === 'group'"
+            :expression="expression"
+            :fields="fields"
+            :layerService="layerService"
+          >
+          </AttributeFilterGroup>
+        </a-collapse-panel>
+      </a-collapse>
+      <mapgis-ui-group-tab title="生成SQL" :isTitleBold="false" />
+      <a-textarea :value="filterExpression" :auto-size="{ minRows: 3, maxRows: 3 }" readonly />
     </mapgis-ui-setting-form>
-    <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" @click="handleAttributeQueryClick">应用</a-button>
-      <a-button @click="handleClearAttributeFilterClick">重置</a-button>
-    </mapgis-ui-setting-footer>
-    <teleport
-      :to="attributeTableContainerElement"
-      v-if="queryResult.inAttributeTable && attributeTableContainerElement"
-    >
-      <mapgis-attribute-table-composer
-        :layerParams="layerParams"
-        :queryOtherOptions="queryOtherOptions"
-        :queryShowStyle="queryShowStyle"
-        :customMaxHeight="getAttributeTableMaxHeight"
-        closable
-        @close="destroyAttributeTable"
-      >
-      </mapgis-attribute-table-composer>
-    </teleport>
+    <a-button-group :class="ns.e('footer')">
+      <a-button type="primary" block :disabled="!attributeFilterEnabled" @click="apply">应用</a-button>
+      <a-button block :disabled="!attributeFilterEnabled" @click="reset">重置</a-button>
+    </a-button-group>
   </div>
 </template>
 
@@ -99,9 +101,10 @@ import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { attributeFilterProps, attributeFilterEmits } from './types'
 import { useAttributeFilter } from './use-attribute-filter'
-import { PlusOutlined } from '@ant-design/icons-vue'
-import MapgisAttributeFilterItem from './attribute-filter-item.vue'
-import MapgisAttributeFilterGroup from './attribute-filter-group.vue'
+import AttributeFilterItem from './attribute-filter-item.vue'
+import AttributeFilterGroup from './attribute-filter-group.vue'
+import AttributeFilterItemHeader from './attribute-filter-item-header.vue'
+import AttributeFilterGroupHeader from './attribute-filter-group-header.vue'
 
 defineOptions({
   name: 'MapgisAttributeFilter'
@@ -115,40 +118,30 @@ const ns = useNamespace('attribute-filter')
 const layerSelectRef = ref()
 
 const {
-  showLayerSelect,
   selectedLayerId,
   layerTypes,
   sublayerTypes,
+  fields,
+  filterExpression,
+  compoundExpression,
+  layerService,
+  // 下面是计算属性
   attributeFilterLayerTitlePair,
-  itemsOper,
-  filterItems,
-  groupOper,
-  filterGroups,
-  fieldData,
-  conditions,
-  attributeTableContainerElement,
-  queryResult,
-  layerParams,
-  queryOtherOptions,
+  attributeFilterEnabled,
+  showLayerSelect,
+  // 下面是方法
+  clearState,
+  apply,
+  reset,
   handleLayerSelectChange,
-  handleFilterItemAdd,
-  handleQueryExpressionChange,
-  handleQueryExpressionRemove,
-  handleFilterGroupAdd,
-  handleGroupItemOperChange,
-  handleRemoveGroup,
-  handleAddGroupItem,
-  handleFilterGroupChange,
-  handleRemoveGroupItem,
-  handleAttributeQueryClick,
-  handleClearAttributeFilterClick,
-  getAttributeTableMaxHeight,
-  destroyAttributeTable,
-  clear
+  handleAddExpression,
+  handleAddExpressionGroup,
+  handleDeleteExpression,
+  handleClearExpressions
 } = useAttributeFilter(props, emit, layerSelectRef)
 
 defineExpose({
-  clear
+  clearState
 })
 </script>
 

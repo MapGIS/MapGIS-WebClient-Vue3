@@ -45,6 +45,15 @@ const config = {
                 )
               ),
               dest: 'webclient-cesium-plugin-resource'
+            },
+            {
+              src: normalizePath(
+                path.resolve(
+                  __dirname,
+                  '../../../../node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*'
+                )
+              ),
+              dest: 'webclient-common-resource'
             }
           ]
         })

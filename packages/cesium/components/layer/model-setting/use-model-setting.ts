@@ -10,7 +10,7 @@ export const useModelSetting = (
   emit: SetupContext<ModelSettingEmits>['emit'],
   layerSelectRef
 ) => {
-  const { sceneView, zondy, viewer, Cesium } = useScene()
+  const { sceneViewCesium, zondy, viewer, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -25,6 +25,7 @@ export const useModelSetting = (
     enableModelSwitchFlag: false,
     enableModelBoundingBoxFlag: false,
     enableModelCoordinateGridFlag: false,
+    enablePbrLightingFlag: true,
     scaleLength: 15,
     extrudedHeight: 25,
     gridNumX: 15,
@@ -156,6 +157,16 @@ export const useModelSetting = (
       settingInnerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
     }
     _updateExtendProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
+  }
+
+  /**
+   * @description 是否开启PBR光照
+   */
+  function enablePbrLightingSwitch() {
+    if (settingInnerLayer) {
+      settingInnerLayer.enablePbrLighting = state.enablePbrLightingFlag
+    }
+    _updateExtendProps('enablePbrLighting', state.enablePbrLightingFlag)
   }
 
   /**
@@ -612,7 +623,7 @@ export const useModelSetting = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: settingLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         settingLayer = result.layer
@@ -651,6 +662,7 @@ export const useModelSetting = (
     enableModelSwitch,
     enableModelBoundingBox,
     enableModelCoordinateGrid,
+    enablePbrLightingSwitch,
     changeModelCoordinateGridStyle
   }
 }

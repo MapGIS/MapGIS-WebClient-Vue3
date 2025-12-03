@@ -3,7 +3,11 @@ import type { SetupContext } from 'vue'
 import type { LayerManagerProps, LayerManagerEmits } from './types'
 import { LayerOperationType } from './types'
 import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { defaultQueryResult } from '../../query/feature-query/types'
+import {
+  defaultQueryResult,
+  defaultQueryAttributeTableExpandedStyle,
+  defaultQueryAttributeTableCollapsedStyle
+} from '../../query/feature-query/types'
 import { findLayerById, findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
 import {
@@ -50,10 +54,11 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
-  const { LayerType, SubLayerType } = zondy.enum
+  const { LayerType, SubLayerType, MapEventType } = zondy.enum
 
   const state = reactive({
     // 搜索值
@@ -79,7 +84,9 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     // 属性表构建查询参数
     attributeTableLayerParams: null,
     // 属性表构建的其他查询选项
-    attributeTableQueryOtherOptions: null
+    attributeTableQueryOtherOptions: null,
+    // 属性表组件是否收起
+    attributeTableCollapsed: false
   })
 
   // 是否进入多选模式，按住control开始多选
@@ -90,16 +97,10 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   let prechoosedLayerItem = null
 
   // 注册图层改变事件，监听图层改变顺序事件，同步图层管理UI
-  map.on('map-layer-change', event => {
-    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
-      state.layerTreeData = _generateLayerTreeData(map.layers)
-    }
-  })
+  map.on(MapEventType.layerChange, _hanldeMapLayerChange)
 
   // 注册图层加载完毕事件，同步图层管理UI
-  map.on('map-layer-loaded', () => {
-    state.layerTreeData = _generateLayerTreeData(map.layers)
-  })
+  map.on(MapEventType.layerLoaded, _handleMapLayerLoaded)
 
   // 图层操作组件是否有效
   const isLayerOperationComponentValid = computed(() => {
@@ -224,6 +225,23 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     () => props.layerOperations,
     () => {
       _initLayerOperations()
+    }
+  )
+
+  // 监听sharedOperations的变化
+  watch(
+    () => props.sharedOperations,
+    () => {
+      _initLayerOperations()
+    }
+  )
+
+  watch(
+    () => state.attributeTableCollapsed,
+    newVal => {
+      updateAttributeTableStyle(
+        newVal ? defaultQueryAttributeTableCollapsedStyle : defaultQueryAttributeTableExpandedStyle
+      )
     }
   )
 
@@ -420,7 +438,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * @param {any} event 点击事件对象
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerOperationClick({ layerOperationType }, layerTreeItem: any) {
+  async function handleLayerOperationClick({ layerOperationType }, layerTreeItem: any) {
     let payload
     let action
     let component
@@ -428,7 +446,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     switch (layerOperationType) {
       case LayerOperationType.visible:
         layerTreeItem.visible = !layerTreeItem.visible
-        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        payload = await _getMultiChooseLayerPayload(layerTreeItem)
         payload.visible = layerTreeItem.visible
         action = getLayerOperationActionByOperationType(
           state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
@@ -457,7 +475,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
         _showTitlePanel(layerTreeItem.key, state.layerTreeData)
         break
       default:
-        payload = _getMultiChooseLayerPayload(layerTreeItem)
+        payload = await _getMultiChooseLayerPayload(layerTreeItem)
         action = getLayerOperationActionByOperationType(
           state.layerOperations[getLayerTypeStringByType(payload.layerType, zondy)],
           layerOperationType
@@ -483,8 +501,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * 图层透明度变化事件
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerOpacityChange(layerTreeItem: any) {
-    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+  async function handleLayerOpacityChange(layerTreeItem: any) {
+    const payload = await _getMultiChooseLayerPayload(layerTreeItem)
 
     payload.opacity = layerTreeItem.opacity
 
@@ -501,8 +519,8 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    *
    * @param {any} layerTreeItem 图层项
    */
-  function handleLayerTitleChange(layerTreeItem: any) {
-    const payload = _getMultiChooseLayerPayload(layerTreeItem)
+  async function handleLayerTitleChange(layerTreeItem: any) {
+    const payload = await _getMultiChooseLayerPayload(layerTreeItem)
 
     payload.title = layerTreeItem.title
 
@@ -648,7 +666,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * 初始化各类图层操作列表
    */
   function _initLayerOperations() {
-    state.layerOperations = getLayerOperations(props.layerOperations, _getActionByOperationType)
+    state.layerOperations = getLayerOperations(props.layerOperations, props.sharedOperations, _getActionByOperationType)
   }
 
   /**
@@ -806,6 +824,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
               }
 
               state.attributeTableQueryOtherOptions = {}
+              state.attributeTableCollapsed = false
 
               tryOpenAttributeTable()
             }
@@ -910,11 +929,12 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
    * @param {any} layerTreeItem 图层树中一个图层对应的JSON对象
    * @return {any} 多选图层事件对象
    */
-  function _getMultiChooseLayerPayload(layerTreeItem: any): any {
+  async function _getMultiChooseLayerPayload(layerTreeItem: any): Promise<any> {
     const payload = {
       layerId: layerTreeItem.layerId,
       sublayerId: layerTreeItem.sublayerId,
-      layerType: layerTreeItem.type
+      layerType: layerTreeItem.type,
+      layer: null
     }
 
     if (choosedLayerItemList.length > 0) {
@@ -929,6 +949,15 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
       payload.layerId = layerIds
       payload.sublayerId = sublayerIds
       payload.layerType = 'multiChooseLayer'
+    } else {
+      await findLayerByIdAsync({
+        layerId: payload.layerId,
+        sublayerId: payload.sublayerId,
+        map,
+        callback: layer => {
+          payload.layer = layer
+        }
+      })
     }
     return payload
   }
@@ -1017,6 +1046,16 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
       }
     })
     return list
+  }
+
+  function _hanldeMapLayerChange(event) {
+    if (event.moved.length > 0 || event.added.length > 0 || event.removed.length > 0) {
+      state.layerTreeData = _generateLayerTreeData(map.layers)
+    }
+  }
+
+  function _handleMapLayerLoaded() {
+    state.layerTreeData = _generateLayerTreeData(map.layers)
   }
 
   return {

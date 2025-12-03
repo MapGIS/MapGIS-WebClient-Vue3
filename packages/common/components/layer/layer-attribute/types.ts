@@ -24,7 +24,8 @@ export enum LayerAttributeType {
   extensionOptions = 'extensionOptions',
   activeLayer = 'activeLayer',
   modelSetting = 'modelSetting',
-  button = 'button'
+  button = 'button',
+  tileDisplayMode = 'tileDisplayMode'
 }
 
 export enum LayerAttributeTitle {
@@ -74,7 +75,8 @@ export enum LayerAttributeTitle {
   extendProps = '额外属性',
   extensionOptions = '额外初始化参数',
   modelSetting = '模型设置',
-  modelTransform = '模型变换'
+  modelTransform = '模型变换',
+  tileDisplayMode = '瓦片显示模式'
 }
 
 export const layerAttributeProps = {

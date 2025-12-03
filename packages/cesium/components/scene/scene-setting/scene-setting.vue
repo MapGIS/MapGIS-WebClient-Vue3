@@ -141,29 +141,28 @@
       />
     </a-tab-pane>
     <a-tab-pane key="lighting" tab="光照" :class="ns.e('content')">
-      <mapgis-ui-switch-panel v-model:checked="lighting" size="small" label="光照">
-        <mapgis-ui-group-tab title="光照类型" :isTitleBold="false">
-          <template #handle>
-            <a-select v-model:value="lightMode" size="small" style="width: 120px">
-              <a-select-option value="DAYNIGHT_SHADING">太阳光照</a-select-option>
-              <a-select-option value="VERTEX_LIGHTING">顶点光照</a-select-option>
-            </a-select>
-          </template>
-        </mapgis-ui-group-tab>
-        <mapgis-ui-group-tab title="光照颜色" :isTitleBold="false">
-          <template #handle>
-            <mapgis-ui-color-pick-panel
-              v-model:color="lightColor"
-              size="small"
-              :disableAlpha="false"
-              :showColorText="false"
-              style="min-width: 120px; width: 120px"
-              :labelCol="0"
-              :wrapperCol="24"
-            />
-          </template>
-        </mapgis-ui-group-tab>
-      </mapgis-ui-switch-panel>
+      <mapgis-ui-switch-panel v-model:checked="lighting" size="small" label="地表光照"> </mapgis-ui-switch-panel>
+      <mapgis-ui-group-tab title="光照类型">
+        <template #handle>
+          <a-select v-model:value="lightMode" size="small" style="width: 120px">
+            <a-select-option value="DAYNIGHT_SHADING">太阳光照</a-select-option>
+            <a-select-option value="VERTEX_LIGHTING">顶点光照</a-select-option>
+          </a-select>
+        </template>
+      </mapgis-ui-group-tab>
+      <mapgis-ui-group-tab title="光照颜色">
+        <template #handle>
+          <mapgis-ui-color-pick-panel
+            v-model:color="lightColor"
+            size="small"
+            :disableAlpha="false"
+            :showColorText="false"
+            style="min-width: 120px; width: 120px"
+            :labelCol="0"
+            :wrapperCol="24"
+          />
+        </template>
+      </mapgis-ui-group-tab>
       <mapgis-ui-input-number-panel
         v-model:value="lightIntensity"
         size="small"

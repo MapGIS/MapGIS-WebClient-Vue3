@@ -5,7 +5,7 @@ import basicCode from '../examples/basic.vue?raw'
 import layerCode from '../examples/layer.vue?raw'
 
 const meta: Meta = {
-  title: '查询/AttributeFilter 过滤器',
+  title: '查询/AttributeFilter 属性过滤',
   tags: ['autodocs'],
   argTypes: {}
 }
@@ -34,6 +34,7 @@ export const BasicStory: Story = {
     `
   })
 }
+
 export const LayerStory: Story = {
   name: '传入图层ID',
   args: {},

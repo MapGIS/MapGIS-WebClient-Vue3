@@ -83,6 +83,18 @@
           <a-select-option value="grid">棋盘网格风格</a-select-option>
         </a-select>
       </a-form-item>
+      <a-form-item>
+        <template #label>
+          <span style="padding-right: 4px">PBR光照</span>
+          <a-tooltip placement="topLeft">
+            <template #title>
+              <span>PBR光照功能依赖模型材质和法向量，需要模型自身支持才能生效</span>
+            </template>
+            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+          </a-tooltip>
+        </template>
+        <a-switch size="small" @change="enablePbrLightingSwitch" v-model:checked="enablePbrLightingFlag" />
+      </a-form-item>
     </mapgis-ui-setting-form>
   </div>
 </template>
@@ -113,6 +125,7 @@ const {
   enableModelSwitchFlag,
   enableModelBoundingBoxFlag,
   enableModelCoordinateGridFlag,
+  enablePbrLightingFlag,
   modelCoordinateGridStyle,
   settingLayerTitlePair,
   showLayerSelect,
@@ -126,6 +139,7 @@ const {
   enableModelSwitch,
   enableModelBoundingBox,
   enableModelCoordinateGrid,
+  enablePbrLightingSwitch,
   changeModelCoordinateGridStyle
 } = useModelSetting(props, emit, layerSelectRef)
 

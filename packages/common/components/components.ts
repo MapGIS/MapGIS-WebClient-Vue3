@@ -17,6 +17,8 @@ import AttributeTable from './query/attribute-table'
 import BasicPlotting from './plotting/basic-plotting'
 import LabelStyle from './layer/label-style'
 import AttributeFilter from './query/attribute-filter'
+import AttributeStatistics from './query/attribute-statistics'
+import Pick from './query/pick'
 import ServiceSelect from './services/service-select'
 import AddData from './services/add-data'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
@@ -41,8 +43,13 @@ const components: Plugin[] = [
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
+<<<<<<< packages/common/components/components.ts
   ServiceSelect,
   AddData
+=======
+  AttributeStatistics,
+  Pick
+>>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -77,8 +84,13 @@ export {
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
+<<<<<<< packages/common/components/components.ts
   ServiceSelect,
   AddData
+=======
+  AttributeStatistics,
+  Pick
+>>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

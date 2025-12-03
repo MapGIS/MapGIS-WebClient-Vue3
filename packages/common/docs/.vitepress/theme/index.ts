@@ -16,6 +16,8 @@ import '@vitepress-demo-preview/component/dist/style.css'
 import 'ant-design-vue/dist/reset.css'
 import '@mapgis/cesium/Build/Cesium/Widgets/widgets.css'
 
+AntDesignContainer.inheritAttrs = false
+
 export default {
   extends: DefaultTheme,
   async enhanceApp({ app }: { app: App }) {

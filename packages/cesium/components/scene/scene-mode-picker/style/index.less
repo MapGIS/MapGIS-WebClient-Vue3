@@ -1,0 +1,34 @@
+.mapgis-3d-scene-mode-picker {
+  white-space: nowrap;
+  :deep(span.cesium-sceneModePicker-wrapper) {
+    margin: 0;
+    .cesium-sceneModePicker-selected {
+      border: none;
+      box-shadow: none;
+    }
+    .cesium-button {
+      color: var(--mapgis-color-text);
+      fill: var(--mapgis-color-text);
+      background: var(--mapgis-color-bg-base);
+      border: none;
+      &:hover {
+        fill: var(--mapgis-color-primary);
+        border: none;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+      }
+      .cesium-svgPath-svg {
+        width: 65%;
+        margin-left: 5px;
+      }
+    }
+    .cesium-sceneModePicker-dropDown-icon {
+      margin: 0;
+    }
+    .cesium-sceneModePicker-button2D,
+    .cesium-sceneModePicker-button3D,
+    .cesium-sceneModePicker-buttonColumbusView {
+      margin: 0;
+    }
+  }
+}

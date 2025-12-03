@@ -8,7 +8,7 @@
 import { zondy, LayerEventType } from '@mapgis/webclient-common'
 
 function handleLoad(payload) {
-  const mapView = payload.mapView
+  const mapViewMapboxgl = payload.mapViewMapboxgl
   const map = payload.map
 
   // 添加天地图
@@ -27,7 +27,7 @@ function handleLoad(payload) {
   map.add(hubei4326WMTSLayer)
 
   hubei4326WMTSLayer.on(LayerEventType.layerViewCreated, result => {
-    mapView.goTo({
+    mapViewMapboxgl.goTo({
       layer: result.layer
     })
   })

@@ -49,7 +49,7 @@ export const useAppStore = defineStore('app', () => {
       }
     },
     {
-      name: '安全',
+      name: '科技',
       isDarkAlgorithm: true,
       token: {
         colorPrimary: '#00cbf0',
@@ -63,7 +63,7 @@ export const useAppStore = defineStore('app', () => {
     },
 
     {
-      name: '科技',
+      name: '深海',
       isDarkAlgorithm: true,
       token: {
         colorPrimary: '#00ffe0',

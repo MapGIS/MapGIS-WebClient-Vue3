@@ -295,6 +295,66 @@
             </a-form-item>
           </a-collapse-panel>
 
+          <!-- 瓦片显示模式类型 -->
+          <a-collapse-panel
+            v-if="config.type === LayerAttributeType.tileDisplayMode && isSupportTileDisplayMode(layerInfo.type)"
+            :key="key"
+            :header="`${config.label}`"
+          >
+            <!-- 瓦片显示模式 -->
+            <a-form-item>
+              <template #label>
+                <span>瓦片显示模式</span>
+                <a-tooltip title="超过瓦片的请求层级范围后，设置拉伸瓦片还是隐藏瓦片">
+                  <mapgis-ui-iconfont type="mapgis-info-circle" />
+                </a-tooltip>
+              </template>
+
+              <a-select v-model:value="layerInfo.tileDisplayMode" @change="changeLayerAttribute('tileDisplayMode')">
+                <a-select-option
+                  v-for="selectConfig in tileDisplayModeOptions"
+                  :value="selectConfig.value"
+                  :key="selectConfig.key"
+                  >{{ selectConfig.key }}</a-select-option
+                >
+              </a-select>
+            </a-form-item>
+            <!-- 层级范围 -->
+            <a-form-item>
+              <template #label>
+                <span>层级范围</span>
+                <a-tooltip
+                  title="请求瓦片的层级范围，不在这个范围内不会发送瓦片请求，当显示模式设置为拉伸时，最小层级设置过大可能有性能问题"
+                >
+                  <mapgis-ui-iconfont type="mapgis-info-circle" />
+                </a-tooltip>
+              </template>
+              <a-slider
+                v-model:value="showLevelRange"
+                range
+                :min="0"
+                :max="lodsDataSource.length - 1"
+                :step="1"
+                @change="changeShowLevelRange"
+              />
+            </a-form-item>
+            <!-- 多层次细节数组 -->
+            <div>多层次细节数组</div>
+            <a-table size="small" :pagination="false" :dataSource="lodsDataSource" :columns="tileDisplaLodsColumns">
+              <template #bodyCell="{ column, record }">
+                <template v-if="column.key === 'index'">
+                  <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.index }}</span>
+                </template>
+                <template v-if="column.key === 'levelValue'">
+                  <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.levelValue }}</span>
+                </template>
+                <template v-if="column.key === 'scale'">
+                  <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.scale }}</span>
+                </template>
+              </template>
+            </a-table>
+          </a-collapse-panel>
+
           <!-- 瓦片信息类型 -->
           <a-collapse-panel
             v-if="config.type === LayerAttributeType.tileInfo && layerInfo.tileInfo"
@@ -569,6 +629,9 @@ const {
   activeLayerUIConfig,
   opacityUIConfig,
   collapseUIConfig,
+  tileDisplayModeOptions,
+  showLevelRange,
+  tileDisplaLodsColumns,
   // 下面是方法
   changeLayerAttribute,
   changeElevationInfo,
@@ -596,7 +659,10 @@ const {
   changeExtensionOptions,
   changeTileInfo,
   changeActiveLayer,
-  getSelectConfigs
+  getSelectConfigs,
+  changeShowLevelRange,
+  getTextColorByLevel,
+  isSupportTileDisplayMode
 } = useLayerAttribute(props, emit, layerSelectRef)
 </script>
 

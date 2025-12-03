@@ -7,70 +7,69 @@ export const sceneSettingProps = {
    */
   earth: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示大气效果
    */
   skyAtmosphere: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示阴影效果
    */
   shadow: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 是否开启深度检测
    */
   depthTest: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示帧率
    */
   fps: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 是否显示时间轴
    */
   timeline: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 是否显示罗盘控件
    */
   compass: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 是否显示缩放控件
    */
   zoom: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 是否显示状态栏
    */
   statusbar: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 设置场景视图模式
    */
   viewMode: {
     type: String,
-    default: '3D',
     validator: v => ['3D', '2D', '2.5D'].includes(v)
   },
   /**
@@ -78,42 +77,37 @@ export const sceneSettingProps = {
    */
   colorCorrection: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 场景亮度，取值范围[-1,1]
    */
   brightness: {
-    type: Number,
-    default: 0.0
+    type: Number
   },
   /**
    * @description 场景对比度，取值范围[0,2]
    */
   contrast: {
-    type: Number,
-    default: 1.0
+    type: Number
   },
   /**
    * @description 场景色调，取值范围[-1,1]
    */
   hue: {
-    type: Number,
-    default: 0.0
+    type: Number
   },
   /**
    * @description 场景饱和度，取值范围[-1,1]
    */
   saturation: {
-    type: Number,
-    default: 0.0
+    type: Number
   },
   /**
    * @description 场景曝光度，取值范围[-1,1]
    */
   exposure: {
-    type: Number,
-    default: 0.0
+    type: Number
   },
   /**
    * @description 是否开启地表自适应透明
@@ -151,58 +145,54 @@ export const sceneSettingProps = {
    * @description Field of View，设置视野角度
    */
   fov: {
-    type: Number,
-    default: 60
+    type: Number
   },
   /**
    * @description 是否开启光照
    */
   lighting: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 光照模式
    */
   lightMode: {
     type: String,
-    default: 'DAYNIGHT_SHADING',
     validator: v => ['DAYNIGHT_SHADING', 'VERTEX_LIGHTING'].includes(v)
   },
   /**
    * @description 光照颜色
    */
   lightColor: {
-    type: String,
-    default: 'rgba(255,255,255,255)'
+    type: String
   },
   /**
    * @description 光照强度，取值范围[0,5]
    */
   lightIntensity: {
-    type: Number,
-    default: 2
+    type: Number
   },
   /**
    * @description 是否显示太阳
    */
   sun: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示月亮
    */
   moon: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示天空盒
    */
   skyBox: {
     type: Boolean,
-    default: true
+    default: undefined
   },
   /**
    * @description 是否显示云层
@@ -275,16 +265,13 @@ export const sceneSettingProps = {
    */
   fogEffect: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 雾化效果参数，{density: 密度}
    */
   fogEffectParams: {
-    type: Object,
-    default: () => {
-      return { density: 0.0002 }
-    }
+    type: Object
   },
   /**
    * @description 黑白照片
@@ -305,21 +292,19 @@ export const sceneSettingProps = {
    */
   bloom: {
     type: Boolean,
-    default: false
+    default: undefined
   },
   /**
    * @description 泛光亮度，取值范围[-0.6, 0.2]
    */
   bloomBrightness: {
-    type: Number,
-    default: -0.3
+    type: Number
   },
   /**
    * @description 泛光对比度，取值范围[-255, 255]
    */
   bloomContrast: {
-    type: Number,
-    default: 128
+    type: Number
   }
 }
 

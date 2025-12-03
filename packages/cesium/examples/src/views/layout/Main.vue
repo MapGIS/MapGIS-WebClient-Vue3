@@ -138,6 +138,7 @@ import {
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
+  IGSImageryLayer,
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
@@ -154,7 +155,7 @@ defineOptions({
   name: 'LayoutMain'
 })
 
-let sceneView
+let sceneViewCesium
 const map = new Map()
 // 数据服务配置
 const servicesConfig = globalThis.getServciesConfig()
@@ -169,7 +170,7 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref(JSON.parse(localStorage.getItem('cesium-custom-data')) || [])
 // 无面板基于位置的组件名称列表
-let positionComponentNames = []
+let positionComponentNames = ['Mapgis3dSceneModePicker']
 
 const hasComponentPanel = computed(() => {
   return !positionComponentNames.includes(featureComponentName.value)
@@ -190,9 +191,9 @@ onMounted(() => {
 })
 
 function handleLoad(payload) {
-  sceneView = payload.sceneView
+  sceneViewCesium = payload.sceneViewCesium
 
-  sceneView.flyTo({
+  sceneViewCesium.flyTo({
     center: [113, 30, 20000000]
   })
 }
@@ -287,6 +288,12 @@ function _addService(service) {
           ...options
         })
         break
+      // MapGIS 影像服务
+      case LayerType.IGSImage:
+        layer = new IGSImageryLayer({
+          ...options
+        })
+        break
       // OGC WMS
       case LayerType.WMS:
         layer = new WMSLayer({
@@ -299,9 +306,11 @@ function _addService(service) {
           ...options
         })
         break
+      // ArcGIS 地图服务
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      // GeoJSON
       case LayerType.GeoJSON:
         layer = new GeoJSONLayer({ ...options })
         break
@@ -385,18 +394,18 @@ function _jumpService(service) {
 
   if (service.jump !== undefined) {
     if (typeof service.jump === 'object') {
-      sceneView.flyTo({
+      sceneViewCesium.flyTo({
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
       if (service.jump) {
-        sceneView.goTo({
+        sceneViewCesium.goTo({
           layer
         })
       }
     }
   } else {
-    sceneView.goTo({
+    sceneViewCesium.goTo({
       layer
     })
   }
@@ -499,7 +508,7 @@ function _isAutoJump(service) {
   .mapgis-component-position {
     position: absolute;
     top: 128px;
-    right: 16px;
+    right: 70px;
     z-index: 1000;
   }
 }

@@ -1,102 +1,80 @@
 <template>
   <div :class="[ns.b()]">
-    <a-row type="flex" align="middle">
-      <a-col flex="1 1 0%">
-        <a-row type="flex" :gutter="[8, 4]" align="middle">
-          <a-col :span="12">
-            <a-select placeholder="未知" v-model:value="filterItem.firstField" size="small" style="width: 100%">
-              <a-select-option
-                v-for="(item, index) in fieldData"
-                :key="index"
-                :value="item.alias || item.name"
-                :title="item.alias || item.name"
-              >
-                {{ item.alias || item.name }}
-              </a-select-option>
-            </a-select>
-          </a-col>
-          <a-col :span="12">
-            <a-select v-model:value="filterItem.operValue" size="small" @change="handleOperChange" style="width: 100%">
-              <a-select-option
-                v-for="(item, index) in operOptions"
-                :key="index"
-                :value="item.value"
-                :disabled="
-                  !showValueInput &&
-                  ['between', 'not', 'start', 'end', 'include', 'notInclude', 'undefined', '!undefined'].includes(
-                    item.value
-                  )
-                "
-              >
-                {{ item.label }}
-              </a-select-option>
-            </a-select>
-          </a-col>
-          <a-col :span="12">
-            <template v-if="!betweenInput && showValueInput">
-              <a-input v-model:value="filterItem.secondField" size="small" :disabled="notInput" style="width: 100%" />
-            </template>
-            <template v-else-if="betweenInput">
-              <a-row type="flex" align="middle">
-                <a-col flex="1 1 0%">
-                  <a-input v-model:value="filterItem.secondFieldBetweent[0]" size="small" />
-                </a-col>
-                <span style="margin: 0 5px">和</span>
-                <a-col flex="1 1 0%">
-                  <a-input v-model:value="filterItem.secondFieldBetweent[1]" size="small" />
-                </a-col>
-              </a-row>
-            </template>
-            <template v-if="showValueSelect">
-              <a-select style="width: 100%" v-model:value="filterItem.secondField" size="small">
-                <a-select-option
-                  v-for="(item, index) in valueSelectData"
-                  :key="index"
-                  :value="item.alias || item.name"
-                  :title="item.alias || item.name"
-                >
-                  {{ item.alias || item.name }}
-                </a-select-option>
+    <a-space direction="vertical" :class="ns.e('expression')" :size="4">
+      <a-select
+        v-model:value="expression.field"
+        placeholder="请选择字段"
+        :dropdownMatchSelectWidth="false"
+        @change="handleExpressionChange"
+      >
+        <a-select-option v-for="field in validFields" :key="field.name">
+          <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
+        </a-select-option>
+      </a-select>
+      <a-select
+        v-model:value="expression.operator"
+        placeholder="请选择运算符"
+        :dropdownMatchSelectWidth="false"
+        @change="handleExpressionChange"
+      >
+        <a-select-option v-for="operator in validOperators" :key="operator.value">
+          <span :title="operator.label"> {{ operator.label }}</span>
+        </a-select-option>
+      </a-select>
+      <a-row v-if="!isNullOperator">
+        <a-col :span="24">
+          <a-row v-if="isBetweenOperator" :gutter="4" :class="ns.e('expression')">
+            <a-col :span="12">
+              <a-input-number placeholder="起始值" v-model:value="expression.value[0]" />
+            </a-col>
+            <a-col :span="12">
+              <a-input-number placeholder="结束值" v-model:value="expression.value[1]" />
+            </a-col>
+          </a-row>
+          <a-input-number
+            v-else-if="isNumberValue"
+            placeholder="请输入值"
+            v-model:value="expression.value"
+            :class="ns.e('options')"
+          >
+            <template #addonAfter v-if="isUniqueField">
+              <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
+                <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>
               </a-select>
             </template>
-          </a-col>
-          <a-col :span="12">
-            <a-select v-model:value="filterItem.valueType" size="small" style="width: 100%">
-              <a-select-option
-                v-for="(item, index) in valueTypeOptions"
-                :key="index"
-                :value="item.value"
-                :disabled="
-                  (betweenInput ||
-                    notInput ||
-                    ['between', 'not', 'start', 'end', 'include', 'notInclude'].includes(filterItem.operValue)) &&
-                  item.value !== 'value'
-                "
-              >
-                {{ item.label }}
-              </a-select-option>
-            </a-select>
-          </a-col>
-        </a-row>
-      </a-col>
-      <mapgis-ui-icon-identity
-        title="删除"
-        :class="[ns.e('operation'), ns.em('operation', 'close')]"
-        icon="mapgis-close"
-        :width="24"
-        :height="24"
-        @click="handleFilterItemRemove"
-      />
-    </a-row>
+          </a-input-number>
+          <a-input v-else placeholder="请输入值" v-model:value="expression.value" :class="ns.e('options')">
+            <template #addonAfter v-if="isUniqueField">
+              <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
+                <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>
+              </a-select>
+            </template>
+          </a-input>
+        </a-col>
+      </a-row>
+    </a-space>
   </div>
 </template>
-<script setup lang="ts">
-import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { attributeFilterItemProps, attributeFilterItemEmits } from './types'
-import { useAttributeFilterItem } from './use-attribute-filter-item'
 
-const props = defineProps(attributeFilterItemProps)
-const emit = defineEmits(attributeFilterItemEmits)
+<script setup lang="ts">
+import type { PropType } from 'vue'
+import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
+import { useAttributeFilterItem } from './use-attribute-filter-item'
+import { BaseExpression } from './attribute-filter-expression'
+
+const props = defineProps({
+  expression: {
+    type: Object as PropType<BaseExpression>
+  },
+  fields: {
+    type: Array
+  },
+  layerService: {
+    type: Object
+  }
+})
+
+const emit = defineEmits({})
 
 const ns = useNamespace('attribute-filter-item')
 
@@ -105,19 +83,19 @@ defineOptions({
 })
 
 const {
-  filterItem,
-  fieldData,
-  valueTypeOptions,
-  operOptions,
-  notInput,
-  betweenInput,
-  showValueInput,
-  showValueSelect,
-  valueSelectData,
-  handleOperChange,
-  handleFilterItemRemove
+  valueOptions,
+  isNumberValue,
+  isUniqueField,
+  // 下面是计算属性
+  validFields,
+  validOperators,
+  isBetweenOperator,
+  isNullOperator,
+  // 下面是方法
+  handleExpressionChange
 } = useAttributeFilterItem(props, emit)
 </script>
+
 <style lang="less" scoped>
 @import './style/index.less';
 </style>

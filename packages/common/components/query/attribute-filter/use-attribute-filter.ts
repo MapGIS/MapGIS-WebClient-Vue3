@@ -1,24 +1,23 @@
-import { computed, onDeactivated, onMounted, onUnmounted, reactive, toRefs, watch, watchEffect } from 'vue'
+import { computed, onDeactivated, onMounted, onUnmounted, reactive, toRefs, watch, watchEffect, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { AttributeFilterProps, AttributeFilterEmits } from './types'
-import { useView, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
+import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
 import { findLayerByIdAsync, isSublayer, createLayerService } from '@mapgis/webclient-vue3-common-utils'
-import { uuid } from '@mapgis/webclient-vue3-ui-utils'
+import {
+  parseSQLExpression,
+  expressionToSQL,
+  createCompoundExpression,
+  createBaseExpression,
+  createLogicalExpressionGroup
+} from './attribute-filter-expression'
+
 export const useAttributeFilter = (
   props: AttributeFilterProps,
   emit: SetupContext<AttributeFilterEmits>['emit'],
   layerSelectRef
 ) => {
   const { zondy, map } = useView()
-  const {
-    queryResult,
-    attributeTableContainerElement,
-    tryOpenAttributeTable,
-    getAttributeTableMaxHeight,
-    destroyAttributeTable
-  } = useQueryResult(props)
-
   const { LayerType, SubLayerType } = zondy.enum
 
   const state = reactive({
@@ -28,66 +27,46 @@ export const useAttributeFilter = (
     layerId: props.layerId,
     // 子图层ID
     sublayerId: props.sublayerId,
-    // 属性过滤条件
-    attributeFilter: props.attributeFilter,
-    // 返回的字段列表
-    fieldList: props.fieldList,
-    // 当前进行属性过滤的图层
-    attributeFilterLayer: null,
+    // 过滤表达式（字符串类型）
+    filterExpression: '',
+    // 符合表达式（对象类型）
+    compoundExpression: parseSQLExpression(props.filterExpression),
+    // 字段列表
+    fields: [],
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
-    // 构建查询参数
-    layerParams: null,
-    // 构建的其他查询选项
-    queryOtherOptions: null,
-    // 当前进行属性过滤的图层属性字段信息
-    fieldData: [],
-    // 表达式列表匹配符
-    itemsOper: 'AND',
-    // 表达式列表
-    filterItems: [],
-    // 表达式集合匹配符号
-    groupOper: 'AND',
-    // 表达式集合列表
-    filterGroups: [],
-    // 过滤器查询字符串
-    conditions: ''
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
   })
 
+  // 当前进行属性过滤的图层
+  const attributeFilterLayer = shallowRef(props.layer)
+
   // 图层服务
-  let layerService: LayerService
+  const layerService = shallowRef<LayerService>(null)
 
-  // 默认表达式列表
-  const defaultFilterItem = {
-    condition: '',
-    firstField: undefined,
-    operValue: '=',
-    secondField: '',
-    secondFieldBetweent: ['', ''],
-    valueType: 'value'
-  }
-
-  // 属性查询的图层名
+  // 属性过滤的图层名
   const attributeFilterLayerTitlePair = computed(() => {
-    const { attributeFilterLayer } = state
-
-    if (attributeFilterLayer) {
-      if (isSublayer(attributeFilterLayer, zondy)) {
+    if (attributeFilterLayer.value) {
+      if (isSublayer(attributeFilterLayer.value, zondy)) {
         return {
-          title: attributeFilterLayer.title,
-          tip: `${attributeFilterLayer.layer.title}/${attributeFilterLayer.title}`
+          title: attributeFilterLayer.value.title,
+          tip: `${attributeFilterLayer.value.layer.title}/${attributeFilterLayer.value.title}`
         }
       } else {
         return {
-          title: attributeFilterLayer.title,
-          tip: attributeFilterLayer.title
+          title: attributeFilterLayer.value.title,
+          tip: attributeFilterLayer.value.title
         }
       }
     }
 
     return null
+  })
+
+  // 当前是否能够进行属性过滤
+  const attributeFilterEnabled = computed(() => {
+    return !!attributeFilterLayer.value
   })
 
   // 是否显示图层选择器
@@ -112,27 +91,36 @@ export const useAttributeFilter = (
   watch(
     () => props.layer,
     () => {
-      state.attributeFilterLayer = props.layer
+      attributeFilterLayer.value = props.layer
       _init()
     }
   )
 
   watchEffect(async () => {
-    const { attributeFilterLayer } = state
-
     // 清除上一次的记录
     _clearLastRecord()
 
-    if (!attributeFilterLayer) {
+    if (!attributeFilterLayer.value) {
       return
     }
 
     // 图层服务创建
-    layerService = createLayerService(attributeFilterLayer)
+    layerService.value = createLayerService(attributeFilterLayer.value)
 
     // 获取字段信息
-    state.fieldData = await layerService.getFields()
+    state.fields = await layerService.value.getFields()
   })
+
+  watch(
+    () => state.compoundExpression,
+    () => {
+      state.filterExpression = expressionToSQL(state.compoundExpression)
+    },
+    {
+      immediate: true,
+      deep: true
+    }
+  )
 
   // 组件加载完毕事件
   onMounted(() => {
@@ -140,154 +128,86 @@ export const useAttributeFilter = (
   })
 
   onUnmounted(() => {
-    clear()
+    clearState()
   })
 
   onDeactivated(() => {
-    clear()
+    clearState()
   })
 
   /**
-   * 清除
+   * 清除状态
    */
-  function clear() {
-    handleClearAttributeFilterClick()
+  function clearState() {}
+
+  /**
+   * 应用
+   */
+  function apply() {
+    emit('update:filterExpression', state.filterExpression)
+    emit('submit', state.filterExpression)
+  }
+
+  /**
+   * 重置
+   */
+  function reset() {
+    state.compoundExpression = parseSQLExpression(props.filterExpression)
+    state.filterExpression = expressionToSQL(state.compoundExpression)
+
+    emit('update:filterExpression', state.filterExpression)
+    emit('submit', state.filterExpression)
   }
 
   /**
    * 图层选择器change事件
    */
   function handleLayerSelectChange() {
-    state.attributeFilterLayer = layerSelectRef.value.getSelectLayers()[0]
+    attributeFilterLayer.value = layerSelectRef.value.getSelectLayers()[0]
     _init()
-  }
-  /**
-   * 添加过滤条件表达式
-   */
-  function handleFilterItemAdd() {
-    state.filterItems.push({
-      id: uuid(),
-      ...defaultFilterItem
-    })
+
+    // 图层切换后重新初始化compoundExpression
+    state.compoundExpression = createCompoundExpression('AND', [])
   }
 
   /**
-   * 查询表达式变化事件
-   * @param val 表达式变化后的值
-   * @param index 表达式表达式下标
+   * 添加表达式
    */
-  function handleQueryExpressionChange(val, index) {
-    state.filterItems[index].condition = val
-    _getAttributeFilterConditions()
+  function handleAddExpression() {
+    const baseExpression = createBaseExpression()
+
+    state.compoundExpression.activeId = baseExpression.id
+    state.compoundExpression.expressions.push(baseExpression)
   }
 
   /**
-   * 查询表达式移除事件
-   * @param index 表达式下标
+   * 添加表达式组
    */
-  function handleQueryExpressionRemove(index) {
-    state.filterItems.splice(index, 1)
-    _getAttributeFilterConditions()
+  function handleAddExpressionGroup() {
+    const expressions = []
+
+    expressions.push(createBaseExpression())
+
+    const logicExpressionGroup = createLogicalExpressionGroup('AND', expressions)
+    logicExpressionGroup.activeId = expressions[0].id
+
+    state.compoundExpression.activeId = logicExpressionGroup.id
+    state.compoundExpression.expressions.push(logicExpressionGroup)
   }
 
   /**
-   *添加过滤集合表达式
-   *
+   * 删除指定索引的表达式
+   * @param index 索引
    */
-  function handleFilterGroupAdd() {
-    state.filterGroups.push({
-      id: uuid(),
-      groupItemOper: 'AND',
-      filterItems: [
-        {
-          id: uuid(),
-          ...defaultFilterItem
-        },
-        {
-          id: uuid(),
-          ...defaultFilterItem
-        }
-      ]
-    })
-    _getAttributeFilterConditions()
+  function handleDeleteExpression(index) {
+    state.compoundExpression.expressions.splice(index, 1)
   }
 
   /**
-   * 表达式集合匹配符号变化事件
-   * @param val 表达式集合匹配符号值
-   * @param index 表达式集合下标
+   * 清空所有表达式
    */
-  function handleGroupItemOperChange(val, index) {
-    state.filterGroups[index].groupItemOper = val
-    _getAttributeFilterConditions()
-  }
-
-  /**
-   * 表达式集合移除事件
-   * @param index 表达式集合下标
-   */
-  function handleRemoveGroup(index) {
-    state.filterGroups.splice(index, 1)
-    _getAttributeFilterConditions()
-  }
-
-  /**
-   * 表达式集合添加表达式列表事件
-   * @param index 表达式集合下标
-   */
-  function handleAddGroupItem(index) {
-    state.filterGroups[index].filterItems.push({
-      id: uuid(),
-      ...defaultFilterItem
-    })
-    _getAttributeFilterConditions()
-  }
-
-  /**
-   * 表达式集合变化事件
-   * @param index 表达式集合下标
-   */
-  function handleFilterGroupChange() {
-    _getAttributeFilterConditions()
-  }
-
-  /**
-   * 移除表达式集合中的列表
-   * @param itemIndex 表达式集合下标
-   * @param index 表达式集合列表下标
-   */
-  function handleRemoveGroupItem(itemIndex, index) {
-    state.filterGroups[index].filterItems.splice(itemIndex, 1)
-    _getAttributeFilterConditions()
-  }
-
-  /**
-   * 应用查询条件进行查询
-   */
-  function handleAttributeQueryClick() {
-    const { attributeFilterLayer, fieldList, conditions } = state
-
-    // 构建查询对象
-    state.layerParams = {
-      layer: attributeFilterLayer,
-      attributeFilter: conditions,
-      fieldList
-    }
-
-    state.queryOtherOptions = {}
-
-    emit('queryParamsChange', { queryLayer: state.layerParams, options: state.queryOtherOptions })
-
-    tryOpenAttributeTable()
-  }
-
-  /**
-   * 清除查询条件
-   */
-  function handleClearAttributeFilterClick() {
-    state.conditions = ''
-    destroyAttributeTable()
-    emit('clear')
+  function handleClearExpressions() {
+    state.compoundExpression = createCompoundExpression('AND', [])
   }
 
   /**
@@ -295,92 +215,41 @@ export const useAttributeFilter = (
    */
   function _init() {
     // 如果有layer对象则直接使用
-    if (!state.attributeFilterLayer) {
+    if (!attributeFilterLayer.value) {
       findLayerByIdAsync({
         layerId: props.layerId,
         sublayerId: props.sublayerId,
         map,
         callback: layer => {
-          state.attributeFilterLayer = layer
+          attributeFilterLayer.value = layer
         }
       })
     }
   }
 
   /**
-   * 获取表达式查询条件
-   */
-  function _getAttributeFilterConditions() {
-    const groupsLength = state.filterGroups.length
-
-    let itemsStr = ''
-    itemsStr = _getFilterItemsConditions(state.filterItems, state.itemsOper)
-
-    let groupStr = ''
-    if (groupsLength === 1) {
-      groupStr = _getFilterItemsConditions(state.filterGroups[0].filterItems, state.filterGroups[0].groupItemOper)
-    } else if (groupsLength > 1) {
-      groupStr = state.filterGroups
-        .map(group => {
-          return _getFilterItemsConditions(group.filterItems, group.groupItemOper)
-        })
-        .join(` ${state.groupOper} `)
-    }
-    if (itemsStr !== '' && groupStr !== '') {
-      state.conditions = [itemsStr, groupStr].join(` ${state.groupOper} `)
-    } else if (itemsStr !== '' && groupStr === '') {
-      state.conditions = itemsStr
-    } else if (itemsStr === '' && groupStr !== '') {
-      state.conditions = groupStr
-    }
-  }
-
-  /**
-   * 获取表达式列表查询条件
-   * @param filterItems 表达式列表
-   * @param oper 表达式连接符
-   */
-  function _getFilterItemsConditions(filterItems, oper) {
-    const itemsLength = filterItems.length
-    let itemsStr = ''
-    if (itemsLength === 1) {
-      itemsStr = filterItems[0].condition
-    } else if (itemsLength > 0) {
-      itemsStr = filterItems
-        .map(item => item.condition)
-        .filter(item => !!item)
-        .join(` ${oper} `)
-    }
-    return itemsStr
-  }
-
-  /**
    * 清除上一次queryServer
    */
   function _clearLastRecord() {
-    layerService = null
+    state.fields = []
+    layerService.value = null
   }
 
   return {
     ...toRefs(state),
+    layerService,
+    // 下面是计算属性
     attributeFilterLayerTitlePair,
+    attributeFilterEnabled,
     showLayerSelect,
-    queryResult,
-    attributeTableContainerElement,
+    // 下面是方法
+    clearState,
+    apply,
+    reset,
     handleLayerSelectChange,
-    handleFilterItemAdd,
-    handleQueryExpressionChange,
-    handleQueryExpressionRemove,
-    handleFilterGroupAdd,
-    handleGroupItemOperChange,
-    handleRemoveGroup,
-    handleAddGroupItem,
-    handleFilterGroupChange,
-    handleRemoveGroupItem,
-    handleAttributeQueryClick,
-    handleClearAttributeFilterClick,
-    getAttributeTableMaxHeight,
-    destroyAttributeTable,
-    clear
+    handleAddExpression,
+    handleAddExpressionGroup,
+    handleDeleteExpression,
+    handleClearExpressions
   }
 }
