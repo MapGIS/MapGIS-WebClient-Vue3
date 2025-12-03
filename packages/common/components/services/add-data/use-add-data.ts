@@ -3,7 +3,6 @@ import type { SetupContext } from 'vue'
 import type { AddDataProps, AddDataEmits, DataItem } from './types'
 import { TokenAttachType, LayerType } from '@mapgis/webclient-common'
 import { uuid, message } from '@mapgis/webclient-vue3-ui-utils'
-import axios from 'axios'
 
 export const useAddData = (props: AddDataProps, emit: SetupContext<AddDataEmits>['emit'], dataListRef) => {
   void emit
@@ -279,8 +278,10 @@ export const useAddData = (props: AddDataProps, emit: SetupContext<AddDataEmits>
   function _uploadFile(params) {
     if (['TIF', 'SHP', '6X'].includes(state.fileParams.type)) {
       const uploadUrl = `${state.resourceServerUrl}/files`
-      return axios.post(uploadUrl, params, {
-        headers: { 'Content-type': 'multipart/form-data' }
+      return fetch(uploadUrl, {
+        method: 'POST',
+        body: params
+        // Content-Type 会由浏览器自动设置为 multipart/form-data 并包含 boundary
       })
     }
     return null
@@ -296,16 +297,17 @@ export const useAddData = (props: AddDataProps, emit: SetupContext<AddDataEmits>
       formData.append('unZip', 'true')
     }
     try {
-      const res = await _uploadFile(formData)
-      if (res.status === 200) {
+      const response = await _uploadFile(formData)
+      if (response && response.ok) {
+        const res = await response.json()
         let path = ''
         state.isDisabled = false
-        if (res.data.uploadFiles[0].name.endsWith('.zip')) {
+        if (res.uploadFiles[0].name.endsWith('.zip')) {
           // 上传的是zip压缩包(即shp类型文件)
-          const shpItem = res.data.uploadFiles.find(item => item.path.endsWith('shp'))
+          const shpItem = res.uploadFiles.find(item => item.path.endsWith('shp'))
           path = shpItem.path
         } else {
-          path = res.data.uploadFiles[0].path
+          path = res.uploadFiles[0].path
         }
         const UrlObj = new URL(state.resourceServerUrl)
         const origin = UrlObj.origin
