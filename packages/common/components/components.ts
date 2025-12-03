@@ -43,13 +43,10 @@ const components: Plugin[] = [
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-<<<<<<< packages/common/components/components.ts
+  AttributeStatistics,
+  Pick,
   ServiceSelect,
   AddData
-=======
-  AttributeStatistics,
-  Pick
->>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -84,13 +81,10 @@ export {
   BasicPlotting,
   LabelStyle,
   AttributeFilter,
-<<<<<<< packages/common/components/components.ts
+  AttributeStatistics,
+  Pick,
   ServiceSelect,
   AddData
-=======
-  AttributeStatistics,
-  Pick
->>>>>>> packages/common/components/components.ts
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
