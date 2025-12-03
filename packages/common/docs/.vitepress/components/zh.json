@@ -102,5 +102,20 @@
         "link": "basic-plotting"
       }
     ]
+  },
+  {
+    "text": "服务",
+    "collapsed": false,
+    "base": "/api/components/services/",
+    "items": [
+      {
+        "text": "ServiceSelect 服务选择",
+        "link": "service-select"
+      },
+      {
+        "text": "AddData 添加数据",
+        "link": "add-data"
+      }
+    ]
   }
 ]

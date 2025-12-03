@@ -1,0 +1,35 @@
+.data-table {
+  .data-content {
+    display: flex;
+    flex-direction: column;
+    .data-url {
+      padding: 3px 0;
+      word-break: break-all;
+      white-space: break-spaces;
+      font-size: 12px;
+      &.a-input {
+        border: none;
+        background-color: transparent;
+        resize: none;
+      }
+    }
+    .data-content-toolbar {
+      flex-direction: row-reverse;
+    }
+  }
+  .editable-row-operations a {
+    margin-right: 8px;
+  }
+  :deep(.ant-table-tbody > tr > td),
+  :deep(.ant-table-thead > tr > th) {
+    padding: 2px 3px !important;
+  }
+
+  :deep(.ant-table-expand-icon-col) {
+    width: 20px;
+  }
+}
+
+.custom-filter-dropdown {
+  padding: 8px;
+}
