@@ -113,21 +113,21 @@ export const useAddData = (props: AddDataProps, emit: SetupContext<AddDataEmits>
 
   // 初始化服务类型选项列表
   state.serviceTypeOptions = [
-    { value: LayerType.IGSMapImage, label: 'MapGIS地图服务' }, // IGServer REST地图服务，包括瓦片服务接口
-    { value: LayerType.IGSTile, label: 'MapGIS瓦片服务' }, // IGServer REST栅格瓦片服务，仅支持通过瓦片文件或mongo发布的形式
+    { value: LayerType.IGSMapImage, label: 'MapGIS地图服务' }, // IGServer REST地图服务
+    { value: LayerType.IGSTile, label: 'MapGIS瓦片服务' }, // IGServer REST栅格瓦片服务
     { value: LayerType.IGSFeature, label: 'MapGIS要素服务' }, // IGServer REST要素服务
     { value: LayerType.IGSVectorTile, label: '矢量瓦片服务' }, // IGServer REST矢量瓦片服务
-    { value: LayerType.WMS, label: 'OGC WMS服务' }, // OGC服务类别
-    { value: LayerType.WFS, label: 'OGC WFS服务' },
-    { value: LayerType.WMTS, label: 'OGC WMTS服务' },
-    { value: LayerType.ArcGISMapImage, label: 'ArcGIS地图服务' }, // ArcGIS Rest地图服务协议
-    { value: LayerType.ArcGISVectorTile, label: 'ArcGIS矢量瓦片服务' }, // ArcGIS Rest矢量瓦片服务
+    { value: LayerType.WMS, label: 'OGC WMS服务' }, // OGC WMS服务
+    { value: LayerType.WFS, label: 'OGC WFS服务' }, // OGC WFS服务
+    { value: LayerType.WMTS, label: 'OGC WMTS服务' }, // OGC WMTS服务
+    { value: LayerType.ArcGISMapImage, label: 'ArcGIS地图服务' }, // ArcGIS REST地图服务
+    { value: LayerType.ArcGISVectorTile, label: 'ArcGIS矢量瓦片服务' }, // ArcGIS REST矢量瓦片服务
     { value: LayerType.IGSScene, label: 'MapGIS场景服务' }, // IGServer REST场景服务
     { value: LayerType.M3DModelCache, label: 'M3D模型缓存服务' }, // IGServer REST三维缓存服务
-    { value: LayerType.cesium3DTilesModelCache, label: '3DTiles服务' }, // IGServer REST 3DTiles服务
+    { value: LayerType.cesium3DTilesModelCache, label: '3D Tiles服务' }, // IGServer REST 3D Tiles服务
     { value: LayerType.terrain, label: 'MapGIS地形服务' }, // IGServer REST地形服务
     { value: LayerType.webTile, label: '互联网瓦片服务' }, // 互联网瓦片服务
-    { value: LayerType.GeoJSON, label: 'GEOJSON' } // GeoJSON服务
+    { value: LayerType.GeoJSON, label: 'GeoJSON' } // GeoJSON服务
   ]
 
   /**

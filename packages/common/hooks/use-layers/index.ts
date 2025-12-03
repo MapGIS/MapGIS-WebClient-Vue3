@@ -272,7 +272,7 @@ export const useLayers = (geoView: any) => {
             ...options
           })
           break
-        // 3DTiles服务
+        // 3D Tiles服务
         case LayerType.cesium3DTilesModelCache:
           options.extensionOptions = {
             autoReset: _isAutoJump(service)

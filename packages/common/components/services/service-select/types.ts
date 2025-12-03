@@ -45,8 +45,8 @@ export const ProtocolType: { [key: string]: ProtocolTypeEnum } = {
     serviceType: 'arcgis/VectorTileServer',
     layerType: LayerType.IGSVectorTile
   },
-  // IGServer REST 3DTiles服务
-  IGSRest3DTiles: { label: '3DTiles服务', serviceType: '3DTilesServer', layerType: LayerType.cesium3DTilesModelCache }
+  // IGServer REST 3D Tiles服务
+  IGSRest3DTiles: { label: '3D Tiles服务', serviceType: '3DTilesServer', layerType: LayerType.cesium3DTilesModelCache }
 }
 
 export const serviceSelectProps = {
