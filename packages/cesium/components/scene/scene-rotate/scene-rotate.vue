@@ -16,7 +16,7 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="latitude"
-            addonAfter="°"
+            addonAfter="度"
           />
         </a-form-item>
         <a-form-item label="高度(米)">
