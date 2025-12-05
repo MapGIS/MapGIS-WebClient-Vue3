@@ -100,6 +100,8 @@ export const useAttributeTable = (
   let throttlePointerMove
   // 视图变化的节流函数
   let throttleViewChange
+  // 视图变化是否由选择行缩放操作触发标识
+  let isViewChangeBySelectionZoom = false
 
   // 初始化默认的绘查询结果显示样式
   if (!props.queryShowStyle || !Object.keys(props.queryShowStyle).length) {
@@ -265,6 +267,9 @@ export const useAttributeTable = (
     // 更新选择项样式
     _updateSelectionStyle()
 
+    // 勾选变化标识，开启范围过滤时，通过勾选触发的缩放至操作导致的视图范围变化时不触发范围过滤逻辑
+    isViewChangeBySelectionZoom = true
+
     // 每次选择变化后自动缩放至所选行
     handleZoomTo()
   }
@@ -395,7 +400,8 @@ export const useAttributeTable = (
     } else {
       _removeViewChangeEventListener()
     }
-
+    // 重置'视图变化是否由选择行缩放操作触发'标识
+    isViewChangeBySelectionZoom = false
     // 重置分页page
     state.pagination.current = 1
     _query()
@@ -676,12 +682,17 @@ export const useAttributeTable = (
    * 处理地图视图变化事件
    */
   function _handleViewChangeEvent() {
-    // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
-    filterWithMapQueryGeometry = viewState.view.getExtent()
-    // 重置分页page
-    state.pagination.current = 1
-    // 查询
-    _query()
+    // 勾选属性表的行视图变化不进行查询
+    if (!isViewChangeBySelectionZoom) {
+      // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
+      filterWithMapQueryGeometry = viewState.view.getExtent()
+      // 重置分页page
+      state.pagination.current = 1
+      // 查询
+      _query()
+    } else {
+      isViewChangeBySelectionZoom = false
+    }
   }
 
   /**
