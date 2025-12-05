@@ -82,6 +82,23 @@ window.COMPONENTS_CONFIG = [
     ]
   },
   {
+    id: 'services',
+    name: '服务',
+    icon: 'view',
+    children: [
+      {
+        component: 'MapgisServiceSelect',
+        name: '服务选择',
+        thumbnail: './images/components/services/serviceSelect.png'
+      },
+      {
+        component: 'MapgisAddData',
+        name: '添加数据',
+        thumbnail: './images/components/services/addData.png'
+      }
+    ]
+  },
+  {
     id: 'query',
     name: '查询',
     icon: 'query',
@@ -122,23 +139,6 @@ window.COMPONENTS_CONFIG = [
         component: 'MapgisBasicPlotting',
         name: '基础标绘',
         thumbnail: './images/components/plotting/basicPlotting.png'
-      }
-    ]
-  },
-  {
-    id: 'services',
-    name: '服务',
-    icon: 'view',
-    children: [
-      {
-        component: 'MapgisServiceSelect',
-        name: '服务选择',
-        thumbnail: './images/components/services/serviceSelect.png'
-      },
-      {
-        component: 'MapgisAddData',
-        name: '添加数据',
-        thumbnail: './images/components/services/addData.png'
       }
     ]
   }

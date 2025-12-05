@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-service-select class="mapgis-component-panel" @change="change"></mapgis-service-select>
+    <mapgis-service-select class="mapgis-component-panel" @serviceChange="handleServiceChange"></mapgis-service-select>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="leaflet">leaflet</a-radio-button>
@@ -33,8 +33,9 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
@@ -44,19 +45,24 @@ function handleLoad(payload) {
     map.add(tiandituImgLayer)
   }
 
-  if (sceneView) {
-    sceneView.flyTo({
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [112.246, 31.072, 1200000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
+      center: [112.246, 31.072],
+      zoom: 5
+    })
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
       center: [112.246, 31.072],
       zoom: 5
     })
   }
 }
 
-function change(val) {
+function handleServiceChange(val) {
   console.log('serviceInfo: ', val)
 }
 </script>

@@ -29,11 +29,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue'
+import { ref, computed } from 'vue'
 import { WMTSLayer, Map } from '@mapgis/webclient-common'
-import { set } from 'node_modules/@types/lodash-es'
-
-const props = reactive({})
 
 const map = new Map()
 

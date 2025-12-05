@@ -1,129 +1,220 @@
+import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
-import { LayerType } from '@mapgis/webclient-common'
 
-interface ProtocolTypeEnum {
-  label: String
-  serviceType: String
-  layerType: LayerType
+// 服务类型项
+export interface ServiceTypeItem {
+  type: string
+  label: string
+  template: string
+  protocol?: string
+  originalServiceType: string
+  '2D': boolean
+  '3D': boolean
 }
 
-// 服务协议类别枚举
-export const ProtocolType: { [key: string]: ProtocolTypeEnum } = {
-  // IGServer REST地图服务，包括瓦片服务接口
-  IGSRestMap: { label: 'MapGIS地图服务', serviceType: 'MapServer', layerType: LayerType.IGSMapImage },
-  // IGServer REST栅格瓦片服务，仅支持通过瓦片文件或mongo发布的形式
-  IGSRestTile: { label: 'MapGIS瓦片服务', serviceType: 'TileServer', layerType: LayerType.IGSTile },
-  // IGServer REST要素服务
-  IGSRestFeature: { label: 'MapGIS要素服务', serviceType: 'FeatureServer', layerType: LayerType.IGSFeature },
-  // IGServer REST矢量瓦片服务
-  IGSRestVectorTile: {
-    label: 'MapGIS矢量瓦片服务',
-    serviceType: 'VectorTileServer',
-    layerType: LayerType.IGSVectorTile
+// 服务器支持的服务协议类型列表
+export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
+  {
+    type: 'IGSMapImage',
+    label: 'MapGIS 地图服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/MapServer',
+    protocol: 'IGSRestMap',
+    originalServiceType: 'MapServer',
+    '2D': true,
+    '3D': true
   },
-  // IGServer REST场景服务
-  IGSRestScene: { label: 'MapGIS场景服务', serviceType: 'SceneServer', layerType: LayerType.IGSScene },
-  // IGServer REST三维缓存服务
-  IGSRestM3D: { label: 'M3D模型缓存服务', serviceType: 'M3dServer', layerType: LayerType.M3DModelCache },
-  // IGServer REST影像服务
-  IGSRestImage: { label: 'MapGIS影像服务', serviceType: 'ImageServer', layerType: LayerType.IGSMapImage },
-  // IGServer REST地形服务
-  IGSRestTerrain: { label: 'MapGIS地形服务', serviceType: 'TerrainServer', layerType: LayerType.terrain },
-  // OGC服务类别
-  WMS: { label: 'OGC WMS服务', serviceType: 'WMSServer', layerType: LayerType.WMS },
-  WFS: { label: 'OGC WFS服务', serviceType: 'WFSServer', layerType: LayerType.WFS },
-  WMTS: { label: 'OGC WMTS服务', serviceType: 'WMTSServer', layerType: LayerType.WMTS },
-  // ArcGIS Rest地图服务协议
-  ArcGISRestMapServer: {
-    label: 'ArcGIS地图服务',
-    serviceType: 'arcgis/MapServer',
-    layerType: LayerType.ArcGISMapImage
+  {
+    type: 'IGSTile',
+    label: 'MapGIS 瓦片服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/TileServer',
+    protocol: 'IGSRestTile',
+    originalServiceType: 'TileServer',
+    '2D': true,
+    '3D': true
   },
-  // ArcGIS Rest矢量瓦片服务
-  ArcGISRestVectorTileServer: {
-    label: 'ArcGIS矢量瓦片服务',
-    serviceType: 'arcgis/VectorTileServer',
-    layerType: LayerType.IGSVectorTile
+  {
+    type: 'IGSVectorTile',
+    label: 'MapGIS 矢量瓦片服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer',
+    protocol: 'IGSRestVectorTile',
+    originalServiceType: 'VectorTileServer',
+    '2D': true,
+    '3D': true
   },
-  // IGServer REST 3D Tiles服务
-  IGSRest3DTiles: { label: '3D Tiles服务', serviceType: '3DTilesServer', layerType: LayerType.cesium3DTilesModelCache }
-}
+  {
+    type: 'IGSFeature',
+    label: 'MapGIS 要素服务(需要指定图层ID)',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/FeatureServer/{layerId}',
+    protocol: 'IGSRestFeature',
+    originalServiceType: 'FeatureServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'IGSImage',
+    label: 'MapGIS 影像服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/ImageServer',
+    protocol: 'IGSRestImage',
+    originalServiceType: 'ImageServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'WMS',
+    label: 'OGC WMS',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式',
+    protocol: 'WMS',
+    originalServiceType: 'WMSServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'WMTS',
+    label: 'OGC WMTS',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式',
+    protocol: 'WMTS',
+    originalServiceType: 'WMTSServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'WFS',
+    label: 'OGC WFS',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WFSServer或者WFS标准格式',
+    protocol: 'WFS',
+    originalServiceType: 'WFSServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'ArcGISMapImage',
+    label: 'ArcGIS 地图服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/arcgis/MapServer或者ArcGIS MapServer标准格式',
+    protocol: 'ArcGISRestMapServer',
+    originalServiceType: 'arcgis/MapServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'ArcGISVectorTile',
+    label: 'ArcGIS 矢量瓦片服务',
+    template:
+      'http(s)://<server>:<port>/igs/rest/services/<serviceName>/arcgis/VectorTileServer或者ArcGIS VectorTileServer标准格式',
+    protocol: 'ArcGISRestVectorTileServer',
+    originalServiceType: 'arcgis/VectorTileServer',
+    '2D': true,
+    '3D': true
+  },
+  {
+    type: 'IGSScene',
+    label: 'MapGIS 场景服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/SceneServer',
+    protocol: 'IGSRestScene',
+    originalServiceType: 'SceneServer',
+    '2D': false,
+    '3D': true
+  },
+  {
+    type: 'M3DModelCache',
+    label: 'M3D 模型缓存服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/M3dServer或M3D根描述文件URL(.mcj)',
+    protocol: 'IGSRestM3D',
+    originalServiceType: 'M3dServer',
+    '2D': false,
+    '3D': true
+  },
+  {
+    type: 'cesium3DTilesModelCache',
+    label: '3D Tiles服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3D Tiles服务标准格式',
+    protocol: 'IGSRest3DTiles',
+    originalServiceType: '3DTilesServer',
+    '2D': false,
+    '3D': true
+  },
+  {
+    type: 'terrain',
+    label: '地形缓存服务',
+    template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/TerrainServer或者地形缓存服务标准格式',
+    protocol: 'IGSRestTerrain',
+    originalServiceType: 'TerrainServer',
+    '2D': false,
+    '3D': true
+  }
+]
 
 export const serviceSelectProps = {
   /**
-   * @description 根目录服务地址
+   * @description 服务根地址，形如：http(s)://<server>:<port>/igs/rest/services
    */
-  rootServerUrl: {
-    type: String,
-    default: null
+  serviceRootUrl: {
+    type: String
   },
   /**
-   * @description 请求头参数
+   * @description 服务根令牌
    */
-  headers: {
-    type: Object,
-    default: null
+  serviceRootToken: {
+    type: String
   },
   /**
-   * @description tokenKey
-   */
-  tokenKey: {
-    type: String,
-    default: null
-  },
-  /**
-   * @description tokenValue
-   */
-  tokenValue: {
-    type: String,
-    default: null
-  },
-  /**
-   * @description 服务类型
+   * @description 服务类型，来自于@mapgis/webclient-common中LayerType的常量名
    */
   serviceType: {
+    type: String
+  },
+  /**
+   * @description 服务地址
+   */
+  serviceUrl: {
+    type: String
+  },
+  /**
+   * @description 令牌字段名
+   */
+  tokenKey: {
+    type: String
+  },
+  /**
+   * @description 令牌值
+   */
+  tokenValue: {
+    type: String
+  },
+  /**
+   * @description 令牌位置，可取值url（查询参数）、header（请求头）
+   */
+  tokenAttachType: {
     type: String,
-    default: null
+    default: 'url'
   },
   /**
-   * @description 图层类型
+   * @description 服务类型显示模式，可取值2D、3D、all
    */
-  layerType: {
+  showMode: {
     type: String,
-    default: null
+    default: 'all',
+    validator: v => ['2D', '3D', 'all'].includes(v)
   },
   /**
-   * @description 服务名关键字
-   */
-  serviceNameKey: {
-    type: String,
-    default: null
-  },
-  /**
-   * @description 最大显示的选择树节点标题长度
-   */
-  maxTagTextLength: {
-    type: Number,
-    default: 20
-  },
-  /**
-   * @description 选择器下拉框最大高度，单位像素
-   */
-  dropdownMaxHeight: {
-    type: Number,
-    default: 300
-  },
-  /**
-   * @description 选择器下拉框宽度，单位像素
+   * @description 服务选择下拉框宽度，单位像素
    */
   dropdownWidth: {
-    type: Number,
-    default: null
+    type: Number
   }
 }
 
 export const serviceSelectEmits = {
-  change: (value: {}) => value
+  serviceChange: (serviceInfo: {
+    serviceRootUrl
+    serviceRootToken
+    serviceType
+    serviceUrl
+    tokenKey
+    tokenValue
+    tokenAttachType
+    suggestServiceName
+  }) => isObject(serviceInfo)
 }
+
 export type ServiceSelectProps = ExtractPropTypes<typeof serviceSelectProps>
 export type ServiceSelectEmits = typeof serviceSelectEmits

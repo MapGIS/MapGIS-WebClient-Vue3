@@ -11,11 +11,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, nextTick } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { WMTSLayer, Map, LayerEventType } from '@mapgis/webclient-common'
-import CustomCZMLLayer from './CustomCzmlLayer.ts'
-
-const props = reactive({})
+import CustomCZMLLayer from './CustomCzmlLayer'
 
 const map = new Map()
 
@@ -79,19 +77,19 @@ function handleAddCustomLayer(layer) {
 // 初始化自定义图层相关的事件
 function initCustomLayerEvent() {
   // 图层添加事件
-  customLayer.on(LayerEventType.layerAdd, function (event) {
+  customLayer.on(LayerEventType.layerAdd, function (_event) {
     addInnerLayer()
   })
   // 图层移除事件
-  customLayer.on(LayerEventType.layerRemove, function (event) {
+  customLayer.on(LayerEventType.layerRemove, function (_event) {
     removeInnerLayer()
   })
 }
 
 // 引擎中添加（自定义图层对应的）引擎图层innerLayer。
 function addInnerLayer() {
-  return new Promise(function (resolve, reject) {
-    innerViewer.dataSources.add(Cesium.CzmlDataSource.load(customLayer.url)).then(dataSource => {
+  return new Promise(function (resolve, _reject) {
+    innerViewer.dataSources.add(globalThis.Cesium.CzmlDataSource.load(customLayer.url)).then(dataSource => {
       innerLayer = dataSource
       resolve(dataSource)
     })

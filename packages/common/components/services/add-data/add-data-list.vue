@@ -19,7 +19,7 @@
       </template>
 
       <!-- 表格内容渲染 -->
-      <template #bodyCell="{ column, text, record, index }">
+      <template #bodyCell="{ column, text, record }">
         <!-- 名称列渲染 -->
         <template v-if="column.dataIndex === 'title'">
           <span v-if="searchText && searchedColumn === column.dataIndex" :title="text">
@@ -163,10 +163,7 @@ const {
   dataList,
   pagination,
   searchText,
-  searchInput,
   searchedColumn,
-  selectedRowKeys,
-  preSelectedRowKeys,
   editingKey,
   tableLocale,
   onTableChange,
