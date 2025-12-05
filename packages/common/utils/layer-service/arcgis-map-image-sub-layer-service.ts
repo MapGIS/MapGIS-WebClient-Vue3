@@ -60,7 +60,7 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       geometry: geometry ? this._convertGeometry(geometry) : undefined,
       distance,
       where: attributeFilter,
-      outfields: fieldList ? fieldList.toString() : undefined,
+      outFields: fieldList ? fieldList.toString() : '*',
       returnCountOnly,
       resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
