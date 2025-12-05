@@ -19,11 +19,11 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { zondy, Map } from '@mapgis/webclient-common'
+import { zondy, Map, LayerType } from '@mapgis/webclient-common'
 
 const map = new Map()
 const serviceRootUrl = `${globalThis.SERVERS_CONFIG.IGSERVER_BASE_URL}/igs/rest/services`
-const serviceType = 'IGSMapImage'
+const serviceType = LayerType.IGSMapImage
 
 let engine = ref('cesium')
 

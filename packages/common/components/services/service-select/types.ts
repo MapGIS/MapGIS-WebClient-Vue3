@@ -1,5 +1,8 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
+import { zondy } from '@mapgis/webclient-common'
+
+const { LayerType } = zondy.enum
 
 // 服务类型项
 export interface ServiceTypeItem {
@@ -15,7 +18,7 @@ export interface ServiceTypeItem {
 // 服务器支持的服务协议类型列表
 export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
   {
-    type: 'IGSMapImage',
+    type: LayerType.IGSMapImage,
     label: 'MapGIS 地图服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/MapServer',
     protocol: 'IGSRestMap',
@@ -24,7 +27,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'IGSTile',
+    type: LayerType.IGSTile,
     label: 'MapGIS 瓦片服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/TileServer',
     protocol: 'IGSRestTile',
@@ -33,7 +36,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'IGSVectorTile',
+    type: LayerType.IGSVectorTile,
     label: 'MapGIS 矢量瓦片服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/VectorTileServer',
     protocol: 'IGSRestVectorTile',
@@ -42,7 +45,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'IGSFeature',
+    type: LayerType.IGSFeature,
     label: 'MapGIS 要素服务(需要指定图层ID)',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/FeatureServer/{layerId}',
     protocol: 'IGSRestFeature',
@@ -51,7 +54,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'IGSImage',
+    type: LayerType.IGSImage,
     label: 'MapGIS 影像服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/ImageServer',
     protocol: 'IGSRestImage',
@@ -60,7 +63,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'WMS',
+    type: LayerType.WMS,
     label: 'OGC WMS',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WMSServer或者WMS标准格式',
     protocol: 'WMS',
@@ -69,7 +72,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'WMTS',
+    type: LayerType.WMTS,
     label: 'OGC WMTS',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WMTSServer或者WMTS标准格式',
     protocol: 'WMTS',
@@ -78,7 +81,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'WFS',
+    type: LayerType.WFS,
     label: 'OGC WFS',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/WFSServer或者WFS标准格式',
     protocol: 'WFS',
@@ -87,7 +90,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'ArcGISMapImage',
+    type: LayerType.ArcGISMapImage,
     label: 'ArcGIS 地图服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/arcgis/MapServer或者ArcGIS MapServer标准格式',
     protocol: 'ArcGISRestMapServer',
@@ -96,7 +99,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'ArcGISVectorTile',
+    type: LayerType.ArcGISVectorTile,
     label: 'ArcGIS 矢量瓦片服务',
     template:
       'http(s)://<server>:<port>/igs/rest/services/<serviceName>/arcgis/VectorTileServer或者ArcGIS VectorTileServer标准格式',
@@ -106,7 +109,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'IGSScene',
+    type: LayerType.IGSScene,
     label: 'MapGIS 场景服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/SceneServer',
     protocol: 'IGSRestScene',
@@ -115,7 +118,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'M3DModelCache',
+    type: LayerType.M3DModelCache,
     label: 'M3D 模型缓存服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/M3dServer或M3D根描述文件URL(.mcj)',
     protocol: 'IGSRestM3D',
@@ -124,7 +127,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'cesium3DTilesModelCache',
+    type: LayerType.cesium3DTilesModelCache,
     label: '3D Tiles服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3D Tiles服务标准格式',
     protocol: 'IGSRest3DTiles',
@@ -133,7 +136,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
     '3D': true
   },
   {
-    type: 'terrain',
+    type: LayerType.terrain,
     label: '地形缓存服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/TerrainServer或者地形缓存服务标准格式',
     protocol: 'IGSRestTerrain',
@@ -157,7 +160,7 @@ export const serviceSelectProps = {
     type: String
   },
   /**
-   * @description 服务类型，来自于@mapgis/webclient-common中LayerType的常量名
+   * @description 服务类型，来自于@mapgis/webclient-common中LayerType的常量值
    */
   serviceType: {
     type: String
