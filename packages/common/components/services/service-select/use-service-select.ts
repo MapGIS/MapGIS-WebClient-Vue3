@@ -3,6 +3,7 @@ import { reactive, toRefs, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import { SupportedServiceProtocolTypes } from './types'
 import type { ServiceSelectProps, ServiceSelectEmits } from './types'
+import { validURL } from '@mapgis/webclient-vue3-ui-utils'
 
 export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<ServiceSelectEmits>['emit']) => {
   // 状态数据
@@ -36,7 +37,11 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     // 是否需要服务令牌
     needServiceToken: props.tokenValue?.trim() ? true : false,
     // 服务列表选择框是否显示
-    serviceListVisible: false
+    serviceListVisible: false,
+    // 服务地址校验结果
+    serviceUrlStatus: '',
+    // 服务地址校验结果提示
+    serviceUrlHelp: ''
   })
 
   // 可显示的服务类型列表
@@ -104,7 +109,8 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
         tokenKey: state.serviceTokenKey,
         tokenValue: state.serviceTokenValue,
         tokenAttachType: state.tokenAttachType,
-        suggestServiceName: _getSuggestServiceName(state.serviceUrl, state.serviceType)
+        suggestServiceName: _getSuggestServiceName(state.serviceUrl, state.serviceType),
+        isServiceUrlValid: state.serviceUrlStatus === 'success' ? true : false
       })
     }
   )
@@ -150,6 +156,8 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     state.needServiceToken = state.serviceTokenValue?.trim() ? true : false
 
     state.serviceListVisible = false
+
+    handleValidateServiceUrl()
   }
 
   function _getSuggestServiceName(url, type) {
@@ -178,6 +186,21 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     return name
   }
 
+  function handleValidateServiceUrl() {
+    const value = state.serviceUrl?.trim()
+
+    if (!value) {
+      state.serviceUrlStatus = 'error'
+      state.serviceUrlHelp = '服务地址不能为空'
+    } else if (!validURL(value)) {
+      state.serviceUrlStatus = 'error'
+      state.serviceUrlHelp = '无效的服务地址'
+    } else {
+      state.serviceUrlStatus = 'success'
+      state.serviceUrlHelp = ''
+    }
+  }
+
   return {
     ...toRefs(state),
     // 计算属性
@@ -188,6 +211,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     handleServerConfigUseTokenChange,
     handleServerConfigSubmit,
     handleNeedServiceTokenChange,
-    handleServiceSelect
+    handleServiceSelect,
+    handleValidateServiceUrl
   }
 }

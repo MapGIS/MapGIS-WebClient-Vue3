@@ -87,11 +87,19 @@
           </a-popover>
         </div>
       </a-form-item>
-      <a-form-item :class="[ns.e('server-url')]" :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }">
+      <a-form-item
+        :class="[ns.e('service-url')]"
+        :labelCol="{ span: 0 }"
+        :wrapperCol="{ span: 24 }"
+        :validate-status="serviceUrlStatus"
+        :help="serviceUrlHelp"
+      >
         <a-textarea
           v-model:value="serviceUrl"
           :placeholder="currentServiceTypeItem?.template"
           :title="serviceUrl || currentServiceTypeItem?.template"
+          @blur="handleValidateServiceUrl"
+          @change="handleValidateServiceUrl"
         >
         </a-textarea>
       </a-form-item>
@@ -143,6 +151,8 @@ const {
   serverConfigVisible,
   needServiceToken,
   serviceListVisible,
+  serviceUrlStatus,
+  serviceUrlHelp,
   // 计算属性
   showServiceTypes,
   currentServiceTypeItem,
@@ -151,7 +161,8 @@ const {
   handleServerConfigUseTokenChange,
   handleServerConfigSubmit,
   handleNeedServiceTokenChange,
-  handleServiceSelect
+  handleServiceSelect,
+  handleValidateServiceUrl
 } = useServiceSelect(props, emit)
 </script>
 

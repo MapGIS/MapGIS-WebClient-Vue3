@@ -7,10 +7,13 @@
       }
     }
   }
-  &__server-url {
+  &__service-url {
     :deep(.ant-input-group-addon) {
       padding: 0;
       line-height: normal;
+    }
+    :deep(.ant-form-item-control) {
+      flex-direction: column !important;
     }
   }
   &__server-addon {

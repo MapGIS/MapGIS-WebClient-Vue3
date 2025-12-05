@@ -216,6 +216,7 @@ export const serviceSelectEmits = {
     tokenValue
     tokenAttachType
     suggestServiceName
+    isServiceUrlValid
   }) => isObject(serviceInfo)
 }
 
