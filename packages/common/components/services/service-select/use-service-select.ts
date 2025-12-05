@@ -1,7 +1,7 @@
 import { TokenAttachType } from '@mapgis/webclient-common'
 import { reactive, toRefs, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
-import { SupportedServiceProtocolTypes } from './types'
+import { SupportedServiceProtocolTypes, ThirdPartyServiceTypes } from './types'
 import type { ServiceSelectProps, ServiceSelectEmits } from './types'
 import { validURL } from '@mapgis/webclient-vue3-ui-utils'
 
@@ -47,7 +47,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
   // 可显示的服务类型列表
   const showServiceTypes = computed(() => {
     // 需要根据showMode进行过滤
-    return SupportedServiceProtocolTypes.filter(item => {
+    const servicesTypes = SupportedServiceProtocolTypes.filter(item => {
       if (props.showMode === 'all') {
         return true
       } else if (props.showMode === '2D') {
@@ -56,6 +56,22 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
         return item['3D']
       }
     })
+
+    if (props.supportThirdPartyServices) {
+      servicesTypes.push(
+        ...ThirdPartyServiceTypes.filter(item => {
+          if (props.showMode === 'all') {
+            return true
+          } else if (props.showMode === '2D') {
+            return item['2D']
+          } else if (props.showMode === '3D') {
+            return item['3D']
+          }
+        })
+      )
+    }
+
+    return servicesTypes
   })
 
   const currentServiceTypeItem = computed(() => {
@@ -64,6 +80,10 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
         return true
       }
     })
+  })
+
+  const isThirdPartyServiceType = computed(() => {
+    return ThirdPartyServiceTypes.some(item => item.type === state.serviceType)
   })
 
   const hasServiceRootUrl = computed(() => {
@@ -206,6 +226,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     // 计算属性
     showServiceTypes,
     currentServiceTypeItem,
+    isThirdPartyServiceType,
     hasServiceRootUrl,
     // 方法
     handleServerConfigUseTokenChange,

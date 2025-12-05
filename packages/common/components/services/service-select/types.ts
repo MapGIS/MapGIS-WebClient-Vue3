@@ -10,7 +10,7 @@ export interface ServiceTypeItem {
   label: string
   template: string
   protocol?: string
-  originalServiceType: string
+  originalServiceType?: string
   '2D': boolean
   '3D': boolean
 }
@@ -146,6 +146,17 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
   }
 ]
 
+// 三方类型列表
+export const ThirdPartyServiceTypes: ServiceTypeItem[] = [
+  {
+    type: LayerType.GeoJSON,
+    label: 'GeoJSON 服务',
+    template: 'http://<server>:<port>/<path>/*.geojson或其他返回GeoJSON的URL',
+    '2D': true,
+    '3D': true
+  }
+]
+
 export const serviceSelectProps = {
   /**
    * @description 服务根地址，形如：http(s)://<server>:<port>/igs/rest/services
@@ -197,6 +208,13 @@ export const serviceSelectProps = {
     type: String,
     default: 'all',
     validator: v => ['2D', '3D', 'all'].includes(v)
+  },
+  /**
+   * @description 是否支持第三方服务，第三方服务无法从服务器选择，只能输入
+   */
+  supportThirdPartyServices: {
+    type: Boolean,
+    default: false
   },
   /**
    * @description 服务选择下拉框宽度，单位像素
