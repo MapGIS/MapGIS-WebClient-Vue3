@@ -575,8 +575,8 @@ function parseBaseExpression(sql: string): BaseExpression | null {
         }
       }
 
-      // 统一不等于操作符为<>
-      const normalizedOp = op === '!=' ? '<>' : op
+      // 统一不等于操作符为!=
+      const normalizedOp = op === '<>' ? '!=' : op
 
       return createBaseExpression(field, normalizedOp, finalValue, valueType)
     }
