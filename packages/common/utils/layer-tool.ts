@@ -275,9 +275,9 @@ export const getLayerName = type => {
     case LayerType.webTile:
       return '网络瓦片图层'
     case LayerType.IGSImageTile:
-      return '网络瓦片图层'
-    case LayerType.IGSMapImage:
       return 'IGS影像服务瓦片图层'
+    case LayerType.IGSMapImage:
+      return 'IGS地图图片图层'
     case LayerType.ArcGISMapImage:
       return 'ArcGIS地图图片图层'
     case LayerType.IGSVectorTile:
@@ -301,7 +301,7 @@ export const getLayerName = type => {
     case LayerType.IGSScene:
       return 'IGS场景图层'
     case LayerType.M3DModelCache:
-      return 'M3D缓存图层'
+      return 'M3D模型缓存图层'
     case LayerType.terrain:
       return '地形图层'
     case LayerType.video:
@@ -318,4 +318,178 @@ export const getLayerName = type => {
     default:
       return '自定义图层'
   }
+}
+
+/**
+ * 清除地形图层
+ * @param {object} map 3D场景/地图对象，必填
+ */
+export const clearTerrain = map => {
+  if (!map) return
+
+  // 查找并删除所有地形图层
+  const terrainLayers = map.layers.filter((layer: any) => layer.type === 'terrain')
+
+  terrainLayers.forEach((layer: any) => {
+    map.remove(layer)
+  })
+}
+
+/**
+ * 添加图层
+ * @param {object} zondy zondy命名空间，必填
+ * @param {object} view 3D场景/地图视图对象，必填
+ * @param {object} map 3D场景/地图对象，必填
+ * @param {object} layerOptions 图层参数，必填
+ * @returns {object} 添加的图层对象
+ */
+export const addLayerByOptions = async (
+  zondy,
+  view,
+  map,
+  layerOptions: {
+    type
+    url
+    tokenKey?
+    tokenValue?
+    tokenAttachType?
+    tiledMap?
+    tiledImage?
+  }
+) => {
+  let newLayer = null
+  const { type, tiledMap, tiledImage } = layerOptions
+
+  switch (type) {
+    // IGServer地图服务
+    case LayerType.IGSMapImage:
+      if (tiledMap) {
+        newLayer = new zondy.layer.IGSTileLayer({ ...layerOptions })
+      } else {
+        newLayer = new zondy.layer.IGSMapImageLayer({ ...layerOptions })
+      }
+      break
+    // IGServer栅格瓦片服务
+    case LayerType.IGSTile:
+      newLayer = new zondy.layer.IGSTileLayer({ ...layerOptions })
+      break
+    // IGServer矢量瓦片服务
+    case LayerType.IGSVectorTile:
+      newLayer = new zondy.layer.IGSVectorTileLayer({ ...layerOptions })
+      break
+    // IGServer影像服务
+    case LayerType.IGSImage:
+      if (tiledImage) {
+        newLayer = new zondy.layer.IGSImageryTileLayer({ ...layerOptions })
+      } else {
+        newLayer = new zondy.layer.IGSImageryLayer({ ...layerOptions })
+      }
+      break
+    // IGServer影像服务（明确指定类型为瓦片型影像服务）
+    case LayerType.IGSImageTile:
+      newLayer = new zondy.layer.IGSImageryTileLayer({ ...layerOptions })
+      break
+    // IGServer要素服务
+    case LayerType.IGSFeature:
+      newLayer = new zondy.layer.IGSFeatureLayer({ ...layerOptions })
+      break
+    // OGC WMS服务
+    case LayerType.WMS:
+      newLayer = new zondy.layer.WMSLayer({ ...layerOptions })
+      break
+    // OGC WMTS服务
+    case LayerType.WMTS:
+      newLayer = new zondy.layer.WMTSLayer({ ...layerOptions })
+      break
+    // OGC WFS服务
+    case LayerType.WFS:
+      newLayer = new zondy.layer.WFSLayer({ ...layerOptions })
+      break
+    // ArcGIS地图服务
+    case LayerType.ArcGISMapImage:
+      if (tiledMap) {
+        newLayer = new zondy.layer.ArcGISTileLayer({ ...layerOptions })
+      } else {
+        newLayer = new zondy.layer.ArcGISMapImageLayer({ ...layerOptions })
+      }
+      break
+    // ArcGIS地图服务（明确指定类型为瓦片型地图服务）
+    case LayerType.ArcGISTile:
+      newLayer = new zondy.layer.ArcGISTileLayer({ ...layerOptions })
+      break
+    // ArcGIS矢量瓦片服务
+    case LayerType.ArcGISVectorTile:
+      newLayer = new zondy.layer.ArcGISMapVectorLayer({ ...layerOptions })
+      break
+    // GeoJSON服务
+    case LayerType.GeoJSON:
+      newLayer = new zondy.layer.GeoJSONLayer({ ...layerOptions })
+      break
+    // IGServer场景服务
+    case LayerType.IGSScene:
+      // 场景图层需要特殊处理，因为目前的goTo还不支持这个图层的自动跳转，所以需要自己处理
+      const sceneLayer = new zondy.layer.IGSSceneLayer({ ...layerOptions })
+      const loadedSceneLayer = await sceneLayer.load()
+
+      // 将第一个模型图层设置为自动跳转，如果存在嵌套组则继续向内查找
+      const firstM3dCacheLayer = _enableAutoResetForFirstM3dCache(zondy, loadedSceneLayer.activeScene.sublayers)
+
+      newLayer = firstM3dCacheLayer || sceneLayer
+      map.add(loadedSceneLayer)
+      // 提前返回
+      return newLayer
+    // IGServer M3D服务
+    case LayerType.M3DModelCache:
+      newLayer = new zondy.layer.M3DModelCacheLayer({
+        ...layerOptions
+      })
+      break
+    // 3D Tiles服务
+    case LayerType.cesium3DTilesModelCache:
+      newLayer = new zondy.layer.Cesium3DTilesCacheLayer({ ...layerOptions })
+      break
+    // 地形缓存服务
+    case LayerType.terrain:
+      // 删除已加载的地形
+      clearTerrain(map)
+      newLayer = new zondy.layer.TerrainCacheLayer({ ...layerOptions })
+      break
+    default:
+      break
+  }
+
+  if (newLayer) {
+    map.add(newLayer)
+
+    newLayer.once(LayerEventType.layerViewCreated, () => {
+      view.goTo({
+        layer: newLayer
+      })
+    })
+  }
+
+  return newLayer
+}
+
+function _enableAutoResetForFirstM3dCache(zondy, sublayers) {
+  if (!sublayers) return null
+
+  for (const sublayer of sublayers.items) {
+    if (sublayer.type === zondy.enum.SubLayerType.IGSSceneSubM3DCache) {
+      sublayer.extensionOptions = {
+        ...(sublayer.extensionOptions || {}),
+        autoReset: true
+      }
+
+      return sublayer
+    }
+
+    // 场景组内可能还包含子图层，递归继续查找
+    const foundLayer = _enableAutoResetForFirstM3dCache(zondy, sublayer.sublayers)
+    if (foundLayer) {
+      return foundLayer
+    }
+  }
+
+  return null
 }

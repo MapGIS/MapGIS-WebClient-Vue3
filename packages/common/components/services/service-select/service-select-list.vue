@@ -373,8 +373,6 @@ const resetScrollPosition = () => {
 
   nextTick(() => {
     if (scrollContainer.value) {
-      console.log(scrollContainer.value.scrollTop)
-      console.log(scrollContainer.value.scrollHeight, scrollContainer.value.clientHeight)
       scrollContainer.value.scrollTop = 0
     }
     // 延迟一点再次重置，确保生效

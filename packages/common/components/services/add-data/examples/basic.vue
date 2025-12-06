@@ -1,6 +1,6 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-add-data class="mapgis-component-panel"> </mapgis-add-data>
+    <mapgis-add-data class="mapgis-component-panel" @add="handleAddData"></mapgis-add-data>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="leaflet">leaflet</a-radio-button>
@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { WMTSLayer, Map } from '@mapgis/webclient-common'
+import { zondy, Map } from '@mapgis/webclient-common'
 
 const map = new Map()
 
@@ -33,25 +33,36 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
   let tiandituImgLayer = map.findLayerById(tiandituImg.id)
   if (!tiandituImgLayer) {
-    tiandituImgLayer = new WMTSLayer({ ...tiandituImg })
+    tiandituImgLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
     map.add(tiandituImgLayer)
   }
-  if (sceneView) {
-    sceneView.flyTo({
+
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [112.246, 31.072, 1200000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
+      center: [112.246, 31.072],
+      zoom: 5
+    })
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
       center: [112.246, 31.072],
       zoom: 5
     })
   }
+}
+
+function handleAddData(payload) {
+  console.log(payload)
 }
 </script>

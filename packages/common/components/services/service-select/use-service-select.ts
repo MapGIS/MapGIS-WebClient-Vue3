@@ -170,8 +170,13 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
 
   function handleServiceSelect({ url, token }) {
     state.serviceUrl = url
-    state.serviceTokenValue = token
-    state.serviceTokenKey = state.serviceRootTokenKey
+    if (token && token.trim() !== '') {
+      state.serviceTokenKey = state.serviceRootTokenKey
+      state.serviceTokenValue = token
+    } else {
+      state.serviceTokenKey = ''
+      state.serviceTokenValue = ''
+    }
     state.tokenAttachType = TokenAttachType.url
     state.needServiceToken = state.serviceTokenValue?.trim() ? true : false
 
