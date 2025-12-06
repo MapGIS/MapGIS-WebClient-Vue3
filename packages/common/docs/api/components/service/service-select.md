@@ -6,15 +6,15 @@ MapGIS服务选择组件。
 
 ## 基本用法
 
-<preview path="../../../../components/services/service-select/examples/basic.vue"></preview>
+<preview path="../../../../components/service/service-select/examples/basic.vue"></preview>
 
 ## 传入服务根地址
 
-<preview path="../../../../components/services/service-select/examples/url.vue"></preview>
+<preview path="../../../../components/service/service-select/examples/url.vue"></preview>
 
 ## 传入服务根地址和服务类型
 
-<preview path="../../../../components/services/service-select/examples/type.vue"></preview>
+<preview path="../../../../components/service/service-select/examples/type.vue"></preview>
 
 :::api
 

@@ -17,8 +17,8 @@ export * from './layer/label-style'
 export * from './query/attribute-filter'
 export * from './query/attribute-statistics'
 export * from './query/pick'
-export * from './services/service-select'
-export * from './services/add-data'
+export * from './service/service-select'
+export * from './service/add-data'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCommonComponents from './components'

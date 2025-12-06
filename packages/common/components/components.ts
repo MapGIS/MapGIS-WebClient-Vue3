@@ -19,8 +19,8 @@ import LabelStyle from './layer/label-style'
 import AttributeFilter from './query/attribute-filter'
 import AttributeStatistics from './query/attribute-statistics'
 import Pick from './query/pick'
-import ServiceSelect from './services/service-select'
-import AddData from './services/add-data'
+import ServiceSelect from './service/service-select'
+import AddData from './service/add-data'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')

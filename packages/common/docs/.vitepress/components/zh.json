@@ -64,7 +64,7 @@
   {
     "text": "服务",
     "collapsed": false,
-    "base": "/api/components/services/",
+    "base": "/api/components/service/",
     "items": [
       {
         "text": "ServiceSelect 服务选择",

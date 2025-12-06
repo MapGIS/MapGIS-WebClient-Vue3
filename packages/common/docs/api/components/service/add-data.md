@@ -8,7 +8,7 @@
 
 ## 基本用法
 
-<preview path="../../../../components/services/add-data/examples/basic.vue"></preview>
+<preview path="../../../../components/service/add-data/examples/basic.vue"></preview>
 
 :::api
 
