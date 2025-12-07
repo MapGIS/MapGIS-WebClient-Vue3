@@ -355,7 +355,8 @@ export const addLayerByOptions = async (
     tokenAttachType?
     tiledMap?
     tiledImage?
-  }
+  },
+  jump = true
 ) => {
   let newLayer = null
   const { type, tiledMap, tiledImage } = layerOptions
@@ -461,11 +462,13 @@ export const addLayerByOptions = async (
   if (newLayer) {
     map.add(newLayer)
 
-    newLayer.once(LayerEventType.layerViewCreated, () => {
-      view.goTo({
-        layer: newLayer
+    if (jump) {
+      newLayer.once(LayerEventType.layerViewCreated, () => {
+        view.goTo({
+          layer: newLayer
+        })
       })
-    })
+    }
   }
 
   return newLayer

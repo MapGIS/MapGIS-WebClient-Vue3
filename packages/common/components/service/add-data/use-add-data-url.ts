@@ -24,6 +24,7 @@ export const useAddDataUrl = (props: AddDataUrlProps, emit: SetupContext<AddData
     state.enabledAddData = false
 
     const layerOptions = {
+      title: state.serviceInfo.suggestServiceName,
       type: state.serviceInfo.serviceType,
       url: state.serviceInfo.serviceUrl,
       tokenKey: state.serviceInfo.tokenKey,

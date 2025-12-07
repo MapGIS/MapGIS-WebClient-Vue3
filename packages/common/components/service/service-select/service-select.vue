@@ -107,9 +107,13 @@
         >
         </a-textarea>
       </a-form-item>
-      <a-checkbox v-model:checked="needServiceToken" @change="handleNeedServiceTokenChange">
-        访问此服务需要令牌
-      </a-checkbox>
+      <a-form-item :class="[ns.e('server')]" :labelCol="{ span: 24 }" :wrapperCol="{ span: 0 }">
+        <template #label>
+          <a-checkbox v-model:checked="needServiceToken" @change="handleNeedServiceTokenChange">
+            访问此服务需要令牌
+          </a-checkbox>
+        </template>
+      </a-form-item>
       <template v-if="needServiceToken">
         <a-form-item label="令牌字段名">
           <a-input v-model:value="serviceTokenKey" placeholder="请输入令牌字段名" />
@@ -124,6 +128,7 @@
           </a-radio-group>
         </a-form-item>
       </template>
+      <slot></slot>
     </mapgis-ui-setting-form>
   </div>
 </template>

@@ -82,9 +82,9 @@ window.COMPONENTS_CONFIG = [
     ]
   },
   {
-    id: 'services',
+    id: 'service',
     name: '服务',
-    icon: 'view',
+    icon: 'service',
     children: [
       {
         component: 'MapgisServiceSelect',
@@ -133,7 +133,7 @@ window.COMPONENTS_CONFIG = [
   {
     id: 'plotting',
     name: '标绘',
-    icon: 'view',
+    icon: 'plot',
     children: [
       {
         component: 'MapgisBasicPlotting',
