@@ -192,12 +192,12 @@ window.COMPONENTS_CONFIG = [
   {
     id: 'simulation',
     name: '模拟仿真',
-    icon: 'specialEffects',
+    icon: 'simulation',
     children: [
       {
         component: 'Mapgis3dFluid',
         name: '流体仿真',
-        thumbnail: './images/components/specialEffects/particleSystem.png'
+        thumbnail: './images/components/simulation/fluid.png'
       }
     ]
   }

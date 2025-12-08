@@ -7,7 +7,10 @@
       size="default"
       :class="ns.e('form')"
     >
-      <mapgis-ui-group-tab title="流体源管理">
+      <mapgis-ui-group-tab
+        title="流体源管理"
+        tooltip="流体源定义了新流体如何被注入到模拟区域中，包括注入的位置、流量大小等。系统支持点流体源（局部注入）和全域流体源（全区域注入）。移除流体源仅停止新增流体，不影响已存在流体的后续演化"
+      >
         <template #handle>
           <div :class="[ns.em('origin', 'icon'), ns.e('flex-row')]">
             <mapgis-ui-icon-identity
@@ -19,12 +22,7 @@
               @click.stop="addFluid"
             >
             </mapgis-ui-icon-identity>
-            <a-popover
-              trigger="click"
-              :overlayClassName="ns.e('popover')"
-              :align="{ offset: [-170, 0] }"
-              placement="left"
-            >
+            <a-popover trigger="click" :overlayClassName="ns.e('popover')">
               <template #content>
                 <div v-if="fluidSourceList" :class="ns.e('source')">
                   <a-list
@@ -56,12 +54,7 @@
                     <template #renderItem="{ item, index }">
                       <a-list-item key="item.id" :class="[ns.e('item')]">
                         <span :class="ns.em('item', 'name')">{{ getFluidSourceName(item, index) }}</span>
-                        <a-popover
-                          trigger="click"
-                          :overlayClassName="ns.e('popover')"
-                          :align="{ offset: [-50, 0] }"
-                          placement="left"
-                        >
+                        <a-popover trigger="click" :overlayClassName="ns.e('popover')">
                           <template #content>
                             <FludSourceSetting
                               v-model:radius="item.radius"
@@ -88,7 +81,7 @@
                           @confirm="handleFluidSourceDelete(item)"
                         >
                           <mapgis-ui-icon-identity
-                            title="删除流体源后，只是流体总量不会增加，已经存在的流体不会消失"
+                            title="移除流体源仅停止新增流体，不影响已存在流体的后续演化"
                             :class="[ns.e('operation'), ns.em('item', 'icon')]"
                             icon="mapgis-delete"
                             :width="16"
@@ -116,7 +109,7 @@
                     >
                       <a-tooltip placement="bottom">
                         <template #title>
-                          <span>删除流体源后，只是流体总量不会增加，已经存在的流体不会消失</span>
+                          <span>移除流体源仅停止新增流体，不影响已存在流体的后续演化</span>
                         </template>
                         <a-button danger :disabled="!isSelectedFluidValid">删除</a-button>
                       </a-tooltip>
@@ -172,12 +165,7 @@
             </template>
           </a-select>
           <a-flex :class="[ns.em('color', 'icon')]">
-            <a-popover
-              trigger="click"
-              :overlayClassName="ns.e('popover')"
-              :align="{ offset: [-170, 0] }"
-              placement="left"
-            >
+            <a-popover trigger="click" :overlayClassName="ns.e('popover')">
               <template #content>
                 <div :class="[ns.em('color', 'setting')]">
                   <div style="text-align: left; padding-bottom: 4px">流体色表</div>
@@ -218,12 +206,7 @@
       <mapgis-ui-group-tab title="粒子效果">
         <template #handle>
           <div :class="[ns.e('particle'), ns.e('flex-row')]">
-            <a-popover
-              trigger="click"
-              :overlayClassName="ns.e('popover')"
-              :align="{ offset: [-170, 0] }"
-              placement="left"
-            >
+            <a-popover trigger="click" :overlayClassName="ns.e('popover')">
               <template #content>
                 <mapgis-ui-setting-form
                   layout="horizontal"
@@ -249,9 +232,9 @@
                       <span style="padding-right: 3px">消散速度</span>
                       <a-tooltip placement="topLeft">
                         <template #title>
-                          <span
-                            >控制流体粒子拖尾叠加的透明度，即控制每帧流体粒子轨迹消失的速度，透明度越高，消失得越快，流体粒子呈现出的轨迹越短</span
-                          >
+                          <span>
+                            控制流体粒子拖尾叠加的透明度，即控制每帧流体粒子轨迹消失的速度，透明度越高，消失得越快，流体粒子呈现出的轨迹越短
+                          </span>
                         </template>
                         <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
                       </a-tooltip>
@@ -300,12 +283,7 @@
       <mapgis-ui-group-tab title="白浪效果">
         <template #handle>
           <div :class="[ns.e('foam'), ns.e('flex-row')]">
-            <a-popover
-              trigger="click"
-              :overlayClassName="ns.e('popover')"
-              :align="{ offset: [-170, 0] }"
-              placement="left"
-            >
+            <a-popover trigger="click" :overlayClassName="ns.e('popover')">
               <template #content>
                 <mapgis-ui-setting-form
                   layout="horizontal"
@@ -390,15 +368,15 @@
     <mapgis-ui-setting-footer :divider="false">
       <a-tooltip placement="top">
         <template #title>
-          <span
-            >绘制仿真区域后，如果当前流体源类型是全域流体源，会默认添加；如果是点流体源，需要在仿真范围内点击鼠标左键自行添加</span
-          >
+          <span>
+            绘制仿真区域后，如果当前流体源类型是全域流体源，会默认添加；如果是点流体源，需要在仿真范围内点击鼠标左键自行添加
+          </span>
         </template>
         <a-button type="primary" @click="analysis">分析</a-button>
       </a-tooltip>
-      <a-button type="primary" @click="handleStartOrPause" :disabled="!startOrpauseEnabled">{{
-        isPaused ? '开始' : '暂停'
-      }}</a-button>
+      <a-button type="primary" @click="handleStartOrPause" :disabled="!startOrpauseEnabled">
+        {{ isPaused ? '开始' : '暂停' }}
+      </a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
@@ -432,16 +410,18 @@ const {
   speed,
   flowParticle,
   fluidFoam,
-  pagination,
   batchOperation,
-  isFluidSelected,
-  isSelectedFluidValid,
   allSelect,
   currentFluidColor,
+  isPaused,
+  pagination,
+  emptyImage,
+  // 计算属性
+  isFluidSelected,
+  isSelectedFluidValid,
   startOrpauseEnabled,
   addFluidSourceTitle,
-  isPaused,
-  emptyImage,
+  // 方法
   analysis,
   clearState,
   addFluid,

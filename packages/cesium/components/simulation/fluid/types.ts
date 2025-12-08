@@ -31,13 +31,12 @@ export interface IColorItem {
 export interface IFluidColorOption {
   id: string
   label: string
-  /** 深度-颜色映射表 */
-  value: IColorItem[]
+  value: IColorItem[] // 深度-颜色映射表
 }
 
 export const fluidProps = {
   /**
-   * @description 流体粒子效果
+   * @description 流体颜色表
    */
   fluidColorList: {
     type: definePropType<IFluidColorOption[]>(Array),

@@ -420,7 +420,7 @@ export const addLayerByOptions = async (
       break
     // ArcGIS矢量瓦片服务
     case LayerType.ArcGISVectorTile:
-      newLayer = new zondy.layer.ArcGISMapVectorLayer({ ...layerOptions })
+      newLayer = new zondy.layer.ArcGISVectorTileLayer({ ...layerOptions })
       break
     // GeoJSON服务
     case LayerType.GeoJSON:

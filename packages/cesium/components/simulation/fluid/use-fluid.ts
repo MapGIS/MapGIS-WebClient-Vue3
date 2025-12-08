@@ -1,4 +1,4 @@
-import { reactive, toRefs, watch, computed, toRaw } from 'vue'
+import { reactive, toRefs, watch, computed, toRaw, shallowReactive } from 'vue'
 import type { SetupContext } from 'vue'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
@@ -10,14 +10,16 @@ import type { FluidProps, FluidEmits, IColorItem } from './types'
 
 export const useFluid = (props: FluidProps, emit: SetupContext<FluidEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, zondy, Cesium, viewer } = useScene()
-  const { addPoint, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw, getGraphicsLayer } = useSketchEditor(
-    sceneView,
-    'cesium'
-  )
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPoint, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw, getGraphicsLayer } =
+    useSketchEditor(viewState)
 
   // 状态数据
   const state = reactive({
@@ -653,12 +655,14 @@ export const useFluid = (props: FluidProps, emit: SetupContext<FluidEmits>['emit
 
   return {
     ...toRefs(state),
+    emptyImage,
     pagination,
+    // 计算属性
     isFluidSelected,
     isSelectedFluidValid,
     startOrpauseEnabled,
     addFluidSourceTitle,
-    emptyImage,
+    // 方法
     analysis,
     clearState,
     addFluid,
