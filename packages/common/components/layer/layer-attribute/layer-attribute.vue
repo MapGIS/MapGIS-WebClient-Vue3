@@ -82,7 +82,7 @@
 
       <!-- 透明度类型 -->
       <template v-for="(config, key) in opacityUIConfig" :key="key">
-        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.opacity">
+        <a-form-item :key="key" :label="config.label" v-if="showOpacity && config.type === LayerAttributeType.opacity">
           <a-row>
             <a-col :span="11" :class="ns.e('opacity_slider')">
               <a-slider
@@ -610,6 +610,7 @@ const {
   checkedLayerId,
   // 下面是计算属性
   showLayerSelect,
+  showOpacity,
   // 下面是普通数据
   layerTypes,
   sublayerTypes,
