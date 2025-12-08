@@ -766,6 +766,26 @@ export const useLayerAttribute = (
     return true
   })
 
+  // 是否显示透明度设置
+  const showOpacity = computed(() => {
+    /*
+     * fix:子图层透明度设置无效
+     * 问题原因：动态出图图层子图层透明度无法设置，接口上不支持
+     * 修改说明: 动态出图图层子图层隐藏透明度设置，即IGS地图服务子图层、ArcGIS地图服务子图层、WMS服务子图层隐藏透明度设置
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 龚跃健 2025-12-08
+     */
+    if (
+      state.layerInfo &&
+      state.layerInfo.type &&
+      [SubLayerType.IGSMapImageSub, SubLayerType.ArcGISMapImageSub, SubLayerType.WMSSub].includes(state.layerInfo.type)
+    ) {
+      return false
+    }
+
+    return true
+  })
+
   // 监听layerId、sublayerId和layer的变化
   watch(
     [() => props.layerId, () => props.sublayerId, () => props.layer],
@@ -1309,6 +1329,7 @@ export const useLayerAttribute = (
     ...toRefs(state),
     // 下面是计算属性
     showLayerSelect,
+    showOpacity,
     // 下面是普通数据
     layerTypes,
     sublayerTypes,
