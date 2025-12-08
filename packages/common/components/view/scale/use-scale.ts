@@ -32,6 +32,8 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
 
     if (viewState.engine === EngineEnum.MapboxGL) {
       container = viewState.view.getInnerView().getContainer()
+    } else if (viewState.engine === EngineEnum.Leaflet) {
+      container = viewState.view.getInnerView().getContainer().parentElement
     } else if (viewState.engine === EngineEnum.Cesium) {
       container = viewState.view.getInnerView().container
     }
@@ -47,16 +49,12 @@ export const useScale = (props: ScaleProps, emit: SetupContext<ScaleEmits>['emit
   )
 
   onMounted(() => {
-    viewState.view.on(ViewEventType.viewChange, () => {
-      _updateScale()
-    })
+    viewState.view.on(ViewEventType.viewChange, _updateScale)
     _updateScale()
   })
 
   onUnmounted(() => {
-    viewState.view.off(ViewEventType.viewChange, () => {
-      _updateScale()
-    })
+    viewState.view.off(ViewEventType.viewChange, _updateScale)
   })
 
   /**

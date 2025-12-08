@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import type { SketchStyle } from '@mapgis/webclient-common'
 import {
   zondy,
@@ -9,7 +9,6 @@ import {
   SketchEditorEventType,
   SketchEditorToolEventType
 } from '@mapgis/webclient-common'
-import type { EngineType } from '@mapgis/webclient-vue3-common-utils'
 import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
 interface SpatialReference {
@@ -44,12 +43,7 @@ interface SketchCallbacks {
   createFeature?: (feature) => void
 }
 
-export const useSketchEditor = (
-  geoView: any,
-  engine: EngineType,
-  sketchOptions?: SketchOption,
-  sketchCallbacks?: SketchCallbacks
-) => {
+export const useSketchEditor = (viewState, sketchOptions?: SketchOption, sketchCallbacks?: SketchCallbacks) => {
   const { GraphicsLayer } = zondy.layer
   const {
     // 草图捕获配置项
@@ -101,6 +95,15 @@ export const useSketchEditor = (
    */
   let addFirstPointResolve: ((data) => void) | null = null
 
+  /**
+   * 监听viewState变化，重新初始化草图编辑器
+   */
+  watch(viewState, () => {
+    sketchEditor?.destroy()
+    sketchEditor = null
+    initSketchEditor()
+  })
+
   onMounted(() => {
     initSketchEditor()
   })
@@ -116,10 +119,10 @@ export const useSketchEditor = (
    */
   function initSketchEditor() {
     graphicsLayer = new GraphicsLayer()
-    geoView.graphicsLayers.add(graphicsLayer)
+    viewState.view.graphicsLayers.add(graphicsLayer)
 
     const option = {
-      view: geoView,
+      view: viewState.view,
       layer: graphicsLayer,
       snapOption,
       elevationInfo: {},
@@ -128,7 +131,7 @@ export const useSketchEditor = (
       isSimple
     }
 
-    switch (engine) {
+    switch (viewState.engine) {
       case EngineEnum.Leaflet:
         sketchEditor = new zondy.leaflet.tool.sketch.SketchEditor(option)
         break
@@ -190,6 +193,7 @@ export const useSketchEditor = (
   // 停止绘制
   function stopDraw() {
     sketchEditor?.stop()
+    sketchEditor?.setIsShowTip(false)
   }
 
   /**
@@ -227,6 +231,7 @@ export const useSketchEditor = (
    * @description 绘制点
    */
   function addPoint(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.point)
   }
 
@@ -234,6 +239,7 @@ export const useSketchEditor = (
    * @description 绘制线
    */
   function addPolyline(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.polyline)
   }
 
@@ -241,6 +247,7 @@ export const useSketchEditor = (
    * @description 绘制区
    */
   const addPolygon = (): void => {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.polygon)
   }
 
@@ -248,6 +255,7 @@ export const useSketchEditor = (
    * @description 绘制圆
    */
   function addCircle(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.circle)
   }
 
@@ -255,6 +263,7 @@ export const useSketchEditor = (
    * @description 绘制矩形
    */
   function addRectangle(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.rectangle)
   }
 
@@ -262,6 +271,7 @@ export const useSketchEditor = (
    * @description 绘制三角形
    */
   function addTriangle(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.polygon, { vertexNumber: 3 })
   }
 
@@ -269,6 +279,7 @@ export const useSketchEditor = (
    * @description 绘制文字
    */
   function addText(): void {
+    sketchEditor.setIsShowTip(true)
     sketchEditor.start(SketchDataType.text)
   }
 

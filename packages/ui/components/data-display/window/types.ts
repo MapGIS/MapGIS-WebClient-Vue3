@@ -36,7 +36,7 @@ export const windowProps = {
     default: 0
   },
   /**
-   * @description 是否展开
+   * @description 是否水平方向宽度展开或垂直方向高度展开到100%
    */
   expand: {
     type: Boolean,
@@ -106,7 +106,7 @@ export const windowProps = {
    */
   closeAction: { type: Boolean, default: true },
   /**
-   * @description 是否窗口范围内拖动
+   * @description 是否窗口范围内拖动，前提是可拖拽且非全屏、非展开
    */
   dragRange: { type: Boolean, default: true },
   /**

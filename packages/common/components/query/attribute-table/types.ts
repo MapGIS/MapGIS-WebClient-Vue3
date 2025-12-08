@@ -43,6 +43,20 @@ export const attributeTableBaseProps = {
   closable: {
     type: Boolean,
     default: false
+  },
+  /**
+   * @description 是否启用属性过滤，默认启用
+   */
+  enableFilter: {
+    type: Boolean,
+    default: true
+  },
+  /**
+   * @description 是否启用属性统计，默认启用
+   */
+  enableStatistics: {
+    type: Boolean,
+    default: true
   }
 }
 

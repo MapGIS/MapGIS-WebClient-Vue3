@@ -2,8 +2,12 @@
 import { computed, watch } from 'vue'
 import { setup } from '@storybook/vue3'
 
+import '@mapgis/webclient-common'
+import '@mapgis/webclient-leaflet-plugin'
+
 import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
+import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
 import MapGISLeafletComponents from '@mapgis/webclient-vue3-leaflet'
 
 import './storybook.css'
@@ -15,6 +19,7 @@ import '@mapgis/webclient-vue3-leaflet/dist/index.css'
 setup(app => {
   app.use(Antd)
   app.use(MapGISUIComponents)
+  app.use(MapGISCommonComponents)
   app.use(MapGISLeafletComponents)
 })
 
@@ -94,7 +99,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: []
+        order: ['地图', '图层', '查询', '标绘', '分析']
       }
     }
   }

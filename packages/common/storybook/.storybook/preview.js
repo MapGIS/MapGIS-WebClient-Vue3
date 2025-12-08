@@ -10,7 +10,8 @@ import Antd, { theme as antdTheme } from 'ant-design-vue'
 import MapGISUIComponents, { registerTokenToCSSVar } from '@mapgis/webclient-vue3-ui'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common'
 import { WebScene, ModelSetting, ModelStretch, ModelTransform } from '@mapgis/webclient-vue3-cesium'
-import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
+import { WebMap as MapboxGLWebMap } from '@mapgis/webclient-vue3-mapboxgl'
+import { WebMap as LeafletWebMap } from '@mapgis/webclient-vue3-leaflet'
 
 import './storybook.css'
 import 'ant-design-vue/dist/reset.css'
@@ -19,6 +20,7 @@ import '@mapgis/webclient-vue3-ui/dist/index.css'
 import '@mapgis/webclient-vue3-common/dist/index.css'
 import '@mapgis/webclient-vue3-cesium/dist/index.css'
 import '@mapgis/webclient-vue3-mapboxgl/dist/index.css'
+import '@mapgis/webclient-vue3-leaflet/dist/index.css'
 
 // 安装组件库
 setup(app => {
@@ -29,7 +31,8 @@ setup(app => {
   app.use(ModelSetting)
   app.use(ModelStretch)
   app.use(ModelTransform)
-  app.use(WebMap)
+  app.use(MapboxGLWebMap)
+  app.use(LeafletWebMap)
 })
 
 // 全局装饰器：用 ThemeProvider 包裹所有 Stories
@@ -108,7 +111,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: ['视图', '图层', '查询', '标绘', '分析']
+        order: ['视图', '图层', '服务', '查询', '标绘', '分析']
       }
     }
   }

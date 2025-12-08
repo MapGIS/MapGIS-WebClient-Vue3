@@ -39,6 +39,10 @@
       {
         "text": "SceneCompare 场景卷帘",
         "link": "scene-compare"
+      },
+      {
+        "text": "SceneModePicker 场景模式切换",
+        "link": "scene-mode-picker"
       }
     ]
   },

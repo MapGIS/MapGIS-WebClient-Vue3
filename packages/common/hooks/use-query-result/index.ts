@@ -39,6 +39,13 @@ export const useQueryResult = props => {
     state.elementId = uuid()
   })
 
+  /**
+   * 组件卸载前
+   */
+  onUnmounted(() => {
+    destroyAttributeTable()
+  })
+
   function tryOpenAttributeTable() {
     if (!state.queryResult.inAttributeTable) {
       return
@@ -64,9 +71,11 @@ export const useQueryResult = props => {
   function getAttributeTableMaxHeight(tableElement) {
     const viewContainerElement = getViewContainer()
     const tableContainerElement = getAttributeTableElement()
-    // 获取状态栏元素，cesium引擎和mapboxgl引擎，请确保classname与场景视图和地图视图组件中的元素一致
+    // 获取状态栏元素，cesium引擎、mapboxgl引擎、leaflet引擎，请确保classname与场景视图和地图视图组件中的元素一致
     const statusbarContainerElement =
-      getMapElement('cesium-viewer-statusbar-container') || getMapElement('mapboxgl-statusbar-container')
+      getMapElement('cesium-viewer-statusbar-container') ||
+      getMapElement('mapboxgl-statusbar-container') ||
+      getMapElement('leaflet-statusbar-container')
 
     if (state.queryResult.customAttributeTableMaxHeight) {
       return state.queryResult.customAttributeTableMaxHeight({
@@ -99,10 +108,6 @@ export const useQueryResult = props => {
     }
   }
 
-  onUnmounted(() => {
-    destroyAttributeTable()
-  })
-
   function destroyAttributeTable() {
     const containerElement = getAttributeTableElement()
 
@@ -116,11 +121,21 @@ export const useQueryResult = props => {
     }
   }
 
+  function updateAttributeTableStyle(style) {
+    const containerElement = getAttributeTableElement()
+
+    if (containerElement) {
+      // 更新样式
+      containerElement.setAttribute('style', style)
+    }
+  }
+
   return {
     ...toRefs(state),
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   }
 }

@@ -15,13 +15,15 @@
           :queryShowStyle="queryShowStyle"
           :customMaxHeight="customMaxHeight"
           :isActive="activeTabKey === getLayerProperty(sublayer.layer, 'id')"
+          :enableFilter="enableFilter"
+          :enableStatistics="enableStatistics"
           @attributeTableRowClick="emit('attributeTableRowClick', $event)"
           @attributeTableRowDoubleClick="emit('attributeTableRowDoubleClick', $event)"
           @beforePopupOpen="emit('beforePopupOpen', $event)"
           @afterPopupClosed="emit('afterPopupClosed', $event)"
         >
-          <template #toolbar>
-            <slot name="toolbar" />
+          <template #toolbar="toolbarProps">
+            <slot name="toolbar" v-bind="toolbarProps"></slot>
           </template>
         </mapgis-attribute-table>
       </a-tab-pane>

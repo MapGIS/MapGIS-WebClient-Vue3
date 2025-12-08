@@ -189,7 +189,7 @@ export const defaultQueryShowStyle = {
 
 ```javascript
 export interface QueryResultParams {
-  inAttributeTable: boolean // 是否显示查询结果在属性表中，默认是候为true
+  inAttributeTable: boolean // 是否显示查询结果在属性表中，默认是true
   style: string // 属性表样式，默认是'position: absolute; width: 100%; height: 50%;'
   position:
     | 'top-right'
@@ -200,7 +200,7 @@ export interface QueryResultParams {
     | 'center-center'
     | 'bottom-right'
     | 'bottom-left'
-    | 'bottom-center' // 属性表位置，默认时'bottom-center'
+    | 'bottom-center' // 属性表位置，默认是'bottom-center'
   customAttributeTableMaxHeight: ({ viewContainerElement, tableContainerElement, tableElement }) => number // 自定义属性表最大高度
 }
 ```

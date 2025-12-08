@@ -87,7 +87,7 @@
         <BarChartOutlined></BarChartOutlined>
       </template>
     </mapgis-ui-toolbar-command>
-    <mapgis-ui-toolbar-command title="过滤器" :hoverBordered="hoverBordered" :size="commandSize">
+    <mapgis-ui-toolbar-command title="属性过滤" :hoverBordered="hoverBordered" :size="commandSize">
       <template #icon>
         <FilterOutlined></FilterOutlined>
       </template>

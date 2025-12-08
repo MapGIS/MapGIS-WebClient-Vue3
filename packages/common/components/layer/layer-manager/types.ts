@@ -78,8 +78,16 @@ export const layerManagerProps = {
    * @type Array
    */
   layerOperations: {
-    type: Object as PropType<Record<string, LayerOperation>>,
+    type: Object as PropType<Record<string, LayerOperation[]>>,
     default: {}
+  },
+  /**
+   * @description 全局共享图层操作配置，用于统一修改特定操作在所有图层类型中的行为，例如可以统一修改attribute操作的行为，而不需要对每种图层类型分别配置，形如[{id,label,tip,icon,action,mode,supportedOriginLayerTypes,component}]，监听属性
+   * @type Array
+   */
+  sharedOperations: {
+    type: Array as PropType<LayerOperation[]>,
+    default: () => []
   },
   /**
    * @description 图层树高度，设置高度有助于提升渲染性能，非监听属性

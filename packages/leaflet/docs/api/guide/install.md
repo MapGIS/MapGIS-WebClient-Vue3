@@ -6,12 +6,30 @@
 
 ```
 # npm
+npm install ant-design-vue@^4.2.6
+npm install @mapgis/leaflet
+npm install @mapgis/webclient-common
+npm install @mapgis/webclient-leaflet-plugin
+npm install @mapgis/webclient-vue3-ui
+npm install @mapgis/webclient-vue3-common
 npm install @mapgis/webclient-vue3-leaflet
 
 # yarn
+yarn add ant-design-vue@^4.2.6
+yarn add @mapgis/leaflet
+yarn add @mapgis/webclient-common
+yarn add @mapgis/webclient-leaflet-plugin
+yarn add @mapgis/webclient-vue3-ui
+yarn add @mapgis/webclient-vue3-common
 yarn add @mapgis/webclient-vue3-leaflet
 
 # pnpm
+pnpm add ant-design-vue@^4.2.6
+pnpm add @mapgis/leaflet
+pnpm add @mapgis/webclient-common
+pnpm add @mapgis/webclient-leaflet-plugin
+pnpm add @mapgis/webclient-vue3-ui
+pnpm add @mapgis/webclient-vue3-common
 pnpm add @mapgis/webclient-vue3-leaflet
 ```
 

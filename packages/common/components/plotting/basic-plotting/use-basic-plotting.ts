@@ -8,7 +8,7 @@ import {
 } from './types'
 import { useView, useSketchEditor, useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
-import { zondy, GraphicsLayer, SketchStyle, LayerEventType, Extent } from '@mapgis/webclient-common'
+import { GraphicsLayer, SketchStyle, LayerEventType, Extent } from '@mapgis/webclient-common'
 
 const basicPlottingTitle = '标绘图层'
 
@@ -21,7 +21,7 @@ export const useBasicPlotting = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { viewState } = useView()
+  const { viewState, zondy } = useView()
   const { layerList, getLayerById, addLayer: addMapLayer, removeLayerById } = useLayers(viewState.view)
   const {
     addPoint,
@@ -38,8 +38,7 @@ export const useBasicPlotting = (
     setSnapOption,
     selectFeatureById
   } = useSketchEditor(
-    viewState.view,
-    viewState.engine,
+    viewState,
     { editable: true },
     {
       selectFeature: _selectGraphicCallBack,

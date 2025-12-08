@@ -1,7 +1,8 @@
-import { reactive, watch, onMounted, toRefs, toRaw } from 'vue'
+import { reactive, watch, onMounted, toRefs, onActivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneSettingProps, SceneSettingEmits } from './types'
 import { useScene, useStatusbar, useTimeline } from '@mapgis/webclient-vue3-cesium-hooks'
+import { cloneDeep } from 'lodash-es'
 
 export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<SceneSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -12,39 +13,40 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
   const { createTimeline, destroyTimeline, isTimelineVisible } = useTimeline()
 
+  // 初始化state为空对象，稍后通过initState函数来设置初始值
   const state = reactive({
     // 地球
-    earth: props.earth,
+    earth: undefined,
     // 大气效果（天空大气效果，区别与showGroundAtmosphere地面大气效果）
-    skyAtmosphere: props.skyAtmosphere,
+    skyAtmosphere: undefined,
     // 阴影效果
-    shadow: props.shadow,
+    shadow: undefined,
     // 深度检测
-    depthTest: props.depthTest,
+    depthTest: undefined,
     // 帧率
-    fps: props.fps,
+    fps: undefined,
     // 时间轴
-    timeline: props.timeline,
+    timeline: undefined,
     // 罗盘
-    compass: props.compass,
+    compass: undefined,
     // 缩放
-    zoom: props.zoom,
+    zoom: undefined,
     // 状态栏
-    statusbar: props.statusbar,
+    statusbar: undefined,
     // 视图模式
-    viewMode: props.viewMode,
+    viewMode: undefined,
     // 颜色校正
-    colorCorrection: props.colorCorrection,
+    colorCorrection: undefined,
     // 亮度
-    brightness: props.brightness,
+    brightness: undefined,
     // 对比度
-    contrast: props.contrast,
+    contrast: undefined,
     // 色调
-    hue: props.hue,
+    hue: undefined,
     // 饱和度
-    saturation: props.saturation,
+    saturation: undefined,
     // 曝光度
-    exposure: props.exposure,
+    exposure: undefined,
     // 地表自适应透明
     adaptiveTransparency: props.adaptiveTransparency,
     // 地表自适应透明参数
@@ -54,21 +56,21 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     // 地下模式参数
     undergroundParams: { ...props.undergroundParams },
     // 视野角度
-    fov: props.fov,
+    fov: undefined,
     //光照
-    lighting: props.lighting,
+    lighting: undefined,
     // 光照颜色
-    lightColor: props.lightColor,
+    lightColor: undefined,
     // 光照强度
-    lightIntensity: props.lightIntensity,
+    lightIntensity: undefined,
     // 光照模式
-    lightMode: props.lightMode,
+    lightMode: undefined,
     // 太阳
-    sun: props.sun,
+    sun: undefined,
     // 月亮
-    moon: props.moon,
+    moon: undefined,
     // 天空盒
-    skyBox: props.skyBox,
+    skyBox: undefined,
     // 云层
     cloud: props.cloud,
     // 云层参数
@@ -86,19 +88,19 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     // 雾参数
     fogParams: { ...props.fogParams },
     // 雾化
-    fogEffect: props.fogEffect,
+    fogEffect: undefined,
     // 雾化参数
-    fogEffectParams: { ...props.fogEffectParams },
+    fogEffectParams: props.fogEffectParams || {},
     // 黑白照片
     blackAndWhite: props.blackAndWhite,
     // 夜视效果
     nightVision: props.nightVision,
     // 场景泛光
-    bloom: props.bloom,
+    bloom: undefined,
     // 泛光亮度
-    bloomBrightness: props.bloomBrightness,
+    bloomBrightness: undefined,
     // 泛光对比度
-    bloomContrast: props.bloomContrast
+    bloomContrast: undefined
   })
 
   // 创建地表透明度对象
@@ -434,8 +436,52 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   )
 
   onMounted(() => {
+    initState()
     init()
   })
+
+  onActivated(() => {
+    refresh()
+  })
+
+  /**
+   * 初始化state: 先从viewer获取引擎状态,再用props覆盖
+   */
+  function initState() {
+    // 先调用refresh获取引擎自身的状态
+    refresh()
+
+    // 然后只用props中实际提供的值(不是undefined)来覆盖
+    if (props.earth !== undefined) state.earth = props.earth
+    if (props.skyAtmosphere !== undefined) state.skyAtmosphere = props.skyAtmosphere
+    if (props.shadow !== undefined) state.shadow = props.shadow
+    if (props.depthTest !== undefined) state.depthTest = props.depthTest
+    if (props.fps !== undefined) state.fps = props.fps
+    if (props.timeline !== undefined) state.timeline = props.timeline
+    if (props.compass !== undefined) state.compass = props.compass
+    if (props.zoom !== undefined) state.zoom = props.zoom
+    if (props.statusbar !== undefined) state.statusbar = props.statusbar
+    if (props.viewMode !== undefined) state.viewMode = props.viewMode
+    if (props.colorCorrection !== undefined) state.colorCorrection = props.colorCorrection
+    if (props.brightness !== undefined) state.brightness = props.brightness
+    if (props.contrast !== undefined) state.contrast = props.contrast
+    if (props.hue !== undefined) state.hue = props.hue
+    if (props.saturation !== undefined) state.saturation = props.saturation
+    if (props.exposure !== undefined) state.exposure = props.exposure
+    if (props.fov !== undefined) state.fov = props.fov
+    if (props.lighting !== undefined) state.lighting = props.lighting
+    if (props.lightMode !== undefined) state.lightMode = props.lightMode
+    if (props.lightColor !== undefined) state.lightColor = props.lightColor
+    if (props.lightIntensity !== undefined) state.lightIntensity = props.lightIntensity
+    if (props.sun !== undefined) state.sun = props.sun
+    if (props.moon !== undefined) state.moon = props.moon
+    if (props.skyBox !== undefined) state.skyBox = props.skyBox
+    if (props.fogEffect !== undefined) state.fogEffect = props.fogEffect
+    if (props.fogEffectParams !== undefined) state.fogEffectParams = { ...props.fogEffectParams }
+    if (props.bloom !== undefined) state.bloom = props.bloom
+    if (props.bloomBrightness !== undefined) state.bloomBrightness = props.bloomBrightness
+    if (props.bloomContrast !== undefined) state.bloomContrast = props.bloomContrast
+  }
 
   /**
    * 初始化
@@ -553,7 +599,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
    */
   function getSettingConfig() {
     refresh()
-    return toRaw(state)
+    return cloneDeep(state)
   }
 
   function setEarth(config) {
@@ -805,8 +851,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getAdaptiveTransparencyParams() {
     return {
-      distanceNear: state.adaptiveTransparencyParams.distanceNear,
-      distanceFar: state.adaptiveTransparencyParams.distanceFar
+      distanceNear: state.adaptiveTransparencyParams?.distanceNear,
+      distanceFar: state.adaptiveTransparencyParams?.distanceFar
     }
   }
 
@@ -842,8 +888,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getUndergroundParams() {
     return {
-      surfaceTransparency: state.undergroundParams.surfaceTransparency,
-      imageryAlphaIndependent: state.undergroundParams.imageryAlphaIndependent
+      surfaceTransparency: state.undergroundParams?.surfaceTransparency,
+      imageryAlphaIndependent: state.undergroundParams?.imageryAlphaIndependent
     }
   }
 
@@ -939,7 +985,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getCloudParams() {
     return {
-      speed: state.cloudParams.speed
+      speed: state.cloudParams?.speed
     }
   }
 
@@ -961,11 +1007,11 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getRainParams() {
     return {
-      speed: state.rainParams.speed,
-      alpha: state.rainParams.alpha,
-      angle: state.rainParams.angle,
-      rainLength: state.rainParams.rainLength,
-      factor: state.rainParams.factor
+      speed: state.rainParams?.speed,
+      alpha: state.rainParams?.alpha,
+      angle: state.rainParams?.angle,
+      rainLength: state.rainParams?.rainLength,
+      factor: state.rainParams?.factor
     }
   }
 
@@ -987,8 +1033,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getSnowParams() {
     return {
-      size: state.snowParams.size,
-      scale: state.snowParams.scale
+      size: state.snowParams?.size,
+      scale: state.snowParams?.scale
     }
   }
 
@@ -1010,8 +1056,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function getFogParams() {
     return {
-      alpha: state.fogParams.alpha,
-      fogcolor: state.fogParams.fogcolor
+      alpha: state.fogParams?.alpha,
+      fogcolor: state.fogParams?.fogcolor
     }
   }
 

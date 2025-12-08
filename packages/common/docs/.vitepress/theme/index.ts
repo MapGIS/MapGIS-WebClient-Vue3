@@ -16,6 +16,8 @@ import '@vitepress-demo-preview/component/dist/style.css'
 import 'ant-design-vue/dist/reset.css'
 import '@mapgis/cesium/Build/Cesium/Widgets/widgets.css'
 
+AntDesignContainer.inheritAttrs = false
+
 export default {
   extends: DefaultTheme,
   async enhanceApp({ app }: { app: App }) {
@@ -31,7 +33,8 @@ export default {
     const ModelSetting = (await import('@mapgis/webclient-vue3-cesium-components')).ModelSetting
     const ModelStretch = (await import('@mapgis/webclient-vue3-cesium-components')).ModelStretch
     const ModelTransform = (await import('@mapgis/webclient-vue3-cesium-components')).ModelTransform
-    const WebMap = (await import('@mapgis/webclient-vue3-mapboxgl-components')).WebMap
+    const MapboxGLWebMap = (await import('@mapgis/webclient-vue3-mapboxgl-components')).WebMap
+    const LeafletWebMap = (await import('@mapgis/webclient-vue3-leaflet-components')).WebMap
 
     app.use(Antd)
     app.use(MapGISUIComponents)
@@ -40,7 +43,8 @@ export default {
     app.use(ModelSetting)
     app.use(ModelStretch)
     app.use(ModelTransform)
-    app.use(WebMap)
+    app.use(MapboxGLWebMap)
+    app.use(LeafletWebMap)
 
     if (typeof window !== 'undefined') {
       // 需要提前加载该脚本，因为services.js需要用到

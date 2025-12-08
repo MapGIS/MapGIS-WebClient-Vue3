@@ -79,7 +79,7 @@ createApp(App).use(Antd).use(MapGISUIComponents).use(MapGISCommonComponents).use
             position: absolute;
             left: 12px;
             top: 12px;
-            z-index: 10;
+            z-index: 1000;
             background: rgba(255, 255, 255, 0.5);
             padding: 12px;
           "
@@ -97,7 +97,7 @@ import '@mapgis/webclient-vue3-cesium/dist/theme/scene-setting.css'
 </script>
 ```
 
-## 导入Cesium资源
+## 导入资源
 
 通过webpack、vite等工具实现资源的拷贝，以vite为例：
 
@@ -127,6 +127,10 @@ export default defineConfig({
         {
           src: 'node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/*',
           dest: 'webclient-cesium-plugin-resource'
+        },
+        {
+          src: 'node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*',
+          dest: 'webclient-common-resource'
         }
       ]
     })
