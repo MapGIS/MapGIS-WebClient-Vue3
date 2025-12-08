@@ -152,5 +152,16 @@
         "link": "particle-system"
       }
     ]
+  },
+  {
+    "text": "Simulation",
+    "collapsed": false,
+    "base": "/api/components/simulation/",
+    "items": [
+      {
+        "text": "Fluid 流体仿真",
+        "link": "fluid"
+      }
+    ]
   }
 ]

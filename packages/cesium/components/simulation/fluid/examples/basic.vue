@@ -1,0 +1,26 @@
+<template>
+  <mapgis-web-scene @load="handleLoad">
+    <mapgis-3d-fluid class="mapgis-component-panel"></mapgis-3d-fluid>
+  </mapgis-web-scene>
+</template>
+
+<script setup lang="ts">
+import { zondy } from '@mapgis/webclient-common'
+
+function handleLoad(payload) {
+  const sceneView = payload.sceneView
+  const map = payload.map
+
+  // 添加天地图
+  const tiandituImg = globalThis.getServiceURL('tiandituImg')
+  const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
+  map.add(baseLayer)
+
+  // 添加台湾地形
+  const taiwanTerrain = globalThis.getServiceURL('taiwanTerrain')
+  const taiwanTerrainLayer = new zondy.layer.IGSSceneLayer({ ...taiwanTerrain })
+  map.add(taiwanTerrainLayer)
+
+  sceneView.flyTo(taiwanTerrain.jump)
+}
+</script>
