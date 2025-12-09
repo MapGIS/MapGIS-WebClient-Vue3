@@ -16,4 +16,8 @@ export interface EngineContext {
     mapboxgl
     mapView?
   }
+  leaflet?: {
+    L
+    mapView?
+  }
 }

@@ -1,0 +1,220 @@
+.mapgis-3d-fluid {
+  overflow: visible;
+
+  &__source {
+    &--icon {
+      margin-right: 10px;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+      &:last-child {
+        margin-right: 0;
+      }
+    }
+  }
+
+  &__effect {
+    &--icon {
+      margin-right: 10px;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+
+  &__flex-row {
+    display: flex;
+  }
+
+  &__empty {
+    :deep(.ant-list-pagination) {
+      display: none;
+    }
+    &--image {
+      :deep(.ant-empty-image) {
+        img {
+          display: inline;
+        }
+      }
+      span {
+        color: var(--mapgis-color-text-secondary);
+      }
+    }
+  }
+
+  &__operation {
+    cursor: pointer;
+    margin-right: 12px;
+    color: var(--mapgis-color-text);
+    &--visible {
+      cursor: pointer;
+      margin-left: -12px;
+      padding-right: 8px;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--edit {
+      display: none;
+      cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &--delete {
+      display: none;
+      cursor: pointer;
+      padding-left: 12px;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+  }
+
+  &__color {
+    &--name {
+      flex: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    &--icon {
+      position: absolute;
+      right: 0;
+      .mapgis-3d-fluid__operation {
+        margin-right: 6px;
+        &:hover {
+          color: var(--mapgis-color-primary);
+        }
+        &--setting {
+          display: block;
+        }
+        &--reset {
+          padding-left: 0;
+          display: block;
+        }
+      }
+    }
+
+    &:hover {
+      .mapgis-3d-fluid__operation {
+        &--edit {
+          display: block;
+        }
+        &--delete {
+          display: block;
+        }
+      }
+    }
+
+    .mapgis-3d-fluid__operation {
+      margin-right: 0;
+    }
+  }
+
+  &__item {
+    padding: 0 2px;
+    &--visible {
+      color: var(--mapgis-color-primary);
+    }
+    > .mapgis-ui-icon-identity {
+      cursor: pointer;
+    }
+    &--icon {
+      display: none;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
+    }
+    &:hover {
+      background: var(--mapgis-color-fill-content);
+      .mapgis-3d-fluid__item--icon {
+        display: block;
+      }
+    }
+    &--name {
+      flex: 1;
+      padding: 0 8px;
+    }
+    &--hover {
+      background: var(--mapgis-color-fill-content-hover);
+    }
+  }
+  &__select {
+    display: none;
+    &--visible {
+      display: flex;
+    }
+  }
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mapgis-color-split);
+    :deep(.ant-btn) {
+      padding: 2px 10px;
+    }
+  }
+}
+
+.mapgis-ui-window {
+  :deep(.mapgis-ui-window__content--padding) {
+    padding-top: 6px;
+  }
+}
+
+.ant-popover-inner-content {
+  .mapgis-3d-fluid-setting {
+    width: 230px;
+  }
+  .mapgis-3d-fluid__effect-form {
+    width: 230px;
+  }
+  .mapgis-3d-fluid__color--setting {
+    width: 280px;
+  }
+  .mapgis-3d-fluid__source {
+    width: 230px;
+    :deep(.mapgis-3d-fluid__list.ant-list) {
+      .ant-list-items {
+        max-height: 50vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      li + li {
+        margin-top: 0;
+      }
+      .ant-list-header {
+        padding: 0 0 6px;
+      }
+      .ant-list-item {
+        padding: 2px;
+      }
+      .ant-list-pagination {
+        margin-block-start: 8px;
+        .ant-pagination {
+          &.ant-pagination-mini {
+            .ant-pagination-item,
+            .ant-pagination-prev,
+            .ant-pagination-next {
+              min-width: 18px;
+            }
+          }
+          .ant-pagination-item a {
+            padding: 0 4px;
+          }
+          .ant-pagination-total-text {
+            margin-inline-end: 4px;
+          }
+        }
+        ul {
+          margin: 0;
+        }
+      }
+    }
+  }
+}

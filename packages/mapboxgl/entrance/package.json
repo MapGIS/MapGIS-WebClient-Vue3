@@ -1,6 +1,6 @@
 {
   "name": "@mapgis/webclient-vue3-mapboxgl",
-  "version": "17.7.0",
+  "version": "17.7.12",
   "description": "MapGIS WebClient Vue3 MapboxGL by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
@@ -31,6 +31,7 @@
   },
   "peerDependencies": {
     "ant-design-vue": "^4.2.6",
+    "echarts": "^5.4.0",
     "vue": "^3.2.0"
   }
 }

@@ -25,4 +25,15 @@ export class IGSMapImageLayerService extends GroupLayerService {
 
     await saveAs(queryResult, fileName)
   }
+
+  async queryFeaturesInLayers(queryOptions: GroupLayerQueryOptions) {
+    const { geometry, distance, layerDefs } = queryOptions
+    const queryResult = await this.layer._mapServer.queryFeaturesInLayers({
+      geometry,
+      distance,
+      layerDefs
+    })
+
+    return queryResult?.data?.layers || []
+  }
 }

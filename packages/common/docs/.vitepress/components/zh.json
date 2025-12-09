@@ -62,6 +62,21 @@
     ]
   },
   {
+    "text": "服务",
+    "collapsed": false,
+    "base": "/api/components/service/",
+    "items": [
+      {
+        "text": "ServiceSelect 服务选择",
+        "link": "service-select"
+      },
+      {
+        "text": "AddData 添加数据",
+        "link": "add-data"
+      }
+    ]
+  },
+  {
     "text": "查询",
     "collapsed": false,
     "base": "/api/components/query/",
@@ -77,6 +92,18 @@
       {
         "text": "AttributeTable 属性表",
         "link": "attribute-table"
+      },
+      {
+        "text": "AttributeFilter 属性过滤",
+        "link": "attribute-filter"
+      },
+      {
+        "text": "AttributeStatistics 属性统计",
+        "link": "attribute-statistics"
+      },
+      {
+        "text": "Pick 拾取",
+        "link": "pick"
       }
     ]
   },

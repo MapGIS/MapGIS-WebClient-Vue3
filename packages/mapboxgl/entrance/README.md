@@ -80,3 +80,35 @@ import { WebMap } from '@mapgis/webclient-vue3-mapboxgl'
 import '@mapgis/webclient-vue3-mapboxgl/dist/theme/web-map.css'
 </script>
 ```
+
+## 导入资源
+
+通过webpack、vite等工具实现资源的拷贝，以vite为例：
+
+> 需要先安装vite-plugin-static-copy
+
+配置`vite.config.js`
+
+```js
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+import { viteStaticCopy } from 'vite-plugin-static-copy'
+
+export default defineConfig({
+  define: {
+    MAPGIS_BASE_URL: JSON.stringify('./')
+  },
+  plugins: [
+    vue(),
+    viteStaticCopy({
+      targets: [
+        {
+          src: 'node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*',
+          dest: 'webclient-common-resource'
+        }
+      ]
+    })
+  ]
+})
+```

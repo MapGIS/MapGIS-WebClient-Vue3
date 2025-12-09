@@ -9,7 +9,7 @@ setlocal
 
 call pnpm ui:publish
 call pnpm common:publish
-@REM call pnpm leaflet:publish
+call pnpm leaflet:publish
 call pnpm mapboxgl:publish
 call pnpm cesium:publish
 

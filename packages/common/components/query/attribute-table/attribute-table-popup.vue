@@ -47,7 +47,7 @@ const attributes = computed(() => {
 })
 </script>
 
-<style scoped lang="less">
+<style lang="less" scoped>
 .mapgis-attribute-table-popup {
   max-height: 200px;
   overflow: auto;

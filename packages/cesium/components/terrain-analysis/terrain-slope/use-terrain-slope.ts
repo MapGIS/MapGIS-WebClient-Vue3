@@ -166,7 +166,7 @@ export const useTerrainSlope = (props: TerrainSlopeProps, emit: SetupContext<Ter
     _destroyAnalysis()
     // 销毁弹窗
     if (popup) {
-      popup.destroy()
+      popup.closePopup()
       popup = null
     }
     // 停止绘制对象

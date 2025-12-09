@@ -104,8 +104,8 @@ const typeList = [
   },
   {
     type: LayerType.cesium3DTilesModelCache,
-    label: '3DTiles服务',
-    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3DTiles服务标准格式'
+    label: '3D Tiles服务',
+    template: 'http://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3D Tiles服务标准格式'
   }
 ]
 

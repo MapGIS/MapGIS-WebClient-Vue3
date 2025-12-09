@@ -16,6 +16,11 @@ import SymbolStyle from './layer/symbol-style'
 import AttributeTable from './query/attribute-table'
 import BasicPlotting from './plotting/basic-plotting'
 import LabelStyle from './layer/label-style'
+import AttributeFilter from './query/attribute-filter'
+import AttributeStatistics from './query/attribute-statistics'
+import Pick from './query/pick'
+import ServiceSelect from './service/service-select'
+import AddData from './service/add-data'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -36,7 +41,12 @@ const components: Plugin[] = [
   SymbolStyle,
   AttributeTable,
   BasicPlotting,
-  LabelStyle
+  LabelStyle,
+  AttributeFilter,
+  AttributeStatistics,
+  Pick,
+  ServiceSelect,
+  AddData
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -69,7 +79,12 @@ export {
   SymbolStyle,
   AttributeTable,
   BasicPlotting,
-  LabelStyle
+  LabelStyle,
+  AttributeFilter,
+  AttributeStatistics,
+  Pick,
+  ServiceSelect,
+  AddData
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

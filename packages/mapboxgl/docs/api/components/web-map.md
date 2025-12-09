@@ -34,17 +34,19 @@
 
 ### 事件
 
-| 事件名称 | 说明                     | 回调参数                                                          | 版本 |
-| -------- | ------------------------ | ----------------------------------------------------------------- | ---- |
-| load     | 地图视图组件加载完毕事件 | { zondy: zondy, mapboxgl: mapboxgl, mapView: MapView, map: Map \} |      |
+| 事件名称 | 说明                     | 回调参数                                                                          | 版本 |
+| -------- | ------------------------ | --------------------------------------------------------------------------------- | ---- |
+| load     | 地图视图组件加载完毕事件 | { zondy: zondy, mapboxgl: mapboxgl, mapViewMapboxgl: MapViewMapboxgl, map: Map \} |      |
 
-### 方法
+### provide
 
-| 名称     | 描述             | 版本 |
-| -------- | ---------------- | ---- |
-| zondy    | zondy命名空间    |      |
-| mapboxgl | mapboxgl命名空间 |      |
-| mapView  | MapView 对象     |      |
-| map      | Map 对象         |      |
+provide的是shallowRef对象，如果自己inject，需要使用.value
+
+| 名称            | 描述                 | 版本 |
+| --------------- | -------------------- | ---- |
+| zondy           | zondy命名空间        |      |
+| mapboxgl        | mapboxgl命名空间     |      |
+| mapViewMapboxgl | MapViewMapboxgl 对象 |      |
+| map             | Map 对象             |      |
 
 :::

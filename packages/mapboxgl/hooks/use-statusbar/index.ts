@@ -79,8 +79,10 @@ export const useStatusbar = () => {
   }
 
   function _updateZoom(mapView, _zoom) {
-    zoom = _zoom.toFixed(4)
-    _updateStatusbarText(mapView)
+    if (_zoom) {
+      zoom = _zoom.toFixed(4)
+      _updateStatusbarText(mapView)
+    }
   }
 
   function _updateStatusbarText(mapView) {

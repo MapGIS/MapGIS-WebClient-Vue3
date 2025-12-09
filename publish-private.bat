@@ -9,7 +9,7 @@ setlocal
 
 call pnpm ui:publish:private
 call pnpm common:publish:private
-@REM call pnpm leaflet:publish:private
+call pnpm leaflet:publish:private
 call pnpm mapboxgl:publish:private
 call pnpm cesium:publish:private
 

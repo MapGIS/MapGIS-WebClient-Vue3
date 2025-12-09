@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, watch, computed, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, onUnmounted, watch, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FlattenProps, FlattenEmits } from './types'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
@@ -11,9 +11,13 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
   // If the emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, Cesium, viewer, zondy } = useScene()
-  const { layerList, getInnerLayer, getLayerById } = useLayers(sceneView)
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(sceneView, 'cesium')
+  const { sceneViewCesium, Cesium, viewer, zondy } = useScene()
+  const { layerList, getInnerLayer, getLayerById } = useLayers(sceneViewCesium)
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
   const { LayerType } = zondy.enum
 
   // 状态数据
@@ -38,7 +42,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
         const m3dLayer = getLayerById(layer.id)
         const innerLayer = getInnerLayer(m3dLayer)
 
-        return innerLayer.version === '1.0' || innerLayer.version === '2.0'
+        return innerLayer?.version === '1.0' || innerLayer?.version === '2.0'
       }
       return layer.type === LayerType.cesium3DTilesModelCache
     })

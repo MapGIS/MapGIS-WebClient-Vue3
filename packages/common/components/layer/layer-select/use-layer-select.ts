@@ -51,6 +51,13 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
+   * 获取未选中的节点的innerLayers
+   */
+  function getUnSelectInnerLayers() {
+    return _collectSelectedLayers<Layer>(treeLayers.value, checkedLayerIdsArray, _getInnerLayerByRootId, true)
+  }
+
+  /**
    * 处理树数据：生成唯一key
    */
   function _transformTreeLayers(treeLayers: Layer[], parentKey = '') {
@@ -239,6 +246,26 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
   }
 
   /**
+   * 获取全部节点的key值
+   */
+  function _getAllNodeKeys(tree: Layer[]) {
+    const result = []
+    const traverse = nodes => {
+      nodes.forEach(node => {
+        if (node.sublayers && node.sublayers.length > 0) {
+          traverse(node.sublayers)
+        } else {
+          result.push(node.key)
+        }
+      })
+    }
+
+    traverse(tree)
+
+    return result
+  }
+
+  /**
    * 获取未选中图层的Id集合
    */
   function getUnselectedLayerIds() {
@@ -253,13 +280,29 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     return val
   }
 
+  /**
+   * 点击/取消全选按钮
+   */
+  function toggleCheckAll({ target }) {
+    if (target.checked) {
+      // 选中全部节点
+      checkedLayerIdsArray = _getAllNodeKeys(treeLayers.value)
+    } else {
+      checkedLayerIdsArray = []
+    }
+
+    emit('update:value', checkedLayerIdsArray)
+  }
+
   return {
     treeLayers,
     getSelectInnerLayers,
+    getUnSelectInnerLayers,
     getSelectLayers,
     getAllLayers,
     onChange,
     updateLayers,
-    getUnselectedLayerIds
+    getUnselectedLayerIds,
+    toggleCheckAll
   }
 }
