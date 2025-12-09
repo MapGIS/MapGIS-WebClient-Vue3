@@ -23,15 +23,21 @@
           </div>
         </a-form-item>
         <a-form-item label="分组字段">
-          <a-select placeholder="请选择分组字段" v-model:value="groupField">
-            <a-select-option v-for="field in fields" :key="field.name">
+          <a-select placeholder="请选择分组字段" v-model:value="groupField" @change="handleGroupFieldChange">
+            <a-select-option v-for="field in groupFieldOptions" :key="field.name" :disabled="field.disabled">
               <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
             </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="分组模式">
-          <a-select placeholder="请选择分组模式" v-model:value="groupMode">
-            <a-select-option v-for="item in groupModeOptions" :key="item.value" :value="item.value" :title="item.label">
+          <a-select placeholder="请选择分组模式" v-model:value="groupMode" @change="handleGroupModeChange">
+            <a-select-option
+              v-for="item in groupModeOptions"
+              :key="item.value"
+              :value="item.value"
+              :title="item.label"
+              :disabled="item.disabled"
+            >
               {{ item.label }}
             </a-select-option>
           </a-select>
@@ -46,15 +52,21 @@
             placeholder="请选择统计字段"
             :max-tag-count="2"
             allowClear
+            @change="handleStatisticsFieldsChange"
           >
-            <a-select-option v-for="field in fields" :key="field.name">
+            <a-select-option v-for="field in statisticsFieldOptions" :key="field.name" :disabled="field.disabled">
               <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
             </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="统计方式">
-          <a-select placeholder="请选择" v-model:value="statisticsType">
-            <a-select-option v-for="(item, index) in statisticsTypeOptions" :key="index" :value="item.value">
+          <a-select placeholder="请选择" v-model:value="statisticsType" @change="handleStatisticsTypeChange">
+            <a-select-option
+              v-for="(item, index) in statisticsTypeOptions"
+              :key="index"
+              :value="item.value"
+              :disabled="item.disabled"
+            >
               {{ item.label }}
             </a-select-option>
           </a-select>
@@ -155,7 +167,8 @@ const {
   selectedLayerId,
   layerTypes,
   sublayerTypes,
-  fields,
+  groupFieldOptions,
+  statisticsFieldOptions,
   groupField,
   groupMode,
   groupModeOptions,
@@ -180,6 +193,10 @@ const {
   statistics,
   clearState,
   handleLayerSelectChange,
+  handleGroupFieldChange,
+  handleGroupModeChange,
+  handleStatisticsFieldsChange,
+  handleStatisticsTypeChange,
   handleReturnStatisticsSetting,
   handleExportMenuClick
 } = useAttributeStatistics(props, emit, layerSelectRef)
