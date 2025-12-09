@@ -820,11 +820,7 @@ export const useLayerAttribute = (
    */
   function changeLayerAttribute(field) {
     if (layer) {
-      if (field === 'opacity') {
-        layer[field] = state.layerInfo[field] / 100
-      } else {
-        layer[field] = state.layerInfo[field]
-      }
+      layer[field] = state.layerInfo[field]
     }
   }
 

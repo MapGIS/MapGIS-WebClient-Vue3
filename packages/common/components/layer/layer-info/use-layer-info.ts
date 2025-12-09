@@ -234,10 +234,6 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       label: LayerIndoShowTitle.opacity,
       // 显示类型
       type: LayerInfoShowType.label,
-      // 对文本进行处理，以满足显示要求，可选项
-      formatFunction: (value: number) => {
-        return value * 100 + '%'
-      },
       // 如果有面板，则决定面板是否显示
       visible: false,
       // 是否显示复制按钮

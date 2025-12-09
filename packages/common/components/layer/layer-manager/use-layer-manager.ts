@@ -618,7 +618,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           isMultiChoosed: false,
           showTitle: false,
           showOpacity: false,
-          opacity: layer.opacity * 100,
+          opacity: layer.opacity,
           operationConfig: getLayerOperationConfigByLayerTypeString(
             state.layerOperations,
             layer.type,
@@ -716,7 +716,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
                 message.warning('图层中包含地图图片子图层，无法设置其透明度')
               }
             }
-            layer.opacity = opacity / 100
+            layer.opacity = opacity
           })
         }
       case LayerOperationType.visible:
