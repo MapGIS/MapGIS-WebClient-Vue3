@@ -198,6 +198,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dFluid',
         name: '流体仿真',
         thumbnail: './images/components/simulation/fluid.png'
+      },
+      {
+        component: 'Mapgis3dPondingSimulation',
+        name: '积水仿真',
+        thumbnail: './images/components/specialEffects/particleSystem.png'
       }
     ]
   }

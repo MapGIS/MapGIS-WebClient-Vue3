@@ -29,6 +29,7 @@ import SceneCompare from './scene/scene-compare'
 import ModelSetting from './layer/model-setting'
 import SceneModePicker from './scene/scene-mode-picker'
 import Fluid from './simulation/fluid'
+import PondingSimulation from './simulation/ponding-simulation'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -62,7 +63,8 @@ const components: Plugin[] = [
   SceneCompare,
   ModelSetting,
   SceneModePicker,
-  Fluid
+  Fluid,
+  PondingSimulation
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -108,7 +110,8 @@ export {
   SceneCompare,
   ModelSetting,
   SceneModePicker,
-  Fluid
+  Fluid,
+  PondingSimulation
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }
