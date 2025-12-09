@@ -28,6 +28,7 @@ export * from './layer/model-setting'
 export * from './scene/scene-mode-picker'
 export * from './simulation/fluid'
 export * from './simulation/ponding-simulation'
+export * from './simulation/flow-field'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCesiumComponents from './components'
