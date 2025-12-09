@@ -94,10 +94,12 @@ const {
   isPaused,
   timeMarks,
   polygonVisible,
-  maskParentDivElement,
   maskShow,
   maskText,
+  // 计算属性
+  maskParentDivElement,
   refreshEnabled,
+  // 方法
   refresh,
   setRainFallDaily,
   continueStartOrPause,

@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/PondingSimulation',
+  title: '模拟仿真/PondingSimulation 积水仿真',
   tags: ['autodocs'],
   argTypes: {}
 }

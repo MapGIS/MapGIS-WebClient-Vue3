@@ -199,9 +199,9 @@ export const useFluid = (props: FluidProps, emit: SetupContext<FluidEmits>['emit
 
   async function analysis() {
     if (viewer.terrainProvider) {
-      // 流体仿真目前仅支持SKT地形和MapGIS地形，不支持自带地形
+      // 流体仿真目前仅支持STK地形和MapGIS地形，不支持自带地形
       if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
-        return message.warning('使用流体仿真功能时，请添加一个SKT地形图层或者MapGIS地形图层！')
+        return message.warning('使用流体仿真功能时，请添加一个STK地形图层或者MapGIS地形图层！')
       }
     } else {
       return message.warning('请先添加一个地形图层！')

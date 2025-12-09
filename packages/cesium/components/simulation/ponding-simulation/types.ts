@@ -10,21 +10,19 @@ export enum RainFallLevelEnum {
 
 export const pondingSimulationProps = {
   /**
-   * @description 日降雨量
+   * @description 日降雨量（毫米）
    */
   rainFallDaily: {
     type: Number,
     default: 200
   },
-
   /**
-   * @description 降雨时间(h)
+   * @description 降雨时间（小时）
    */
   pondingTime: {
     type: Number,
     default: 24
   },
-
   /**
    * @description 积水颜色
    */
@@ -32,15 +30,13 @@ export const pondingSimulationProps = {
     type: String,
     default: 'rgba(149,232,249,0.5)'
   },
-
   /**
-   * @description 排水速度
+   * @description 排水速度（立方米/小时）
    */
   drainageSpeed: {
     type: Number,
     default: 0
   },
-
   /**
    * @description 是否显示绘制区域
    */

@@ -1,4 +1,4 @@
-import { reactive, toRefs, computed, watch, onDeactivated, onUnmounted } from 'vue'
+import { reactive, toRefs, computed, watch, onDeactivated, onUnmounted, shallowReactive } from 'vue'
 import type { SetupContext } from 'vue'
 import { RainFallLevelEnum } from './types'
 import type { PondingSimulationProps, PondingSimulationEmits } from './types'
@@ -13,16 +13,17 @@ export const usePondingSimulation = (
   emit: SetupContext<PondingSimulationEmits>['emit']
 ) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, Cesium, viewer, zondy } = useScene()
+  const { sceneViewCesium, Cesium, viewer, zondy } = useScene()
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
   const { getViewContainer } = useView()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
-  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, getGraphicsLayer } = useSketchEditor(
-    sceneView,
-    'cesium'
-  )
+  const { addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, getGraphicsLayer } = useSketchEditor(viewState)
 
   // 状态数据
   const state = reactive({
@@ -137,7 +138,7 @@ export const usePondingSimulation = (
 
   async function analysis() {
     if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
-      message.warning('使用积水仿真功能时，请添加一个SKT地形图层或者MapGIS地形图层！')
+      message.warning('使用积水仿真功能时，请添加一个STK地形图层或者MapGIS地形图层！')
       return
     }
 
@@ -562,8 +563,10 @@ export const usePondingSimulation = (
 
   return {
     ...toRefs(state),
+    // 计算属性
     maskParentDivElement,
     refreshEnabled,
+    // 方法
     refresh,
     continueStartOrPause,
     setRainFallDaily,
