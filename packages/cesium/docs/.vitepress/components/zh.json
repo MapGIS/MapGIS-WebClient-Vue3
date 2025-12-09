@@ -39,6 +39,10 @@
       {
         "text": "SceneCompare 场景卷帘",
         "link": "scene-compare"
+      },
+      {
+        "text": "SceneModePicker 场景模式切换",
+        "link": "scene-mode-picker"
       }
     ]
   },
@@ -135,6 +139,10 @@
       {
         "text": "ModelSection 剖面分析",
         "link": "model-section"
+      },
+      {
+        "text": "ModelExplosion 爆炸分析",
+        "link": "model-explosion"
       }
     ]
   },
@@ -150,13 +158,21 @@
     ]
   },
   {
-    "text": "Model",
+    "text": "模拟仿真",
     "collapsed": false,
-    "base": "/api/components/model/",
+    "base": "/api/components/simulation/",
     "items": [
       {
-        "text": "ModelExplosion 爆炸分析",
-        "link": "model-explosion"
+        "text": "Fluid 流体仿真",
+        "link": "fluid"
+      },
+      {
+        "text": "PondingSimulation 积水仿真",
+        "link": "ponding-simulation"
+      },
+      {
+        "text": "FlowField 流场可视化",
+        "link": "flow-field"
       }
     ]
   }

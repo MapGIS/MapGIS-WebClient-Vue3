@@ -21,8 +21,7 @@ export const useBasicMeasure = (props: BasicMeasureProps, emit: SetupContext<Bas
 
   const { viewState } = useView()
   const { addPolyline, addPolygon, asyncDrawWrapper, removeAllDraw, stopDraw, setSketchStyle } = useSketchEditor(
-    viewState.view,
-    viewState.engine,
+    viewState,
     { editable: false, elevationMode: ElevationMode.absoluteHeight }
   )
 

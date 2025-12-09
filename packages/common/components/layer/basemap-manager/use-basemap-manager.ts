@@ -1,4 +1,4 @@
-import { computed, onMounted, reactive, toRaw, toRefs, watch } from 'vue'
+import { computed, onMounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { BasemapManagerProps, BasemapManagerEmits } from './types'
 import { emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -138,7 +138,7 @@ export const useBasemapManager = (props: BasemapManagerProps, emit: SetupContext
    * @returns 底图列表
    */
   function getBasemapList() {
-    return toRaw(state.basemapList)
+    return cloneDeep(state.basemapList)
   }
 
   /**

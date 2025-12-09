@@ -179,7 +179,9 @@ export const useSceneMeasure = (
    * @description 点击清除按钮事件
    */
   function clearState() {
-    basicMeasureRef.value.clearState()
+    if (basicMeasureRef.value) {
+      basicMeasureRef.value.clearState()
+    }
   }
 
   /**

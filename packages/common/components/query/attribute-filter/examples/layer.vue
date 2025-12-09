@@ -23,7 +23,7 @@ const props = {
   layerId: 'hubei4326MapDoc',
   sublayerId: '0',
   filterExpression:
-    "(ID = 1 OR mpArea <> 2 OR mpPerimeter > 3) AND CODE = '429006' AND (NAME LIKE '%市' AND GDP2011 <= 1000 AND GDP2012 >= 800) AND (GDP2014 BETWEEN 500 AND 2000 AND GDP2015 NOT BETWEEN 2000 AND 3000 AND GDP2016 IS NULL AND 分类索引 IS NOT NULL AND 第一产业增加值2013 <= 500 AND 第一产业增加值2014 < 600 AND COLOR_INDEX <= 2) AND (mpLayer = 1)"
+    "(ID = 1 OR mpArea != 2 OR mpPerimeter > 3) AND CODE = '429006' AND (NAME LIKE '%市' AND GDP2011 <= 1000 AND GDP2012 >= 800) AND (GDP2014 BETWEEN 500 AND 2000 AND GDP2015 NOT BETWEEN 2000 AND 3000 AND GDP2016 IS NULL AND 分类索引 IS NOT NULL AND 第一产业增加值2013 <= 500 AND 第一产业增加值2014 < 600 AND COLOR_INDEX <= 2) AND (mpLayer = 1)"
 }
 
 const map = new Map()
@@ -44,8 +44,9 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
@@ -63,12 +64,17 @@ function handleLoad(payload) {
     map.add(hubei4326MapDocLayer)
   }
 
-  if (sceneView) {
-    sceneView.flyTo({
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [112.246, 31.072, 1200000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
+      center: [112.246, 31.072],
+      zoom: 5
+    })
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
       center: [112.246, 31.072],
       zoom: 5
     })

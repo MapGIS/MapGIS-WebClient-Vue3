@@ -34,8 +34,9 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
@@ -82,12 +83,17 @@ function handleLoad(payload) {
     map.add(graphicsLayer)
   }
 
-  if (sceneView) {
-    sceneView.flyTo({
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [113, 30, 20000000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
+      center: [113, 30],
+      zoom: 2
+    })
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
       center: [113, 30],
       zoom: 2
     })

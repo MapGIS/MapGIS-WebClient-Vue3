@@ -68,6 +68,7 @@ export default defineConfig({
       external: [
         'vue',
         'ant-design-vue',
+        'echarts',
         '@ant-design/icons-vue',
         '@mapgis/webclient-common',
         '@mapgis/webclient-vue3-ui-components'

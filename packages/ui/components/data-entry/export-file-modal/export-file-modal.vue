@@ -5,6 +5,8 @@
     :title="title"
     :width="360"
     :mask="false"
+    :okText="okText"
+    :cancelText="cancelText"
     @cancel="handleCancel"
     @ok="handleOk"
   >

@@ -1,11 +1,17 @@
-import { inject } from 'vue'
+import { inject, unref } from 'vue'
 
 export const useScene = () => {
-  const zondy = inject('zondy', null)
-  const Cesium = inject('Cesium', null)
-  const viewer = inject('viewer', null)
-  const sceneView = inject('sceneView', null)
-  const map = inject('map', null)
+  const zondyRef = inject('zondy', null)
+  const CesiumRef = inject('Cesium', null)
+  const viewerRef = inject('viewer', null)
+  const cesiumSceneViewRef = inject('sceneViewCesium', null)
+  const mapRef = inject('map', null)
 
-  return { zondy, Cesium, viewer, sceneView, map }
+  return {
+    zondy: unref(zondyRef),
+    Cesium: unref(CesiumRef),
+    viewer: unref(viewerRef),
+    sceneViewCesium: unref(cesiumSceneViewRef),
+    map: unref(mapRef)
+  }
 }

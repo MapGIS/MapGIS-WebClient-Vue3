@@ -8,7 +8,7 @@
 import { zondy } from '@mapgis/webclient-common'
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
+  const sceneViewCesium = payload.sceneViewCesium
   const map = payload.map
 
   // 添加天地图
@@ -21,6 +21,6 @@ function handleLoad(payload) {
   const taiwanTerrainLayer = new zondy.layer.IGSSceneLayer({ ...taiwanTerrain })
   map.add(taiwanTerrainLayer)
 
-  sceneView.flyTo(taiwanTerrain.jump)
+  sceneViewCesium.flyTo(taiwanTerrain.jump)
 }
 </script>

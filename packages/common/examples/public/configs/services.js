@@ -34,6 +34,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'dayanta',
+        title: '大雁塔 3D Tiles',
+        type: 'cesium-3dtiles-model-cache',
+        url: '/igs/rest/services/Scene/大雁塔3DTilesServer/3DTilesServer',
+        thumbnail: './images/services/commonLayers/dayanta.png',
+        state: 0
+      },
+      {
         id: 'hubei4326MapDoc',
         title: '湖北省4326地图文档',
         type: 'igs-map-image',
@@ -94,6 +102,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'world',
+        title: '世界影像',
+        type: 'igs-image',
+        url: '/igs/rest/services/Image/world/ImageServer',
+        thumbnail: './images/services/commonLayers/world.png',
+        state: 0
+      },
+      {
         id: 'hubei4326FeatureV2a',
         title: '湖北省4326要素服务V2a',
         type: 'igs-feature',
@@ -105,7 +121,7 @@ window.SERVICES_CONFIG = [
         id: 'hubei4326FeatureV2b',
         title: '湖北省4326要素服务V2b',
         type: 'igs-feature',
-        url: '/igs/rest/system/ResourceServer/tempData',
+        url: '/igs/rest/services/system/ResourceServer',
         gdbp: 'gdbp://MapGISLocalPlus/湖北省/ds/行政区/sfcls/湖北省市级区划',
         thumbnail: './images/services/commonLayers/hubei4326FeatureV2.png',
         state: 0

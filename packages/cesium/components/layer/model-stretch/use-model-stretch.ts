@@ -14,7 +14,7 @@ export const useModelStretch = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, zondy, Cesium } = useScene()
+  const { sceneViewCesium, zondy, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -166,7 +166,7 @@ export const useModelStretch = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: stretchLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         stretchLayer = result.layer

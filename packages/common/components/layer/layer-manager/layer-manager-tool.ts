@@ -1,3 +1,4 @@
+import type { LayerOperation } from './types'
 import { LayerOperationType, LayerShowMode } from './types'
 
 /**
@@ -602,6 +603,19 @@ const defaultLayerOperationSet = {
       LayerOperationType.delete
     ],
     showModes: {}
+  },
+  SubLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename,
+      LayerOperationType.delete
+    ],
+    showModes: {}
   }
 }
 
@@ -693,6 +707,8 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
       return 'UnknownLayer'
     case 'multiChooseLayer':
       return 'MultiChooseLayer'
+    case SubLayerType.baseSub:
+      return 'SubLayer'
     default:
       return null
   }
@@ -887,10 +903,15 @@ export const getLayerOperationComponent = (layerOperationType: LayerOperationTyp
  * 生成处理后的图层操作列表配置，props传入的可以覆盖默认的配置
  *
  * @param {Object} layerOperations props传入的图层操作列表配置
+ * @param {Array} sharedOperations 共享的图层操作列表配置
  * @param {Function} getActionFunction 操作项动作的方法
  * @return {Object} 处理后的图层操作列表配置
  * */
-export const getLayerOperations = (layerOperations: object, getActionFunction: Function): object => {
+export const getLayerOperations = (
+  layerOperations: object,
+  sharedOperations: Array<LayerOperation>,
+  getActionFunction: Function
+): object => {
   const defaultLayerOperations = {}
 
   Object.keys(defaultLayerOperationSet).forEach(opertionKey => {
@@ -928,10 +949,8 @@ export const getLayerOperations = (layerOperations: object, getActionFunction: F
     })
   })
 
-  // 如果传入的layerOperations为空，则使用默认的layerOperations
-  if (!layerOperations || Object.keys(layerOperations).length === 0) {
-    return defaultLayerOperations
-  } else {
+  // 如果传入的layerOperations不为空，则需要处理
+  if (layerOperations && Object.keys(layerOperations).length !== 0) {
     Object.keys(defaultLayerOperations).forEach(opertionKey => {
       // 需要覆盖或填充
       if (layerOperations[opertionKey]) {
@@ -943,8 +962,25 @@ export const getLayerOperations = (layerOperations: object, getActionFunction: F
         })
       }
     })
-    return defaultLayerOperations
   }
+
+  // 获取共享的图层操作列表配置，用于修改默认的图层操作列表配置
+  if (sharedOperations && sharedOperations.length !== 0) {
+    Object.keys(defaultLayerOperations).forEach(opertionKey => {
+      // 需要覆盖
+      defaultLayerOperations[opertionKey] = defaultLayerOperations[opertionKey].map(operation => {
+        // 获取共享的图层操作列表配置
+        const sharedOperation = sharedOperations.find(sharedOperation => sharedOperation.id === operation.id)
+        if (sharedOperation) {
+          operation = { ...operation, ...sharedOperation }
+        }
+
+        return operation
+      })
+    })
+  }
+
+  return defaultLayerOperations
 }
 
 /**

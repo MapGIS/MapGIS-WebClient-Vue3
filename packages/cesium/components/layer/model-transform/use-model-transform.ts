@@ -15,7 +15,7 @@ export const useModelTransform = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { sceneView, zondy, Cesium, viewer } = useScene()
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -47,7 +47,7 @@ export const useModelTransform = (
     // 模型变换图层标题对
     transformLayerTitlePair: { title: '', tip: '' },
     /*
-     * feat(7438):  模型变换等组件模型缓存类型要支持3DTiles
+     * feat(7438):  模型变换等组件模型缓存类型要支持3D Tiles
      * 修改说明: 图层选择树支持选择M3D图层、IGS场景图层-模型缓存子图以及Cesium3DTileSet图层
      * 版权所有: 武汉中地数码科技有限公司
      * 修改人: 杨琨 2025-7-22
@@ -360,7 +360,7 @@ export const useModelTransform = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: transformLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         transformLayer = result.layer

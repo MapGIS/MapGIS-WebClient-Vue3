@@ -1,5 +1,3 @@
-export * from './layer/model-setting'
-export * from './model/model-explosion'
 export * from './web-scene'
 export * from './scene/scene-setting'
 export * from './analysis3d/sightline'
@@ -26,6 +24,12 @@ export * from './layer/model-stretch'
 export * from './scene/scene-measure'
 export * from './layer/model-transform'
 export * from './scene/scene-compare'
+export * from './layer/model-setting'
+export * from './scene/scene-mode-picker'
+export * from './simulation/fluid'
+export * from './simulation/ponding-simulation'
+export * from './simulation/flow-field'
+export * from './model/model-explosion'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCesiumComponents from './components'

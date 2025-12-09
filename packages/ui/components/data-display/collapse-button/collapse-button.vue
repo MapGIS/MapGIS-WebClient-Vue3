@@ -1,7 +1,7 @@
 <template>
   <div :class="[ns.b()]">
     <span
-      :class="[ns.e('indicator'), ns.em('indicator', direction)]"
+      :class="[ns.e('indicator'), ns.em('indicator', direction), ghost && ns.em('indicator', 'ghost')]"
       :style="{ 'z-index': zIndex }"
       @click="handleClick"
     >

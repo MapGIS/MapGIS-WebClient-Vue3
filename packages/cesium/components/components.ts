@@ -27,6 +27,10 @@ import SceneMeasure from './scene/scene-measure'
 import ModelTransform from './layer/model-transform'
 import SceneCompare from './scene/scene-compare'
 import ModelSetting from './layer/model-setting'
+import SceneModePicker from './scene/scene-mode-picker'
+import Fluid from './simulation/fluid'
+import PondingSimulation from './simulation/ponding-simulation'
+import FlowField from './simulation/flow-field'
 import ModelExplosion from './model/model-explosion'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
@@ -60,6 +64,10 @@ const components: Plugin[] = [
   ModelTransform,
   SceneCompare,
   ModelSetting,
+  SceneModePicker,
+  Fluid,
+  PondingSimulation,
+  FlowField,
   ModelExplosion
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
@@ -105,6 +113,10 @@ export {
   ModelTransform,
   SceneCompare,
   ModelSetting,
+  SceneModePicker,
+  Fluid,
+  PondingSimulation,
+  FlowField,
   ModelExplosion
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore

@@ -1,12 +1,22 @@
 <template>
   <div :class="[ns.b()]">
     <a-space direction="vertical" :class="ns.e('expression')" :size="4">
-      <a-select v-model:value="expression.field" :dropdownMatchSelectWidth="false" @change="handleExpressionChange">
+      <a-select
+        v-model:value="expression.field"
+        placeholder="请选择字段"
+        :dropdownMatchSelectWidth="false"
+        @change="handleExpressionChange"
+      >
         <a-select-option v-for="field in validFields" :key="field.name">
           <span :title="field.alias || field.name"> {{ field.alias || field.name }}</span>
         </a-select-option>
       </a-select>
-      <a-select v-model:value="expression.operator" :dropdownMatchSelectWidth="false" @change="handleExpressionChange">
+      <a-select
+        v-model:value="expression.operator"
+        placeholder="请选择运算符"
+        :dropdownMatchSelectWidth="false"
+        @change="handleExpressionChange"
+      >
         <a-select-option v-for="operator in validOperators" :key="operator.value">
           <span :title="operator.label"> {{ operator.label }}</span>
         </a-select-option>
@@ -15,20 +25,25 @@
         <a-col :span="24">
           <a-row v-if="isBetweenOperator" :gutter="4" :class="ns.e('expression')">
             <a-col :span="12">
-              <a-input-number v-model:value="expression.value[0]" />
+              <a-input-number placeholder="起始值" v-model:value="expression.value[0]" />
             </a-col>
             <a-col :span="12">
-              <a-input-number v-model:value="expression.value[1]" />
+              <a-input-number placeholder="结束值" v-model:value="expression.value[1]" />
             </a-col>
           </a-row>
-          <a-input-number v-else-if="isNumberValue" v-model:value="expression.value" :class="ns.e('options')">
+          <a-input-number
+            v-else-if="isNumberValue"
+            placeholder="请输入值"
+            v-model:value="expression.value"
+            :class="ns.e('options')"
+          >
             <template #addonAfter v-if="isUniqueField">
               <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
                 <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>
               </a-select>
             </template>
           </a-input-number>
-          <a-input v-else v-model:value="expression.value" :class="ns.e('options')">
+          <a-input v-else placeholder="请输入值" v-model:value="expression.value" :class="ns.e('options')">
             <template #addonAfter v-if="isUniqueField">
               <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
                 <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>

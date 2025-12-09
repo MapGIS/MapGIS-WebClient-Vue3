@@ -20,14 +20,35 @@ const config = {
   },
   staticDirs: ['../../examples/public', '../public'],
   async viteFinal(config) {
-    const { mergeConfig } = await import('vite')
+    const path = await import('path')
+    const { mergeConfig, normalizePath } = await import('vite')
+    const { viteStaticCopy } = await import('vite-plugin-static-copy')
+
     // 添加需要预构建的库
     config.optimizeDeps = {
       ...config.optimizeDeps,
       include: [...(config.optimizeDeps?.include || []), '@mapgis/mapbox-gl-compare', '@mapbox/mapbox-gl-sync-move']
     }
     return mergeConfig(config, {
-      plugins: [vue()],
+      define: {
+        MAPGIS_BASE_URL: JSON.stringify('./')
+      },
+      plugins: [
+        vue(),
+        viteStaticCopy({
+          targets: [
+            {
+              src: normalizePath(
+                path.resolve(
+                  __dirname,
+                  '../../../../node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*'
+                )
+              ),
+              dest: 'webclient-common-resource'
+            }
+          ]
+        })
+      ],
       build: {
         chunkSizeWarningLimit: 4096,
         rollupOptions: {

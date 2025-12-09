@@ -1,6 +1,4 @@
-import { zondy } from '@mapgis/webclient-common'
-
-const { LayerType, SubLayerType } = zondy.enum
+import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
 /**
  * @description M3D模型缓存图层
@@ -10,7 +8,7 @@ export function isM3dCache(type: string) {
 }
 
 /**
- * @description cesium3DTiles模型缓存图层
+ * @description Cesium 3D Tiles模型缓存图层
  */
 export function isCesium3DTiles(type: string) {
   return type === LayerType.cesium3DTilesModelCache

@@ -4,9 +4,12 @@ import { zondy } from '@mapgis/webclient-common'
 
 const { SymbolType } = zondy.enum
 
+export const defaultQueryAttributeTableExpandedStyle = 'position: absolute; width: 100%; height: 50%;'
+export const defaultQueryAttributeTableCollapsedStyle = 'position: absolute; width: 100%; height: 0;z-index: 1200;'
+
 export const defaultQueryResult = {
   inAttributeTable: true,
-  style: 'position: absolute; width: 100%; height: 50%;',
+  style: defaultQueryAttributeTableExpandedStyle,
   position: 'bottom-center'
 }
 

@@ -14,13 +14,15 @@
 
 ### 属性
 
-| 参数      | 说明                                         | 类型    | 默认值 | 版本 |
-| --------- | -------------------------------------------- | ------- | ------ | ---- |
-| visible   | 对话框是否可见                               | boolean | false  |      |
-| title     | 标题                                         | string  |        |      |
-| fileTypes | 可选择的导出文件类型，形如['type1', 'type2'] | array   | []     |      |
-| fileName  | 默认的导出文件名                             | string  |        |      |
-| fileType  | 默认的导出文件类型                           | string  | shp    |      |
+| 参数       | 说明                                         | 类型    | 默认值 | 版本 |
+| ---------- | -------------------------------------------- | ------- | ------ | ---- |
+| visible    | 对话框是否可见                               | boolean | false  |      |
+| title      | 标题                                         | string  |        |      |
+| fileTypes  | 可选择的导出文件类型，形如['type1', 'type2'] | array   | []     |      |
+| fileName   | 默认的导出文件名                             | string  |        |      |
+| fileType   | 默认的导出文件类型                           | string  | shp    |      |
+| okText     | ok按钮文本                                   | string  | 确定   |      |
+| cancelText | cancel按钮文本                               | string  | 取消   |      |
 
 ### 事件
 

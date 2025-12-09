@@ -13,7 +13,7 @@ export const layerSelectProps = {
     default: () => []
   },
   /**
-   * @description 要选择的图层类型，默认为M3D模型缓存和cesium3DTiles模型缓存图层
+   * @description 要选择的图层类型，默认为M3D模型缓存和Cesium 3D Tiles模型缓存图层
    */
   layerTypes: {
     type: Array as PropType<string[]>,

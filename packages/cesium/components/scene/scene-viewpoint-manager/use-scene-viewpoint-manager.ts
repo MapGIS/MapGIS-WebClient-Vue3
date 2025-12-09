@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, toRaw, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneViewpointManagerProps, SceneViewpointManagerEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -162,7 +162,7 @@ export const useSceneViewpointManager = (
    * @returns 视点组列表
    */
   function getViewpoints() {
-    return toRaw(state.viewpoints)
+    return cloneDeep(state.viewpoints)
   }
 
   function clearState() {
