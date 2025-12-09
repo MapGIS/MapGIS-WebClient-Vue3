@@ -207,7 +207,7 @@ window.COMPONENTS_CONFIG = [
       {
         component: 'Mapgis3dFlowField',
         name: '流场可视化',
-        thumbnail: './images/components/specialEffects/particleSystem.png'
+        thumbnail: './images/components/simulation/flowField.png'
       }
     ]
   }

@@ -136,7 +136,7 @@ export const usePondingSimulation = (
     clearState()
   })
 
-  async function analysis() {
+  async function simulate() {
     if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
       message.warning('使用积水仿真功能时，请添加一个STK地形图层或者MapGIS地形图层！')
       return
@@ -570,7 +570,7 @@ export const usePondingSimulation = (
     refresh,
     continueStartOrPause,
     setRainFallDaily,
-    analysis,
+    simulate,
     clearState
   }
 }

@@ -151,7 +151,7 @@ export const ThirdPartyServiceTypes: ServiceTypeItem[] = [
   {
     type: LayerType.GeoJSON,
     label: 'GeoJSON 服务',
-    template: 'http://<server>:<port>/<path>/*.geojson或其他返回GeoJSON的URL',
+    template: 'http(s)://<server>:<port>/<path>/*.geojson或其他返回GeoJSON的URL',
     '2D': true,
     '3D': true
   }

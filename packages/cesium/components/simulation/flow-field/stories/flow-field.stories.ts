@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/FlowField',
+  title: '模拟仿真/FlowField 流场可视化',
   tags: ['autodocs'],
   argTypes: {}
 }

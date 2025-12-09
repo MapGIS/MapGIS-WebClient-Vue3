@@ -372,7 +372,7 @@
             绘制仿真区域后，如果当前流体源类型是全域流体源，会默认添加；如果是点流体源，需要在仿真范围内点击鼠标左键自行添加
           </span>
         </template>
-        <a-button type="primary" @click="analysis">分析</a-button>
+        <a-button type="primary" @click="simulate">仿真</a-button>
       </a-tooltip>
       <a-button type="primary" @click="handleStartOrPause" :disabled="!startOrpauseEnabled">
         {{ isPaused ? '开始' : '暂停' }}
@@ -422,7 +422,7 @@ const {
   startOrpauseEnabled,
   addFluidSourceTitle,
   // 方法
-  analysis,
+  simulate,
   clearState,
   addFluid,
   handleBatchOperationChange,
@@ -436,7 +436,7 @@ const {
 } = useFluid(props, emit)
 
 defineExpose({
-  analysis,
+  simulate,
   clearState
 })
 </script>

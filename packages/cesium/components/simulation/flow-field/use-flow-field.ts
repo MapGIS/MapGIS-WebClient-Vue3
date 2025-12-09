@@ -1,4 +1,4 @@
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { FlowFieldProps, FlowFieldEmits } from './types'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
@@ -7,7 +7,7 @@ import netcdfjs from 'netcdfjs'
 
 export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowFieldEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused constiable warning (ts(6133)).
-  // If the 'props' and 'emit' constiable starts being actually used in the future, please remove them.
+  // If the 'emit' constiable starts being actually used in the future, please remove them.
   void emit
 
   const { zondy, viewer } = useScene()
@@ -28,7 +28,7 @@ export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowField
     // 粒子运动速度
     speedFactor: props.speedFactor,
     // 服务地址
-    baseUrl: ''
+    baseUrl: props.serviceUrl
   })
 
   // 当前分析对象
@@ -59,9 +59,16 @@ export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowField
   )
 
   /**
+   * 组件卸载时执行
+   */
+  onUnmounted(() => {
+    clearState()
+  })
+
+  /**
    * 添加流场可视化
    * */
-  async function analysis() {
+  async function add() {
     if (state.baseUrl) {
       try {
         const data = await _loadNetCDF(state.baseUrl)
@@ -117,7 +124,7 @@ export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowField
       return
     }
 
-    currentWindAnalysis.fadeOpacity = state.fadeOpacity / 100
+    currentWindAnalysis.fadeOpacity = state.fadeOpacity
     currentWindAnalysis.particlesNumber = state.particlesNumber
     currentWindAnalysis.speedFactor = state.speedFactor
     currentWindAnalysis.lineWidth = state.lineWidth
@@ -135,7 +142,7 @@ export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowField
       //最大粒子数
       particlesNumber: state.particlesNumber,
       //拖尾透明度
-      fadeOpacity: state.fadeOpacity / 100,
+      fadeOpacity: state.fadeOpacity,
       //粒子速度因子
       speedFactor: state.speedFactor,
       //线宽
@@ -258,5 +265,5 @@ export const useFlowField = (props: FlowFieldProps, emit: SetupContext<FlowField
     }
   }
 
-  return { ...toRefs(state), analysis, clearState }
+  return { ...toRefs(state), add, clearState }
 }

@@ -3,13 +3,18 @@ import type { ExtractPropTypes } from 'vue'
 
 export const flowFieldProps = {
   /**
+   *  @description 服务地址
+   */
+  serviceUrl: {
+    type: String
+  },
+  /**
    *  @description 最大粒子数
    */
   particlesNumber: {
     type: Number,
     default: 150000
   },
-
   /**
    *  @description 最大粒子数设置的下限
    */
@@ -17,7 +22,6 @@ export const flowFieldProps = {
     type: Number,
     default: 0
   },
-
   /**
    *  @description 最大粒子数设置的上限
    */
@@ -25,15 +29,13 @@ export const flowFieldProps = {
     type: Number,
     default: 200000
   },
-
   /**
    *  @description 拖尾透明度
    */
   fadeOpacity: {
     type: Number,
-    default: 95
+    default: 0.95
   },
-
   /**
    *  @description 粒子速度因子
    */
@@ -41,7 +43,6 @@ export const flowFieldProps = {
     type: Number,
     default: 0.5
   },
-
   /**
    *  @description 线宽
    */

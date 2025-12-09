@@ -24,9 +24,9 @@
 
 | 名称               | 描述          | 版本 |
 | ------------------ | ------------- | ---- |
-| analysis           | 开始流体仿真  |      |
+| simulate           | 开始流体仿真  |      |
 | clearState         | 清除仿真结果  |      |
-| handleStartOrpause | 开始/暂停模拟 |      |
+| handleStartOrPause | 开始/暂停模拟 |      |
 
 ### IFluidColorOption
 

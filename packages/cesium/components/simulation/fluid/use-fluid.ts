@@ -197,7 +197,7 @@ export const useFluid = (props: FluidProps, emit: SetupContext<FluidEmits>['emit
     debouncedFluidFoamUpdate
   )
 
-  async function analysis() {
+  async function simulate() {
     if (viewer.terrainProvider) {
       // 流体仿真目前仅支持STK地形和MapGIS地形，不支持自带地形
       if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
@@ -663,7 +663,7 @@ export const useFluid = (props: FluidProps, emit: SetupContext<FluidEmits>['emit
     startOrpauseEnabled,
     addFluidSourceTitle,
     // 方法
-    analysis,
+    simulate,
     clearState,
     addFluid,
     getFluidSourceName,

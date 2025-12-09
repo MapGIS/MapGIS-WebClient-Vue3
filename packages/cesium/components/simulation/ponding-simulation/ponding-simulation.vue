@@ -58,7 +58,7 @@
       </template>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" @click="analysis">分析</a-button>
+      <a-button type="primary" @click="simulate">仿真</a-button>
       <a-button type="primary" @click="refresh" :disabled="!refreshEnabled">重新模拟</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
@@ -103,12 +103,12 @@ const {
   refresh,
   setRainFallDaily,
   continueStartOrPause,
-  analysis,
+  simulate,
   clearState
 } = usePondingSimulation(props, emit)
 
 defineExpose({
-  analysis,
+  simulate,
   clearState,
   refresh
 })
