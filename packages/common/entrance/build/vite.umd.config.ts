@@ -50,6 +50,7 @@ export default defineConfig({
       external: [
         'vue',
         'ant-design-vue',
+        'echarts',
         '@ant-design/icons-vue',
         '@mapgis/webclient-common',
         '@mapgis/webclient-vue3-ui-components'
@@ -58,7 +59,8 @@ export default defineConfig({
         exports: 'named',
         globals: {
           vue: 'Vue',
-          'ant-design-vue': 'antd'
+          'ant-design-vue': 'antd',
+          echarts: 'echarts'
         },
         assetFileNames: assetInfo => {
           if (assetInfo.name === 'style.css') return 'index.css'

@@ -34,18 +34,20 @@
 
 ### 事件
 
-| 事件名称 | 说明                     | 回调参数                                                                          | 版本 |
-| -------- | ------------------------ | --------------------------------------------------------------------------------- | ---- |
-| load     | 场景视图组件加载完毕事件 | { zondy: zondy, Cesium: Cesium, viewer: Viewer, sceneView: SceneView, map: Map \} |      |
+| 事件名称 | 说明                     | 回调参数                                                                                      | 版本 |
+| -------- | ------------------------ | --------------------------------------------------------------------------------------------- | ---- |
+| load     | 场景视图组件加载完毕事件 | { zondy: zondy, Cesium: Cesium, viewer: Viewer, sceneViewCesium: SceneViewCesium, map: Map \} |      |
 
 ### provide
 
-| 名称      | 描述              | 版本 |
-| --------- | ----------------- | ---- |
-| zondy     | zondy命名空间     |      |
-| Cesium    | Cesium命名空间    |      |
-| viewer    | Cesium.Viewer对象 |      |
-| sceneView | SceneView 对象    |      |
-| map       | Map 对象          |      |
+provide的是shallowRef对象，如果自己inject，需要使用.value
+
+| 名称            | 描述                 | 版本 |
+| --------------- | -------------------- | ---- |
+| zondy           | zondy命名空间        |      |
+| Cesium          | Cesium命名空间       |      |
+| viewer          | Cesium.Viewer对象    |      |
+| sceneViewCesium | SceneViewCesium 对象 |      |
+| map             | Map 对象             |      |
 
 :::

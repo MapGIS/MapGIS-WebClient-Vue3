@@ -1,14 +1,15 @@
-import { onMounted, reactive, toRefs, watch, toRaw } from 'vue'
+import { onMounted, reactive, toRefs, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { MapSettingProps, MapSettingEmits } from './types'
 import { useMap, useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
+import { cloneDeep } from 'lodash-es'
 
 export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSettingEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { mapboxgl, mapView } = useMap()
+  const { mapboxgl, mapViewMapboxgl } = useMap()
   const { createStatusbar, destroyStatusbar, isStatusbarVisible } = useStatusbar()
 
   const state = reactive({
@@ -67,7 +68,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    */
   function getSettingConfig() {
     _refresh()
-    return toRaw(state)
+    return cloneDeep(state)
   }
 
   /**
@@ -92,11 +93,11 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
   function _setStatusbar(config: boolean) {
     if (config !== undefined) {
       if (config) {
-        if (!isStatusbarVisible(mapView)) {
-          createStatusbar(mapView, false)
+        if (!isStatusbarVisible(mapViewMapboxgl)) {
+          createStatusbar(mapViewMapboxgl, false)
         }
       } else {
-        destroyStatusbar(mapView)
+        destroyStatusbar(mapViewMapboxgl)
       }
     }
   }
@@ -105,7 +106,7 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
    * 获取状态栏显隐
    */
   function _getStatusbar() {
-    return isStatusbarVisible(mapView)
+    return isStatusbarVisible(mapViewMapboxgl)
   }
 
   /**
@@ -129,15 +130,15 @@ export const useMapSetting = (props: MapSettingProps, emit: SetupContext<MapSett
     return str.charAt(0).toUpperCase() + str.slice(1)
   }
 
-  function _getMapboxGLMap(mapView) {
-    return mapView.getInnerView()
+  function _getMapboxGLMap(mapViewMapboxgl) {
+    return mapViewMapboxgl.getInnerView()
   }
 
   /**
    * 添加控件
    */
   function _setNavigationControl() {
-    const mapboxglMap = _getMapboxGLMap(mapView)
+    const mapboxglMap = _getMapboxGLMap(mapViewMapboxgl)
 
     if (mapboxglMap._controls.includes(nav)) {
       mapboxglMap.removeControl(nav)

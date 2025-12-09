@@ -12,6 +12,8 @@ import './palette.less'
 import '@vitepress-demo-preview/component/dist/style.css'
 import 'ant-design-vue/dist/reset.css'
 
+AntDesignContainer.inheritAttrs = false
+
 export default {
   extends: DefaultTheme,
   async enhanceApp({ app }: { app: App }) {
@@ -19,13 +21,26 @@ export default {
 
     app.component('demo-preview', AntDesignContainer)
 
+    await import('@mapgis/webclient-common')
+    await import('@mapgis/webclient-leaflet-plugin')
     const Antd = (await import('ant-design-vue')).default
     const MapGISUIComponents = (await import('@mapgis/webclient-vue3-ui-components')).default
+    const MapGISCommonComponents = (await import('@mapgis/webclient-vue3-common-components')).default
     const MapGISLeafletComponents = (await import('@mapgis/webclient-vue3-leaflet-components')).default
 
     app.use(Antd)
     app.use(MapGISUIComponents)
+    app.use(MapGISCommonComponents)
     app.use(MapGISLeafletComponents)
+
+    if (typeof window !== 'undefined') {
+      // 需要提前加载该脚本，因为services.js需要用到
+      await loadScript(import.meta.env.BASE_URL + 'configs/servers.js')
+      await Promise.all([
+        loadScript(import.meta.env.BASE_URL + 'js/util.js'),
+        loadScript(import.meta.env.BASE_URL + 'configs/services.js')
+      ])
+    }
   },
   Layout: defineComponent({
     setup() {
@@ -92,5 +107,24 @@ export default {
           }
         })
     }
+  })
+}
+
+function loadScript(src) {
+  return new Promise(resolve => {
+    const script = document.createElement('script')
+    script.src = src
+    script.onload = resolve
+    document.head.appendChild(script)
+  })
+}
+
+function loadStyle(href) {
+  return new Promise(resolve => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    link.onload = resolve
+    document.head.appendChild(link)
   })
 }

@@ -1,10 +1,15 @@
-import { inject } from 'vue'
+import { inject, unref } from 'vue'
 
 export const useMap = () => {
-  const zondy = inject('zondy', null)
-  const mapboxgl = inject('mapboxgl', null)
-  const mapView = inject('mapView', null)
-  const map = inject('map', null)
+  const zondyRef = inject('zondy', null)
+  const mapboxglRef = inject('mapboxgl', null)
+  const mapboxglMapViewRef = inject('mapViewMapboxgl', null)
+  const mapRef = inject('map', null)
 
-  return { zondy, mapboxgl, mapView, map }
+  return {
+    zondy: unref(zondyRef),
+    mapboxgl: unref(mapboxglRef),
+    mapViewMapboxgl: unref(mapboxglMapViewRef),
+    map: unref(mapRef)
+  }
 }

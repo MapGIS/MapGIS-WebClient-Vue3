@@ -21,6 +21,10 @@ export default defineConfig({
         {
           src: '../../../node_modules/@mapgis/webclient-cesium-plugin/dist/webclient-cesium-plugin-resource/*',
           dest: 'webclient-cesium-plugin-resource'
+        },
+        {
+          src: '../../../node_modules/@mapgis/webclient-common/dist/webclient-common-resource/*',
+          dest: 'webclient-common-resource'
         }
       ]
     })

@@ -39,6 +39,10 @@
       {
         "text": "SceneCompare 场景卷帘",
         "link": "scene-compare"
+      },
+      {
+        "text": "SceneModePicker 场景模式切换",
+        "link": "scene-mode-picker"
       }
     ]
   },
@@ -154,6 +158,10 @@
     "collapsed": false,
     "base": "/api/components/simulation/",
     "items": [
+      {
+        "text": "Fluid 流体仿真",
+        "link": "fluid"
+      },
       {
         "text": "PondingSimulation 积水仿真",
         "link": "ponding-simulation"

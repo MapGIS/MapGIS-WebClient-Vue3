@@ -19,13 +19,13 @@ if "%SERVER_IP%" == "" (
 
 call pnpm ui:build
 call pnpm common:build
-@REM call pnpm leaflet:build
+call pnpm leaflet:build
 call pnpm mapboxgl:build
 call pnpm cesium:build
 
 call pnpm ui:deploy %SERVER_IP%
 call pnpm common:deploy %SERVER_IP%
-@REM call pnpm leaflet:deploy %SERVER_IP%
+call pnpm leaflet:deploy %SERVER_IP%
 call pnpm mapboxgl:deploy %SERVER_IP%
 call pnpm cesium:deploy %SERVER_IP%
 

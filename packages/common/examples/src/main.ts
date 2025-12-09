@@ -8,7 +8,8 @@ import Antd from 'ant-design-vue'
 import MapGISUIComponents from '@mapgis/webclient-vue3-ui-components'
 import MapGISCommonComponents from '@mapgis/webclient-vue3-common-components'
 import { WebScene, ModelSetting, ModelStretch, ModelTransform } from '@mapgis/webclient-vue3-cesium-components'
-import { WebMap } from '@mapgis/webclient-vue3-mapboxgl-components'
+import { WebMap as MapboxGLWebMap } from '@mapgis/webclient-vue3-mapboxgl-components'
+import { WebMap as LeafletWebMap } from '@mapgis/webclient-vue3-leaflet-components'
 
 import App from './App.vue'
 
@@ -29,7 +30,8 @@ function start() {
   app.use(ModelSetting)
   app.use(ModelStretch)
   app.use(ModelTransform)
-  app.use(WebMap)
+  app.use(MapboxGLWebMap)
+  app.use(LeafletWebMap)
 
   dragDirective(app)
 

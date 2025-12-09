@@ -1,7 +1,7 @@
-import { ref, watch, provide, onMounted, toRaw } from 'vue'
+import { ref, watch, provide, onMounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
-import { Point, ViewEventType } from '@mapgis/webclient-common'
+import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
 import { MapViewMapboxgl } from '@mapgis/webclient-mapboxgl-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-mapboxgl-hooks'
 import mapboxgl from '@mapgis/mapbox-gl'
@@ -12,7 +12,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
 
   const initialized = ref(false)
   const selfCenter = ref<Point>(undefined)
-  let mapView
+  let mapViewMapboxgl
 
   watch(
     () => props.center,
@@ -22,8 +22,8 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
       } else {
         selfCenter.value = props.center
       }
-      if (mapView) {
-        mapView.setCenter(selfCenter.value)
+      if (mapViewMapboxgl) {
+        mapViewMapboxgl.setCenter(selfCenter.value)
       }
     },
     { immediate: true }
@@ -33,8 +33,8 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     () => props.map,
     val => {
       if (!val) return
-      if (mapView) {
-        mapView.setMap(toRaw(val))
+      if (mapViewMapboxgl) {
+        mapViewMapboxgl.setMap(val)
       }
     }
   )
@@ -42,8 +42,8 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   watch(
     () => props.extent,
     val => {
-      if (mapView) {
-        mapView.setExtent(val)
+      if (mapViewMapboxgl) {
+        mapViewMapboxgl.setExtent(val)
       }
     }
   )
@@ -51,8 +51,8 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   watch(
     () => props.scale,
     val => {
-      if (mapView) {
-        mapView.setScale(val)
+      if (mapViewMapboxgl) {
+        mapViewMapboxgl.setScale(val)
       }
     }
   )
@@ -60,8 +60,8 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   watch(
     () => props.zoom,
     val => {
-      if (mapView) {
-        mapView.setZoom(val)
+      if (mapViewMapboxgl) {
+        mapViewMapboxgl.setZoom(val)
       }
     }
   )
@@ -71,43 +71,45 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   })
 
   function init() {
-    mapView = new MapViewMapboxgl({
+    mapViewMapboxgl = new MapViewMapboxgl({
       ...props,
-      map: toRaw(props.map),
+      map: props.map,
       center: selfCenter.value,
       viewId: props.viewId
     })
 
     //提供给子组件
-    provide('zondy', globalThis.zondy)
-    provide('mapboxgl', mapboxgl)
-    provide('mapView', mapView)
-    provide('map', mapView.map)
+    provide('zondy', shallowRef(zondy))
+    provide('mapboxgl', shallowRef(mapboxgl))
+    provide('mapViewMapboxgl', shallowRef(mapViewMapboxgl))
+    provide('map', shallowRef(mapViewMapboxgl.map))
 
     // 初始化状态栏
     if (props.statusbar) {
-      createStatusbar(mapView)
+      createStatusbar(mapViewMapboxgl)
     }
 
     // 完成初始化
     initialized.value = true
 
-    mapView.on(ViewEventType.loaded, () => {
-      // 发送已加载事件
-      emit('load', {
-        zondy: globalThis.zondy,
-        mapboxgl,
-        mapView,
-        map: mapView.map
-      })
-    })
+    mapViewMapboxgl.on(ViewEventType.loaded, _handleViewLoadedEvent)
 
     // 发送初始化事件
     emit('initialized', {
-      zondy: globalThis.zondy,
+      zondy,
       mapboxgl,
-      mapView,
-      map: mapView.map
+      mapViewMapboxgl,
+      map: mapViewMapboxgl.map
+    })
+  }
+
+  function _handleViewLoadedEvent() {
+    // 发送已加载事件
+    emit('load', {
+      zondy,
+      mapboxgl,
+      mapViewMapboxgl,
+      map: mapViewMapboxgl.map
     })
   }
 

@@ -22,7 +22,7 @@
             {{ attributeQueryLayerTitlePair.title }}
           </div>
         </a-form-item>
-        <mapgis-ui-group-tab title="查询条件">
+        <mapgis-ui-group-tab title="查询条件" :isTitleBold="false">
           <template #handle>
             <mapgis-ui-iconfont
               type="mapgis-bianji"
@@ -118,7 +118,7 @@
                 type="primary"
                 :class="ns.e('symbol-button')"
                 size="small"
-                @click="handleaddSqlStrClick(symbol)"
+                @click="handleAddSqlStrClick(symbol)"
               >
                 {{ symbol }}
               </a-button>
@@ -153,6 +153,7 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
+      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" ghost />
       <mapgis-attribute-table-composer
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
@@ -196,6 +197,7 @@ const {
   queryOtherOptions,
   queryResult,
   attributeTableContainerElement,
+  attributeTableCollapsed,
   // 下面是普通数据
   feildTableColumn,
   fieldValueTableColumn,
@@ -210,7 +212,7 @@ const {
   handleShowAttributeFilterBuilderChange,
   handleAttributeQueryClick,
   handleClickFieldTable,
-  handleaddSqlStrClick,
+  handleAddSqlStrClick,
   handleGetFieldValueClick,
   handleClickFieldValueTable,
   handleClearAttributeFilterClick,

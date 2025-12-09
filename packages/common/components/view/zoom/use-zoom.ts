@@ -1,4 +1,4 @@
-import { reactive, onMounted, toRefs } from 'vue'
+import { reactive, toRefs } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ZoomProps, ZoomEmits } from './types'
 import { ZoomTypeEnum } from './types'
@@ -7,43 +7,33 @@ import { useView } from '@mapgis/webclient-vue3-common-hooks'
 
 export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { viewState } = useView()
 
   // 状态数据
   const state = reactive({
-    currentZoom: 0,
-    minZoom: 0,
-    maxZoom: 16
+    // mapboxgl级别吸附配置是否已配置到引擎上
+    mapboxglZoomSnapConfigured: false
   })
 
-  // 初始缩放级别
-  let initialZoom
-  // 初始视图中心
-  let initialCenter
-  // 初始范围
-  let initialExtent
-  // 是否第一次缩放
-  let isFirstZoom = true
-
-  /**
-   * 设置初始值
-   */
-  onMounted(() => _initResetValue())
+  // 缩放定时器
+  let zoomTimer = null
 
   /**
    * 放大
    */
-  function onZoomIn() {
+  function handleZoomIn() {
     switch (viewState.engine) {
       case EngineEnum.Cesium:
         _cesiumZoom(ZoomTypeEnum.ZoomIn)
         break
       case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomIn)
+        _mapboxglZoom(ZoomTypeEnum.ZoomIn)
+        break
+      case EngineEnum.Leaflet:
+        _leafletZoom(ZoomTypeEnum.ZoomIn)
         break
     }
   }
@@ -51,28 +41,41 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
   /**
    * 缩小
    */
-  function onZoomOut() {
+  function handleZoomOut() {
     switch (viewState.engine) {
       case EngineEnum.Cesium:
         _cesiumZoom(ZoomTypeEnum.ZoomOut)
         break
       case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomOut)
+        _mapboxglZoom(ZoomTypeEnum.ZoomOut)
+        break
+      case EngineEnum.Leaflet:
+        _leafletZoom(ZoomTypeEnum.ZoomOut)
         break
     }
   }
 
   /**
-   * 重置
+   * 连续放大
    */
-  function onZoomReset() {
-    switch (viewState.engine) {
-      case EngineEnum.Cesium:
-        _cesiumZoom(ZoomTypeEnum.ZoomReset)
-        break
-      case EngineEnum.MapboxGL:
-        _mapboxZoom(ZoomTypeEnum.ZoomReset)
-        break
+  function handleContinueZoomIn() {
+    zoomTimer = setInterval(() => handleZoomIn(), 50)
+  }
+
+  /**
+   * 连续缩小
+   */
+  function handleContinueZoomOut() {
+    zoomTimer = setInterval(() => handleZoomOut(), 50)
+  }
+
+  /**
+   * 清除缩放定时器
+   */
+  function handleClearZoomTimer() {
+    if (zoomTimer) {
+      clearInterval(zoomTimer)
+      zoomTimer = null
     }
   }
 
@@ -80,80 +83,94 @@ export const useZoom = (props: ZoomProps, emit: SetupContext<ZoomEmits>['emit'])
    * 引擎是cesium的zoom事件
    */
   function _cesiumZoom(zoomType: ZoomTypeEnum) {
-    _handleZoom(zoomType)
+    // 这里采用视线前后移动的方法来实现类似方法缩小的功能
+    const position = viewState.engineContext.cesium.viewer.camera.position
+    const cameraHeight =
+      viewState.engineContext.cesium.viewer.scene.globe.ellipsoid.cartesianToCartographic(position).height
+
+    const moveRate = cameraHeight / 20
+
+    if (zoomType === ZoomTypeEnum.ZoomIn) {
+      viewState.engineContext.cesium.viewer.camera.moveForward(moveRate)
+    } else {
+      viewState.engineContext.cesium.viewer.camera.moveBackward(moveRate)
+    }
+
+    // 下面的方法是传统的方法，但是在有视角的时候，单纯修改高度，视线会变化
+    // const { heading, pitch, roll } = viewState.engineContext.cesium.viewer.camera
+
+    // // 三维上缩放调整高度
+    // viewState.view.flyTo({
+    //   center: new zondy.geometry.Point({
+    //     coordinates: [
+    //       viewState.view.center.coordinates[0],
+    //       viewState.view.center.coordinates[1],
+    //       zoomType === ZoomTypeEnum.ZoomIn
+    //         ? viewState.view.center.coordinates[2] / 2
+    //         : viewState.view.center.coordinates[2] * 2
+    //     ]
+    //   }),
+    //   orientation: {
+    //     heading,
+    //     pitch,
+    //     roll
+    //   }
+    // })
   }
 
   /**
-   * 引擎是mapbox的zoom事件
+   * 引擎是mapboxgl的zoom事件
    */
-  function _mapboxZoom(zoomType: ZoomTypeEnum) {
-    _handleZoom(zoomType)
+  function _mapboxglZoom(zoomType: ZoomTypeEnum) {
+    // 当前级别
+    let zoom = viewState.view.zoom
+
+    // 如果开启了级别吸附
+    if (props.enableZoomSnap) {
+      if (!state.mapboxglZoomSnapConfigured && viewState.engineContext.mapboxgl) {
+        const mglMap = viewState.engineContext.mapboxgl.mapView.getInnerView()
+
+        if (mglMap) {
+          mglMap.scrollZoom.setWheelZoomRate(1)
+          mglMap.scrollZoom.setZoomRate(1)
+          mglMap.transform.resetZoomScale = false
+        }
+
+        state.mapboxglZoomSnapConfigured = true
+      }
+
+      zoom = Math.ceil(viewState.view.zoom)
+    }
+
+    _zoom(zoom, zoomType)
+  }
+
+  /**
+   * 引擎是leaflet的zoom事件
+   */
+  function _leafletZoom(zoomType: ZoomTypeEnum) {
+    _zoom(viewState.view.zoom, zoomType)
   }
 
   /**
    *  执行缩放
    */
-  function _handleZoom(zoomType: ZoomTypeEnum) {
-    switch (zoomType) {
-      case ZoomTypeEnum.ZoomIn:
-        state.currentZoom = Math.min(state.currentZoom + 1, state.maxZoom)
-        _setZoom()
-        break
-      case ZoomTypeEnum.ZoomOut:
-        state.currentZoom = Math.max(state.currentZoom - 1, state.minZoom)
-        _setZoom()
-        break
-      case ZoomTypeEnum.ZoomReset:
-        _resetZoom()
-      default:
-        break
-    }
-  }
-
-  /**
-   * 设置缩放级别, 这里不能用watch监听currentZoom，因为初始化的时候也会触发，会造成逻辑混乱
-   */
-  function _setZoom() {
-    isFirstZoom = false
-    viewState.view.setZoom(state.currentZoom)
-  }
-
-  /**
-   * 重置事件，回到初始值位置
-   */
-  function _resetZoom() {
-    isFirstZoom = false
-    state.currentZoom = initialZoom
-    viewState.view.goTo({ center: initialCenter, zoom: initialZoom, target: initialExtent })
-  }
-
-  /**
-   * 设置初始值，以便重置操作回到初始值
-   */
-  function _setInitialValue() {
-    initialZoom = viewState.view.zoom
-    initialCenter = viewState.view.center
-    initialExtent = viewState.view.extent
-    state.currentZoom = initialZoom
-    state.maxZoom = viewState.view.maxZoom ?? 20
-    state.minZoom = viewState.view.minZoom ?? 0
-  }
-
-  /**
-   * 设置初始值
-   * 这里需要调用两次_setInitialValue的原因是
-   * 1. 如果场景视图初始化有flyTo这样的动画，需要监听view-change,不然拿不到flyto之后的初始值
-   * 2. 如果视图先加载好了，再打开的zoom组件，view-change监听不到，需要直接调用一次
-   */
-  function _initResetValue() {
-    _setInitialValue()
-
-    viewState.view.once('view-change', () => {
-      if (isFirstZoom) {
-        _setInitialValue()
-      }
+  function _zoom(zoom, zoomType: ZoomTypeEnum) {
+    viewState.view.goTo({
+      center: viewState.view.center,
+      zoom:
+        zoomType === ZoomTypeEnum.ZoomIn
+          ? Math.min(zoom + 1, viewState.view.maxZoom ?? 19)
+          : Math.max(zoom - 1, viewState.view.minZoom ?? 0)
     })
   }
 
-  return { ...toRefs(state), onZoomIn, onZoomOut, onZoomReset }
+  return {
+    ...toRefs(state),
+    handleZoomIn,
+    handleZoomOut,
+    handleContinueZoomIn,
+    handleContinueZoomOut,
+    handleClearZoomTimer
+  }
 }

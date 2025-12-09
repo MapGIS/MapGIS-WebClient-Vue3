@@ -138,6 +138,7 @@ import {
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
+  IGSImageryLayer,
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
@@ -150,7 +151,7 @@ defineOptions({
   name: 'LayoutMain'
 })
 
-let mapView
+let mapViewMapboxgl
 const map = new Map()
 // 数据服务配置
 const servicesConfig = globalThis.getServciesConfig()
@@ -186,9 +187,9 @@ onMounted(() => {
 })
 
 function handleLoad(payload) {
-  mapView = payload.mapView
+  mapViewMapboxgl = payload.mapViewMapboxgl
 
-  mapView.flyTo({
+  mapViewMapboxgl.flyTo({
     center: [113, 30],
     zoom: 2
   })
@@ -284,6 +285,12 @@ function _addService(service) {
           ...options
         })
         break
+      // MapGIS 影像服务
+      case LayerType.IGSImage:
+        layer = new IGSImageryLayer({
+          ...options
+        })
+        break
       // OGC WMS
       case LayerType.WMS:
         layer = new WMSLayer({
@@ -296,9 +303,11 @@ function _addService(service) {
           ...options
         })
         break
+      // ArcGIS 地图服务
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      // GeoJSON
       case LayerType.GeoJSON:
         layer = new GeoJSONLayer({ ...options })
         break
@@ -331,18 +340,18 @@ function _jumpService(service) {
 
   if (service.jump !== undefined) {
     if (typeof service.jump === 'object') {
-      mapView.flyTo({
+      mapViewMapboxgl.flyTo({
         ...service.jump
       })
     } else if (typeof service.jump === 'boolean') {
       if (service.jump) {
-        mapView.goTo({
+        mapViewMapboxgl.goTo({
           layer
         })
       }
     }
   } else {
-    mapView.goTo({
+    mapViewMapboxgl.goTo({
       layer
     })
   }
@@ -425,7 +434,7 @@ function _jumpService(service) {
     right: 16px;
     width: 280px;
     max-height: calc(100% - 158px);
-    z-index: 10;
+    z-index: 1000;
     border-radius: 4px;
     padding: 12px;
     overflow: auto;
@@ -435,7 +444,7 @@ function _jumpService(service) {
     position: absolute;
     top: 128px;
     right: 16px;
-    z-index: 10;
+    z-index: 1000;
   }
 }
 </style>

@@ -1,0 +1,121 @@
+import { ref, watch, provide, onMounted, shallowRef } from 'vue'
+import type { SetupContext } from 'vue'
+import type { WebMapProps, WebMapEmits } from './types'
+import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
+import { MapViewLeaflet } from '@mapgis/webclient-leaflet-plugin'
+import { useStatusbar } from '@mapgis/webclient-vue3-leaflet-hooks'
+import L from '@mapgis/leaflet'
+import '@mapgis/leaflet/dist/leaflet.css'
+
+export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['emit']) => {
+  const { createStatusbar } = useStatusbar()
+
+  const initialized = ref(false)
+  const selfCenter = ref<Point>(undefined)
+  let mapViewLeaflet
+
+  watch(
+    () => props.center,
+    () => {
+      if (props.center instanceof Array) {
+        selfCenter.value = new Point({ coordinates: props.center })
+      } else {
+        selfCenter.value = props.center
+      }
+      if (mapViewLeaflet) {
+        mapViewLeaflet.setCenter(selfCenter.value)
+      }
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => props.map,
+    val => {
+      if (!val) return
+      if (mapViewLeaflet) {
+        mapViewLeaflet.setMap(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.extent,
+    val => {
+      if (mapViewLeaflet) {
+        mapViewLeaflet.setExtent(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.scale,
+    val => {
+      if (mapViewLeaflet) {
+        mapViewLeaflet.setScale(val)
+      }
+    }
+  )
+
+  watch(
+    () => props.zoom,
+    val => {
+      if (mapViewLeaflet) {
+        mapViewLeaflet.setZoom(val)
+      }
+    }
+  )
+
+  onMounted(() => {
+    init()
+  })
+
+  function init() {
+    mapViewLeaflet = new MapViewLeaflet({
+      zoomControl: false,
+      ...props,
+      map: props.map,
+      center: selfCenter.value,
+      viewId: props.viewId
+    })
+
+    //提供给子组件
+    provide('zondy', shallowRef(zondy))
+    provide('L', shallowRef(L))
+    provide('mapViewLeaflet', shallowRef(mapViewLeaflet))
+    provide('map', shallowRef(mapViewLeaflet.map))
+
+    // 初始化状态栏
+    if (props.statusbar) {
+      createStatusbar(mapViewLeaflet)
+    }
+
+    // 完成初始化
+    initialized.value = true
+
+    mapViewLeaflet.on(ViewEventType.loaded, _handleViewLoaded)
+
+    // 发送初始化事件
+    emit('initialized', {
+      zondy,
+      L,
+      mapViewLeaflet,
+      map: mapViewLeaflet.map
+    })
+  }
+
+  /**
+   * 视图加载完成事件
+   */
+  function _handleViewLoaded() {
+    // 发送已加载事件
+    emit('load', {
+      zondy,
+      L,
+      mapViewLeaflet,
+      map: mapViewLeaflet.map
+    })
+  }
+
+  return { initialized }
+}

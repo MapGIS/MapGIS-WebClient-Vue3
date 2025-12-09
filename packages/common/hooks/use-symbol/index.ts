@@ -1,8 +1,9 @@
-import { reactive, toRefs, computed, watch, inject } from 'vue'
+import { reactive, toRefs, computed, watch } from 'vue'
 import { formatSymbol } from '@mapgis/webclient-vue3-common-utils'
+import { useView } from '../use-view'
 
 export const useSymbol = (props, emit) => {
-  const zondy = inject('zondy', null)
+  const { zondy } = useView()
   const { SymbolType } = zondy.enum
 
   // 状态数据

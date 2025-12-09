@@ -3,6 +3,7 @@
     <mapgis-layer-attribute class="mapgis-component-panel"></mapgis-layer-attribute>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
+        <a-radio-button value="leaflet">leaflet</a-radio-button>
         <a-radio-button value="mapboxgl">mapboxgl</a-radio-button>
         <a-radio-button value="cesium">cesium</a-radio-button>
       </a-radio-group>
@@ -20,6 +21,8 @@ let engine = ref('cesium')
 
 const viewComponentName = computed(() => {
   switch (engine.value) {
+    case 'leaflet':
+      return 'MapgisLeafletWebMap'
     case 'mapboxgl':
       return 'MapgisMapboxglWebMap'
     case 'cesium':
@@ -30,8 +33,9 @@ const viewComponentName = computed(() => {
 })
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
-  const mapView = payload.mapView
+  const sceneViewCesium = payload.sceneViewCesium
+  const mapViewMapboxgl = payload.mapViewMapboxgl
+  const mapViewLeaflet = payload.mapViewLeaflet
 
   // 添加天地图
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
@@ -49,12 +53,17 @@ function handleLoad(payload) {
     map.add(hubei4326FeatureLayer)
   }
 
-  if (sceneView) {
-    sceneView.flyTo({
+  if (sceneViewCesium) {
+    sceneViewCesium.flyTo({
       center: [112.246, 31.072, 1200000]
     })
-  } else if (mapView) {
-    mapView.flyTo({
+  } else if (mapViewMapboxgl) {
+    mapViewMapboxgl.flyTo({
+      center: [112.246, 31.072],
+      zoom: 5
+    })
+  } else if (mapViewLeaflet) {
+    mapViewLeaflet.flyTo({
       center: [112.246, 31.072],
       zoom: 5
     })

@@ -3,8 +3,8 @@ import { isScene } from '@mapgis/webclient-vue3-common-utils'
 import type { Layer } from '@mapgis/webclient-vue3-common-utils'
 import { LayerEventType } from '@mapgis/webclient-common'
 
-export const useLayers = (geoView: any) => {
-  const { map } = geoView
+export const useLayers = (view: any) => {
+  const { map } = view
 
   /**
    *  map中的所有图层
@@ -17,14 +17,14 @@ export const useLayers = (geoView: any) => {
 
   onMounted(() => {
     // 监听图层删除完毕事件
-    geoView.on(LayerEventType.layerViewRemove, handleLayerChange)
+    view.on(LayerEventType.layerViewRemove, handleLayerChange)
     // 监听图层视图创建完毕事件
-    geoView.on(LayerEventType.layerViewCreated, handleLayerChange)
+    view.on(LayerEventType.layerViewCreated, handleLayerChange)
   })
 
   onUnmounted(() => {
-    geoView.off(LayerEventType.layerViewRemove, handleLayerChange)
-    geoView.off(LayerEventType.layerViewCreated, handleLayerChange)
+    view.off(LayerEventType.layerViewRemove, handleLayerChange)
+    view.off(LayerEventType.layerViewCreated, handleLayerChange)
   })
 
   function handleLayerChange() {
@@ -39,7 +39,7 @@ export const useLayers = (geoView: any) => {
   function getAllInnerLayers() {
     const innerLayers = []
     allLayers.forEach((layer: Layer) => {
-      const innerLayer = geoView.getInnerLayer(layer)
+      const innerLayer = view.getInnerLayer(layer)
       innerLayers.push(innerLayer)
     })
     return innerLayers
@@ -49,14 +49,14 @@ export const useLayers = (geoView: any) => {
    * @description  根据layer获取innerLayer
    */
   function getInnerLayer(layer: Layer) {
-    return geoView.getInnerLayer(layer)
+    return view.getInnerLayer(layer)
   }
 
   /**
    * @description  根据父级layer和子layerId获取innerLayer
    */
   function getInnerLayerByParent(layer: Layer, id: string) {
-    return geoView.getInnerLayer(layer, id)
+    return view.getInnerLayer(layer, id)
   }
 
   /**

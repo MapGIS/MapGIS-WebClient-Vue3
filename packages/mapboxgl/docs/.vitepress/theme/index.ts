@@ -12,6 +12,8 @@ import './palette.less'
 import '@vitepress-demo-preview/component/dist/style.css'
 import 'ant-design-vue/dist/reset.css'
 
+AntDesignContainer.inheritAttrs = false
+
 export default {
   extends: DefaultTheme,
   async enhanceApp({ app }: { app: App }) {

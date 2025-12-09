@@ -10,7 +10,7 @@ export const useModelSetting = (
   emit: SetupContext<ModelSettingEmits>['emit'],
   layerSelectRef
 ) => {
-  const { sceneView, zondy, viewer, Cesium } = useScene()
+  const { sceneViewCesium, zondy, viewer, Cesium } = useScene()
 
   // 状态数据
   const state = reactive({
@@ -25,6 +25,7 @@ export const useModelSetting = (
     enableModelSwitchFlag: false,
     enableModelBoundingBoxFlag: false,
     enableModelCoordinateGridFlag: false,
+    enablePbrLightingFlag: true,
     scaleLength: 15,
     extrudedHeight: 25,
     gridNumX: 15,
@@ -103,7 +104,7 @@ export const useModelSetting = (
   function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
     if (settingInnerLayer) {
       /*
-       * feat(7438):  模型变换等组件模型缓存类型要支持3DTiles
+       * feat(7438):  模型变换等组件模型缓存类型要支持3D Tiles
        * 修改说明: 模型设置组件中，设置模型的最大内存使用量时，需要做一次单位转换，将MB转为Bytes，1MB等于1024×1024字节，即1,048,576字节
        * 版权所有: 武汉中地数码科技有限公司
        * 修改人: 杨琨 2025-7-22
@@ -156,6 +157,16 @@ export const useModelSetting = (
       settingInnerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
     }
     _updateExtendProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
+  }
+
+  /**
+   * @description 是否开启PBR光照
+   */
+  function enablePbrLightingSwitch() {
+    if (settingInnerLayer) {
+      settingInnerLayer.enablePbrLighting = state.enablePbrLightingFlag
+    }
+    _updateExtendProps('enablePbrLighting', state.enablePbrLightingFlag)
   }
 
   /**
@@ -612,7 +623,7 @@ export const useModelSetting = (
       layerId: props.layerId,
       sublayerId: props.sublayerId,
       layer: settingLayer,
-      view: sceneView,
+      view: sceneViewCesium,
       zondy,
       callback: result => {
         settingLayer = result.layer
@@ -651,6 +662,7 @@ export const useModelSetting = (
     enableModelSwitch,
     enableModelBoundingBox,
     enableModelCoordinateGrid,
+    enablePbrLightingSwitch,
     changeModelCoordinateGridStyle
   }
 }

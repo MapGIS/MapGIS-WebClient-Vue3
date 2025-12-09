@@ -1,5 +1,6 @@
 const chartOptions = ({ x, y }) => {
   return {
+    backgroundColor: 'transparent',
     tooltip: {
       trigger: 'axis',
       axisPointer: {

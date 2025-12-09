@@ -1,0 +1,102 @@
+.mapgis-service-select {
+  &__server-form {
+    :deep(.ant-form-item) {
+      margin-bottom: 8px;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+  &__service-url {
+    :deep(.ant-input-group-addon) {
+      padding: 0;
+      line-height: normal;
+    }
+    :deep(.ant-form-item-control) {
+      flex-direction: column !important;
+    }
+  }
+  &__server {
+    :deep(.ant-form-item-label) {
+      padding: 0;
+      > label {
+        width: 100%;
+      }
+    }
+    :deep(.ant-form-item-control-input) {
+      display: none;
+    }
+  }
+  &__server-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  &__server-addon {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  &__server-config {
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    &:hover {
+      color: var(--mapgis-color-primary);
+      background: var(--mapgis-color-bg-layout);
+    }
+  }
+  &__server-icon {
+    cursor: pointer;
+    padding: 0px 8px;
+    &:hover {
+      color: var(--mapgis-color-primary);
+    }
+    &:not(:first-child) {
+      border-left: 1px solid var(--mapgis-color-border);
+    }
+  }
+}
+
+.mapgis-service-select-list {
+  width: 100%;
+  &__search-bar {
+    margin-bottom: 12px;
+    :deep(.ant-input-group-addon) {
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    :deep(.ant-input-group-addon .ant-btn) {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      height: 32px;
+    }
+  }
+  &__content {
+    max-height: 400px;
+    overflow-y: auto;
+    :deep(.ant-tree) {
+      background: transparent;
+    }
+  }
+  &__node {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    &--name {
+      font-weight: 500;
+      color: var(--mapgis-color-text);
+    }
+    &--url {
+      font-size: 12px;
+      color: var(--mapgis-color-text-tertiary);
+      word-break: break-all;
+    }
+  }
+}

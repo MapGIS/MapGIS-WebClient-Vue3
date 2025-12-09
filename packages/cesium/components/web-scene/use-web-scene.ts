@@ -1,7 +1,7 @@
-import { ref, watch, provide, onMounted, markRaw, toRaw } from 'vue'
+import { ref, watch, provide, onMounted, markRaw, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
-import { Point } from '@mapgis/webclient-common'
+import { zondy, Point } from '@mapgis/webclient-common'
 import { SceneViewCesium } from '@mapgis/webclient-cesium-plugin'
 import { useStatusbar } from '@mapgis/webclient-vue3-cesium-hooks'
 
@@ -11,7 +11,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   const initialized = ref(false)
   const selfCenter = ref<Point>(undefined)
   let viewer
-  let sceneView
+  let sceneViewCesium
 
   watch(
     () => props.center,
@@ -21,8 +21,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
       } else {
         selfCenter.value = props.center
       }
-      if (sceneView) {
-        sceneView.setCenter(selfCenter.value)
+      if (sceneViewCesium) {
+        sceneViewCesium.setCenter(selfCenter.value)
       }
     },
     { immediate: true }
@@ -32,8 +32,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     () => props.map,
     val => {
       if (!val) return
-      if (sceneView) {
-        sceneView.setMap(toRaw(val))
+      if (sceneViewCesium) {
+        sceneViewCesium.setMap(val)
       }
     }
   )
@@ -41,8 +41,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   watch(
     () => props.extent,
     val => {
-      if (sceneView) {
-        sceneView.setExtent(val)
+      if (sceneViewCesium) {
+        sceneViewCesium.setExtent(val)
       }
     }
   )
@@ -50,8 +50,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   watch(
     () => props.scale,
     val => {
-      if (sceneView) {
-        sceneView.setScale(val)
+      if (sceneViewCesium) {
+        sceneViewCesium.setScale(val)
       }
     }
   )
@@ -59,8 +59,8 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   watch(
     () => props.zoom,
     val => {
-      if (sceneView) {
-        sceneView.setZoom(val)
+      if (sceneViewCesium) {
+        sceneViewCesium.setZoom(val)
       }
     }
   )
@@ -76,13 +76,13 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   })
 
   function init() {
-    sceneView = new SceneViewCesium({
+    sceneViewCesium = new SceneViewCesium({
       ...props,
-      map: toRaw(props.map),
+      map: props.map,
       center: selfCenter.value,
       viewId: props.viewId
     })
-    viewer = sceneView.getInnerView()
+    viewer = sceneViewCesium.getInnerView()
 
     // 标记为非响应式
     markRaw(viewer)
@@ -90,11 +90,11 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
     // 挂载在window上
     window['viewer'] = viewer
     //提供给子组件
-    provide('zondy', globalThis.zondy)
-    provide('Cesium', globalThis.Cesium)
-    provide('viewer', viewer)
-    provide('sceneView', sceneView)
-    provide('map', sceneView.map)
+    provide('zondy', shallowRef(zondy))
+    provide('Cesium', shallowRef(globalThis.Cesium))
+    provide('viewer', shallowRef(viewer))
+    provide('sceneViewCesium', shallowRef(sceneViewCesium))
+    provide('map', shallowRef(sceneViewCesium.map))
 
     // 初始化状态栏
     if (props.statusbar) {
@@ -106,11 +106,11 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
     // 发送已加载事件
     emit('load', {
-      zondy: globalThis.zondy,
+      zondy,
       Cesium: globalThis.Cesium,
       viewer,
-      sceneView,
-      map: sceneView.map
+      sceneViewCesium,
+      map: sceneViewCesium.map
     })
   }
 

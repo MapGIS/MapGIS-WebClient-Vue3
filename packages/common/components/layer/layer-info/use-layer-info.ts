@@ -758,7 +758,17 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
    */
   async function copyValue(value) {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(value))
+      let textToCopy
+
+      // 如果 value 是字符串，则直接复制，不使用 JSON.stringify
+      if (typeof value === 'string') {
+        textToCopy = value
+      } else {
+        // 如果是对象或其他类型，则使用 JSON.stringify
+        textToCopy = JSON.stringify(value)
+      }
+
+      await navigator.clipboard.writeText(textToCopy)
       message.success('内容已复制到剪切板中')
     } catch (err) {
       message.error('复制失败！')

@@ -8,7 +8,7 @@
 import { zondy } from '@mapgis/webclient-common'
 
 function handleLoad(payload) {
-  const sceneView = payload.sceneView
+  const sceneViewCesium = payload.sceneViewCesium
   const map = payload.map
 
   // 添加天地图
@@ -16,7 +16,7 @@ function handleLoad(payload) {
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
-  sceneView.flyTo({
+  sceneViewCesium.flyTo({
     center: [113, 30, 20000000]
   })
 }
