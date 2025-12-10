@@ -1,28 +1,14 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item>
-        <template #label>
-          <span style="padding-right: 3px">模型缓存图层</span>
-          <a-tooltip placement="topLeft">
-            <template #title>
-              <span>要素ID压平目前仅支持M3D 1.0、M3D 2.0格式</span>
-            </template>
-            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
-          </a-tooltip>
-        </template>
-        <a-select
+      <a-form-item label="模型缓存图层">
+        <mapgis-layer-select
+          ref="layerSelectRef"
           v-model:value="selectLayerIds"
-          mode="multiple"
-          :show-search="false"
-          :max-tag-count="1"
-          :max-tag-text-length="8"
-          allowClear
-        >
-          <a-select-option v-for="layer in flattenLayers" :key="layer.id" :value="layer.id">
-            {{ layer.title }}
-          </a-select-option>
-        </a-select>
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
+          treeDefaultExpandAll
+        />
       </a-form-item>
       <a-form-item>
         <template #label>
@@ -75,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { flattenProps, flattenEmits } from './types'
 import { useFlatten } from './use-flatten'
@@ -88,16 +75,19 @@ const emit = defineEmits(flattenEmits)
 
 const ns = useNamespace('3d-flatten')
 
+const layerSelectRef = ref()
+
 const {
   flattenHeight,
   flattenMode,
   selectLayerIds,
   isFlattenTerrain,
-  flattenLayers,
+  layerTypes,
+  sublayerTypes,
   handleTerrainFlattenChange,
   analysis,
   clearState
-} = useFlatten(props, emit)
+} = useFlatten(props, emit, layerSelectRef)
 
 defineExpose({
   analysis,
