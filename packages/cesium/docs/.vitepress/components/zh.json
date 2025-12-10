@@ -139,6 +139,10 @@
       {
         "text": "ModelSection 剖面分析",
         "link": "model-section"
+      },
+      {
+        "text": "ModelExplosion 爆炸分析",
+        "link": "model-explosion"
       }
     ]
   },

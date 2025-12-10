@@ -31,6 +31,7 @@ import SceneModePicker from './scene/scene-mode-picker'
 import Fluid from './simulation/fluid'
 import PondingSimulation from './simulation/ponding-simulation'
 import FlowField from './simulation/flow-field'
+import ModelExplosion from './model/model-explosion'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -66,7 +67,8 @@ const components: Plugin[] = [
   SceneModePicker,
   Fluid,
   PondingSimulation,
-  FlowField
+  FlowField,
+  ModelExplosion
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -114,7 +116,8 @@ export {
   SceneModePicker,
   Fluid,
   PondingSimulation,
-  FlowField
+  FlowField,
+  ModelExplosion
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

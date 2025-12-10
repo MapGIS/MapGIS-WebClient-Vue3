@@ -174,6 +174,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dModelSection',
         name: '剖面分析',
         thumbnail: './images/components/modelAnalysis/section.png'
+      },
+      {
+        component: 'Mapgis3dModelExplosion',
+        name: '爆炸分析',
+        thumbnail: './images/components/modelAnalysis/explosion.png'
       }
     ]
   },
