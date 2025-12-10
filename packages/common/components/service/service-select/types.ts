@@ -6,13 +6,13 @@ const { LayerType } = zondy.enum
 
 // 服务类型项
 export interface ServiceTypeItem {
-  type: string
-  label: string
-  template: string
-  protocol?: string
-  originalServiceType?: string
-  '2D': boolean
-  '3D': boolean
+  type: string // LayerType，来自于@mapgis/webclient-common
+  label: string // 服务类型名称
+  template: string // 服务地址模板
+  protocol?: string // 服务协议类型
+  originalServiceType?: string // 原始服务类型
+  '2D': boolean // 是否支持2D
+  '3D': boolean // 是否支持3D
 }
 
 // 服务器支持的服务协议类型列表
@@ -158,6 +158,20 @@ export const ThirdPartyServiceTypes: ServiceTypeItem[] = [
 ]
 
 export const serviceSelectProps = {
+  /**
+   * @description 默认的支持协议的服务类型列表
+   */
+  defaultSupportedServiceProtocolTypes: {
+    type: Array,
+    default: () => SupportedServiceProtocolTypes
+  },
+  /**
+   * @description 默认的三方服务类型列表
+   */
+  defaultThirdPartyServiceTypes: {
+    type: Array,
+    default: () => ThirdPartyServiceTypes
+  },
   /**
    * @description 服务根地址，形如：http(s)://<server>:<port>/igs/rest/services
    */
