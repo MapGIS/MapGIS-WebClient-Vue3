@@ -32,8 +32,11 @@ export const useClassificationSetting = (
           width: null
         })
       }
-      // 是范围值并且允许调整分类数就显示操作列
-      if (!props.uniqueValue && props.itemCountEditable) {
+      // 是范围值并且允许调整分类数就显示操作列或者是唯一值并且允许调整分类数也显示操作列
+      if (
+        (!props.uniqueValue && props.rangeItemCountEditable) ||
+        (props.uniqueValue && props.uniqueItemCountEditable)
+      ) {
         columns.push({
           title: '操作',
           dataIndex: 'operation',
@@ -44,13 +47,6 @@ export const useClassificationSetting = (
     }
 
     return columns
-  })
-
-  const defaultConfig = computed(() => {
-    if (props.items && props.items.length > 0) {
-      return props.items[0].config ? props.items[0].config : props.items[0]
-    }
-    return ''
   })
 
   const onlyHasConfig = computed(() => {
@@ -163,9 +159,45 @@ export const useClassificationSetting = (
   }
 
   /**
-   * 删除，删除后，前一行和后一行要衔接上
+   * 删除
    */
   function remove(index) {
+    if (props.uniqueValue) {
+      _removeUniqueItem(index)
+    } else {
+      _removeRangeItem(index)
+    }
+  }
+
+  /**
+   * 添加，向下插入一行
+   */
+  function add(index) {
+    if (props.uniqueValue) {
+      _addUniqueItem(index)
+    } else {
+      _addRangeItem(index)
+    }
+  }
+
+  /**
+   * 删除，直接删除该分类
+   */
+  function _removeUniqueItem(index) {
+    const length = tableData.value.length
+
+    // 当为最小分类数，不允许移除
+    if (length === props.minUniqueItemCount) {
+      return
+    }
+
+    tableData.value.splice(index, 1)
+  }
+
+  /**
+   * 删除，删除后，前一行和后一行要衔接上
+   */
+  function _removeRangeItem(index) {
     const length = tableData.value.length
 
     // 当为最小分类数，不允许移除
@@ -189,12 +221,25 @@ export const useClassificationSetting = (
     }
     tableData.value.splice(index, 1)
   }
+  /**
+   * 添加，向下插入一行，同上一行值一样
+   */
+  function _addUniqueItem(index) {
+    const { unique, config } = tableData.value[index]
+
+    const node = {
+      key: uniqueId(),
+      config,
+      unique
+    }
+    tableData.value.splice(index + 1, 0, node)
+  }
 
   /**
    * 添加，向下插入一行，把该行的最大最小值的间隔一分为二
    */
-  function add(index) {
-    const { min, max } = tableData.value[index]
+  function _addRangeItem(index) {
+    const { min, max, config } = tableData.value[index]
     const num = Math.ceil((max + min) / 2)
     // 如果最大值和最小值一样，则不添加
     if (num === max) {
@@ -204,7 +249,7 @@ export const useClassificationSetting = (
     tableData.value[index].max = num
     const node = {
       key: `${num}-${max}}`,
-      config: defaultConfig.value,
+      config,
       min: num,
       max
     }

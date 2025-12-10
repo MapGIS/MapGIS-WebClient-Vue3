@@ -60,7 +60,7 @@
             configLabel="符号"
             valueLabel="字段值"
             :uniqueValue="false"
-            :itemCountEditable="false"
+            :rangeItemCountEditable="false"
             configColumnWidth="25%"
             @change="handleBreakInfoItemsChange"
           >
