@@ -92,7 +92,7 @@ export const useModelSection = (
    */
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
     const layer = getLayerById(parentLayerId)
-    // 支持3DTils1.0和3DTiles1.1版本格式
+    // 支持3D Tiles 1.0和3D Tiles 1.1版本格式
     if (layer && layer.type == LayerType.cesium3DTilesModelCache) {
       return true
     }

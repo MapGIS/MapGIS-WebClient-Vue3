@@ -128,7 +128,7 @@ export const SupportedServiceProtocolTypes: ServiceTypeItem[] = [
   },
   {
     type: LayerType.cesium3DTilesModelCache,
-    label: '3D Tiles服务',
+    label: '3D Tiles 服务',
     template: 'http(s)://<server>:<port>/igs/rest/services/<serviceName>/3DTilesServer或者3D Tiles服务标准格式',
     protocol: 'IGSRest3DTiles',
     originalServiceType: '3DTilesServer',
