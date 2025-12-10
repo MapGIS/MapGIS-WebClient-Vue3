@@ -30,6 +30,7 @@ export * from './simulation/fluid'
 export * from './simulation/ponding-simulation'
 export * from './simulation/flow-field'
 export * from './model-analysis/model-explosion'
+export * from './simulation/city-grow'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 import MapGISCesiumComponents from './components'

@@ -213,6 +213,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dFlowField',
         name: '流场可视化',
         thumbnail: './images/components/simulation/flowField.png'
+      },
+      {
+        component: 'Mapgis3dCityGrow',
+        name: '城市生长',
+        thumbnail: './images/components/simulation/cityGrow.png'
       }
     ]
   }

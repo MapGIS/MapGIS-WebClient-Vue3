@@ -173,6 +173,10 @@
       {
         "text": "FlowField 流场可视化",
         "link": "flow-field"
+      },
+      {
+        "text": "CityGrow 城市生长",
+        "link": "city-grow"
       }
     ]
   }
