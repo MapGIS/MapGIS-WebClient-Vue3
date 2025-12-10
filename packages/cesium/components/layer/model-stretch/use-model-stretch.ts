@@ -25,7 +25,7 @@ export const useModelStretch = (
     // 模型拉伸图层标题对
     stretchLayerTitlePair: { title: '', tip: '' },
     // 图层类型列表
-    layerTypes: [LayerType.M3DModelCache],
+    layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache, LayerType.IGSScene],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })

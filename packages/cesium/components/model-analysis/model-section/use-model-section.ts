@@ -27,7 +27,7 @@ export const useModelSection = (
     // 当前选中图层的id
     checkedLayerId: '',
     // 图层类型列表
-    layerTypes: [LayerType.M3DModelCache],
+    layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache, LayerType.IGSScene],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
@@ -91,6 +91,13 @@ export const useModelSection = (
    * 对图层选择器进行额外的筛选函数，筛选只支持M3D 2.0 及以上版本
    */
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
+    const layer = getLayerById(parentLayerId)
+    // 支持3DTils1.0和3DTiles1.1版本格式
+    if (layer && layer.type == LayerType.cesium3DTilesModelCache) {
+      return true
+    }
+
+    // 支持M3D2.0及以上版本格式
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
 
     return innerLayer?.version && innerLayer?.version.startsWith('2.')
