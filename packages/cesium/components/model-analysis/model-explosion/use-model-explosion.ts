@@ -34,7 +34,7 @@ export const useModelExplosion = (
     // 选中的图层id列表
     checkedLayerIds: [],
     // 图层类型列表
-    layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene],
+    layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.IGSSceneSubM3DCache],
     // 分组方式
@@ -172,11 +172,18 @@ export const useModelExplosion = (
   }
 
   /**
-   * 对图层选择器进行额外的筛选函数，筛选只支持M3D 2.0 ,2.1版本
+   * 对图层选择器进行额外的筛选函数，筛选支持M3D2.0及以上版本格式、3DTils1.0和3DTiles1.1版本格式
    */
   function filterLayerCallBack(parentLayerId: string, layerId?: string) {
+    const layer = getLayerById(parentLayerId)
+    // 支持3DTils1.0和3DTiles1.1版本格式
+    if (layer && layer.type == LayerType.cesium3DTilesModelCache) {
+      return true
+    }
+
+    // 支持M3D2.0及以上版本格式
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
-    return innerLayer?.version === '2.0' || innerLayer?.version === '2.1'
+    return innerLayer?.version && innerLayer?.version.startsWith('2.')
   }
 
   /**
