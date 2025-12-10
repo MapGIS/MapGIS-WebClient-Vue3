@@ -13,19 +13,9 @@ export enum ExplosionGroupType {
  * 模型爆炸方向
  */
 export enum ExplosionAxis {
-  X = 'x', // x轴
-  Y = 'y', // y轴
-  Z = 'z' // z轴
-}
-
-export interface DataSourceItem {
-  field: string
-  translate: string
-}
-
-export interface FieldItem {
-  field: string
-  type: string
+  X = 'x', // X 轴
+  Y = 'y', // Y 轴
+  Z = 'z' // Z 轴
 }
 
 export const modelExplosionProps = {
@@ -36,7 +26,6 @@ export const modelExplosionProps = {
     type: Number,
     default: 500
   },
-
   /**
    * @description 爆炸方向
    */

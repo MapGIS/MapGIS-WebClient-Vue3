@@ -1,11 +1,21 @@
 import { watch, reactive, toRefs, computed, onDeactivated, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
 import { ExplosionGroupType, ExplosionAxis } from './types'
-import type { ModelExplosionProps, ModelExplosionEmits, DataSourceItem, FieldItem } from './types'
+import type { ModelExplosionProps, ModelExplosionEmits } from './types'
 import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
+
+interface DataSourceItem {
+  field: string
+  translate: string
+}
+
+interface FieldItem {
+  field: string
+  type: string
+}
 
 export const useModelExplosion = (
   props: ModelExplosionProps,
@@ -13,11 +23,11 @@ export const useModelExplosion = (
   layerSelectRef
 ) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { Cesium, viewer, sceneView } = useScene()
-  const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneView)
+  const { Cesium, viewer, sceneViewCesium } = useScene()
+  const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
 
   // 状态数据
   const state = reactive({
@@ -120,28 +130,6 @@ export const useModelExplosion = (
   })
 
   /**
-   * 图层选择变化
-   */
-  async function handleLayerChange() {
-    analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
-
-    // 重置字段列表
-    state.explosionFieldList = []
-
-    // 并行处理所有图层
-    const featureLists = await Promise.all(analysisInnerLayers.map(layer => _getM3DFeatures(layer._root?.children)))
-
-    // 合并所有结果
-    cureentFeatureList = featureLists.flat()
-
-    // 设置分组字段
-    _setExplosionField()
-
-    // 设置爆炸数据源
-    _setExplosionDataSource()
-  }
-
-  /**
    * 执行爆炸分析
    */
   function analysis() {
@@ -174,6 +162,28 @@ export const useModelExplosion = (
   }
 
   /**
+   * 图层选择变化
+   */
+  async function handleLayerChange() {
+    analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
+
+    // 重置字段列表
+    state.explosionFieldList = []
+
+    // 并行处理所有图层
+    const featureLists = await Promise.all(analysisInnerLayers.map(layer => _getM3DFeatures(layer._root?.children)))
+
+    // 合并所有结果
+    cureentFeatureList = featureLists.flat()
+
+    // 设置分组字段
+    _setExplosionField()
+
+    // 设置爆炸数据源
+    _setExplosionDataSource()
+  }
+
+  /**
    * 删除行数据
    */
   function handleDeleteRow(index: number) {
@@ -194,6 +204,7 @@ export const useModelExplosion = (
     const innerLayer = _getInnerLayerByParentId(parentLayerId, layerId)
     return innerLayer?.version === '2.0' || innerLayer?.version === '2.1'
   }
+
   /**
    * @description 获取InnerLayer
    * @param parentId 一级父节点layerid
@@ -534,13 +545,15 @@ export const useModelExplosion = (
 
   return {
     ...toRefs(state),
-    enableAnalysis,
     explosionFieldsColumns,
+    // 计算属性
+    enableAnalysis,
+    // 方法
+    analysis,
+    clearState,
     handleAddRow,
     handleDeleteRow,
     handleLayerChange,
-    filterLayerCallBack,
-    analysis,
-    clearState
+    filterLayerCallBack
   }
 }

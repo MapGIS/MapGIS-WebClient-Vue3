@@ -31,7 +31,7 @@ import SceneModePicker from './scene/scene-mode-picker'
 import Fluid from './simulation/fluid'
 import PondingSimulation from './simulation/ponding-simulation'
 import FlowField from './simulation/flow-field'
-import ModelExplosion from './model/model-explosion'
+import ModelExplosion from './model-analysis/model-explosion'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')

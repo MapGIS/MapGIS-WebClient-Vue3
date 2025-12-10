@@ -14,7 +14,7 @@
         <a-input
           v-model:value="baseUrl"
           placeholder="http(s)://<server>:<port>/<path>/*.nc或其他返回NetCDF 数据的URL"
-          title="http(s)://<server>:<port>/<path>/*.nc或其他返回NetCDF 数据的URL"
+          :title="baseUrl || 'http(s)://<server>:<port>/<path>/*.nc或其他返回NetCDF 数据的URL'"
         />
       </a-form-item>
       <a-form-item label="最大粒子数">

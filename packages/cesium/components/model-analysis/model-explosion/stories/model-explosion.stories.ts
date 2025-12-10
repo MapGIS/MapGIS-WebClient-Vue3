@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/ModelExplosion',
+  title: '模型分析/ModelExplosion 爆炸分析',
   tags: ['autodocs'],
   argTypes: {}
 }

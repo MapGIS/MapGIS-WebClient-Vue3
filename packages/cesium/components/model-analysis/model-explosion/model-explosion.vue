@@ -41,10 +41,10 @@
           <span style="padding-right: 3px">分组方式</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span
-                >单值：每一个字段值对应一个平移向量；分段：在某一范围内的字段值对应一个平移向量,
-                且只对字段值类型为数字的字段生效。平移向量决定爆炸的效果</span
-              >
+              <span>
+                单值：每一个字段值对应一个平移向量；分段：在某一范围内的字段值对应一个平移向量,
+                且只对字段值类型为数值的字段生效。平移向量决定爆炸的效果
+              </span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
@@ -59,9 +59,9 @@
       </a-form-item>
       <a-form-item label="爆炸方向">
         <a-select v-model:value="explosionDirection">
-          <a-select-option :value="ExplosionAxis.X">x轴</a-select-option>
-          <a-select-option :value="ExplosionAxis.Y">y轴</a-select-option>
-          <a-select-option :value="ExplosionAxis.Z">z轴</a-select-option>
+          <a-select-option :value="ExplosionAxis.X">X 轴</a-select-option>
+          <a-select-option :value="ExplosionAxis.Y">Y 轴</a-select-option>
+          <a-select-option :value="ExplosionAxis.Z">Z 轴</a-select-option>
         </a-select>
       </a-form-item>
       <a-form-item label="爆炸距离">
