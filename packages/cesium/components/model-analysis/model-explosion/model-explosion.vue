@@ -6,7 +6,7 @@
           <span style="padding-right: 3px">模型缓存图层</span>
           <a-tooltip placement="topLeft">
             <template #title>
-              <span>当前功能目前支持M3D2.0及以上版本格式、3DTils1.0和3DTiles1.1版本格式</span>
+              <span>当前功能目前支持M3D 2.0及以上版本格式、3D Tiles 1.0和3D Tiles 1.1版本格式</span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
