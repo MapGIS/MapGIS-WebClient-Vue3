@@ -58,7 +58,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
     updateAttributeTableStyle
   } = useQueryResult({ queryResult: defaultQueryResult, ...props })
 
-  const { LayerType, SubLayerType } = zondy.enum
+  const { LayerType, SubLayerType, MapEventType } = zondy.enum
 
   const state = reactive({
     // 搜索值
@@ -97,10 +97,10 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
   let prechoosedLayerItem = null
 
   // 注册图层改变事件，监听图层改变顺序事件，同步图层管理UI
-  map.on('map-layer-change', _hanldeMapLayerChange)
+  map.on(MapEventType.layerChange, _hanldeMapLayerChange)
 
   // 注册图层加载完毕事件，同步图层管理UI
-  map.on('map-layer-loaded', _handleMapLayerLoaded)
+  map.on(MapEventType.layerLoaded, _handleMapLayerLoaded)
 
   // 图层操作组件是否有效
   const isLayerOperationComponentValid = computed(() => {
@@ -618,7 +618,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           isMultiChoosed: false,
           showTitle: false,
           showOpacity: false,
-          opacity: layer.opacity * 100,
+          opacity: layer.opacity,
           operationConfig: getLayerOperationConfigByLayerTypeString(
             state.layerOperations,
             layer.type,
@@ -716,7 +716,7 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
                 message.warning('图层中包含地图图片子图层，无法设置其透明度')
               }
             }
-            layer.opacity = opacity / 100
+            layer.opacity = opacity
           })
         }
       case LayerOperationType.visible:

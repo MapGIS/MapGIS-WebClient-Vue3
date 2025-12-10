@@ -50,6 +50,8 @@ export const useLayerAttribute = (
     extensionOptionsDataSource: [],
     // 当前选中图层的id
     checkedLayerId: '',
+    // 图层显示级数范围
+    showLevelRange: [0, 22],
     // 文本类型的配置
     labelUIConfig: {} as UIConfig,
     // 布尔类型的配置
@@ -157,6 +159,38 @@ export const useLayerAttribute = (
     {
       key: '绝对高度',
       value: ElevationMode.AbsoluteHeight
+    }
+  ]
+
+  // 瓦片显示模式择项
+  // todo: Common@17.7.24库的TileDisplayMode枚举未导出，导出后此处value值使用枚举替代
+  const tileDisplayModeOptions = [
+    {
+      key: '瓦片拉伸',
+      value: 'stretch'
+    },
+    {
+      key: '瓦片隐藏',
+      value: 'hide'
+    }
+  ]
+
+  // 瓦片显示模式中的lods表格列
+  const tileDisplaLodsColumns = [
+    {
+      title: '层级',
+      dataIndex: 'index',
+      key: 'index'
+    },
+    {
+      title: '层级值',
+      dataIndex: 'levelValue',
+      key: 'levelValue'
+    },
+    {
+      title: '比例尺',
+      dataIndex: 'scale',
+      key: 'scale'
     }
   ]
 
@@ -651,6 +685,12 @@ export const useLayerAttribute = (
       // 显示类型
       type: LayerAttributeType.extent
     },
+    tileDisplayMode: {
+      // 要显示属性的名称
+      label: LayerAttributeTitle.tileDisplayMode,
+      // 显示类型
+      type: LayerAttributeType.tileDisplayMode
+    },
     tileInfo: {
       // 要显示属性的名称
       label: LayerAttributeTitle.tileInfo,
@@ -726,6 +766,26 @@ export const useLayerAttribute = (
     return true
   })
 
+  // 是否显示透明度设置
+  const showOpacity = computed(() => {
+    /*
+     * fix:子图层透明度设置无效
+     * 问题原因：动态出图图层子图层透明度无法设置，接口上不支持
+     * 修改说明: 动态出图图层子图层隐藏透明度设置，即IGS地图服务子图层、ArcGIS地图服务子图层、WMS服务子图层隐藏透明度设置
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 龚跃健 2025-12-08
+     */
+    if (
+      state.layerInfo &&
+      state.layerInfo.type &&
+      [SubLayerType.IGSMapImageSub, SubLayerType.ArcGISMapImageSub, SubLayerType.WMSSub].includes(state.layerInfo.type)
+    ) {
+      return false
+    }
+
+    return true
+  })
+
   // 监听layerId、sublayerId和layer的变化
   watch(
     [() => props.layerId, () => props.sublayerId, () => props.layer],
@@ -760,11 +820,7 @@ export const useLayerAttribute = (
    */
   function changeLayerAttribute(field) {
     if (layer) {
-      if (field === 'opacity') {
-        layer[field] = state.layerInfo[field] / 100
-      } else {
-        layer[field] = state.layerInfo[field]
-      }
+      layer[field] = state.layerInfo[field]
     }
   }
 
@@ -1113,6 +1169,51 @@ export const useLayerAttribute = (
     return config.formatFunction()
   }
 
+  /**
+   * 更改图层显示级别范围
+   * @param showLevelRange 包含开始级别和结束级别的数组，格式为[number, number]
+   */
+  function changeShowLevelRange(showLevelRange: number[]) {
+    if (layer) {
+      layer.type === LayerType.WMTS
+        ? layer.setProperty('activeLayer.tileMatrixSet.tileInfo.startLevel', showLevelRange[0])
+        : layer.setProperty('tileInfo.startLevel', showLevelRange[0])
+      layer.type === LayerType.WMTS
+        ? layer.setProperty('activeLayer.tileMatrixSet.tileInfo.endLevel', showLevelRange[1])
+        : layer.setProperty('tileInfo.endLevel', showLevelRange[1])
+    }
+  }
+
+  /**
+   * 根据层级获取文本颜色
+   * @param level 图层层级
+   * @returns 返回对应的颜色值，如果在显示范围内则返回空字符串，否则返回'gray'
+   */
+  function getTextColorByLevel(level: number) {
+    let color = 'gray'
+    if (level >= state.showLevelRange[0] && level <= state.showLevelRange[1]) {
+      color = ''
+    }
+    return color
+  }
+
+  /**
+   * 判断指定的图层类型是否支持瓦片显示模式
+   *
+   * @param type 图层类型，用于判断是否支持瓦片显示模式
+   * @returns 如果支持瓦片显示模式则返回true，否则返回false
+   */
+  function isSupportTileDisplayMode(type: string) {
+    return (
+      type === LayerType.IGSTile ||
+      type === LayerType.ArcGISTile ||
+      type === LayerType.webTile ||
+      type === LayerType.IGSImageTile ||
+      type === LayerType.IGSVectorTile ||
+      type === LayerType.WMTS
+    )
+  }
+
   // 初始化
   function _init() {
     if (!layer) {
@@ -1134,6 +1235,7 @@ export const useLayerAttribute = (
     }
     if (state.layerInfo.tileInfo) {
       state.lodsDataSource = _getTableDataSourceByLODs(state.layerInfo.tileInfo.lods)
+      state.showLevelRange = _getShowLevelRange(state.layerInfo.tileInfo)
     }
   }
 
@@ -1199,8 +1301,9 @@ export const useLayerAttribute = (
    */
   function _getTableDataSourceByLODs(lods) {
     const dataSource = []
-    lods.forEach(lod => {
+    lods.forEach((lod, index) => {
       dataSource.push({
+        index,
         levelValue: lod.levelValue,
         resolution: lod.resolution,
         scale: lod.resolution
@@ -1209,10 +1312,20 @@ export const useLayerAttribute = (
     return dataSource
   }
 
+  /**
+   * 获取图层显示层级范围
+   * @param tileInfo 瓦片信息对象，包含startLevel和endLevel属性
+   * @returns 返回一个数组，包含起始层级和结束层级
+   */
+  function _getShowLevelRange(tileInfo: { startLevel: number; endLevel: number }) {
+    return [tileInfo.startLevel, tileInfo.endLevel]
+  }
+
   return {
     ...toRefs(state),
     // 下面是计算属性
     showLayerSelect,
+    showOpacity,
     // 下面是普通数据
     layerTypes,
     sublayerTypes,
@@ -1226,6 +1339,8 @@ export const useLayerAttribute = (
     outFieldsColumns,
     extendPropsColumns,
     extensionOptionsColumns,
+    tileDisplayModeOptions,
+    tileDisplaLodsColumns,
     // 下面是方法
     changeLayerAttribute,
     changeElevationInfo,
@@ -1253,6 +1368,9 @@ export const useLayerAttribute = (
     changeExtensionOptions,
     changeTileInfo,
     changeActiveLayer,
-    getSelectConfigs
+    getSelectConfigs,
+    changeShowLevelRange,
+    getTextColorByLevel,
+    isSupportTileDisplayMode
   }
 }

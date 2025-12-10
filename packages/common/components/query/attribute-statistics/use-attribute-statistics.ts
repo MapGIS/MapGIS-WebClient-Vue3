@@ -65,7 +65,62 @@ export const useAttributeStatistics = (
     // 统计结果表格表头
     statisticsResultTableColumns: [],
     // 统计结果表格数据
-    statisticsResultTableData: []
+    statisticsResultTableData: [],
+    // 分组字段选项
+    groupFieldOptions: [],
+    // 统计字段选项
+    statisticsFieldOptions: [],
+    // 分组模式
+    groupModeOptions: [
+      {
+        label: '一值一类',
+        value: 'unique',
+        disabled: false
+      },
+      {
+        label: '分段分类',
+        value: 'range',
+        disabled: false
+      }
+    ],
+    // 统计方式
+    statisticsTypeOptions: [
+      {
+        label: '求和',
+        value: StatisticType.functionSum,
+        disabled: false
+      },
+      {
+        label: '平均值',
+        value: StatisticType.functionAvg,
+        disabled: false
+      },
+      {
+        label: '最大值',
+        value: StatisticType.functionMax,
+        disabled: false
+      },
+      {
+        label: '最小值',
+        value: StatisticType.functionMin,
+        disabled: false
+      },
+      {
+        label: '计数',
+        value: StatisticType.functionCount,
+        disabled: false
+      },
+      {
+        label: '方差',
+        value: StatisticType.functionVariance,
+        disabled: false
+      },
+      {
+        label: '离差',
+        value: StatisticType.functionStandardDeviation,
+        disabled: false
+      }
+    ]
   })
 
   // 当前进行属性统计的图层
@@ -92,50 +147,6 @@ export const useAttributeStatistics = (
       ellipsis: true,
       key: 'color',
       scopedSlots: { customRender: 'color' }
-    }
-  ]
-
-  // 分组模式
-  const groupModeOptions = [
-    {
-      label: '一值一类',
-      value: 'unique'
-    },
-    {
-      label: '分段分类',
-      value: 'range'
-    }
-  ]
-
-  // 统计方式
-  const statisticsTypeOptions = [
-    {
-      label: '求和',
-      value: StatisticType.functionSum
-    },
-    {
-      label: '平均值',
-      value: StatisticType.functionAvg
-    },
-    {
-      label: '最大值',
-      value: StatisticType.functionMax
-    },
-    {
-      label: '最小值',
-      value: StatisticType.functionMin
-    },
-    {
-      label: '计数',
-      value: StatisticType.functionCount
-    },
-    {
-      label: '方差',
-      value: StatisticType.functionVariance
-    },
-    {
-      label: '离差',
-      value: StatisticType.functionStandardDeviation
     }
   ]
 
@@ -219,6 +230,24 @@ export const useAttributeStatistics = (
     // 获取字段信息
     state.fields = await layerService.getFields()
 
+    // 设置选项信息
+    state.groupFieldOptions = state.fields.map(field => {
+      return {
+        ...field,
+        disabled: false
+      }
+    })
+
+    state.statisticsFieldOptions = state.fields.map(field => {
+      return {
+        ...field,
+        disabled: false
+      }
+    })
+
+    // 切换统计图层时会置空统计信息，不做处理。如果是通过props传入的统计信息，则进行类型判断
+    _checkStatisticsParams()
+
     emit('layerChange')
   })
 
@@ -239,6 +268,8 @@ export const useAttributeStatistics = (
       state.statisticsType = props.statisticsType
       state.statisticsFieldColorRange = [...props.statisticsFieldColorRange]
 
+      // 校验传入的统计参数
+      _checkStatisticsParams()
       // 返回统计设置页面
       handleReturnStatisticsSetting()
     }
@@ -316,15 +347,55 @@ export const useAttributeStatistics = (
    * 图层选择器change事件
    */
   function handleLayerSelectChange() {
-    attributeStatisticsLayerLayer.value = layerSelectRef.value.getSelectLayers()[0]
-    _init()
-
     // 图层切换后重新初始化
     state.groupField = undefined
     state.groupMode = undefined
     state.statisticsType = undefined
     state.statisticsFields = []
     state.statisticsFieldTableData = []
+
+    attributeStatisticsLayerLayer.value = layerSelectRef.value.getSelectLayers()[0]
+    _init()
+  }
+
+  /**
+   * 分组字段change事件
+   */
+  function handleGroupFieldChange() {
+    state.groupModeOptions.forEach(item => {
+      item.disabled = false
+    })
+    _checkGroupField()
+  }
+
+  /**
+   * 分组模式change事件
+   */
+  function handleGroupModeChange() {
+    state.groupFieldOptions.forEach(item => {
+      item.disabled = false
+    })
+    _checkGroupMode()
+  }
+
+  /**
+   * 统计字段change事件
+   */
+  function handleStatisticsFieldsChange() {
+    state.statisticsTypeOptions.forEach(item => {
+      item.disabled = false
+    })
+    _checkStatisticsFields()
+  }
+
+  /**
+   * 统计方式change事件
+   */
+  function handleStatisticsTypeChange() {
+    state.statisticsFieldOptions.forEach(item => {
+      item.disabled = false
+    })
+    _checkStatisticsType()
   }
 
   /**
@@ -474,6 +545,9 @@ export const useAttributeStatistics = (
     state.fields = []
     layerService = null
 
+    state.groupFieldOptions = []
+    state.statisticsFieldOptions = []
+
     // 返回统计设置页面
     handleReturnStatisticsSetting()
   }
@@ -488,6 +562,150 @@ export const useAttributeStatistics = (
 
     if (!findField) return fieldName
     return findField.alias || findField.name
+  }
+
+  /**
+   * 校验统计参数
+   */
+  function _checkStatisticsParams() {
+    //  number类型 ['int', 'double', 'float', 'long', 'number']
+    //  string类型 ['string']
+
+    // 重置select选项
+    state.groupModeOptions.forEach(item => {
+      item.disabled = false
+    })
+    state.statisticsTypeOptions.forEach(item => {
+      item.disabled = false
+    })
+    state.groupFieldOptions.forEach(item => {
+      item.disabled = false
+    })
+    state.statisticsFieldOptions.forEach(item => {
+      item.disabled = false
+    })
+
+    if (state.fields.length) {
+      // 1.groupField为number类型时groupMode可选unique和range, 为string类型时groupMode可选unique
+      // 2.groupMode同样限制groupField的值
+      // 3.groupField优先判断，若传入的groupField类型与传入的groupMode不匹配时，置空groupMode
+      if (state.groupField) {
+        _checkGroupField()
+      } else if (state.groupMode) {
+        _checkGroupMode()
+      }
+
+      // 4.statisticsFields为number类型时statisticsType全部可选，为string类型时只能选择'计数'
+      // 5.statisticsType同样限制statisticsFields的值
+      // 6.statisticsFields优先判断，若传入的statisticsFields类型与传入的statisticsType不匹配时，置空statisticsType
+      if (state.statisticsFields.length) {
+        _checkStatisticsFields()
+      } else if (state.statisticsType) {
+        _checkStatisticsType()
+      }
+    }
+  }
+
+  function _checkGroupField() {
+    const stringType = ['string']
+    const field = state.fields.find(field => field.name === state.groupField)
+    if (!field) {
+      // 传入的groupField在当前选择的图层中不存在时，置空groupField
+      state.groupField = undefined
+    } else {
+      if (stringType.includes(field.type)) {
+        // 如果是string类型，则groupMode只能为unique
+        state.groupModeOptions.forEach(item => {
+          item.disabled = item.value !== 'unique'
+        })
+        // 如果groupMode不匹配时，置空groupMode
+        if (state.groupMode !== 'unique') {
+          state.groupMode = undefined
+        }
+      }
+    }
+  }
+
+  function _checkGroupMode() {
+    const stringType = ['string']
+    // 如果groupMode是分段模式，则groupField只能为number类型
+    if (state.groupMode === 'range') {
+      // 处理select选项
+      state.groupFieldOptions.forEach(item => {
+        if (stringType.includes(item.type)) {
+          item.disabled = true
+        } else {
+          item.disabled = false
+        }
+      })
+
+      // 处理groupField选项
+      const field = state.fields.find(field => field.name === state.groupField)
+      // groupMode是分段模式时，若groupField不存在或者groupField不是number类型，则置空
+      if (!field) {
+        state.groupField = undefined
+      } else {
+        if (stringType.includes(field.type)) {
+          state.groupField = undefined
+        }
+      }
+    }
+  }
+
+  function _checkStatisticsFields() {
+    const stringType = ['string']
+    if (state.statisticsFields.length) {
+      // 判断statisticsFields中的字段是否在当前图层的字段中存在，不存在的字段过滤掉
+      state.statisticsFields = state.statisticsFields.filter(field => {
+        return state.fields.find(item => item.name === field)
+      })
+
+      // 判断是否存在字符串类型的字段
+      const hasStringType = state.statisticsFields.some(field => {
+        const targetField = state.fields.find(item => item.name === field)
+        return stringType.includes(targetField.type)
+      })
+
+      if (hasStringType) {
+        // statisticsFields中包含了字符串类型的字段，则statisticsType只能选择计数
+        state.statisticsTypeOptions.forEach(item => {
+          if (item.value === StatisticType.functionCount) {
+            item.disabled = false
+          } else {
+            item.disabled = true
+          }
+        })
+
+        // 如果当前statisticsType与可选值不匹配，置空statisticsType
+        if (state.statisticsType && state.statisticsType !== StatisticType.functionCount) {
+          state.statisticsType = undefined
+        }
+      }
+    }
+  }
+
+  function _checkStatisticsType() {
+    const stringType = ['string']
+    if (state.statisticsType) {
+      // statisticsType的值不为计数时，atisticsFields只能选number类型的字段
+      if (state.statisticsType !== StatisticType.functionCount) {
+        state.statisticsFieldOptions.forEach(item => {
+          if (stringType.includes(item.type)) {
+            item.disabled = true
+          } else {
+            item.disabled = false
+          }
+        })
+
+        if (state.statisticsFields.length) {
+          // 过滤掉不存在的字段以及设置select选项
+          state.statisticsFields = state.statisticsFields.filter(field => {
+            const targetField = state.fields.find(item => item.name === field)
+            return targetField && !stringType.includes(targetField.type)
+          })
+        }
+      }
+    }
   }
   /**
    * 初始化统计图表
@@ -618,8 +836,6 @@ export const useAttributeStatistics = (
     ...toRefs(state),
     // 下面是普通数据
     statisticsFieldTableColumn,
-    groupModeOptions,
-    statisticsTypeOptions,
     // 下面是计算属性
     showLayerSelect,
     attributeStatisticsLayerTitlePair,
@@ -631,6 +847,10 @@ export const useAttributeStatistics = (
     statistics,
     clearState,
     handleLayerSelectChange,
+    handleGroupFieldChange,
+    handleGroupModeChange,
+    handleStatisticsFieldsChange,
+    handleStatisticsTypeChange,
     handleReturnStatisticsSetting,
     handleExportMenuClick
   }

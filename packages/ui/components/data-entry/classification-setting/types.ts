@@ -44,6 +44,13 @@ export const classificationSettingProps = {
     default: true
   },
   /**
+   * @description 当是唯一值时的最小分类数
+   */
+  minUniqueItemCount: {
+    type: Number,
+    default: 1
+  },
+  /**
    * @description 当是范围值时的最小分类数
    */
   minRangeItemCount: {
@@ -58,9 +65,16 @@ export const classificationSettingProps = {
     default: false
   },
   /**
-   * @description 是否允许调整分类数
+   * @description 是否允许调整唯一值时的分类数
    */
-  itemCountEditable: {
+  uniqueItemCountEditable: {
+    type: Boolean,
+    default: false
+  },
+  /**
+   * @description 是否允许调整范围值时的分类数
+   */
+  rangeItemCountEditable: {
     type: Boolean,
     default: true
   },

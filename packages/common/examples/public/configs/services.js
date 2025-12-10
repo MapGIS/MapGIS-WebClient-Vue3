@@ -34,6 +34,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'dayanta',
+        title: '大雁塔 3D Tiles',
+        type: 'cesium-3dtiles-model-cache',
+        url: '/igs/rest/services/Scene/大雁塔3DTilesServer/3DTilesServer',
+        thumbnail: './images/services/commonLayers/dayanta.png',
+        state: 0
+      },
+      {
         id: 'hubei4326MapDoc',
         title: '湖北省4326地图文档',
         type: 'igs-map-image',
@@ -91,6 +99,14 @@ window.SERVICES_CONFIG = [
         type: 'igs-tile',
         url: '/igs/rest/services/Tile/武汉市_4547_custom_1-10/TileServer',
         thumbnail: './images/services/commonLayers/wuhan4547Tile.png',
+        state: 0
+      },
+      {
+        id: 'world',
+        title: '世界影像',
+        type: 'igs-image',
+        url: '/igs/rest/services/Image/world/ImageServer',
+        thumbnail: './images/services/commonLayers/world.png',
         state: 0
       },
       {

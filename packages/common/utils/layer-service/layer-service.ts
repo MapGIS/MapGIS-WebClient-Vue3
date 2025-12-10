@@ -30,19 +30,39 @@ export interface LayerQueryOptions {
   pageSize?: number
 }
 
+/**
+ * 图层统计选项
+ */
 export interface LayerStatisticsOptions {
   outStatistics?: object[]
   groupFields?: string
 }
 
+/**
+ * 导出选项
+ */
 export interface ExportOptions {
   f?: string
   fileName?: string
 }
 
+/**
+ * 组图层查询选项
+ */
 export interface GroupLayerQueryOptions {
   geometry?: object
   distance?: number
+  layerDefs?: Array<object>
+  // ArcGIS地图服务查询参数
+  imageDisplay?: string
+}
+
+/**
+ * 影像图层查询选项
+ */
+export interface ImageLayerQueryOptions {
+  x?: number
+  y?: number
 }
 
 /**
@@ -116,6 +136,14 @@ export abstract class LayerService {
   queryStatistics(options: LayerStatisticsOptions): Promise<any> {
     throw new Error(`Method 'queryStatistics()' must be implemented in a subclass. args: options = ${options}`)
   }
+
+  /**
+   * 获取栅格值(影像图层)
+   * @param options 查询选项
+   */
+  getRasterValue(options: ImageLayerQueryOptions): Promise<any> {
+    throw new Error(`Method 'getRasterValue()' must be implemented in a subclass. args: options = ${options}`)
+  }
 }
 
 export abstract class GroupLayerService {
@@ -132,6 +160,16 @@ export abstract class GroupLayerService {
   exportAttributes(queryOptions: GroupLayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
     throw new Error(
       `Method 'exportAttributes()' must be implemented in a subclass. args: queryOptions = ${queryOptions}; exportOptions = ${exportOptions}`
+    )
+  }
+
+  /**
+   * 多图层要素查询
+   * @param queryOptions 查询选项
+   */
+  queryFeaturesInLayers(queryOptions: GroupLayerQueryOptions) {
+    throw new Error(
+      `Method 'queryFeaturesInLayers()' must be implemented in a subclass. args: queryOptions = ${queryOptions}`
     )
   }
 }

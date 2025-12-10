@@ -25,6 +25,8 @@
     configLabel="颜色"
     valueLabel="坡向"
     uniqueValue
+    uniqueItemCountEditable
+    :minUniqueItemCount="0"
     :showValue="showValue"
     @change="handleChange3"
   >

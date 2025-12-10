@@ -85,6 +85,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'world',
+        title: '世界影像',
+        type: 'igs-image',
+        url: '/igs/rest/services/Image/world/ImageServer',
+        thumbnail: './images/services/commonLayers/world.png',
+        state: 0
+      },
+      {
         id: 'hubei4326FeatureV2a',
         title: '湖北省4326要素服务V2a',
         type: 'igs-feature',

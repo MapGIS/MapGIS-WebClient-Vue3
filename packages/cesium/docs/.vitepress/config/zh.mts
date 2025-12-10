@@ -47,6 +47,10 @@ export const zh = defineConfig({
             {
               text: '快速上手',
               link: 'quick-start'
+            },
+            {
+              text: '支持的标准',
+              link: 'standard'
             }
           ]
         },

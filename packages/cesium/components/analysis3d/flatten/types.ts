@@ -10,7 +10,7 @@ export const flattenProps = {
     default: 0
   },
   /**
-   * @description 压平方式，global: 整体压平，vertex: 顶点压平
+   * @description 压平方式，global: 要素ID压平，vertex: 顶点压平
    */
   flattenMode: {
     type: String,

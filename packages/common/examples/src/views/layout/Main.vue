@@ -144,6 +144,7 @@ import {
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
+  IGSImageryLayer,
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
@@ -175,7 +176,7 @@ const addDataComponent = shallowRef(null)
 // 自定义数据配置
 const customDataConfig = ref(JSON.parse(localStorage.getItem('common-custom-data')) || [])
 // 无面板基于位置的组件名称列表
-let positionComponentNames = ['MapgisZoom', 'MapgisScale']
+let positionComponentNames = ['MapgisZoom', 'MapgisScale', 'MapgisPick']
 // 引擎类型
 let engine = ref('cesium')
 
@@ -328,6 +329,12 @@ function _addService(service) {
           ...options
         })
         break
+      // MapGIS 影像服务
+      case LayerType.IGSImage:
+        layer = new IGSImageryLayer({
+          ...options
+        })
+        break
       // OGC WMS
       case LayerType.WMS:
         layer = new WMSLayer({
@@ -340,9 +347,11 @@ function _addService(service) {
           ...options
         })
         break
+      // ArcGIS 地图服务
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      // GeoJSON
       case LayerType.GeoJSON:
         layer = new GeoJSONLayer({ ...options })
         break
@@ -361,7 +370,7 @@ function _addService(service) {
           ...options
         })
         break
-      // 3DTiles服务
+      // 3D Tiles服务
       case LayerType.cesium3DTilesModelCache:
         options.extensionOptions = {
           autoReset: _isAutoJump(service)

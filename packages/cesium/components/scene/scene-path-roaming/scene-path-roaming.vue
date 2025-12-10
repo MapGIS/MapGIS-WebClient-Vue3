@@ -236,7 +236,7 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="currentEditRoamingParameters.heading"
-            addonAfter="°"
+            addonAfter="度"
             @change="handleRoamingParameterChange('heading', $event)"
           />
         </a-form-item>
@@ -248,7 +248,7 @@
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             v-model:value="currentEditRoamingParameters.pitch"
-            addonAfter="°"
+            addonAfter="度"
             @change="handleRoamingParameterChange('pitch', $event)"
           />
         </a-form-item>
@@ -302,7 +302,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentEditRoamingParameters.modelHeading"
-              addonAfter="°"
+              addonAfter="度"
               @change="handleRoamingParameterChange('modelHeading', $event)"
             />
           </a-form-item>
@@ -314,7 +314,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentEditRoamingParameters.modelPitch"
-              addonAfter="°"
+              addonAfter="度"
               @change="handleRoamingParameterChange('modelPitch', $event)"
             />
           </a-form-item>
@@ -326,7 +326,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentEditRoamingParameters.modelRoll"
-              addonAfter="°"
+              addonAfter="度"
               @change="handleRoamingParameterChange('modelRoll', $event)"
             />
           </a-form-item>
