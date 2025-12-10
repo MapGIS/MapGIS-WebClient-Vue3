@@ -6,11 +6,7 @@ import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
-
-interface DataSourceItem {
-  field: string
-  translate: string
-}
+import type { ClassificationItem } from '../../../../ui/components/data-entry/classification-setting/types'
 
 interface FieldItem {
   field: string
@@ -54,7 +50,7 @@ export const useModelExplosion = (
     // 爆炸分组字段
     explosionField: '',
     // 爆炸方式设置数据源
-    explosionFieldsDataSource: [] as DataSourceItem[]
+    explosionFieldsDataSource: [] as ClassificationItem[]
   })
 
   // 选中的图层innerLayer
@@ -68,28 +64,6 @@ export const useModelExplosion = (
 
   // features的长度（旧值）
   let previousFeaturesLength = 0
-
-  // 表格配置项
-  const explosionFieldsColumns = [
-    {
-      title: '平移向量',
-      dataIndex: 'translate',
-      key: 'translate',
-      width: 95,
-      align: 'center'
-    },
-    {
-      dataIndex: 'field',
-      key: 'field',
-      width: 100,
-      align: 'center'
-    },
-    {
-      title: '操作',
-      key: 'action',
-      align: 'center'
-    }
-  ]
 
   /**
    * 是否允许分析按钮点击
@@ -279,8 +253,8 @@ export const useModelExplosion = (
       const translate = _getTranslate(indexDistance * state.explosionDistance)
 
       return {
-        ...feature,
-        translate
+        unique: feature.field,
+        config: translate
       }
     })
   }
@@ -319,8 +293,9 @@ export const useModelExplosion = (
       const translate = _getTranslate((index - middleSegment) * state.explosionDistance)
 
       return {
-        field: `[${start}~${end})`,
-        translate
+        min: start,
+        max: end,
+        config: translate
       }
     })
   }
@@ -360,12 +335,12 @@ export const useModelExplosion = (
    * 单值方式爆炸
    */
   function _handleExplosionUnique() {
-    const valueGroups = state.explosionFieldsDataSource.map((item: DataSourceItem) => {
-      const [x, y, z] = item.translate.split(',')
+    const valueGroups = state.explosionFieldsDataSource.map((item: ClassificationItem) => {
+      const [x, y, z] = item.config.split(',')
       const direction = new Cesium.Cartesian3(x, y, z)
 
       return {
-        value: item.field,
+        value: item.unique,
         direction
       }
     })
@@ -384,14 +359,13 @@ export const useModelExplosion = (
    * 分段方式爆炸
    */
   function _handleExplosionRange() {
-    const valueGroups = state.explosionFieldsDataSource.map((item: DataSourceItem) => {
-      const [x, y, z] = item.translate.split(',')
+    const valueGroups = state.explosionFieldsDataSource.map((item: ClassificationItem) => {
+      const [x, y, z] = item.config.split(',')
       const direction = new Cesium.Cartesian3(x, y, z)
-      const { start, end } = _parseRangeString(item.field) || {}
 
       return {
-        start,
-        end,
+        start: item.min,
+        end: item.max,
         direction
       }
     })
@@ -403,44 +377,6 @@ export const useModelExplosion = (
       type: 'range',
       field: state.explosionField
     })
-  }
-
-  /**
-   * 从区间字符串中提取起始和结束值
-   * @param rangeString 区间字符串，如 "[2,4)"
-   * @returns 包含起始值和结束值的对象
-   */
-  function _parseRangeString(rangeString: string): { start: number; end: number } | null {
-    try {
-      // 移除空格
-      const cleanString = rangeString.replace(/\s/g, '')
-
-      // 检查格式是否正确
-      if (!cleanString.startsWith('[') || !cleanString.endsWith(')')) {
-        return null
-      }
-
-      // 提取中间的内容
-      const content = cleanString.substring(1, cleanString.length - 1)
-      const parts = content.split('~')
-
-      if (parts.length !== 2) {
-        return null
-      }
-
-      const start = parseFloat(parts[0])
-      const end = parseFloat(parts[1])
-
-      // 检查是否为有效数字
-      if (isNaN(start) || isNaN(end)) {
-        return null
-      }
-
-      return { start, end }
-    } catch (error) {
-      console.error('解析区间字符串时出错:', error)
-      return null
-    }
   }
 
   /**
@@ -545,7 +481,6 @@ export const useModelExplosion = (
 
   return {
     ...toRefs(state),
-    explosionFieldsColumns,
     // 计算属性
     enableAnalysis,
     // 方法

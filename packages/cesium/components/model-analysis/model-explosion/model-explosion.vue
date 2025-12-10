@@ -75,44 +75,18 @@
         :wrapperCol="{ span: 16 }"
         size="small"
       >
-        <a-table
-          bordered
-          size="small"
-          :pagination="false"
-          :dataSource="explosionFieldsDataSource"
-          :columns="explosionFieldsColumns"
-          :scroll="{ y: 200 }"
+        <mapgis-ui-classification-setting
+          v-model:items="explosionFieldsDataSource"
+          configLabel="平移向量"
+          valueLabel="字段值"
+          :minUniqueItemCount="0"
+          :minRangeItemCount="0"
+          :uniqueValue="explosionGroupType === ExplosionGroupType.Unique"
+          uniqueItemCountEditable
+          rangeItemCountEditable
+          configColumnWidth="30%"
         >
-          <template #headerCell="{ column }">
-            <template v-if="column.key === 'field'">
-              <span> {{ explosionField || '字段名' }} </span>
-            </template>
-          </template>
-          <template #bodyCell="{ column, record, index }">
-            <template v-if="column.key === 'translate'">
-              <a-input v-model:value="record.translate" />
-            </template>
-            <template v-if="column.key === 'field'">
-              <a-input v-model:value="record.field" />
-            </template>
-            <template v-if="column.key === 'action'">
-              <div :class="ns.e('action')">
-                <mapgis-ui-iconfont
-                  title="删除"
-                  type="mapgis-delete"
-                  :class="ns.em('action', 'icon')"
-                  @click="handleDeleteRow(index)"
-                />
-                <mapgis-ui-iconfont
-                  title="向下插入一行"
-                  type="mapgis-tianjia"
-                  :class="ns.em('action', 'icon')"
-                  @click="handleAddRow(record, index)"
-                />
-              </div>
-            </template>
-          </template>
-        </a-table>
+        </mapgis-ui-classification-setting>
       </mapgis-ui-switch-panel>
       <mapgis-ui-setting-footer :divider="false">
         <a-button type="primary" :disabled="!enableAnalysis" @click="analysis">分析</a-button>
@@ -145,7 +119,6 @@ const {
   sublayerTypes,
   segments,
   maxSegments,
-  enableAnalysis,
   enableExplosionGroup,
   explosionGroupType,
   explosionFieldList,
@@ -153,13 +126,13 @@ const {
   explosionDistance,
   explosionDirection,
   explosionFieldsDataSource,
-  explosionFieldsColumns,
-  handleLayerChange,
-  handleDeleteRow,
-  handleAddRow,
-  filterLayerCallBack,
+  // 计算属性
+  enableAnalysis,
+  // 方法
   analysis,
-  clearState
+  clearState,
+  handleLayerChange,
+  filterLayerCallBack
 } = useModelExplosion(props, emit, layerSelectRef)
 
 defineExpose({
