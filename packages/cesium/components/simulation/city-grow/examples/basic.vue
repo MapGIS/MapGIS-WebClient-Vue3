@@ -1,10 +1,6 @@
 <template>
   <mapgis-web-scene @load="handleLoad">
-    <mapgis-3d-city-grow
-      class="mapgis-component-panel"
-      v-bind="props"
-      @select="handleDataSourceSelect"
-    ></mapgis-3d-city-grow>
+    <mapgis-3d-city-grow class="mapgis-component-panel" v-bind="props"></mapgis-3d-city-grow>
   </mapgis-web-scene>
 </template>
 
@@ -13,12 +9,10 @@ import { reactive } from 'vue'
 import { zondy } from '@mapgis/webclient-common'
 
 const props = reactive({
-  // 数据源列表
-  dataSourceList: [
-    {
-      url: 'http://10.10.130.72:8089/igs/rest/services/Map/深圳市白模/FeatureServer'
-    }
-  ]
+  // 数据源
+  dataSource: {
+    serviceUrl: 'http://10.10.130.72:8089/igs/rest/services/Map/深圳市白模/FeatureServer'
+  }
 })
 
 function handleLoad(payload) {
@@ -28,9 +22,5 @@ function handleLoad(payload) {
   const tiandituImg = globalThis.getServiceURL('tiandituImg')
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
-}
-
-function handleDataSourceSelect(payload) {
-  console.log(payload)
 }
 </script>

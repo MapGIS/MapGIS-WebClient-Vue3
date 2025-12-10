@@ -4,22 +4,21 @@
       <mapgis-ui-group-tab
         title="数据源设置"
         :hasLeftMargin="false"
-        tooltip="示例:http://<server>:<port>/igs/rest/services/{serverNmae}/FeatureServer"
-      ></mapgis-ui-group-tab>
-      <a-form-item :labelCol="{ span: 0 }" :wrapperCol="{ span: 24 }">
-        <a-select
-          v-model:value="currentDataSource"
-          allowClear
-          showSearch
-          :notFoundContent="null"
-          :options="dataSourceOptions"
-          :disabled="fieldSelectDisabled"
-          @change="handleCurrentDataSourceChange"
-          placeholder="请选择或搜索数据源"
-        />
-      </a-form-item>
+        tooltip="http(s)://<server>:<port>/igs/rest/services/<serviceName>/FeatureServer/{layerId}"
+      >
+      </mapgis-ui-group-tab>
+      <mapgis-service-select
+        :defaultSupportedServiceProtocolTypes="serviceTypes"
+        :serviceType="LayerType.IGSFeature"
+        :serviceUrl="dataSource?.serviceUrl"
+        :tokenKey="dataSource?.tokenKey"
+        :tokenValue="dataSource?.tokenValue"
+        :tokenAttachType="dataSource?.tokenAttachType"
+        @serviceChange="handleDataSourceChange"
+      >
+      </mapgis-service-select>
       <mapgis-ui-group-tab title="参数设置" :hasLeftMargin="false"></mapgis-ui-group-tab>
-      <a-form-item label="开始时间字段" :labelCol="{ span: 10 }">
+      <a-form-item label="开始时间">
         <a-select
           v-model:value="startTimeField"
           allowClear
@@ -28,7 +27,7 @@
           placeholder="请选择字段"
         />
       </a-form-item>
-      <a-form-item label="结束时间字段" :labelCol="{ span: 10 }">
+      <a-form-item label="结束时间">
         <a-select
           v-model:value="endTimeField"
           allowClear
@@ -37,7 +36,7 @@
           placeholder="请选择字段"
         />
       </a-form-item>
-      <a-form-item label="生长高度字段" :labelCol="{ span: 10 }">
+      <a-form-item label="生长高度">
         <a-select
           v-model:value="heightField"
           allowClear
@@ -46,13 +45,8 @@
           placeholder="请选择字段"
         />
       </a-form-item>
-      <mapgis-ui-group-tab title="是否显示网格" :hasLeftMargin="false">
-        <template #handle>
-          <a-switch v-model:checked="showGrid" size="small" />
-        </template>
-      </mapgis-ui-group-tab>
       <div v-show="showColorsRange">
-        <a-form-item label="分段专题值"></a-form-item>
+        <mapgis-ui-group-tab title="生长时序配色" :hasLeftMargin="false" :isTitleBold="false"></mapgis-ui-group-tab>
         <a-form-item :wrapperCol="{ span: 24 }">
           <a-range-picker v-model:value="currentDataSourceDatePickerValue" disabled show-time />
         </a-form-item>
@@ -67,7 +61,7 @@
       </div>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" @click="analysis" :disabled="isSimulation">开始模拟</a-button>
+      <a-button type="primary" @click="simulate" :disabled="isSimulation">开始模拟</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
@@ -77,6 +71,7 @@
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { cityGrowProps, cityGrowEmits } from './types'
 import { useCityGrow } from './use-city-grow'
+import { LayerType } from '@mapgis/webclient-common'
 
 defineOptions({
   name: 'Mapgis3dCityGrow'
@@ -88,25 +83,25 @@ const emit = defineEmits(cityGrowEmits)
 const ns = useNamespace('3d-city-grow')
 
 const {
-  currentDataSource,
-  dataSourceOptions,
   startTimeField,
   endTimeField,
   heightField,
   dataSourceFieldOptions,
-  showGrid,
   showColorsRange,
   fieldSelectDisabled,
   currentDataSourceDatePickerValue,
   colorsRange,
+  // 计算属性
+  serviceTypes,
   isSimulation,
-  handleCurrentDataSourceChange,
-  analysis,
-  clearState
+  // 方法
+  simulate,
+  clearState,
+  handleDataSourceChange
 } = useCityGrow(props, emit)
 
 defineExpose({
-  analysis,
+  simulate,
   clearState
 })
 </script>

@@ -1,23 +1,19 @@
-import { isObject } from '@mapgis/webclient-vue3-ui-utils'
-import type { ExtractPropTypes, PropType } from 'vue'
+import { definePropType } from '@mapgis/webclient-vue3-ui-utils'
+import type { ExtractPropTypes } from 'vue'
 
 export interface CityGrowDataSource {
-  url: string // 数据源
-  tokenKey?: number // 数据源的tokenkey
-  tokenValue?: string // 数据源的tokenValue
+  serviceUrl: string // 服务地址
+  tokenKey?: number // 令牌字段名
+  tokenValue?: string // 令牌值
+  tokenAttachType?: string // 令牌位置，可取值url（查询参数）、header（请求头）
 }
 
 export const cityGrowProps = {
   /**
-   * 数据源列表
+   * 数据源
    */
-  dataSourceList: {
-    type: Array as PropType<CityGrowDataSource[]>,
-    default: () => [
-      {
-        url: 'http://10.10.130.72:8089/igs/rest/services/Map/深圳市白模/FeatureServer'
-      }
-    ]
+  dataSource: {
+    type: definePropType<CityGrowDataSource>(Object)
   },
   /**
    * 城市生长颜色区间
@@ -37,19 +33,15 @@ export const cityGrowProps = {
   },
 
   /**
-   * @description 城市生长进度条日期显示的格式（如'YYYY.M.D'）
+   * @description 城市生长进度条日期显示的格式（如'YYYY.MM.DD'）
    */
   timeFormat: {
     type: String,
-    default: 'YYYY.M.D'
+    default: 'YYYY.MM.DD'
   }
 }
 
-export const cityGrowEmits = {
-  select: option => {
-    return isObject(option)
-  }
-}
+export const cityGrowEmits = {}
 
 export type CityGrowProps = ExtractPropTypes<typeof cityGrowProps>
 export type CityGrowEmits = typeof cityGrowEmits

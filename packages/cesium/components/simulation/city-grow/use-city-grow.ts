@@ -19,6 +19,7 @@ import { message } from '@mapgis/webclient-vue3-ui-utils'
 import cityGrowPopup from './city-grow-popup.vue'
 import dayjs from 'dayjs'
 import { throttle } from 'lodash-es'
+import { SupportedServiceProtocolTypes } from '../../../../common/components/service/service-select/types'
 
 export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
@@ -38,10 +39,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
   const state = reactive({
     // 城市生长颜色区间
     buildingColors: props.buildingColors,
-    // 当前使用的数据源
-    currentDataSource: undefined,
-    // 数据源select框数据源列表
-    dataSourceOptions: [],
     // 开始时间字段
     startTimeField: undefined,
     // 结束时间字段
@@ -50,8 +47,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     heightField: undefined,
     // 开始时间、结束时间选择字段列表
     dataSourceFieldOptions: [],
-    // 是否显示网格
-    showGrid: false,
     // 当前数据源时间范围
     currentDataSourceTimeRange: undefined,
     // 当前数据源选择时间选择器值
@@ -106,6 +101,20 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
   let startTime = 0
 
   /**
+   * 服务类型列表
+   */
+  const serviceTypes = computed(() => {
+    const featureServiceType = SupportedServiceProtocolTypes.filter(item => item.type === LayerType.IGSFeature)
+
+    return featureServiceType ? [featureServiceType] : []
+  })
+
+  // 开始模拟按钮是否禁用
+  const isSimulation = computed(() => {
+    return !state.currentDataSourceDatePickerValue
+  })
+
+  /**
    * 监听城市生长颜色区间属性变化
    */
   watch(
@@ -113,14 +122,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     () => {
       state.buildingColors = props.buildingColors
     }
-  )
-
-  /**
-   * 监听dataSourceList属性变化
-   */
-  watch(
-    () => props.dataSourceList,
-    () => _initDataSourceList()
   )
 
   watchEffect(async () => {
@@ -158,11 +159,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     }
   )
 
-  // 开始模拟按钮是否禁用
-  const isSimulation = computed(() => {
-    return !state.currentDataSourceDatePickerValue
-  })
-
   onMounted(() => {
     init()
     window.addEventListener('resize', _setTimeControlsContainerStyle)
@@ -180,15 +176,18 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
   function init() {
     // 创建校验规则
     _createDataSourceValidator()
-    _initDataSourceList()
     // 创建城市生长节流函数
     throttleGrow = throttle(timeRange => _setLayerTimeExtent(timeRange), 500)
+
+    if (props.dataSource) {
+      handleDataSourceChange({ ...props.dataSource, isServiceUrlValid: true })
+    }
   }
 
   /**
    * 开始模拟
    */
-  function analysis() {
+  function simulate() {
     _start()
   }
 
@@ -197,6 +196,17 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
    */
   function clearState() {
     _clear()
+  }
+
+  /**
+   * 数据源变化事件
+   */
+  async function handleDataSourceChange(serviceInfo) {
+    // 重置设置项
+    _resetSettings()
+    if (serviceInfo.isServiceUrlValid) {
+      await _getDataSourceFields({ ...serviceInfo, url: serviceInfo.serviceUrl })
+    }
   }
 
   /**
@@ -338,8 +348,7 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
             })
             return Promise.resolve(res.features)
           })
-      },
-      debugGrid: state.showGrid
+      }
     }
 
     // 添加要素图层
@@ -483,34 +492,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
   }
 
   /**
-   * 初始化数据源列表
-   */
-  function _initDataSourceList() {
-    state.dataSourceOptions = props.dataSourceList.map((item, index) => {
-      return {
-        key: index,
-        label: item.url,
-        value: item.url,
-        ...item
-      }
-    })
-  }
-
-  /**
-   * 数据源select框change事件
-   * @param val 下拉列表数据源option
-   */
-  async function handleCurrentDataSourceChange(val, option) {
-    // 重置设置项
-    _resetSettings()
-    // 选中数据后再请求字段信息
-    if (val) {
-      emit('select', option)
-      await _getDataSourceFields(option)
-    }
-  }
-
-  /**
    * 重置分段专题值
    */
   function _resetColortRangeSettings() {
@@ -532,8 +513,6 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     state.startTimeField = undefined
     state.endTimeField = undefined
     state.heightField = undefined
-    // 重置是否显示网格选项
-    state.showGrid = false
     //清除字段项
     state.dataSourceFieldOptions = []
     // 重置分段专题值
@@ -809,5 +788,5 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     return renderer
   }
 
-  return { ...toRefs(state), isSimulation, handleCurrentDataSourceChange, analysis, clearState }
+  return { ...toRefs(state), serviceTypes, isSimulation, simulate, clearState, handleDataSourceChange }
 }

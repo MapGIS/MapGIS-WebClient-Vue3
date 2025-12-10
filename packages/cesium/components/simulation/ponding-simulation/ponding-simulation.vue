@@ -29,10 +29,10 @@
         <a-form-item label="倍速">
           <a-select v-model:value="playSpeed" @change="setRainFallDaily">
             <a-select-option :value="0.5">0.5x</a-select-option>
-            <a-select-option :value="1">1x</a-select-option>
-            <a-select-option :value="2">2x</a-select-option>
-            <a-select-option :value="4">4x</a-select-option>
-            <a-select-option :value="8">8x</a-select-option>
+            <a-select-option :value="1">1X</a-select-option>
+            <a-select-option :value="2">2X</a-select-option>
+            <a-select-option :value="4">4X</a-select-option>
+            <a-select-option :value="8">8X</a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="积水高程">
