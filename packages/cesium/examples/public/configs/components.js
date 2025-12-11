@@ -218,6 +218,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dCityGrow',
         name: '城市生长',
         thumbnail: './images/components/simulation/cityGrow.png'
+      },
+      {
+        component: 'Mapgis3dBuildingGrow',
+        name: '单体建筑生长',
+        thumbnail: './images/components/simulation/buildingGrow.png'
       }
     ]
   }

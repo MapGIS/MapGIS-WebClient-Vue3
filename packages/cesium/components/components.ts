@@ -33,6 +33,7 @@ import PondingSimulation from './simulation/ponding-simulation'
 import FlowField from './simulation/flow-field'
 import ModelExplosion from './model-analysis/model-explosion'
 import CityGrow from './simulation/city-grow'
+import BuildingGrow from './simulation/building-grow'
 // 🛑🛑🛑 AUTO_IMPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
 const INSTALLED_KEY = Symbol('INSTALLED_KEY')
@@ -70,7 +71,8 @@ const components: Plugin[] = [
   PondingSimulation,
   FlowField,
   ModelExplosion,
-  CityGrow
+  CityGrow,
+  BuildingGrow
   // 🛑🛑🛑 AUTO_COMPONENTS_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 ]
 
@@ -120,7 +122,8 @@ export {
   PondingSimulation,
   FlowField,
   ModelExplosion,
-  CityGrow
+  CityGrow,
+  BuildingGrow
   // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
   // prettier-ignore
 }

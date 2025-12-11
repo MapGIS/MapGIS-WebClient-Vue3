@@ -42,6 +42,14 @@ window.SERVICES_CONFIG = [
         state: 0
       },
       {
+        id: 'buildingGrow',
+        title: '单体建筑',
+        type: 'm3d-cache',
+        url: '/igs/rest/services/M3Dv2/BIM单体建筑生长time/M3dServer',
+        thumbnail: './images/services/commonLayers/buildingGrow.png',
+        state: 0
+      },
+      {
         id: 'dayanta',
         title: '大雁塔 3D Tiles',
         type: 'cesium-3dtiles-model-cache',

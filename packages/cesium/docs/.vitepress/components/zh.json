@@ -177,6 +177,10 @@
       {
         "text": "CityGrow 城市生长",
         "link": "city-grow"
+      },
+      {
+        "text": "BuildingGrow 单体建筑生长",
+        "link": "building-grow"
       }
     ]
   }
