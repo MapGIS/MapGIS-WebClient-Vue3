@@ -11,24 +11,29 @@
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
         </template>
-        <a-select v-model:value="selectLayerId" placeholder="请选择图层">
-          <a-select-option v-for="layer in buildingLayerList" :key="layer.id" :value="layer.id">
-            {{ layer.title }}
-          </a-select-option>
-        </a-select>
+        <mapgis-layer-select
+          ref="layerSelectRef"
+          v-model:value="selectLayerId"
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
+          :multiple="false"
+          treeDefaultExpandAll
+          @change="handleLayerSelectChange"
+        />
       </a-form-item>
       <a-form-item label="进度条显示">
         <a-checkbox v-model:checked="showPopup" />
       </a-form-item>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" :disabled="isAnalysisDisabled" @click="analysis">开始模拟</a-button>
+      <a-button type="primary" :disabled="isSimulateDisabled" @click="simulate">开始模拟</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { buildingGrowProps, buildingGrowEmits } from './types'
 import { useBuildingGrow } from './use-building-grow'
@@ -42,13 +47,21 @@ const emit = defineEmits(buildingGrowEmits)
 
 const ns = useNamespace('3d-building-grow')
 
-const { buildingLayerList, selectLayerId, showPopup, isAnalysisDisabled, analysis, clearState } = useBuildingGrow(
-  props,
-  emit
-)
+const layerSelectRef = ref()
+
+const {
+  selectLayerId,
+  layerTypes,
+  sublayerTypes,
+  showPopup,
+  isSimulateDisabled,
+  simulate,
+  clearState,
+  handleLayerSelectChange
+} = useBuildingGrow(props, emit, layerSelectRef)
 
 defineExpose({
-  analysis,
+  simulate,
   clearState
 })
 </script>

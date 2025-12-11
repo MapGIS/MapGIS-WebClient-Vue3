@@ -61,7 +61,7 @@
       </div>
     </mapgis-ui-setting-form>
     <mapgis-ui-setting-footer :divider="false">
-      <a-button type="primary" @click="simulate" :disabled="isSimulation">开始模拟</a-button>
+      <a-button type="primary" @click="simulate" :disabled="isSimulateDisabled">开始模拟</a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
   </div>
@@ -93,7 +93,7 @@ const {
   colorsRange,
   // 计算属性
   serviceTypes,
-  isSimulation,
+  isSimulateDisabled,
   // 方法
   simulate,
   clearState,

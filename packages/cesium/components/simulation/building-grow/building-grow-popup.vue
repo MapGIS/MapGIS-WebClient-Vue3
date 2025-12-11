@@ -96,7 +96,7 @@ const props = defineProps({
   // 时间格式
   timeFormat: {
     type: String,
-    default: 'YYYY.M.D'
+    default: 'YYYY.MM.DD'
   }
 })
 
@@ -104,7 +104,7 @@ const props = defineProps({
 const emit = defineEmits(['datePickerChange', 'sliderChange', 'playPauseClick', 'speedChange'])
 
 /**
- * 将时间戳转换为 YYYY.M.D 格式
+ * 将时间戳转换为 YYYY.MM.DD 格式
  * @param timestamp 时间戳
  * @returns 格式化后的时间字符串
  */
@@ -189,6 +189,9 @@ function handleSpeedChange(value) {
     &--icon {
       margin-left: 16px;
       cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
     }
     &--speed {
       :deep(.ant-select) {

@@ -11,28 +11,44 @@ import {
   onDeactivated
 } from 'vue'
 import type { SetupContext } from 'vue'
-import type { BuildingGrowProps, BuildingGrowEmits, TreeNode, NodeTimeInfo } from './types'
-import type { Layer } from '@mapgis/webclient-vue3-common-utils'
+import type { BuildingGrowProps, BuildingGrowEmits } from './types'
 import { useScene, useElement } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import buildingGrowPopup from './building-grow-popup.vue'
 import dayjs from 'dayjs'
 
-export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<BuildingGrowEmits>['emit']) => {
+interface TreeNode {
+  key: string
+  parentNode: TreeNode
+  title: string
+  children: TreeNode[]
+}
+
+interface NodeTimeInfo {
+  // 节点的key值(日期时间格式)
+  key: string
+  // 时间戳
+  timestamp: number
+}
+
+export const useBuildingGrow = (
+  props: BuildingGrowProps,
+  emit: SetupContext<BuildingGrowEmits>['emit'],
+  layerSelectRef
+) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { sceneViewCesium, Cesium, zondy, viewer } = useScene()
-  const { layerList, getInnerLayer, getLayerById } = useLayers(sceneViewCesium)
+  const { getInnerLayer } = useLayers(sceneViewCesium)
   const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
-  const { LayerType } = zondy.enum
+  const { LayerType, SubLayerType } = zondy.enum
 
   // 状态数据
   const state = reactive({
     // 下拉框选中的图层id
-    selectLayerId: null,
+    selectLayerId: '',
     // 单体建筑图层选择列表
     buildingLayerList: [],
     // 单体建筑生长的树数据平铺后的数组
@@ -52,7 +68,11 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
     // 当前选择的日期
     currentDate: dayjs(),
     // 根据日期排序后的节点列表
-    sortTreeTimeInfoList: [] as NodeTimeInfo[]
+    sortTreeTimeInfoList: [] as NodeTimeInfo[],
+    // 图层类型列表
+    layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene],
+    // 子图层类型列表
+    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
   })
 
   // bim树实例
@@ -76,43 +96,13 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
   // popup容器的类名
   const popupContainerClassName = 'mapgis-3d-building-grow__popup'
 
-  // 分析按钮是否禁用
-  const isAnalysisDisabled = computed(() => !state.selectLayerId || !state.sortTreeTimeInfoList.length)
-
-  /**
-   * 监听添加到map上的图层变化
-   */
-  watch(
-    () => layerList.value,
-    newValue => {
-      // 如果当前选中的图层不存在了，则清空选择
-      if (!newValue.find(layer => layer.id === state.selectLayerId)) {
-        state.selectLayerId = null
-      }
-
-      // 获取图层选择列表
-      state.buildingLayerList = newValue.filter((layer: Layer) => {
-        if (layer.type === LayerType.M3DModelCache) {
-          const m3dLayer = getLayerById(layer.id)
-          const innerLayer = getInnerLayer(m3dLayer)
-
-          return innerLayer?.version === '2.0' || innerLayer?.version === '2.1'
-        }
-        return false
-      })
-    },
-    { immediate: true }
-  )
+  // 模拟仿真按钮是否禁用
+  const isSimulateDisabled = computed(() => !state.selectLayerId || !state.sortTreeTimeInfoList.length)
 
   /**
    * 监听列表变化后获取根据日期排序后的节点列表，以及slider信息
    */
   watch(() => state.flattenTreeList, _getSortTreeTimeInfoList)
-
-  /**
-   * 监听选中图层的变化
-   */
-  watch(() => state.selectLayerId, _handleSelectLayerIdChange)
 
   /**
    * 监听当前进度条的值变化
@@ -174,7 +164,7 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
   /**
    * 开始执行单体建筑生长
    */
-  function analysis() {
+  function simulate() {
     startGrow()
   }
 
@@ -184,6 +174,17 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
     _stopAnimation()
     // 关闭popup
     _updatePopupVisible(false)
+  }
+
+  /**
+   * 模型缓存图层选择改变
+   */
+  function handleLayerSelectChange() {
+    const currentLayer = layerSelectRef.value.getSelectLayers()[0]
+    const currentM3dLayer = getInnerLayer(currentLayer)
+
+    // 组装当前选中节点的一维数组
+    _generateTreeList(currentM3dLayer)
   }
 
   /**
@@ -383,22 +384,6 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
   }
 
   /**
-   * 选择的图层id变化时
-   */
-  function _handleSelectLayerIdChange(newValue: string) {
-    if (!newValue) {
-      state.flattenTreeList = []
-      return
-    }
-
-    const currentLayer = getLayerById(newValue)
-    const currentM3dLayer = getInnerLayer(currentLayer)
-
-    // 组装当前选中节点的一维数组
-    _generateTreeList(currentM3dLayer)
-  }
-
-  /**
    * 生成扁平化的一维数组
    */
   async function _generateTreeList(m3dLayer) {
@@ -488,8 +473,9 @@ export const useBuildingGrow = (props: BuildingGrowProps, emit: SetupContext<Bui
 
   return {
     ...toRefs(state),
-    isAnalysisDisabled,
-    analysis,
-    clearState
+    isSimulateDisabled,
+    simulate,
+    clearState,
+    handleLayerSelectChange
   }
 }

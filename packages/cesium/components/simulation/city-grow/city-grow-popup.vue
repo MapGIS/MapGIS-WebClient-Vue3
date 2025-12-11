@@ -190,6 +190,9 @@ function handleSpeedChange(value) {
     &--icon {
       margin-left: 16px;
       cursor: pointer;
+      &:hover {
+        color: var(--mapgis-color-primary);
+      }
     }
     &--speed {
       :deep(.ant-select) {

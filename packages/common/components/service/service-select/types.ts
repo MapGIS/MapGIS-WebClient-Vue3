@@ -1,5 +1,5 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
-import type { ExtractPropTypes } from 'vue'
+import type { PropType, ExtractPropTypes } from 'vue'
 import { zondy } from '@mapgis/webclient-common'
 
 const { LayerType } = zondy.enum
@@ -162,14 +162,14 @@ export const serviceSelectProps = {
    * @description 默认的支持协议的服务类型列表
    */
   defaultSupportedServiceProtocolTypes: {
-    type: Array,
+    type: Array as PropType<ServiceTypeItem[]>,
     default: () => SupportedServiceProtocolTypes
   },
   /**
    * @description 默认的三方服务类型列表
    */
   defaultThirdPartyServiceTypes: {
-    type: Array,
+    type: Array as PropType<ServiceTypeItem[]>,
     default: () => ThirdPartyServiceTypes
   },
   /**

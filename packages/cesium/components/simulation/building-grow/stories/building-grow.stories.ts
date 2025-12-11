@@ -3,7 +3,7 @@ import Basic from '../examples/basic.vue'
 import basicCode from '../examples/basic.vue?raw'
 
 const meta: Meta = {
-  title: '组件/BuildingGrow',
+  title: '模拟仿真/BuildingGrow 单体建筑生长',
   tags: ['autodocs'],
   argTypes: {}
 }

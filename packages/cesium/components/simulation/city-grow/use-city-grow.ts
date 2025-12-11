@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   onMounted,
   onUnmounted,
+  onDeactivated,
   reactive,
   render,
   toRefs,
@@ -23,8 +24,7 @@ import { SupportedServiceProtocolTypes } from '../../../../common/components/ser
 
 export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
-  // If the 'props' and 'emit' variable starts being actually used in the future, please remove them.
-  void props
+  // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
   const { Cesium, zondy, viewer, sceneViewCesium } = useScene()
@@ -104,13 +104,13 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
    * 服务类型列表
    */
   const serviceTypes = computed(() => {
-    const featureServiceType = SupportedServiceProtocolTypes.filter(item => item.type === LayerType.IGSFeature)
+    const featureServiceType = SupportedServiceProtocolTypes.find(item => item.type === LayerType.IGSFeature)
 
     return featureServiceType ? [featureServiceType] : []
   })
 
   // 开始模拟按钮是否禁用
-  const isSimulation = computed(() => {
+  const isSimulateDisabled = computed(() => {
     return !state.currentDataSourceDatePickerValue
   })
 
@@ -161,15 +161,23 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
 
   onMounted(() => {
     init()
+
     window.addEventListener('resize', _setTimeControlsContainerStyle)
   })
 
   onUnmounted(() => {
     clearState()
+
     // 销毁时间条控件
     _destroyTimeControls()
+
     window.removeEventListener('resize', _setTimeControlsContainerStyle)
   })
+
+  onDeactivated(() => {
+    clearState()
+  })
+
   /**
    * 初始化
    */
@@ -349,6 +357,13 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
             return Promise.resolve(res.features)
           })
       }
+    }
+
+    // 清除加载的要素图层
+    if (cityGrowFeatureLayer) {
+      // 移除要素图层
+      sceneViewCesium.overlays.remove(cityGrowFeatureLayer)
+      cityGrowFeatureLayer = null
     }
 
     // 添加要素图层
@@ -788,5 +803,5 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
     return renderer
   }
 
-  return { ...toRefs(state), serviceTypes, isSimulation, simulate, clearState, handleDataSourceChange }
+  return { ...toRefs(state), serviceTypes, isSimulateDisabled, simulate, clearState, handleDataSourceChange }
 }

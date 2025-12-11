@@ -15,12 +15,12 @@ function handleLoad(payload) {
   const baseLayer = new zondy.layer.WMTSLayer({ ...tiandituImg })
   map.add(baseLayer)
 
-  // 添加单体建筑生长模型
+  // 添加单体建筑
   const buildingGrow = globalThis.getServiceURL('buildingGrow')
   buildingGrow.extensionOptions = {
     autoReset: true
   }
-  const zondyBuildingLayer = new zondy.layer.M3DModelCacheLayer({ ...buildingGrow })
-  map.add(zondyBuildingLayer)
+  const buildingGrowLayer = new zondy.layer.M3DModelCacheLayer({ ...buildingGrow })
+  map.add(buildingGrowLayer)
 }
 </script>

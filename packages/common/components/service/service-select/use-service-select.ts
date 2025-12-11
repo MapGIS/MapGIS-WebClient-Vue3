@@ -1,8 +1,8 @@
 import { TokenAttachType } from '@mapgis/webclient-common'
 import { reactive, toRefs, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
-import { SupportedServiceProtocolTypes, ThirdPartyServiceTypes } from './types'
-import type { ServiceSelectProps, ServiceSelectEmits } from './types'
+import { ThirdPartyServiceTypes } from './types'
+import type { ServiceSelectProps, ServiceSelectEmits, ServiceTypeItem } from './types'
 import { validURL } from '@mapgis/webclient-vue3-ui-utils'
 
 export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<ServiceSelectEmits>['emit']) => {
@@ -47,7 +47,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
   // 可显示的服务类型列表
   const showServiceTypes = computed(() => {
     // 需要根据showMode进行过滤
-    const servicesTypes = SupportedServiceProtocolTypes.filter(item => {
+    const servicesTypes = props.defaultSupportedServiceProtocolTypes.filter(item => {
       if (props.showMode === 'all') {
         return true
       } else if (props.showMode === '2D') {
@@ -59,7 +59,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
 
     if (props.supportThirdPartyServices) {
       servicesTypes.push(
-        ...ThirdPartyServiceTypes.filter(item => {
+        ...props.defaultThirdPartyServiceTypes.filter(item => {
           if (props.showMode === 'all') {
             return true
           } else if (props.showMode === '2D') {
@@ -74,7 +74,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     return servicesTypes
   })
 
-  const currentServiceTypeItem = computed(() => {
+  const currentServiceTypeItem = computed<ServiceTypeItem | undefined>(() => {
     return showServiceTypes.value.find(item => {
       if (item.type === state.serviceType) {
         return true
