@@ -8,7 +8,7 @@
       size="default"
       :class="ns.e('form')"
     >
-      <a-form-item v-if="typeSwitchEnabled" label="符号类型">
+      <a-form-item v-if="typeSwitchEnabled && !is2DMode" label="符号类型">
         <a-select :value="symbol.type" @change="updateSymbolType">
           <a-select-option v-for="type in textTypes" :value="type.value" :key="type.value">
             {{ type.label }}
@@ -55,7 +55,11 @@
           />
         </a-form-item>
         <a-form-item label="字体">
-          <a-input v-model:value="symbol.font.family" @change="updateSymbol" />
+          <a-select v-model:value="symbol.font.family" @change="updateSymbol">
+            <a-select-option v-for="(font, index) in availableFonts" :key="index" :value="font">
+              <span :style="{ fontFamily: font }">{{ font }}</span>
+            </a-select-option>
+          </a-select>
         </a-form-item>
         <a-form-item label="字体大小">
           <a-input-number
@@ -137,7 +141,11 @@
         <a-collapse expandIconPosition="end">
           <a-collapse-panel header="字体设置">
             <a-form-item label="字体">
-              <a-input v-model:value="symbol.font.family" @change="updateSymbol" />
+              <a-select v-model:value="symbol.font.family" @change="updateSymbol">
+                <a-select-option v-for="(font, index) in availableFonts" :key="index" :value="font">
+                  <span :style="{ fontFamily: font }">{{ font }}</span>
+                </a-select-option>
+              </a-select>
             </a-form-item>
             <a-form-item label="字体大小">
               <a-input-number
@@ -366,6 +374,7 @@ const ns = useNamespace('symbol-style-text')
 
 const {
   symbol,
+  is2DMode,
   wrapperComponent,
   textTypes,
   isTextSymbol,
@@ -373,6 +382,7 @@ const {
   isMapGISTextSymbol,
   isBackgroundColorConfigurable,
   isBorderLineConfigurable,
+  availableFonts,
   updateSymbol,
   updateSymbolType
 } = useSymbolStyleText(props, emit)

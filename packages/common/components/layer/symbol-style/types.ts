@@ -1,5 +1,9 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
 import type { ExtractPropTypes } from 'vue'
+/**
+ * 默认内置的可用的字体列表
+ */
+export const defaultAvailableFonts = ['微软雅黑', '宋体', '楷体', '黑体', '仿宋']
 
 const symbolStyleBaseProps = {
   /**
@@ -92,6 +96,15 @@ export const symbolStyleTextProps = {
   compactMode: {
     type: Boolean,
     default: false
+  },
+  /**
+   * @description 可用的字体列表
+   */
+  availableFonts: {
+    type: Array,
+    default: () => {
+      return [...defaultAvailableFonts]
+    }
   }
 }
 
