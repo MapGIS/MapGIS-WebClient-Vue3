@@ -22,9 +22,10 @@ const emit = defineEmits(pickEmits)
 
 const ns = useNamespace('pick')
 
-const { enablePick, handlePickChangeClick, clearState } = usePick(props, emit)
+const { enablePick, handlePickChangeClick, start, clearState } = usePick(props, emit)
 
 defineExpose({
+  start,
   clearState
 })
 </script>

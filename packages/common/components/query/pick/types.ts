@@ -33,7 +33,6 @@ export const pickProps = {
   pickLayerIds: {
     type: Array as PropType<PickLayerId[]>
   },
-
   /**
    * @description 缓冲距离
    */

@@ -125,9 +125,21 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   })
 
   /**
+   * 开始进行拾取
+   */
+  function start() {
+    if (!state.enablePick) {
+      state.enablePick = true
+      // 开启点击事件的监听
+      _addMouseClickEventListener()
+    }
+  }
+
+  /**
    * 清除查询状态和查询结果
    */
   function clearState() {
+    state.enablePick = false
     // 关闭气泡框
     _closePopup()
     // 关闭点击事件
@@ -1165,6 +1177,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   return {
     ...toRefs(state),
     handlePickChangeClick,
+    start,
     clearState
   }
 }
