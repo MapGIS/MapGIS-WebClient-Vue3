@@ -1118,13 +1118,28 @@ export const useSceneProjector = (
     }
     const hlsPlayer = videojs(videoDom, options)
 
-    hlsPlayer.src({
-      type: playerType,
-      src: videoUrl
+    // 监听 player ready 事件，确保在播放器完全初始化后再操作
+    hlsPlayer.ready(() => {
+      if (videoUrl) {
+        try {
+          hlsPlayer.src({
+            type: playerType,
+            src: videoUrl
+          })
+
+          hlsPlayer.load()
+
+          // 延迟播放，避免 autoplay 被阻止
+          setTimeout(() => {
+            hlsPlayer.play().catch(e => {
+              console.warn('Autoplay failed, user interaction may be required:', e)
+            })
+          }, 300)
+        } catch (error) {
+          console.error('Error setting video source:', error)
+        }
+      }
     })
-    hlsPlayer.load(videoUrl)
-    hlsPlayer.play()
-    hlsPlayer.loop()
 
     projectorVideoDomMap[id] = {
       videoDom,
