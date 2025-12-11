@@ -56,6 +56,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dSceneCompare',
         name: '场景卷帘',
         thumbnail: './images/components/scene/sceneCompare.png'
+      },
+      {
+        component: 'Mapgis3dSceneModePicker',
+        name: '场景模式切换',
+        thumbnail: './images/components/scene/sceneModePicker.png'
       }
     ]
   },
@@ -169,6 +174,11 @@ window.COMPONENTS_CONFIG = [
         component: 'Mapgis3dModelSection',
         name: '剖面分析',
         thumbnail: './images/components/modelAnalysis/section.png'
+      },
+      {
+        component: 'Mapgis3dModelExplosion',
+        name: '爆炸分析',
+        thumbnail: './images/components/modelAnalysis/explosion.png'
       }
     ]
   },
@@ -187,8 +197,28 @@ window.COMPONENTS_CONFIG = [
   {
     id: 'simulation',
     name: '模拟仿真',
-    icon: 'specialEffects',
+    icon: 'simulation',
     children: [
+      {
+        component: 'Mapgis3dFluid',
+        name: '流体仿真',
+        thumbnail: './images/components/simulation/fluid.png'
+      },
+      {
+        component: 'Mapgis3dPondingSimulation',
+        name: '积水仿真',
+        thumbnail: './images/components/simulation/pondingSimulation.png'
+      },
+      {
+        component: 'Mapgis3dFlowField',
+        name: '流场可视化',
+        thumbnail: './images/components/simulation/flowField.png'
+      },
+      {
+        component: 'Mapgis3dCityGrow',
+        name: '城市生长',
+        thumbnail: './images/components/simulation/cityGrow.png'
+      },
       {
         component: 'Mapgis3dBuildingGrow',
         name: '单体建筑生长',

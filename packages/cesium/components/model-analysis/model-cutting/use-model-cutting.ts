@@ -1,4 +1,4 @@
-import { reactive, toRefs, computed, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, computed, onUnmounted, watch, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelCuttingProps, ModelCuttingEmits } from './types'
 import { CuttingTypeEnum } from './types'
@@ -19,7 +19,11 @@ export const useModelCutting = (
 
   const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
-  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(sceneViewCesium, 'cesium')
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(viewState)
 
   // 状态数据
   const state = reactive({

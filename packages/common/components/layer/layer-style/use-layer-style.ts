@@ -111,7 +111,9 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
           desc: rangeThemeTip
         }
       ]
-    }
+    },
+    // 是否是客户端渲染类型的图层
+    isClientRendering: false
   })
 
   // 样式图层
@@ -195,6 +197,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
       map,
       callback: layer => {
         styleLayer.value = layer
+        state.isClientRendering = _isClientRendering(styleLayer.value)
 
         _initState()
       }
@@ -234,6 +237,16 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
         }
       }
     }
+  }
+
+  /**
+   * 判断是否是客户端渲染类型的图层
+   * @private
+   * @param {Object} layer 图层对象
+   * @returns {Boolean} 是否是客户端渲染类型的图层
+  */
+  function _isClientRendering(layer) {
+    return (layer.type === LayerType.IGSFeature && layer.renderMode !== "server") || layer.type === LayerType.GeoJSON
   }
 
   return {

@@ -25,6 +25,13 @@ export const collapseButtonProps = {
   zIndex: {
     type: Number,
     default: 1
+  },
+  /**
+   * @description 幽灵属性，使按钮背景透明，当hover时显示背景色
+   */
+  ghost: {
+    type: Boolean,
+    default: false
   }
 }
 

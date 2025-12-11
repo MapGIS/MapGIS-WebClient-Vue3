@@ -23,7 +23,7 @@ const props = {
   layerId: 'hubei4326MapDoc',
   sublayerId: '0',
   filterExpression:
-    "(ID = 1 OR mpArea <> 2 OR mpPerimeter > 3) AND CODE = '429006' AND (NAME LIKE '%市' AND GDP2011 <= 1000 AND GDP2012 >= 800) AND (GDP2014 BETWEEN 500 AND 2000 AND GDP2015 NOT BETWEEN 2000 AND 3000 AND GDP2016 IS NULL AND 分类索引 IS NOT NULL AND 第一产业增加值2013 <= 500 AND 第一产业增加值2014 < 600 AND COLOR_INDEX <= 2) AND (mpLayer = 1)"
+    "(ID = 1 OR mpArea != 2 OR mpPerimeter > 3) AND CODE = '429006' AND (NAME LIKE '%市' AND GDP2011 <= 1000 AND GDP2012 >= 800) AND (GDP2014 BETWEEN 500 AND 2000 AND GDP2015 NOT BETWEEN 2000 AND 3000 AND GDP2016 IS NULL AND 分类索引 IS NOT NULL AND 第一产业增加值2013 <= 500 AND 第一产业增加值2014 < 600 AND COLOR_INDEX <= 2) AND (mpLayer = 1)"
 }
 
 const map = new Map()

@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, onMounted, onDeactivated, computed } from 'vue'
+import { reactive, toRefs, onUnmounted, onDeactivated, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ElevationProfileProps, ElevationProfileEmits } from './types'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
@@ -58,30 +58,6 @@ export const useElevationProfile = (
     return getViewContainer()
   })
 
-  onMounted(() => {
-    if (state.chartContainerId) {
-      profile2dChart = echarts.init(document.getElementById(state.chartContainerId))
-    } else {
-      // 没有传入容器ID，需要手动创建
-      // 调整元素的高宽比与视图的高宽比一致
-      const chartDomElement = createViewerElement(viewer, 'div', profile2dChartContainerClassName, 'visibility: hidden')
-      const elementHeight = viewer.canvas.height / 4
-      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight * 2
-      chartDomElement.style.height = `${elementHeight}px`
-      chartDomElement.style.width = `${elementWidth}px`
-      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
-      chartDomElement.addEventListener('contextmenu', _preventContextMenu)
-      profile2dChart = echarts.init(chartDomElement)
-    }
-
-    window.onresize = function () {
-      //自适应屏幕
-      if (profile2dChart) {
-        profile2dChart.resize()
-      }
-    }
-  })
-
   onUnmounted(() => {
     clearState()
 
@@ -101,6 +77,11 @@ export const useElevationProfile = (
 
     // 备份和更新场景状态
     _backupAndUpdateSceneState()
+
+    // 如果剖面2D图表为空则创建
+    if (profile2dChart === null) {
+      _initProfile2dChart()
+    }
 
     // 如果剖面分析对象为空则创建
     if (currentprofileAnalysis === null) {
@@ -160,9 +141,11 @@ export const useElevationProfile = (
   function _update2dChartVisible(visible: boolean) {
     const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
 
-    // 设置可见性
-    profile2dChartContainer.style.visibility = visible ? 'visible' : 'hidden'
-    profile2dChart.resize()
+    if (profile2dChartContainer) {
+      // 设置可见性
+      profile2dChartContainer.style.visibility = visible ? 'visible' : 'hidden'
+      profile2dChart.resize()
+    }
   }
 
   // 阻止默认右键菜单事件
@@ -210,6 +193,33 @@ export const useElevationProfile = (
     if (currentprofileAnalysis) {
       currentprofileAnalysis.destroy()
       currentprofileAnalysis = null
+    }
+  }
+
+  /**
+   * 初始化剖面2D图表
+   */
+  function _initProfile2dChart() {
+    if (state.chartContainerId) {
+      profile2dChart = echarts.init(document.getElementById(state.chartContainerId))
+    } else {
+      // 没有传入容器ID，需要手动创建
+      // 调整元素的高宽比与视图的高宽比一致
+      const chartDomElement = createViewerElement(viewer, 'div', profile2dChartContainerClassName, 'visibility: hidden')
+      const elementHeight = viewer.canvas.height / 4
+      const elementWidth = (viewer.canvas.width / viewer.canvas.height) * elementHeight * 2
+      chartDomElement.style.height = `${elementHeight}px`
+      chartDomElement.style.width = `${elementWidth}px`
+      chartDomElement.style.left = `${(viewer.canvas.width - elementWidth) / 2}px`
+      chartDomElement.addEventListener('contextmenu', _preventContextMenu)
+      profile2dChart = echarts.init(chartDomElement)
+    }
+
+    window.onresize = function () {
+      //自适应屏幕
+      if (profile2dChart) {
+        profile2dChart.resize()
+      }
     }
   }
 

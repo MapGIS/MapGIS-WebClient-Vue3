@@ -25,8 +25,8 @@
             :title="themeType.desc"
             @click="handleThemeClick(themeType.type, $event)"
           />
-          <a-popconfirm title="确定删除该专题图吗?" ok-text="确认" cancel-text="取消" @confirm="handleDeleteTheme">
-            <div v-show="activeThemeType === themeType.type" :class="[ns.em('theme-img', 'close')]" @click.stop="">
+          <a-popconfirm  title="确定删除该专题图吗?" ok-text="确认" cancel-text="取消" @confirm="handleDeleteTheme">
+            <div v-show="activeThemeType === themeType.type && !isClientRendering" :class="[ns.em('theme-img', 'close')]" @click.stop="">
               <mapgis-ui-iconfont type="mapgis-close" :class="[ns.em('theme-img', 'icon')]" />
             </div>
           </a-popconfirm>
@@ -105,6 +105,7 @@ const {
   isGraduatedSymbolTheme,
   showLayerSelect,
   validThemeTypes,
+  isClientRendering,
   // 下面是方法
   handleLayerSelectChange,
   handleThemeClick,

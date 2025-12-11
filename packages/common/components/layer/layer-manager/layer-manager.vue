@@ -85,13 +85,12 @@
             <mapgis-ui-input-number-panel
               v-model:value="layerTreeItem.opacity"
               size="medium"
-              :range="[0, 100]"
+              :range="[0, 1]"
               :rangeShow="false"
-              :step="1"
+              :step="0.01"
               :slider="true"
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
-              addon-after="%"
               @change="handleLayerOpacityChange(layerTreeItem)"
             />
           </div>
@@ -123,6 +122,7 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
+      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" ghost />
       <mapgis-attribute-table-composer
         :layerParams="attributeTableLayerParams"
         :queryOtherOptions="attributeTableQueryOtherOptions"
@@ -160,6 +160,7 @@ const {
   layerOperationComponentProps,
   attributeTableLayerParams,
   attributeTableQueryOtherOptions,
+  attributeTableCollapsed,
   queryResult,
   attributeTableContainerElement,
   // 下面是计算属性

@@ -138,6 +138,7 @@ import {
   IGSFeatureLayer,
   IGSTileLayer,
   IGSVectorTileLayer,
+  IGSImageryLayer,
   WMSLayer,
   WMTSLayer,
   ArcGISMapImageLayer,
@@ -284,6 +285,12 @@ function _addService(service) {
           ...options
         })
         break
+      // MapGIS 影像服务
+      case LayerType.IGSImage:
+        layer = new IGSImageryLayer({
+          ...options
+        })
+        break
       // OGC WMS
       case LayerType.WMS:
         layer = new WMSLayer({
@@ -296,9 +303,11 @@ function _addService(service) {
           ...options
         })
         break
+      // ArcGIS 地图服务
       case LayerType.ArcGISMapImage:
         layer = new ArcGISMapImageLayer({ ...options })
         break
+      // GeoJSON
       case LayerType.GeoJSON:
         layer = new GeoJSONLayer({ ...options })
         break

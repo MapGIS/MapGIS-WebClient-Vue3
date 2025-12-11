@@ -234,7 +234,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentViewpoint.destination.x"
-              addonAfter="°"
+              addonAfter="度"
             />
           </a-form-item>
           <a-form-item label="纬度">
@@ -246,7 +246,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentViewpoint.destination.y"
-              addonAfter="°"
+              addonAfter="度"
             />
           </a-form-item>
           <a-form-item label="高度">
@@ -270,7 +270,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentViewpoint.orientation.heading"
-              addonAfter="°"
+              addonAfter="度"
             />
           </a-form-item>
           <a-form-item label="俯视角">
@@ -282,7 +282,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentViewpoint.orientation.pitch"
-              addonAfter="°"
+              addonAfter="度"
             />
           </a-form-item>
           <a-form-item label="翻滚角">
@@ -294,7 +294,7 @@
               :labelCol="{ span: 0 }"
               :wrapperCol="{ span: 24 }"
               v-model:value="currentViewpoint.orientation.roll"
-              addonAfter="°"
+              addonAfter="度"
             />
           </a-form-item>
         </mapgis-ui-switch-panel>

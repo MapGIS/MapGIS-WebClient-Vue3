@@ -234,10 +234,6 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       label: LayerIndoShowTitle.opacity,
       // 显示类型
       type: LayerInfoShowType.label,
-      // 对文本进行处理，以满足显示要求，可选项
-      formatFunction: (value: number) => {
-        return value * 100 + '%'
-      },
       // 如果有面板，则决定面板是否显示
       visible: false,
       // 是否显示复制按钮
@@ -758,7 +754,17 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
    */
   async function copyValue(value) {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(value))
+      let textToCopy
+
+      // 如果 value 是字符串，则直接复制，不使用 JSON.stringify
+      if (typeof value === 'string') {
+        textToCopy = value
+      } else {
+        // 如果是对象或其他类型，则使用 JSON.stringify
+        textToCopy = JSON.stringify(value)
+      }
+
+      await navigator.clipboard.writeText(textToCopy)
       message.success('内容已复制到剪切板中')
     } catch (err) {
       message.error('复制失败！')

@@ -29,7 +29,7 @@
               :width="16"
               :height="16"
               :class="[item.visible && ns.em('item', 'visible')]"
-              @click="handleParticleIconClick(item)"
+              @click.stop="handleParticleIconClick(item)"
             >
             </mapgis-ui-icon-identity>
             <span :class="ns.em('item', 'name')">{{ item.name }}</span>
@@ -39,7 +39,7 @@
               icon="mapgis-setting"
               :width="16"
               :height="16"
-              @click="handleParticleSettingClick(item)"
+              @click.stop="handleParticleSettingClick(item)"
             >
             </mapgis-ui-icon-identity>
             <a-popconfirm
@@ -54,6 +54,7 @@
                 icon="mapgis-delete"
                 :width="16"
                 :height="16"
+                @click.stop
               >
               </mapgis-ui-icon-identity>
             </a-popconfirm>

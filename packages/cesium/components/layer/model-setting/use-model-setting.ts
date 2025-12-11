@@ -104,7 +104,7 @@ export const useModelSetting = (
   function changeMaximumMemoryUsage(maximumMemoryUsage: number) {
     if (settingInnerLayer) {
       /*
-       * feat(7438):  模型变换等组件模型缓存类型要支持3DTiles
+       * feat(7438):  模型变换等组件模型缓存类型要支持3D Tiles
        * 修改说明: 模型设置组件中，设置模型的最大内存使用量时，需要做一次单位转换，将MB转为Bytes，1MB等于1024×1024字节，即1,048,576字节
        * 版权所有: 武汉中地数码科技有限公司
        * 修改人: 杨琨 2025-7-22

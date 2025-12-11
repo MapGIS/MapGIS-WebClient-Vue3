@@ -49,7 +49,14 @@ window.SERVICES_CONFIG = [
         thumbnail: './images/services/commonLayers/buildingGrow.png',
         state: 0
       },
-
+      {
+        id: 'dayanta',
+        title: '大雁塔 3D Tiles',
+        type: 'cesium-3dtiles-model-cache',
+        url: '/igs/rest/services/Scene/大雁塔3DTilesServer/3DTilesServer',
+        thumbnail: './images/services/commonLayers/dayanta.png',
+        state: 0
+      },
       {
         id: 'dizhiti',
         title: '地质体模型',
@@ -125,6 +132,14 @@ window.SERVICES_CONFIG = [
           enablePickFeatures: false
         },
         thumbnail: './images/services/commonLayers/hubei4326ArcGISMapDoc.png',
+        state: 0
+      },
+      {
+        id: 'world',
+        title: '世界影像',
+        type: 'igs-image',
+        url: '/igs/rest/services/Image/world/ImageServer',
+        thumbnail: './images/services/commonLayers/world.png',
         state: 0
       }
     ]

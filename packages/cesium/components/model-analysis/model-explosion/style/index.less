@@ -1,0 +1,17 @@
+.mapgis-3d-model-explosion {
+  &__form {
+    overflow-y: auto;
+    overflow-x: hidden;
+    :deep(.mapgis-ui-classification-setting) {
+      .ant-table-body {
+        overflow-y: unset !important;
+      }
+      .ant-empty {
+        margin: 8px 0;
+        .ant-empty-image {
+          display: none;
+        }
+      }
+    }
+  }
+}

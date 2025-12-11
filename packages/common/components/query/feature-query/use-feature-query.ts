@@ -1,9 +1,13 @@
-import { computed, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
-import type { SetupContext } from 'vue'
-import { defaultQueryDrawStyle } from './types'
-import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams } from './types'
+import { computed, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated, shallowReactive } from 'vue'
+import type { SetupContext, ShallowReactive, ToRefs } from 'vue'
+import {
+  defaultQueryDrawStyle,
+  defaultQueryAttributeTableExpandedStyle,
+  defaultQueryAttributeTableCollapsedStyle
+} from './types'
+import type { FeatureQueryProps, FeatureQueryEmits, QueryLayerParams, QueryOtherOptions } from './types'
 import { useView, useSketchEditor, useQueryResult } from '@mapgis/webclient-vue3-common-hooks'
-import { isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { isSublayer, calcGeometryRange, calcBufferDistance } from '@mapgis/webclient-vue3-common-utils'
 import {
   Geometry,
   SketchStyle,
@@ -13,7 +17,7 @@ import {
   SimpleFillSymbol
 } from '@mapgis/webclient-common'
 import { cloneDeep } from 'lodash-es'
-import { lineString, polygon, point } from '@turf/helpers'
+import { polygon } from '@turf/helpers'
 import booleanDisjoint from '@turf/boolean-disjoint'
 import booleanContains from '@turf/boolean-contains'
 
@@ -32,7 +36,8 @@ export const useFeatureQuery = (
     attributeTableContainerElement,
     tryOpenAttributeTable,
     getAttributeTableMaxHeight,
-    destroyAttributeTable
+    destroyAttributeTable,
+    updateAttributeTableStyle
   } = useQueryResult(props)
 
   const { Feature } = zondy
@@ -49,19 +54,15 @@ export const useFeatureQuery = (
     removeAllDraw,
     stopDraw,
     setSketchStyle
-  } = useSketchEditor(viewState.view, viewState.engine, { editable: false })
+  } = useSketchEditor(viewState, { editable: false })
 
   const state = reactive({
     // 查询功能项列表
     queryItems: props.queryItems,
-    // 查询几何
-    geometry: props.geometry,
     // 查询图层ID选择列表
     selectedQueryLayerIds: [],
     // 查询图层选择模式
     queryLayerSelectMode: props.queryLayerSelectMode,
-    // 查询图层列表
-    queryLayers: props.queryLayers,
     // 是否开启连续绘制
     continueDrawing: props.continueDrawing,
     // 是否显示查询区域
@@ -78,6 +79,23 @@ export const useFeatureQuery = (
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
+    // 属性表组件是否收起
+    attributeTableCollapsed: false
+  })
+
+  // 显式声明shallowState的类型
+  interface FeatureQueryShallowState {
+    queryLayers: any[] | null
+    geometry: any
+    layersParams: QueryLayerParams[] | null
+    queryOtherOptions: QueryOtherOptions | null
+  }
+
+  const shallowState: ShallowReactive<FeatureQueryShallowState> = shallowReactive({
+    // 查询图层列表
+    queryLayers: props.queryLayers,
+    // 查询几何
+    geometry: props.geometry,
     // 构建查询参数
     layersParams: null,
     // 构建的其他查询选项
@@ -171,10 +189,19 @@ export const useFeatureQuery = (
     () => props.queryLayers,
     () => {
       if (props.queryLayers) {
-        state.queryLayers = [...props.queryLayers]
+        shallowState.queryLayers = [...props.queryLayers]
       } else {
-        state.queryLayers = null
+        shallowState.queryLayers = null
       }
+    }
+  )
+
+  watch(
+    () => state.attributeTableCollapsed,
+    newVal => {
+      updateAttributeTableStyle(
+        newVal ? defaultQueryAttributeTableCollapsedStyle : defaultQueryAttributeTableExpandedStyle
+      )
     }
   )
 
@@ -207,7 +234,7 @@ export const useFeatureQuery = (
     // 移除之前的查询几何
     _hideQueryGeometry()
 
-    state.geometry = cloneDeep(geometry)
+    shallowState.geometry = cloneDeep(geometry)
 
     if (state.geometryVisible) {
       // 如果显示查询区域，则显示更新后的几何
@@ -220,7 +247,7 @@ export const useFeatureQuery = (
    * @param geometry Geometry对象或者Geometry.toJSON对象
    */
   function query() {
-    const { geometry } = state
+    const { geometry } = shallowState
     let queryGeometry
 
     // 判断geometry的类型
@@ -244,7 +271,7 @@ export const useFeatureQuery = (
     state.activeId = ''
     // 隐藏并重置绘制区域
     _hideQueryGeometry()
-    state.geometry = null
+    shallowState.geometry = null
     // 停止绘制
     stopDraw()
     // 删除绘制
@@ -314,8 +341,8 @@ export const useFeatureQuery = (
   async function _startQueryDrawing(draw, disableDrawWrapper?: boolean) {
     if (!disableDrawWrapper) {
       // 激活绘制工具进行绘制
-      state.geometry = await asyncDrawWrapper(draw)
-      preFeatureId = state.geometry.id
+      shallowState.geometry = await asyncDrawWrapper(draw)
+      preFeatureId = shallowState.geometry.id
     }
 
     // 不显示查询区域，则移除绘制内容
@@ -325,22 +352,22 @@ export const useFeatureQuery = (
     }
 
     // 构造查询条件
-    _buildQueryParams(state.geometry)
+    _buildQueryParams(shallowState.geometry)
 
     if (state.continueDrawing) {
       if (draw === addPoint) {
         // 绘制点的时候，不会触发SketchEditorEventType.create里event.toolEventInfo.type === SketchEditorToolEventType.vertexAdd里的内容
         // 这里需要单独处理
-        state.geometry = await asyncDrawWrapper(draw)
+        shallowState.geometry = await asyncDrawWrapper(draw)
         const graphicsLayer = getGraphicsLayer()
         const preFeature = graphicsLayer.findGraphicById(preFeatureId)
         if (preFeature) {
           graphicsLayer.remove(preFeature)
         }
       } else {
-        state.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
+        shallowState.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
       }
-      preFeatureId = state.geometry.id
+      preFeatureId = shallowState.geometry.id
       // 再次开启量算
       _startQueryDrawing(draw, true)
     } else {
@@ -358,7 +385,7 @@ export const useFeatureQuery = (
 
     // 三维视图下，去除geometry对象中的高度
     if (viewState.viewMode === '3D') {
-      queryGeometry = state.geometry.clone()
+      queryGeometry = shallowState.geometry.clone()
       // 将三维的Geometry对象转换为二维的Geometry对象
       queryGeometry = Geometry.reduceDimension(queryGeometry)
     } else {
@@ -366,21 +393,21 @@ export const useFeatureQuery = (
     }
 
     // 首先获取查询的图层参数
-    if (!state.queryLayers) {
+    if (!shallowState.queryLayers) {
       if (state.queryLayerSelectMode === 'all') {
         layers = _getAllQueryLayers()
       } else {
         layers = _getSelectedQueryLayers()
       }
     } else {
-      layers = cloneDeep(state.queryLayers)
+      layers = cloneDeep(shallowState.queryLayers)
     }
 
     // 获取当前绘制范围
-    const queryRange = _calcGeometryRange(queryGeometry)
+    const queryRange = calcGeometryRange(zondy, queryGeometry)
 
     // 筛选出在查询范围内的图层
-    state.layersParams = layers.filter(layer => {
+    shallowState.layersParams = layers.filter(layer => {
       const {
         extent: { xmax, xmin, ymax, ymin }
       } = layer.layer
@@ -410,13 +437,15 @@ export const useFeatureQuery = (
       }
     })
 
-    state.queryOtherOptions = {}
+    shallowState.queryOtherOptions = {}
 
     emit('queryParamsChange', {
-      queryLayers: state.layersParams,
+      queryLayers: shallowState.layersParams,
       geometry: queryGeometry,
-      options: state.queryOtherOptions
+      options: shallowState.queryOtherOptions
     })
+
+    state.attributeTableCollapsed = false
 
     tryOpenAttributeTable()
   }
@@ -455,11 +484,11 @@ export const useFeatureQuery = (
 
     // 三维视图下，去除geometry对象中的高度
     if (viewState.viewMode === '3D') {
-      queryGeometry = state.geometry.clone()
+      queryGeometry = shallowState.geometry.clone()
       // 将三维的Geometry对象转换为二维的Geometry对象
       queryGeometry = Geometry.reduceDimension(queryGeometry)
     } else {
-      queryGeometry = state.geometry
+      queryGeometry = shallowState.geometry
     }
 
     // 遍历后取出真正的layer
@@ -476,7 +505,14 @@ export const useFeatureQuery = (
     })
 
     return firstLevelLayers.map(firstLevelLayer => {
-      const distance = _calcBufferDistance(queryGeometry, firstLevelLayer)
+      const distance = calcBufferDistance(
+        zondy,
+        viewState,
+        queryGeometry,
+        firstLevelLayer,
+        state.bufferDistance,
+        state.bufferUnit
+      )
       const sublayers = layers.filter(layer => {
         // 组图层需要从sublayers中过滤掉 originLayerType类型:"Group"/"SFeature"
         if (isSublayer(layer, zondy) && layer.originLayerType !== 'Group' && layer.layer.id === firstLevelLayer.id) {
@@ -499,215 +535,10 @@ export const useFeatureQuery = (
   }
 
   /**
-   * 计算当前绘制的几何图形对象范围
-   * @param geometry 当前绘制的几何图形对象
-   * @returns 当前绘制的几何图形对象范围
-   */
-  function _calcGeometryRange(geometry) {
-    const geometryInfo = geometry.toJSON()
-    let range
-
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        range = point([geometryInfo.coordinates[0], geometryInfo.coordinates[1]])
-        break
-      case GeometryType.circle:
-        const { xmax, xmin, ymax, ymin } = geometryInfo.extent
-        range = polygon([
-          [
-            [xmin, ymin],
-            [xmax, ymin],
-            [xmax, ymax],
-            [xmin, ymax],
-            [xmin, ymin]
-          ]
-        ])
-        break
-      case GeometryType.extent:
-        range = polygon([
-          [
-            [geometryInfo.xmin, geometryInfo.ymin],
-            [geometryInfo.xmax, geometryInfo.ymin],
-            [geometryInfo.xmax, geometryInfo.ymax],
-            [geometryInfo.xmin, geometryInfo.ymax],
-            [geometryInfo.xmin, geometryInfo.ymin]
-          ]
-        ])
-        break
-      case GeometryType.lineString:
-        range = lineString(geometryInfo.coordinates.map(point => [point[0], point[1]]))
-        break
-      case GeometryType.polygon:
-        range = polygon(geometryInfo.coordinates.map(point => point))
-        break
-      default:
-        break
-    }
-
-    return range
-  }
-
-  /**
-   * 计算缓冲距离
-   *
-   * @param geometry 当前绘制的几何图形对象
-   * @param layer 计算缓冲距离的图层
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistance(geometry, layer) {
-    const { bufferDistance, bufferUnit } = state
-
-    // 默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-      // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-      const metersPerDegree = 103133.845
-      // 是否手动输入
-      switch (bufferUnit) {
-        case 'pixel':
-        default:
-          // 根据分辨率计算缓冲距离
-          calcDistance = _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance)
-          break
-        case 'kilometer':
-          // 将千米转为米，之后计算缓冲距离
-          calcDistance = (bufferDistance * 1000) / metersPerDegree
-          break
-        case 'meter':
-          calcDistance = bufferDistance / metersPerDegree
-          break
-        case 'centimeter':
-          // 将厘米转为米，之后计算缓冲距离
-          calcDistance = bufferDistance / 100 / metersPerDegree
-          break
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * 根据分辨率计算缓冲距离
-   * @param geometry 当前绘制的几何图形对象
-   * @param metersPerDegree 每度多少米
-   * @param bufferDistance 缓冲距离
-   * @returns 缓冲距离
-   */
-  function _calcBufferDistanceByResolution(geometry, metersPerDegree, bufferDistance) {
-    const geometryInfo = geometry.toJSON()
-    // 设置默认缓冲距离，单位和图层的坐标系挂钩
-    let calcDistance = 0.0001
-
-    // 如果没有metersPerDegree，则直接返回
-    if (!metersPerDegree) {
-      return calcDistance
-    }
-
-    const coordinate = []
-    switch (geometryInfo.type) {
-      case GeometryType.point:
-        coordinate.push(geometryInfo.coordinates[0])
-        coordinate.push(geometryInfo.coordinates[1])
-        break
-      case GeometryType.circle:
-        coordinate.push(geometryInfo.center[0])
-        coordinate.push(geometryInfo.center[1])
-        break
-      case GeometryType.extent:
-        coordinate.push((geometryInfo.xmin + geometryInfo.xmax) / 2)
-        coordinate.push((geometryInfo.ymin + geometryInfo.ymax) / 2)
-        break
-      case GeometryType.lineString:
-        coordinate.push(geometryInfo.coordinates[0][0])
-        coordinate.push(geometryInfo.coordinates[0][1])
-        break
-      case GeometryType.polygon:
-        coordinate.push(geometryInfo.coordinates[0][0][0])
-        coordinate.push(geometryInfo.coordinates[0][0][1])
-        break
-    }
-
-    // 在二三维上的处理，根据分辨率计算缓冲距离
-    if (viewState.viewMode === '2D') {
-      // 获取到引擎视图对象
-      const map = viewState.view.getInnerView()
-      // 获取地图中心点经纬度
-      const coord = {
-        lng: coordinate[0],
-        lat: coordinate[1]
-      }
-      // 将坐标点转换为屏幕像素坐标
-      const pixel = map.project(coord)
-
-      // 向右偏移1像素并转换回地理坐标
-      const pixelRight = [pixel.x + 1, pixel.y]
-      const coordRight = map.unproject(pixelRight)
-      const resolutionX = coordRight.lng - coord.lng // 经度方向分辨率（度/像素）
-
-      // 向上偏移1像素并转换回地理坐标（纬度方向）
-      const pixelUp = [pixel.x, pixel.y + 1]
-      const coordUp = map.unproject(pixelUp)
-      const resolutionY = coord.lat - coordUp.lat // 纬度方向分辨率（度/像素）
-      calcDistance = ((resolutionX + resolutionY) / 2) * bufferDistance
-    } else {
-      const zoomAndResolution = _getZoomAndResolutionOnCesium({
-        lng: coordinate[0],
-        lat: coordinate[1]
-      })
-      if (zoomAndResolution) {
-        calcDistance = (zoomAndResolution.resolution * bufferDistance) / metersPerDegree
-      }
-    }
-
-    return calcDistance
-  }
-
-  /**
-   * Cesium获取指定点的显示级别和分辨率
-   * @param lnglat 经纬度坐标
-   * @returns 当前显示级别和分辨率
-   */
-  function _getZoomAndResolutionOnCesium(lnglat) {
-    const Cesium = viewState.engineContext.cesium.Cesium
-    const viewer = viewState.engineContext.cesium.viewer
-    if (Cesium && viewer) {
-      const tileList = viewer.scene.globe._surface._tilesToRender
-      const coords = {
-        lng: Cesium.Math.toRadians(lnglat.lng),
-        lat: Cesium.Math.toRadians(lnglat.lat)
-      }
-      let maxLevel = -1
-      let correctTile
-      tileList.forEach(tile => {
-        if (
-          coords.lng >= tile._rectangle.west &&
-          coords.lng <= tile._rectangle.east &&
-          coords.lat >= tile._rectangle.south &&
-          coords.lat <= tile._rectangle.north
-        ) {
-          if (maxLevel < tile._level) {
-            maxLevel = tile._level
-            correctTile = tile
-          }
-        }
-      })
-      let texelSpacing
-      if (maxLevel > -1) {
-        texelSpacing = 1.0 * viewer.terrainProvider.getLevelMaximumGeometricError(correctTile.level)
-      }
-      return {
-        zoom: maxLevel,
-        resolution: texelSpacing
-      }
-    }
-  }
-
-  /**
    * 显示查询的几何区域
    */
   function _showQueryGeometry() {
-    const { geometry } = state
+    const { geometry } = shallowState
     const sketchStyle = _createSketchStyle()
     let symbol
 
@@ -748,7 +579,7 @@ export const useFeatureQuery = (
    * 隐藏查询的几何区域
    */
   function _hideQueryGeometry() {
-    const { geometry } = state
+    const { geometry } = shallowState
 
     if (geometry) {
       removeAllDraw()
@@ -781,6 +612,7 @@ export const useFeatureQuery = (
 
   return {
     ...toRefs(state),
+    ...(toRefs(shallowState) as ToRefs<FeatureQueryShallowState>),
     queryResult,
     attributeTableContainerElement,
     // 下面是普通数据

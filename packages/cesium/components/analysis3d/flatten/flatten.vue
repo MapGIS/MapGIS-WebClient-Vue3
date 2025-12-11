@@ -1,28 +1,14 @@
 <template>
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
-      <a-form-item>
-        <template #label>
-          <span style="padding-right: 3px">模型缓存图层</span>
-          <a-tooltip placement="topLeft">
-            <template #title>
-              <span>当前功能目前仅支持M3D 1.0、M3D 2.0、3D Tiles 格式</span>
-            </template>
-            <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
-          </a-tooltip>
-        </template>
-        <a-select
+      <a-form-item label="模型缓存图层">
+        <mapgis-layer-select
+          ref="layerSelectRef"
           v-model:value="selectLayerIds"
-          mode="multiple"
-          :show-search="false"
-          :max-tag-count="1"
-          :max-tag-text-length="8"
-          allowClear
-        >
-          <a-select-option v-for="layer in flattenLayers" :key="layer.id" :value="layer.id">
-            {{ layer.title }}
-          </a-select-option>
-        </a-select>
+          :layerTypes="layerTypes"
+          :sublayerTypes="sublayerTypes"
+          treeDefaultExpandAll
+        />
       </a-form-item>
       <a-form-item>
         <template #label>
@@ -42,7 +28,7 @@
           <a-tooltip placement="topLeft">
             <template #title>
               <span>
-                该选项只对模型有效，整体压平会对选择范围内的模型进行整体压平，顶点压平只会对模型顶点进行压平；
+                该选项只对模型有效，要素ID压平会对选择范围内的模型要素进行整体压平，顶点压平只会对模型顶点进行压平；
                 倾斜摄影只能进行顶点压平
               </span>
             </template>
@@ -50,7 +36,7 @@
           </a-tooltip>
         </template>
         <a-select v-model:value="flattenMode">
-          <a-select-option value="global">整体压平</a-select-option>
+          <a-select-option value="global">要素ID压平</a-select-option>
           <a-select-option value="vertex">顶点压平</a-select-option>
         </a-select>
       </a-form-item>
@@ -75,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { flattenProps, flattenEmits } from './types'
 import { useFlatten } from './use-flatten'
@@ -88,16 +75,19 @@ const emit = defineEmits(flattenEmits)
 
 const ns = useNamespace('3d-flatten')
 
+const layerSelectRef = ref()
+
 const {
   flattenHeight,
   flattenMode,
   selectLayerIds,
   isFlattenTerrain,
-  flattenLayers,
+  layerTypes,
+  sublayerTypes,
   handleTerrainFlattenChange,
   analysis,
   clearState
-} = useFlatten(props, emit)
+} = useFlatten(props, emit, layerSelectRef)
 
 defineExpose({
   analysis,

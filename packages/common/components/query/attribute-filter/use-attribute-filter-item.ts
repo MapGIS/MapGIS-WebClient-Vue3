@@ -11,7 +11,7 @@ export const useAttributeFilterItem = (props, emit) => {
     isUniqueField: false,
     numberOperators: [
       { label: '等于', value: '=' },
-      { label: '不等于', value: '<>' },
+      { label: '不等于', value: '!=' },
       { label: '大于', value: '>' },
       { label: '小于', value: '<' },
       { label: '最大为', value: '<=' },
@@ -23,7 +23,7 @@ export const useAttributeFilterItem = (props, emit) => {
     ],
     stringOperators: [
       { label: '等于', value: '=' },
-      { label: '不等于', value: '<>' },
+      { label: '不等于', value: '!=' },
       { label: '为空', value: 'IS NULL' },
       { label: '不为空', value: 'IS NOT NULL' },
       { label: '开头是', value: "LIKE 'x%'" },

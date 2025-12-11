@@ -1,6 +1,6 @@
 # LabelStyle 注记样式
 
-可用于配置注记样式，支持MapGIS场景服务注记子图层、MapGIS要素图层、GeoJSON图层。
+可用于配置注记样式，支持MapGIS 场景服务注记子图层、MapGIS 要素图层、GeoJSON 图层。
 
 > `<mapgis-label-style></mapgis-label-style>`
 
