@@ -16,11 +16,14 @@ export class IGSMapImageLayerService extends GroupLayerService {
       fileName = `${this.layer.title}_attributes_${Date.now()}.${f}`
     }
 
+    // 增加responseType: 'blob'，二进制流直接返回
+    // js层后续会进行调整，将返回数据统一放到queryResult.data中，等待js层调整后此处需要同步调整
     const queryResult = await this.layer._mapServer.queryFeaturesInLayers({
       geometry,
       distance,
       f,
-      resultRecordCount: 100000
+      resultRecordCount: 100000,
+      responseType: 'blob'
     })
 
     await saveAs(queryResult, fileName)
@@ -33,7 +36,6 @@ export class IGSMapImageLayerService extends GroupLayerService {
       distance,
       layerDefs
     })
-
     return queryResult?.data?.layers || []
   }
 }
