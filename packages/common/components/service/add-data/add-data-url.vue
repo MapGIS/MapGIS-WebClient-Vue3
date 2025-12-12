@@ -3,6 +3,7 @@
     <mapgis-service-select
       :serviceRootUrl="serviceRootUrl"
       :serviceRootToken="serviceRootToken"
+      :serviceType="serviceType"
       :showMode="showMode"
       :supportThirdPartyServices="supportThirdPartyServices"
       :dropdownWidth="dropdownWidth"

@@ -428,17 +428,8 @@ export const addLayerByOptions = async (
       break
     // IGServer场景服务
     case LayerType.IGSScene:
-      // 场景图层需要特殊处理，因为目前的goTo还不支持这个图层的自动跳转，所以需要自己处理
-      const sceneLayer = new zondy.layer.IGSSceneLayer({ ...layerOptions })
-      const loadedSceneLayer = await sceneLayer.load()
-
-      // 将第一个模型图层设置为自动跳转，如果存在嵌套组则继续向内查找
-      const firstM3dCacheLayer = _enableAutoResetForFirstM3dCache(zondy, loadedSceneLayer.activeScene.sublayers)
-
-      newLayer = firstM3dCacheLayer || sceneLayer
-      map.add(loadedSceneLayer)
-      // 提前返回
-      return newLayer
+      newLayer = new zondy.layer.IGSSceneLayer({ ...layerOptions })
+      break
     // IGServer M3D服务
     case LayerType.M3DModelCache:
       newLayer = new zondy.layer.M3DModelCacheLayer({
@@ -472,27 +463,4 @@ export const addLayerByOptions = async (
   }
 
   return newLayer
-}
-
-function _enableAutoResetForFirstM3dCache(zondy, sublayers) {
-  if (!sublayers) return null
-
-  for (const sublayer of sublayers.items) {
-    if (sublayer.type === zondy.enum.SubLayerType.IGSSceneSubM3DCache) {
-      sublayer.extensionOptions = {
-        ...(sublayer.extensionOptions || {}),
-        autoReset: true
-      }
-
-      return sublayer
-    }
-
-    // 场景组内可能还包含子图层，递归继续查找
-    const foundLayer = _enableAutoResetForFirstM3dCache(zondy, sublayer.sublayers)
-    if (foundLayer) {
-      return foundLayer
-    }
-  }
-
-  return null
 }

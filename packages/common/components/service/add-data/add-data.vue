@@ -1,9 +1,13 @@
 <template>
-  <a-tabs :animated="false" :class="[ns.b()]" default-active-key="url">
-    <a-tab-pane key="url" tab="通过URL添加" :class="ns.e('url')">
+  <a-tabs :animated="false" :class="[ns.b()]" :default-active-key="defaultActiveKey">
+    <!-- 允许在 URL 面板之前添加面板 -->
+    <slot name="beforeUrlTabs"></slot>
+    <!-- 默认 URL 面板 -->
+    <a-tab-pane key="url" tab="通过URL添加" :class="ns.e('url')" v-if="!$slots.default">
       <AddDataUrl
         :serviceRootUrl="serviceRootUrl"
         :serviceRootToken="serviceRootToken"
+        :serviceType="serviceType"
         :showMode="showMode"
         :supportThirdPartyServices="supportThirdPartyServices"
         :dropdownWidth="dropdownWidth"
@@ -11,6 +15,10 @@
       >
       </AddDataUrl>
     </a-tab-pane>
+    <!-- 允许用户完全替换默认内容 -->
+    <slot v-if="$slots.default"></slot>
+    <!-- 允许在 URL 面板之后添加面板 -->
+    <slot name="afterUrlTabs"></slot>
   </a-tabs>
 </template>
 

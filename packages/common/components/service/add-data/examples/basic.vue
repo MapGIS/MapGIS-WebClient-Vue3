@@ -1,6 +1,10 @@
 <template>
   <component :is="viewComponentName" :key="viewComponentName" :map="map" @load="handleLoad">
-    <mapgis-add-data class="mapgis-component-panel" @add="handleAddData"></mapgis-add-data>
+    <mapgis-add-data
+      class="mapgis-component-panel"
+      :serviceType="LayerType.IGSTile"
+      @add="handleAddData"
+    ></mapgis-add-data>
     <div class="engine-select-wrapper">
       <a-radio-group v-model:value="engine" button-style="solid">
         <a-radio-button value="leaflet">leaflet</a-radio-button>
@@ -13,7 +17,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { zondy, Map } from '@mapgis/webclient-common'
+import { zondy, Map, LayerType } from '@mapgis/webclient-common'
 
 const map = new Map()
 

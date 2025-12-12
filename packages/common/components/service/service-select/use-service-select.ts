@@ -2,7 +2,7 @@ import { TokenAttachType } from '@mapgis/webclient-common'
 import { reactive, toRefs, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import { ThirdPartyServiceTypes } from './types'
-import type { ServiceSelectProps, ServiceSelectEmits, ServiceTypeItem } from './types'
+import type { ServiceSelectProps, ServiceSelectEmits } from './types'
 import { validURL } from '@mapgis/webclient-vue3-ui-utils'
 
 export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<ServiceSelectEmits>['emit']) => {
@@ -74,7 +74,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     return servicesTypes
   })
 
-  const currentServiceTypeItem = computed<ServiceTypeItem | undefined>(() => {
+  const currentServiceTypeItem = computed(() => {
     return showServiceTypes.value.find(item => {
       if (item.type === state.serviceType) {
         return true

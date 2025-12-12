@@ -39,9 +39,9 @@ MapGIS服务选择组件。
 
 ### 事件
 
-| 事件名称      | 说明     | 回调参数    | 版本 |
-| ------------- | -------- | ----------- | ---- |
-| serviceChange | 服务变化 | serviceInfo |      |
+| 事件名称      | 说明     | 回调参数                    | 版本 |
+| ------------- | -------- | --------------------------- | ---- |
+| serviceChange | 服务变化 | [serviceInfo](#serviceinfo) |      |
 
 ### ServiceTypeItem
 
@@ -54,6 +54,22 @@ export interface ServiceTypeItem {
   originalServiceType?: string // 原始服务类型
   '2D': boolean // 是否支持2D
   '3D': boolean // 是否支持3D
+}
+```
+
+### ServiceInfo
+
+```javascript
+{
+  serviceRootUrl
+  serviceRootToken
+  serviceType
+  serviceUrl
+  tokenKey
+  tokenValue
+  tokenAttachType
+  suggestServiceName
+  isServiceUrlValid
 }
 ```
 

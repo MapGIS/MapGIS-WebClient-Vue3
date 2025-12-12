@@ -15,6 +15,12 @@ export const addDataBaseProps = {
     type: String
   },
   /**
+   * @description 服务类型，来自于@mapgis/webclient-common中LayerType的常量值
+   */
+  serviceType: {
+    type: String
+  },
+  /**
    * @description 服务类型显示模式，可取值2D、3D、all
    */
   showMode: {
@@ -42,7 +48,14 @@ export const addDataBaseEmits = {
 }
 
 export const addDataProps = {
-  ...addDataBaseProps
+  ...addDataBaseProps,
+  /**
+   * @description 默认激活的标签页key
+   */
+  defaultActiveKey: {
+    type: String,
+    default: 'url'
+  }
 }
 
 export const addDataEmits = {
