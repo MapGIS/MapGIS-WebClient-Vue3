@@ -42,6 +42,7 @@ export const useFeatureQuery = (
 
   const { Feature } = zondy
   const { LayerType, SubLayerType, GeometryType } = zondy.enum
+  const { Projection } = zondy.geometry
 
   const {
     getGraphicsLayer,
@@ -408,9 +409,11 @@ export const useFeatureQuery = (
 
     // 筛选出在查询范围内的图层
     shallowState.layersParams = layers.filter(layer => {
-      const {
-        extent: { xmax, xmin, ymax, ymin }
-      } = layer.layer
+      // 将图层参考系转换为与拾取坐标点相同参考系
+      const extentRange = Projection.project(layer.layer.extent, queryGeometry.spatialReference)
+
+      const { xmax, xmin, ymax, ymin } = extentRange
+
       const extentPolygon = polygon([
         [
           [Number(xmin), Number(ymin)],

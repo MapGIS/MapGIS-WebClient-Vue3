@@ -34,7 +34,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
 
   const { LayerType, SubLayerType, ViewEventType, MapEventType, GeometryType } = zondy.enum
 
-  const { Geometry } = zondy.geometry
+  const { Geometry, Projection } = zondy.geometry
 
   const state = reactive({
     // 是否开启拾取
@@ -310,9 +310,14 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
 
     // 获取拾取点在图层范围内的图层进行查询
     const queryLayersInExtent = queryLayers.filter(layer => {
-      const {
-        extent: { xmax, xmin, ymax, ymin }
-      } = layer
+      // const {
+      //   extent: { xmax, xmin, ymax, ymin }
+      // } = layer
+
+      // 将图层参考系转换为与拾取坐标点相同参考系
+      const extentRange = Projection.project(layer.extent, queryGeometry.spatialReference)
+
+      const { xmax, xmin, ymax, ymin } = extentRange
 
       const extentPolygon = polygon([
         [
@@ -400,14 +405,24 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     }
 
     if (result) {
-      result.forEach(item => {
+      for (const item of result) {
         const { layer } = item
+        // 如果是属性外置的m3d图层，options.graphic返回的是promise对象
+        if (item.graphic instanceof Promise) {
+          try {
+            item.graphic = await item.graphic
+          } catch (error) {
+            // 如果解析失败，跳过这个要素
+            continue
+          }
+        }
+
         if (!queryResult[layer.id]) {
           queryResult[layer.id] = [item]
         } else {
           queryResult[layer.id].push(item)
         }
-      })
+      }
     }
 
     // 组装树结构数据
@@ -828,8 +843,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
               let featureId
               if (graphic.attributes.OID !== undefined) {
                 featureId = graphic.attributes.OID
-              } else if (graphic.attributes.TID !== undefined) {
-                featureId = graphic.attributes.TID
+              } else if (graphic.attributes.tid !== undefined) {
+                featureId = graphic.attributes.tid
               }
               const feature = {
                 id: graphic.id,
@@ -856,8 +871,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
             featureId = attributes.FID
           } else if (attributes.OID !== undefined) {
             featureId = attributes.OID
-          } else if (attributes.TID !== undefined) {
-            featureId = attributes.TID
+          } else if (attributes.tid !== undefined) {
+            featureId = attributes.tid
           }
           return featureId
         }
@@ -1095,8 +1110,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       let conditions
       const highlightFeatureStyle = state.pickShowStyle.highlightFeatureStyle.fill.color
       if (innerLayer.version === '2.1') {
-        id = graphic.attributes.TID
-        conditions = [['${TID} === ${id}', highlightFeatureStyle]]
+        id = graphic.attributes.tid
+        conditions = [['${tid} === ${id}', highlightFeatureStyle]]
       } else {
         id = graphic.attributes.OID
         conditions = [['${OID} === ${id}', highlightFeatureStyle]]
