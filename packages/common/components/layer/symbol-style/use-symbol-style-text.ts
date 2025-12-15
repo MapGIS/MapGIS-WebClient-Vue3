@@ -1,4 +1,5 @@
 import { toRefs, reactive, computed } from 'vue'
+import { defaultAvailableFonts } from './types'
 import type { SetupContext } from 'vue'
 import type { SymbolStyleTextProps, SymbolStyleTextEmits } from './types'
 import { useView, useSymbol } from '@mapgis/webclient-vue3-common-hooks'
@@ -22,7 +23,13 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
     updateSymbolType
   } = useSymbol(props, emit)
 
-  const state = reactive({})
+  const state = reactive({
+    // 可选的字体列表
+    availableFonts: props.availableFonts as string[]
+  })
+
+  // 初始化字体
+  _initFont()
 
   /**
    * 是否显示背景颜色
@@ -52,9 +59,35 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
     return false
   })
 
+  // 是否是2D模式
+  const is2DMode = computed(() => {
+    return viewState.viewMode === '2D'
+  })
+
+  /**
+   * 初始化字体
+   */
+  function _initFont() {
+    // 初始化默认的字体列表
+    if (!state.availableFonts?.length) {
+      state.availableFonts = [...defaultAvailableFonts]
+    }
+
+    // 默认选中的字体只能是当前symbol的字体, 如果可用字体列表没有，则加进去
+    const symbolFont = symbol.value?.font.family
+    if (symbolFont) {
+      if (!state.availableFonts.includes(symbolFont)) {
+        state.availableFonts.unshift(symbolFont)
+      }
+    } else {
+      symbol.value.font.family = state.availableFonts[0]
+    }
+  }
+
   return {
     ...toRefs(state),
     symbol,
+    is2DMode,
     wrapperComponent,
     textTypes,
     isTextSymbol,
