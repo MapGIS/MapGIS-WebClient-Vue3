@@ -1,6 +1,6 @@
 {
   "name": "@mapgis/webclient-vue3-leaflet",
-  "version": "17.7.15",
+  "version": "17.7.16",
   "description": "MapGIS WebClient Vue3 Leaflet by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
