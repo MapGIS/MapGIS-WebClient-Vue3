@@ -32,7 +32,7 @@ export const useAttributeTable = (
   void emit
 
   const componentInstance = getCurrentInstance()!
-  const { zondy, viewState } = useView()
+  const { zondy, viewState, map } = useView()
   const { toggle, isFullscreen } = useFullscreen(attributeTableContainerRef)
 
   const { GeometryType } = zondy.enum
@@ -279,7 +279,6 @@ export const useAttributeTable = (
    * @param row 当前单击的行信息
    */
   function handleRowClick(row) {
-    const extent = Geometry.fromJSON(row.geometry).extent
     const payload = {
       layer: props.layerParams.layer,
       feature: row,
@@ -291,6 +290,7 @@ export const useAttributeTable = (
 
     // 如果事件响应者没有组织默认行为，则进行平移
     if (!payload.prevent) {
+      const { extent } = _formatGeometry(row.geometry)
       if (extent) {
         const { xmax, xmin, ymax, ymin } = extent
         const center = [(xmin + xmax) / 2, (ymin + ymax) / 2]
@@ -792,7 +792,7 @@ export const useAttributeTable = (
   function _getSelectionExtent() {
     const selectionExtent = state.selection.reduce(
       (prev, cur) => {
-        const extent = Geometry.fromJSON(cur.geometry).extent
+        const { extent } = _formatGeometry(cur.geometry)
         // 返回最大的边界范围
         return {
           xmin: extent.xmin < prev.xmin ? extent.xmin : prev.xmin,
@@ -810,6 +810,20 @@ export const useAttributeTable = (
     )
 
     return new zondy.geometry.Extent(selectionExtent)
+  }
+
+  /**
+   * 格式化为与map对象坐标系一致的几何对象
+   * @param geometry 几何对象
+   * @returns 经纬度坐标系的几何对象
+   */
+  function _formatGeometry(geometry) {
+    let formatGeometry = Geometry.fromJSON(geometry)
+    // 坐标系不一致时进行转换
+    if (formatGeometry.spatialReference.wkid !== map.spatialReference.wkid) {
+      formatGeometry = zondy.geometry.Projection.project(formatGeometry, map.spatialReference)
+    }
+    return formatGeometry
   }
 
   /**
@@ -886,10 +900,8 @@ export const useAttributeTable = (
         // 构造标注
         const marker = new Feature({
           id: `${feature.id}_marker`,
-          geometry: Geometry.fromJSON({
-            type: GeometryType.point,
-            coordinates: center.coordinates
-          }),
+          // 考虑到geometry坐标系问题，直接克隆geometry
+          geometry: center.clone(),
           // 将图片的底部中心点跟位置对齐
           symbol: new zondy.symbol.PictureMarkerSymbol({
             url: state.queryShowStyle.markerStyle.defaultImage,
@@ -1010,11 +1022,11 @@ export const useAttributeTable = (
   function _calcGeometryCenter(geometry) {
     let center = GeometryEngine.getCentroid(geometry)
     if (!center) {
-      const extent = Geometry.fromJSON(geometry).extent
+      const { extent } = _formatGeometry(geometry)
 
       if (extent) {
         const { xmax, xmin, ymax, ymin } = extent
-        center = { coordinates: [(xmin + xmax) / 2, (ymin + ymax) / 2] }
+        center = Geometry.fromJSON({ type: GeometryType.point, coordinates: [(xmin + xmax) / 2, (ymin + ymax) / 2] })
       }
     }
 
@@ -1172,10 +1184,11 @@ export const useAttributeTable = (
 
         if (feature) {
           // 一定要是本图层中存在的要素
+          const geometry = _formatGeometry(graphicInfo.graphic.geometry)
           _openPopup(
             feature,
-            graphicInfo.graphic.geometry.coordinates[0],
-            graphicInfo.graphic.geometry.coordinates[1],
+            geometry.coordinates[0],
+            geometry.coordinates[1],
             0,
             -state.queryShowStyle.markerStyle.height
           )
@@ -1207,7 +1220,8 @@ export const useAttributeTable = (
 
         if (feature) {
           // 一定要是本图层中存在的要素
-          const center = _calcGeometryCenter(feature.geometry)
+          let center = _calcGeometryCenter(feature.geometry)
+          center = _formatGeometry(center)
 
           // 如果不是同一个要素，则处理
           if (!preFeature || preFeature.id !== feature.id) {
