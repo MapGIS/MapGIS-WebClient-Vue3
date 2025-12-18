@@ -310,10 +310,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
 
     // 获取拾取点在图层范围内的图层进行查询
     const queryLayersInExtent = queryLayers.filter(layer => {
-      // const {
-      //   extent: { xmax, xmin, ymax, ymin }
-      // } = layer
-
       // 将图层参考系转换为与拾取坐标点相同参考系
       const extentRange = Projection.project(layer.extent, queryGeometry.spatialReference)
 
