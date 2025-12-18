@@ -649,10 +649,29 @@ export const useLayerManager = (props: LayerManagerProps, emit: SetupContext<Lay
           )
         }
 
-        if (layer.sublayers) {
-          layerTreeItem.children = _generateLayerTreeData(layer.sublayers)
-        } else if (layer.activeScene) {
-          layerTreeItem.children = _generateLayerTreeData(layer.activeScene.sublayers)
+        /*
+         * fix(30546): Vue3图层管理组件，对接最新的图层capabilties属性
+         * 修改说明: 图层管理组件对接组图层
+         * 版权所有: 武汉中地数码科技有限公司
+         * 修改人: 杨琨 2025-12-18
+         */
+        // 根据图层类型获取子图层数组
+        switch (layer.type) {
+          case LayerType.group:
+            layerTreeItem.children = _generateLayerTreeData(layer.layers)
+            break
+          case LayerType.WMTS:
+            layerTreeItem.children = _generateLayerTreeData([layer.activeLayer])
+            break
+          case LayerType.IGSScene:
+          case LayerType.ISScene:
+            layerTreeItem.children = _generateLayerTreeData(layer.activeScene.sublayers)
+            break
+          default:
+            if (layer.sublayers) {
+              layerTreeItem.children = _generateLayerTreeData(layer.sublayers)
+            }
+            break
         }
 
         treeData.push(layerTreeItem)

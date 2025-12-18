@@ -66,10 +66,7 @@
           :label="config.label"
           v-if="config.type === LayerAttributeType.activeLayer && layerInfo.activeLayer"
         >
-          <a-select
-            v-model:value="layerInfo.activeLayer.title"
-            @change="changeActiveLayer(layerInfo.activeLayer.title)"
-          >
+          <a-select v-model:value="layerInfo.activeLayer.id" @change="changeActiveLayer(layerInfo.activeLayer.id)">
             <a-select-option
               v-for="selectConfig in config.formatFunction(layerInfo)"
               :value="selectConfig.value"
@@ -87,17 +84,18 @@
             <a-col :span="11" :class="ns.e('opacity_slider')">
               <a-slider
                 v-model:value="layerInfo.opacity"
-                :min="1"
-                :max="100"
-                :step="1"
+                :min="0"
+                :max="1"
+                :step="0.01"
                 @change="changeLayerAttribute('opacity')"
               />
             </a-col>
             <a-col :span="13">
               <a-input-number
                 v-model:value="layerInfo.opacity"
-                :min="1"
-                :max="100"
+                :min="0"
+                :max="1"
+                :step="0.01"
                 :controls="false"
                 addon-after="%"
                 @change="changeLayerAttribute('opacity')"
