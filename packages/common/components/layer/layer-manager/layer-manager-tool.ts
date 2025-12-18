@@ -240,6 +240,25 @@ const defaultLayerOperationSet = {
     ],
     showModes: {}
   },
+  /*
+   * fix(30546): Vue3图层管理组件，对接最新的图层capabilties属性
+   * 修改说明: 图层管理组件支持显示WMTS的子图层，支持切换当前激活的子图层，以及切换子图层矩阵集
+   * 版权所有: 武汉中地数码科技有限公司
+   * 修改人: 杨琨 2025-12-18
+   */
+  // 此处保留。类型名称要改
+  WMTSSubLayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.zoomTo,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
   WMSLayer: {
     operations: [
       LayerOperationType.visible,
@@ -709,6 +728,8 @@ export const getLayerTypeStringByType = (layerType: string, zondy: any): string 
       return 'MultiChooseLayer'
     case SubLayerType.baseSub:
       return 'SubLayer'
+    case SubLayerType.WMTSSub:
+      return 'WMTSSubLayer'
     default:
       return null
   }

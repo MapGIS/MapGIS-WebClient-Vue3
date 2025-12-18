@@ -362,108 +362,6 @@ export const useLayerAttribute = (
     }
   ]
 
-  // common库中图层基类的Capabilities没有被派生类继承，组件线暂做处理，下周来更新common库库后此代码删除
-  const baseLayer = new zondy.layer.Layer()
-  const baseSublayer = new zondy.layer.SubLayer()
-  const layerCapabilities = baseLayer.capabilities.client[viewState.engine]
-  const sublayerCapabilities = baseSublayer.capabilities.client[viewState.engine]
-
-  // 默认文本类型的配置
-  const defaultLabelUIConfig = {
-    id: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.id,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'id'
-    },
-    description: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.description,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'description'
-    },
-    copyright: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.copyright,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'copyright'
-    },
-    url: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.url,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'url'
-    },
-    gdbp: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.gdbp,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'gdbp'
-    },
-    clientId: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.clientId,
-      // 显示类型
-      type: LayerAttributeType.label,
-      // 要显示的字段名
-      field: 'clientId'
-    }
-  }
-
-  // 默认布尔类型的配置
-  const defaultBooleanUIConfig = {
-    visible: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.visible,
-      // 显示类型
-      type: LayerAttributeType.boolean,
-      // 要显示的字段名
-      field: 'visible'
-    },
-    imageTransparency: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.imageTransparency,
-      // 显示类型
-      type: LayerAttributeType.boolean,
-      // 要显示的字段名
-      field: 'imageTransparency'
-    },
-    isAntialiasing: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.isAntialiasing,
-      // 显示类型
-      type: LayerAttributeType.boolean,
-      // 要显示的字段名
-      field: 'isAntialiasing'
-    },
-    requestVertexNormals: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.requestVertexNormals,
-      // 显示类型
-      type: LayerAttributeType.boolean,
-      // 要显示的字段名
-      field: 'requestVertexNormals'
-    },
-    supportArc3: {
-      // 要显示属性的名称
-      label: LayerAttributeTitle.supportArc3,
-      // 显示类型
-      type: LayerAttributeType.boolean,
-      // 要显示的字段名
-      field: 'supportArc3'
-    }
-  }
-
   // 默认下拉框类型的配置
   const defaultSelectUIConfig = {
     httpMethod: {
@@ -731,26 +629,63 @@ export const useLayerAttribute = (
 
   /**
    * 跟据图层的capabilities属性获取UI显示配置
-   * @param {any} defaultConfig 默认配置对象
+   * @param {Object} options 必要参数
+   * @param {Object} [options.capability] 包含不同客户端和引擎下图层能力配置的对象
+   * @param {LayerAttributeType} [options.type] vue3组件中的图层属性类型
+   * @param {any}[options.defaultUIConfig] 默认UI配置对象
+   * @param {Array}[options.excludeConfigs] 要排除的UI配置对象数组，仅当type取值为label或boolean时生效
    * @return {any} UI显示配置
    */
-  function _getUIConfig(defaultConfig: { [x: string]: any }): any {
-    // 根据图层最终生成的配置
-    const labelUIConfig = {}
-    let capabilities
-    if (isSublayer(layer, zondy)) {
-      capabilities = Object.assign(sublayerCapabilities, state.layerInfo.capabilities.client[viewState.engine])
-    } else {
-      capabilities = Object.assign(layerCapabilities, state.layerInfo.capabilities.client[viewState.engine])
-    }
-    Object.keys(defaultConfig).forEach(function (key) {
-      // 只有支持的能力为true时才显示UI
-      if (capabilities[key]) {
-        labelUIConfig[key] = defaultConfig[key]
+  function _getUIConfig(options) {
+    const { capability = {}, type, defaultUIConfig = {}, excludeConfigs = [] } = options
+    const UIConfig = {}
+    Object.keys(capability).forEach(clientType => {
+      const engineCapability = capability[clientType][viewState.engine]
+      if (engineCapability) {
+        engineCapability.forEach(item => {
+          // 仅显示可写的属性UI
+          if (item.name === 'tileMatrixSetId') {
+            item.writable = true
+          }
+          if (item.writable) {
+            let config = null
+            // 当属性类型为字符串或者布尔类型时，使用label或者boolean类型的UI显示
+            if (
+              (item.valueType === 'String' && type === 'label') ||
+              (item.valueType === 'Boolean' && type === 'boolean')
+            ) {
+              // 如果属性在排除配置中存在，则使用排除配置中的UI显示，否则使用label或boolean类型的UI显示
+              let isInExcludeConfig = false
+              for (let index = 0; index < excludeConfigs.length; index++) {
+                if (excludeConfigs[index][item.name]) {
+                  isInExcludeConfig = true
+                }
+              }
+              if (!isInExcludeConfig) {
+                config = {
+                  // 要显示属性的名称
+                  label: LayerAttributeTitle[item.name] || item.description || item.name,
+                  // 显示类型
+                  type: LayerAttributeType[type],
+                  // 要显示的字段名
+                  field: item.name,
+                  // 数据处理函数
+                  formatFunction: null
+                }
+              }
+            }
+            // 当属性类型为其他类型时，读取默认UI配置进行显示
+            else if (defaultUIConfig[item.name]) {
+              config = defaultUIConfig[item.name]
+            }
+            if (config) {
+              UIConfig[item.name] = config
+            }
+          }
+        })
       }
     })
-
-    return labelUIConfig
+    return UIConfig
   }
 
   // 是否显示图层选择框
@@ -1144,14 +1079,13 @@ export const useLayerAttribute = (
 
   /**
    * @description 修改当前激活图层
+   * @param { String } sublayerId 子图层Id
    */
-  function changeActiveLayer(title) {
+  function changeActiveLayer(sublayerId) {
     if (layer) {
-      for (let index = 0; index < layer.sublayers.length; index++) {
-        if (layer.sublayers[index].title === title) {
-          layer.activeLayer = layer.sublayers[index]
-          break
-        }
+      const sublayer = layer.findSublayerById(sublayerId)
+      if (sublayer) {
+        layer.activeLayer = sublayer
       }
     }
   }
@@ -1220,13 +1154,53 @@ export const useLayerAttribute = (
       return
     }
     state.layerInfo = layer.toJSON()
-    state.layerInfo.opacity *= 100
-    state.labelUIConfig = _getUIConfig(defaultLabelUIConfig)
-    state.booleanUIConfig = _getUIConfig(defaultBooleanUIConfig)
-    state.selectUIConfig = _getUIConfig(defaultSelectUIConfig)
-    state.activeLayerUIConfig = _getUIConfig(defaultActiveLayerUIConfig)
-    state.opacityUIConfig = _getUIConfig(defaultOpacityUIConfig)
-    state.collapseUIConfig = _getUIConfig(defaultCollapseUIConfig)
+    /*
+     * fix(30546): Vue3图层管理组件，对接最新的图层capabilties属性
+     * 修改说明: Vue3图层管理组件，对接最新的图层capabilties属性
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2025-12-18
+     */
+    // 获取UI配置
+    state.labelUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'label',
+      excludeConfigs: [
+        defaultSelectUIConfig,
+        defaultActiveLayerUIConfig,
+        defaultOpacityUIConfig,
+        defaultCollapseUIConfig
+      ]
+    })
+    state.booleanUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'boolean',
+      excludeConfigs: [
+        defaultSelectUIConfig,
+        defaultActiveLayerUIConfig,
+        defaultOpacityUIConfig,
+        defaultCollapseUIConfig
+      ]
+    })
+    state.selectUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'select',
+      defaultUIConfig: defaultSelectUIConfig
+    })
+    state.activeLayerUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'activeLayer',
+      defaultUIConfig: defaultActiveLayerUIConfig
+    })
+    state.opacityUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'opacity',
+      defaultUIConfig: defaultOpacityUIConfig
+    })
+    state.collapseUIConfig = _getUIConfig({
+      capability: state.layerInfo.capabilities,
+      type: 'collapse',
+      defaultUIConfig: defaultCollapseUIConfig
+    })
     if (state.layerInfo.subDomains) {
       state.subDomainsDataSource = _getTableDataSourceBySubDomains(state.layerInfo.subDomains)
     }
