@@ -55,7 +55,7 @@ export const useModelTransform = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 模型变换图层

@@ -61,7 +61,7 @@ export const useSceneCompare = (
       LayerType.cesium3DTilesModelCache
     ],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 参与卷帘的图层对象集

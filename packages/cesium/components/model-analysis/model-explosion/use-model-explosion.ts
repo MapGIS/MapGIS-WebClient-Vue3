@@ -36,7 +36,7 @@ export const useModelExplosion = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache],
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache],
     // 分组方式
     explosionGroupType: ExplosionGroupType.Unique,
     // 分段数

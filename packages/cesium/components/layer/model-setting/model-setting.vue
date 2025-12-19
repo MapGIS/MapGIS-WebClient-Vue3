@@ -35,7 +35,7 @@
       <a-form-item label="空间误差">
         <a-input-number
           v-model:value="maximumScreenSpaceError"
-          @change="changeMmaximumScreenSpaceError(maximumScreenSpaceError)"
+          @change="changeMaximumScreenSpaceError(maximumScreenSpaceError)"
           :step="1"
           :min="1"
         />
@@ -132,7 +132,7 @@ const {
   layerTypes,
   sublayerTypes,
   handleLayerSelectChange,
-  changeMmaximumScreenSpaceError,
+  changeMaximumScreenSpaceError,
   changeMaximumMemoryUsage,
   changeModelShadowLight,
   enableModelPopup,
@@ -144,7 +144,7 @@ const {
 } = useModelSetting(props, emit, layerSelectRef)
 
 defineExpose({
-  changeMmaximumScreenSpaceError,
+  changeMaximumScreenSpaceError,
   changeMaximumMemoryUsage,
   changeModelShadowLight,
   enableModelBoundingBox,

@@ -27,7 +27,7 @@ export const useModelStretch = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache, LayerType.IGSScene],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 模型拉伸图层
@@ -92,6 +92,7 @@ export const useModelStretch = (
     () => {
       if (stretchInnerLayer) {
         stretchInnerLayer.stretchFactor = state.stretchFactor
+        _updateExtendProps('stretchFactor', state.stretchFactor)
         if (!state.enableModelTextureScale) {
           stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, state.stretchFactor)
         }
@@ -104,6 +105,7 @@ export const useModelStretch = (
     () => state.stretchReferenceHeight,
     () => {
       if (stretchInnerLayer) {
+        _updateExtendProps('stretchReferenceHeight', state.stretchReferenceHeight)
         stretchInnerLayer.stretchReferenceHeight = state.stretchReferenceHeight
       }
     }
@@ -114,6 +116,7 @@ export const useModelStretch = (
     () => state.enableModelTextureScale,
     () => {
       if (stretchInnerLayer) {
+        _updateExtendProps('enableModelTextureScale', state.enableModelTextureScale)
         if (state.enableModelTextureScale) {
           stretchInnerLayer.textureCoordScale = new Cesium.Cartesian2(1, 1)
         } else {
@@ -174,6 +177,10 @@ export const useModelStretch = (
 
         _initLayerTitlePair()
 
+        // 更新界面参数
+        state.stretchFactor = stretchLayer.extendProps?.stretchFactor || 1
+        state.stretchReferenceHeight = stretchLayer.extendProps?.stretchReferenceHeight || 0
+        state.enableModelTextureScale = stretchLayer.extendProps?.enableModelTextureScale || false
         stretch(state.stretchFactor, state.stretchReferenceHeight, state.enableModelTextureScale)
       }
     })
@@ -193,6 +200,17 @@ export const useModelStretch = (
           tip: stretchLayer.title
         }
       }
+    }
+  }
+
+  /**
+   * 更新图层对象的extendProps属性
+   * @param {String} key 属性名称
+   * @param {any} value 属性值
+   */
+  function _updateExtendProps(key: string, value: any) {
+    if (stretchLayer && stretchLayer.extendProps) {
+      stretchLayer.extendProps[key] = value
     }
   }
 
