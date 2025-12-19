@@ -334,6 +334,10 @@ export const useBasicPlotting = (
       const originLayer = getLayerById(id)
       if (originLayer) {
         originLayer.visible = !findLayer.visible
+        // 隐藏图层后需要停止绘制，从而让高亮框消失
+        if (!originLayer.visible) {
+          stopDraw()
+        }
       }
     }
   }
@@ -876,6 +880,8 @@ export const useBasicPlotting = (
 
     if (graphicObject) {
       currentLayer.remove(graphicObject)
+      // 删除后需要停止绘制，从而让高亮框消失
+      stopDraw()
     }
   }
 
