@@ -1,6 +1,6 @@
 {
   "name": "@mapgis/webclient-vue3-common",
-  "version": "17.7.16",
+  "version": "17.7.17",
   "description": "MapGIS WebClient Vue3 Common by Vue3 + TS",
   "type": "module",
   "main": "./dist/umd/index.umd.cjs",
