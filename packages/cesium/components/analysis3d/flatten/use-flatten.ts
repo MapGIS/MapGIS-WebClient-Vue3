@@ -27,7 +27,7 @@ export const useFlatten = (props: FlattenProps, emit: SetupContext<FlattenEmits>
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache, LayerType.IGSScene],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 当前模型压平分析对象

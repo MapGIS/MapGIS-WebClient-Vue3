@@ -54,7 +54,7 @@ export const useModelCutting = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 分析工具

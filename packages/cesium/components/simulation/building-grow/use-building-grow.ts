@@ -72,7 +72,7 @@ export const useBuildingGrow = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // bim树实例

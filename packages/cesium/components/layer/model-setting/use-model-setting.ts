@@ -37,7 +37,7 @@ export const useModelSetting = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
   })
 
   // 模型设置图层
@@ -90,11 +90,11 @@ export const useModelSetting = (
    * @description 修改模型的最大屏幕空间误差参数
    * @param {Number} maximumScreenSpaceError 最大屏幕空间误差参数
    */
-  function changeMmaximumScreenSpaceError(maximumScreenSpaceError: number) {
+  function changeMaximumScreenSpaceError(maximumScreenSpaceError: number) {
     if (settingInnerLayer) {
       settingInnerLayer.maximumScreenSpaceError = maximumScreenSpaceError
     }
-    _updateExtendProps('maximumScreenSpaceError', maximumScreenSpaceError)
+    _updateExtensionOptionsProps('maximumScreenSpaceError', maximumScreenSpaceError)
   }
 
   /**
@@ -111,7 +111,7 @@ export const useModelSetting = (
        */
       settingInnerLayer.cacheBytes = maximumMemoryUsage * 1048576
     }
-    _updateExtendProps('cacheBytes', maximumMemoryUsage)
+    _updateExtensionOptionsProps('cacheBytes', maximumMemoryUsage)
   }
 
   /**
@@ -156,7 +156,7 @@ export const useModelSetting = (
     if (settingInnerLayer) {
       settingInnerLayer.debugShowBoundingVolume = state.enableModelBoundingBoxFlag
     }
-    _updateExtendProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
+    _updateExtensionOptionsProps('debugShowBoundingVolume', state.enableModelBoundingBoxFlag)
   }
 
   /**
@@ -166,13 +166,14 @@ export const useModelSetting = (
     if (settingInnerLayer) {
       settingInnerLayer.enablePbrLighting = state.enablePbrLightingFlag
     }
-    _updateExtendProps('enablePbrLighting', state.enablePbrLightingFlag)
+    _updateExtensionOptionsProps('enablePbrLighting', state.enablePbrLightingFlag)
   }
 
   /**
    * @description 是否开启坐标网格
    */
   function enableModelCoordinateGrid() {
+    _updateExtendProps('enableModelCoordinate', state.enableModelCoordinateGridFlag)
     if (!state.enableModelCoordinateGridFlag) {
       graphicsLayer.removeAllGraphic()
       return
@@ -185,6 +186,7 @@ export const useModelSetting = (
    * @description 修改坐标网格样式
    */
   function changeModelCoordinateGridStyle(modelCoordinateGridStyle) {
+    _updateExtendProps('modelCoordinateGridStyle', state.modelCoordinateGridStyle)
     state.modelCoordinateGridStyle = modelCoordinateGridStyle
     graphicsLayer.removeAllGraphic()
     enableModelCoordinateGrid()
@@ -198,6 +200,17 @@ export const useModelSetting = (
   function _updateExtendProps(key: string, value: any) {
     if (settingLayer && settingLayer.extendProps) {
       settingLayer.extendProps[key] = value
+    }
+  }
+
+  /**
+   * 更新图层对象的extensionOptions属性
+   * @param {String} key 属性名称
+   * @param {any} value 属性值
+   */
+  function _updateExtensionOptionsProps(key: string, value: any) {
+    if (settingLayer && settingLayer.extensionOptions) {
+      settingLayer.extensionOptions[key] = value
     }
   }
 
@@ -236,6 +249,21 @@ export const useModelSetting = (
       const northWestBottom = Cesium.Cartesian3.subtract(center, halfAxesX, new Cesium.Cartesian3())
       Cesium.Cartesian3.add(northWestBottom, halfAxesY, northWestBottom)
       Cesium.Cartesian3.subtract(northWestBottom, halfAxesZ, northWestBottom)
+
+      // 计算模型各轴长度
+      const lengthX = Cesium.Cartesian3.magnitude(halfAxesX) * 2
+      const lengthY = Cesium.Cartesian3.magnitude(halfAxesY) * 2
+      const lengthZ = Cesium.Cartesian3.magnitude(halfAxesZ) * 2
+
+      // 可以分别设置各轴的刻度线长度
+      const scaleLengthX = Math.max(lengthX * 0.05, 1)
+      const scaleLengthY = Math.max(lengthY * 0.05, 1)
+      const scaleLengthZ = Math.max(lengthZ * 0.05, 1)
+      // 取三个轴的最小刻度线长度
+      const minSize = Math.min(scaleLengthX, scaleLengthY, scaleLengthZ)
+
+      // 限制scaleLength在合理范围内
+      state.scaleLength = Math.min(Math.max(minSize * 0.5, 1), 100)
       return {
         boundaryCoordinates: {
           southWestBottom,
@@ -472,7 +500,7 @@ export const useModelSetting = (
       // 样式
       style: {
         extrudedHeight,
-        height: Cesium.Cartographic.fromCartesian(positions[1]).height,
+        offsetHeight: Cesium.Cartographic.fromCartesian(positions[1]).height,
         // 材质类型
         materialType: 'text',
         // 材质
@@ -499,9 +527,11 @@ export const useModelSetting = (
       Cesium.Cartesian3.multiplyByScalar(normalizeX, value, new Cesium.Cartesian3()),
       new Cesium.Cartesian3()
     )
+    // 对normalizeZ进行取反
+    const tempNormalizeZ = Cesium.Cartesian3.negate(normalizeZ, new Cesium.Cartesian3())
     const linePosition2 = Cesium.Cartesian3.subtract(
       linePosition1,
-      Cesium.Cartesian3.multiplyByScalar(normalizeZ, scaleLength, new Cesium.Cartesian3()),
+      Cesium.Cartesian3.multiplyByScalar(tempNormalizeZ, scaleLength, new Cesium.Cartesian3()),
       new Cesium.Cartesian3()
     )
     // 计算刻度值两点坐标
@@ -559,13 +589,9 @@ export const useModelSetting = (
       new Cesium.Cartesian3()
     )
     // 计算刻度值两点坐标
-    const textPosition1 = Cesium.Cartesian3.add(
-      Cesium.Cartesian3.subtract(
-        linePosition2,
-        Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight / 2, new Cesium.Cartesian3()),
-        new Cesium.Cartesian3()
-      ),
-      Cesium.Cartesian3.multiplyByScalar(normalizeZ, extrudedHeight, new Cesium.Cartesian3()),
+    const textPosition1 = Cesium.Cartesian3.subtract(
+      linePosition2,
+      Cesium.Cartesian3.multiplyByScalar(normalizeX, extrudedHeight / 2, new Cesium.Cartesian3()),
       new Cesium.Cartesian3()
     )
     const textPosition2 = Cesium.Cartesian3.subtract(
@@ -630,6 +656,17 @@ export const useModelSetting = (
         settingInnerLayer = result.innerLayer
 
         _initLayerTitlePair()
+
+        // 初始化界面参数
+        state.maximumScreenSpaceError = settingLayer.extensionOptions?.maximumScreenSpaceError || 16
+        state.maximumMemoryUsage = settingLayer.extensionOptions?.cacheBytes || 512
+        state.modelShadowLight = settingLayer.extendProps?.luminanceAtZenith || 0.2
+        state.enableModelPopupFlag = settingLayer.extendProps?.enableModelPopup || false
+        state.enableModelSwitchFlag = settingLayer.extendProps?.enableModelSwitch || false
+        state.enableModelBoundingBoxFlag = settingLayer.extensionOptions?.debugShowBoundingVolume || false
+        state.enableModelCoordinateGridFlag = settingLayer.extendProps?.enableModelCoordinate || false
+        state.modelCoordinateGridStyle = settingLayer.extendProps?.modelCoordinateGridStyle || 'coordinate'
+        state.enablePbrLightingFlag = settingLayer.extensionOptions?.enablePbrLighting || true
       }
     })
   }
@@ -655,7 +692,7 @@ export const useModelSetting = (
     ...toRefs(state),
     showLayerSelect,
     handleLayerSelectChange,
-    changeMmaximumScreenSpaceError,
+    changeMaximumScreenSpaceError,
     changeMaximumMemoryUsage,
     changeModelShadowLight,
     enableModelPopup,
