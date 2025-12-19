@@ -3,7 +3,7 @@ import type { SetupContext } from 'vue'
 import type { LayerAttributeProps, LayerAttributeEmits } from './types'
 import { LayerAttributeTitle, LayerAttributeType } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
-import { findLayerByIdAsync, isSublayer } from '@mapgis/webclient-vue3-common-utils'
+import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
 import { LayerType, SubLayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
 
 interface UIConfigItem {
