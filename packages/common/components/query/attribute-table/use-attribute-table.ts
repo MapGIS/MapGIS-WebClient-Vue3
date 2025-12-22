@@ -790,9 +790,15 @@ export const useAttributeTable = (
    * @returns 属性表选中的行的最大视图范围
    */
   function _getSelectionExtent() {
+    let spatialReference
     const selectionExtent = state.selection.reduce(
       (prev, cur) => {
-        const { extent } = _formatGeometry(cur.geometry)
+        const { extent } = cur.geometry
+
+        // 获取geometry对象的空间坐标参考系
+        if (!spatialReference) {
+          spatialReference = cur.geometry.spatialReference
+        }
         // 返回最大的边界范围
         return {
           xmin: extent.xmin < prev.xmin ? extent.xmin : prev.xmin,
@@ -809,19 +815,40 @@ export const useAttributeTable = (
       }
     )
 
-    return new zondy.geometry.Extent(selectionExtent)
+    // 将selectionExtent转为Geometry对象
+    const selectionViewExtent = new zondy.geometry.Extent({ ...selectionExtent, spatialReference })
+
+    return selectionViewExtent
   }
 
   /**
    * 格式化为与map对象坐标系一致的几何对象
    * @param geometry 几何对象
-   * @returns 经纬度坐标系的几何对象
+   * @returns map对象坐标系一致的几何对象
    */
   function _formatGeometry(geometry) {
     let formatGeometry = Geometry.fromJSON(geometry)
     // 坐标系不一致时进行转换
     if (formatGeometry.spatialReference.wkid !== map.spatialReference.wkid) {
       formatGeometry = zondy.geometry.Projection.project(formatGeometry, map.spatialReference)
+    }
+    return formatGeometry
+  }
+
+  /**
+   * 格式化为经纬度坐标系的几何对象
+   * @param geometry 几何对象
+   * @returns 经纬度坐标系的几何对象
+   */
+  function _getLatLngGeometry(geometry) {
+    let formatGeometry = Geometry.fromJSON(geometry)
+    if (formatGeometry.spatialReference.wkid !== 4326) {
+      formatGeometry = zondy.geometry.Projection.project(
+        formatGeometry,
+        new zondy.SpatialReference({
+          wkid: 4326
+        })
+      )
     }
     return formatGeometry
   }
@@ -1184,7 +1211,8 @@ export const useAttributeTable = (
 
         if (feature) {
           // 一定要是本图层中存在的要素
-          const geometry = _formatGeometry(graphicInfo.graphic.geometry)
+          // 弹窗显示需要经纬度坐标，将geometry对象转为经纬度坐标系
+          const geometry = _getLatLngGeometry(graphicInfo.graphic.geometry)
           _openPopup(
             feature,
             geometry.coordinates[0],
@@ -1221,7 +1249,8 @@ export const useAttributeTable = (
         if (feature) {
           // 一定要是本图层中存在的要素
           let center = _calcGeometryCenter(feature.geometry)
-          center = _formatGeometry(center)
+          // 弹窗显示需要经纬度坐标，将geometry对象转为经纬度坐标系
+          center = _getLatLngGeometry(center)
 
           // 如果不是同一个要素，则处理
           if (!preFeature || preFeature.id !== feature.id) {

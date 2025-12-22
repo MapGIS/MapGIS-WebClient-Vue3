@@ -425,10 +425,30 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     _generateFeatureTreeData(queryResult)
 
     // 显示第一个要素
-    _showFristFeaturePopup(event.mapPoint.coordinates)
+    _showFristFeaturePopup(_getLatLngCoordinate(event.mapPoint))
 
     // 传出拾取结果
     emit('pickedFeatures', { pickedFeatures: state.currentShowFeatures, pickedFeaturesTree: state.featureTreeData })
+  }
+
+  /**
+   * 获取经纬度坐标数组
+   * @param geometry 几何范围对象
+   * @returns 经纬度坐标数组
+   */
+  function _getLatLngCoordinate(geometry) {
+    let transformGeometry
+    if (geometry.spatialReference.wkid === 4326) {
+      transformGeometry = geometry
+    } else {
+      transformGeometry = Projection.project(
+        geometry,
+        new zondy.SpatialReference({
+          wkid: 4326
+        })
+      )
+    }
+    return transformGeometry.coordinates
   }
 
   /**
@@ -1066,7 +1086,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
       // 影像图层无graphic对象，自行构建高亮区域
       if (graphic) {
         // 要素图层需要克隆一份，避免直接修改要素图层中的feature对象
-        feature = graphic.clone()
+        // 使用Feature.clone()得到的feature对象，在mapboxgl上添加再删除后再次添加feature会消失
+        const graphicClone = graphic.toJSON()
+        delete graphicClone.id
+        feature = Feature.fromJSON(graphicClone)
 
         // 设置高亮样式
         _setFeatureHighlightStyle(feature)
