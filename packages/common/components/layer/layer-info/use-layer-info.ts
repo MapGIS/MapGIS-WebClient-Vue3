@@ -404,45 +404,39 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
         leaflet: [],
         mapboxgl: []
       },
-      server: {
-        cesium: [],
-        leaflet: [],
-        mapboxgl: []
-      }
+      server: {}
     }
 
     // 生成labelCapability
-    Object.keys(capability).forEach(clientType => {
-      const capabilityCollection = capability[clientType]
-      Object.keys(capabilityCollection).forEach(engineType => {
-        const engineCapability = capabilityCollection[engineType]
-        Object.keys(engineCapability).forEach(valueIndex => {
-          const valueName = engineCapability[valueIndex].name
-          const valueCapabnility = engineCapability[valueIndex]
-          // 基本类型包括Boolean、String以及Number
-          // 过滤字段名的值类型是基本类型的字段，按照文本显示
-          if (
-            valueCapabnility.valueType.indexOf('Boolean') > -1 ||
-            valueCapabnility.valueType.indexOf('String') > -1 ||
-            valueCapabnility.valueType.indexOf('Number') > -1
-          ) {
-            // 基本类型中如果字段名不是以下类型的，才按照文本来显示
-            if (valueName !== 'tokenKey' && valueName !== 'tokenValue' && valueName !== 'tokenAttachType') {
-              labelCapability[clientType][engineType].push(valueCapabnility)
-            }
+    const capabilityCollection = capability.client
+    Object.keys(capabilityCollection).forEach(engineType => {
+      const engineCapability = capabilityCollection[engineType]
+      Object.keys(engineCapability).forEach(valueIndex => {
+        const valueName = engineCapability[valueIndex].name
+        const valueCapabnility = engineCapability[valueIndex]
+        // 基本类型包括Boolean、String以及Number
+        // 过滤字段名的值类型是基本类型的字段，按照文本显示
+        if (
+          valueCapabnility.valueType.indexOf('Boolean') > -1 ||
+          valueCapabnility.valueType.indexOf('String') > -1 ||
+          valueCapabnility.valueType.indexOf('Number') > -1
+        ) {
+          // 基本类型中如果字段名不是以下类型的，才按照文本来显示
+          if (valueName !== 'tokenKey' && valueName !== 'tokenValue' && valueName !== 'tokenAttachType') {
+            labelCapability.client[engineType].push(valueCapabnility)
           }
-          // 下列字段名的值类型虽然不是基本类型，仍按照基本类型显示
-          else if (
-            valueName === 'activeScene' ||
-            valueName === 'clippingArea' ||
-            valueName === 'rasterFunction' ||
-            valueName === 'activeLayer' ||
-            valueName === 'originPoint'
-          ) {
-            valueCapabnility.valueType = 'String'
-            labelCapability[clientType][engineType].push(valueCapabnility)
-          }
-        })
+        }
+        // 下列字段名的值类型虽然不是基本类型，仍按照基本类型显示
+        else if (
+          valueName === 'activeScene' ||
+          valueName === 'clippingArea' ||
+          valueName === 'rasterFunction' ||
+          valueName === 'activeLayer' ||
+          valueName === 'originPoint'
+        ) {
+          valueCapabnility.valueType = 'String'
+          labelCapability.client[engineType].push(valueCapabnility)
+        }
       })
     })
 
@@ -462,150 +456,148 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     const showCopyIconLabels = ['url', 'gdbp']
 
     // 根据图层属性的类型和名称生成配置文件
-    Object.keys(labelCapability).forEach(clientType => {
-      labelCapability[clientType][viewState.engine].forEach(item => {
-        if (
-          item.valueType.indexOf('String') > -1 ||
-          item.valueType.indexOf('Boolean') > -1 ||
-          item.valueType.indexOf('Number') > -1
-        ) {
-          const config = {
-            // 要显示属性的名称
-            label: LayerIndoShowTitle[item.name] || item.description || item.name,
-            // 显示类型
-            type: LayerInfoShowType.label,
-            // 如果有面板，则决定面板是否显示
-            visible: false,
-            // 是否显示复制按钮
-            showCopyIcon: showCopyIconLabels.indexOf(item.name) > -1,
-            // 对文本进行处理，以满足显示要求，可选项
-            formatFunction: undefined
-          }
-          switch (item.name) {
-            case 'type':
-              config.formatFunction = (value: string) => {
-                return getLayerName(value)
-              }
-              break
-            case 'visible':
-              config.formatFunction = (value: boolean) => {
-                return value ? '显示' : '隐藏'
-              }
-              break
-            case 'minScale':
-            case 'maxScale':
-              config.formatFunction = (value: number) => {
-                return '1:' + value
-              }
-              break
-            case 'activeScene':
-              config.formatFunction = (activeScene: any) => {
-                return activeScene.sceneName
-              }
-              break
-            case 'clippingArea':
-              config.formatFunction = (clippingArea: boolean) => {
-                return clippingArea ? '已启用' : '未启用'
-              }
-              break
-            case 'renderMode':
-              config.formatFunction = (renderMode: string) => {
-                switch (renderMode) {
-                  case 'tile':
-                  default:
-                    return '瓦片平铺'
-                  case 'image':
-                    return '出一张图'
-                  case 'client':
-                    return '客户端渲染'
-                  case 'server':
-                    return '服务端渲染'
-                }
-              }
-              break
-            case 'renderMode':
-              config.formatFunction = (isAntialiasing: boolean) => {
-                return isAntialiasing ? '已启用' : '未启用'
-              }
-              break
-            case 'replaceStyleURL':
-              config.formatFunction = (replaceStyleURL: boolean) => {
-                return replaceStyleURL ? '已启用' : '未启用'
-              }
-              break
-            case 'interpolation':
-              config.formatFunction = (interpolation: string) => {
-                const RasterInterpolationType = zondy.enum.RasterInterpolationType
-                switch (interpolation) {
-                  case RasterInterpolationType.nearestNeighbor:
-                  default:
-                    return '最近邻插值'
-                  case RasterInterpolationType.bilinearInterpolation:
-                    return '双线性插值'
-                }
-              }
-              break
-            case 'rasterFunction':
-              config.formatFunction = (rasterFunction: Function) => {
-                return rasterFunction ? '已启用' : '未启用'
-              }
-              break
-            case 'tileSliceType':
-              config.formatFunction = (tileSliceType: string) => {
-                const TileSliceType = zondy.enum.TileSliceType
-                switch (tileSliceType) {
-                  case TileSliceType.wmts:
-                  default:
-                    return 'WMTS方式'
-                  case TileSliceType.tms:
-                    return 'TMS方式'
-                }
-              }
-              break
-            case 'activeLayer':
-              config.formatFunction = (activeLayer: any) => {
-                return activeLayer.title
-              }
-              break
-            case 'supportArc3':
-              config.formatFunction = (supportArc3: boolean) => {
-                return supportArc3 ? '已启用' : '未启用'
-              }
-              break
-            case 'originPoint':
-              config.formatFunction = (originPoint: any) => {
-                return '[ ' + originPoint.coordinates[0] + ' , ' + originPoint.coordinates[0] + ' ]'
-              }
-              break
-            case 'imageFormat':
-              config.formatFunction = (format: string) => {
-                return format.toUpperCase()
-              }
-              break
-            case 'imageWidth':
-              config.formatFunction = (width: string, layerInfo: any) => {
-                return width + ' , ' + layerInfo.imageHeight
-              }
-              break
-            case 'imageMaxWidth':
-              config.formatFunction = (width: string, layerInfo: any) => {
-                return width + ' , ' + layerInfo.imageMaxHeight
-              }
-              break
-            case 'imageTransparency':
-              config.formatFunction = (imageTransparency: boolean) => {
-                return imageTransparency ? '透明' : '不透明'
-              }
-              break
-            case 'imageTransparency':
-              config.formatFunction = (requestVertexNormals: boolean) => {
-                return requestVertexNormals ? '已启用' : '未启用'
-              }
-              break
-          }
-          labelUIConfig[item.name] = config
+    labelCapability.client[viewState.engine].forEach(item => {
+      if (
+        item.valueType.indexOf('String') > -1 ||
+        item.valueType.indexOf('Boolean') > -1 ||
+        item.valueType.indexOf('Number') > -1
+      ) {
+        const config = {
+          // 要显示属性的名称
+          label: LayerIndoShowTitle[item.name] || item.description || item.name,
+          // 显示类型
+          type: LayerInfoShowType.label,
+          // 如果有面板，则决定面板是否显示
+          visible: false,
+          // 是否显示复制按钮
+          showCopyIcon: showCopyIconLabels.indexOf(item.name) > -1,
+          // 对文本进行处理，以满足显示要求，可选项
+          formatFunction: undefined
         }
-      })
+        switch (item.name) {
+          case 'type':
+            config.formatFunction = (value: string) => {
+              return getLayerName(value)
+            }
+            break
+          case 'visible':
+            config.formatFunction = (value: boolean) => {
+              return value ? '显示' : '隐藏'
+            }
+            break
+          case 'minScale':
+          case 'maxScale':
+            config.formatFunction = (value: number) => {
+              return '1:' + value
+            }
+            break
+          case 'activeScene':
+            config.formatFunction = (activeScene: any) => {
+              return activeScene.sceneName
+            }
+            break
+          case 'clippingArea':
+            config.formatFunction = (clippingArea: boolean) => {
+              return clippingArea ? '已启用' : '未启用'
+            }
+            break
+          case 'renderMode':
+            config.formatFunction = (renderMode: string) => {
+              switch (renderMode) {
+                case 'tile':
+                default:
+                  return '瓦片平铺'
+                case 'image':
+                  return '出一张图'
+                case 'client':
+                  return '客户端渲染'
+                case 'server':
+                  return '服务端渲染'
+              }
+            }
+            break
+          case 'renderMode':
+            config.formatFunction = (isAntialiasing: boolean) => {
+              return isAntialiasing ? '已启用' : '未启用'
+            }
+            break
+          case 'replaceStyleURL':
+            config.formatFunction = (replaceStyleURL: boolean) => {
+              return replaceStyleURL ? '已启用' : '未启用'
+            }
+            break
+          case 'interpolation':
+            config.formatFunction = (interpolation: string) => {
+              const RasterInterpolationType = zondy.enum.RasterInterpolationType
+              switch (interpolation) {
+                case RasterInterpolationType.nearestNeighbor:
+                default:
+                  return '最近邻插值'
+                case RasterInterpolationType.bilinearInterpolation:
+                  return '双线性插值'
+              }
+            }
+            break
+          case 'rasterFunction':
+            config.formatFunction = (rasterFunction: Function) => {
+              return rasterFunction ? '已启用' : '未启用'
+            }
+            break
+          case 'tileSliceType':
+            config.formatFunction = (tileSliceType: string) => {
+              const TileSliceType = zondy.enum.TileSliceType
+              switch (tileSliceType) {
+                case TileSliceType.wmts:
+                default:
+                  return 'WMTS方式'
+                case TileSliceType.tms:
+                  return 'TMS方式'
+              }
+            }
+            break
+          case 'activeLayer':
+            config.formatFunction = (activeLayer: any) => {
+              return activeLayer.title
+            }
+            break
+          case 'supportArc3':
+            config.formatFunction = (supportArc3: boolean) => {
+              return supportArc3 ? '已启用' : '未启用'
+            }
+            break
+          case 'originPoint':
+            config.formatFunction = (originPoint: any) => {
+              return '[ ' + originPoint.coordinates[0] + ' , ' + originPoint.coordinates[0] + ' ]'
+            }
+            break
+          case 'imageFormat':
+            config.formatFunction = (format: string) => {
+              return format.toUpperCase()
+            }
+            break
+          case 'imageWidth':
+            config.formatFunction = (width: string, layerInfo: any) => {
+              return width + ' , ' + layerInfo.imageHeight
+            }
+            break
+          case 'imageMaxWidth':
+            config.formatFunction = (width: string, layerInfo: any) => {
+              return width + ' , ' + layerInfo.imageMaxHeight
+            }
+            break
+          case 'imageTransparency':
+            config.formatFunction = (imageTransparency: boolean) => {
+              return imageTransparency ? '透明' : '不透明'
+            }
+            break
+          case 'imageTransparency':
+            config.formatFunction = (requestVertexNormals: boolean) => {
+              return requestVertexNormals ? '已启用' : '未启用'
+            }
+            break
+        }
+        labelUIConfig[item.name] = config
+      }
     })
 
     return labelUIConfig
@@ -656,53 +648,51 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
       }
     }
     // 根据capability的类型生成UI配置
-    Object.keys(capability).forEach(clientType => {
-      capability[clientType][viewState.engine].forEach(item => {
-        switch (item.valueType) {
-          case 'ElevationInfo':
-            collapseUIConfig['elevationInfo'] = {
-              // 要显示属性的名称
-              label: LayerIndoShowTitle.elevationInfo,
-              // 显示类型
-              type: LayerInfoShowType.elevationInfo,
-              // 对文本进行处理，以满足显示要求，可选项
-              formatFunction: (value: number) => {
-                return '1:' + value
-              },
-              // 如果有面板，则决定面板是否显示
-              visible: false
-            }
-            break
-          case 'SpatialReference':
-            collapseUIConfig['spatialReference'] = {
-              // 要显示属性的名称
-              label: LayerIndoShowTitle.spatialReference,
-              // 显示类型
-              type: LayerInfoShowType.spatialReference,
-              // 如果有面板，则决定面板是否显示
-              visible: false
-            }
-            break
-          case 'Extent':
-            collapseUIConfig['extent'] = {
-              // 要显示属性的名称
-              label: LayerIndoShowTitle.extent,
-              // 显示类型
-              type: LayerInfoShowType.extent
-            }
-            break
-          case 'TileInfo':
-            collapseUIConfig['tileInfo'] = {
-              // 要显示属性的名称
-              label: LayerIndoShowTitle.tileInfo,
-              // 显示类型
-              type: LayerInfoShowType.tileInfo,
-              // 如果有面板，则决定面板是否显示
-              visible: false
-            }
-            break
-        }
-      })
+    capability.client[viewState.engine].forEach(item => {
+      switch (item.valueType) {
+        case 'ElevationInfo':
+          collapseUIConfig['elevationInfo'] = {
+            // 要显示属性的名称
+            label: LayerIndoShowTitle.elevationInfo,
+            // 显示类型
+            type: LayerInfoShowType.elevationInfo,
+            // 对文本进行处理，以满足显示要求，可选项
+            formatFunction: (value: number) => {
+              return '1:' + value
+            },
+            // 如果有面板，则决定面板是否显示
+            visible: false
+          }
+          break
+        case 'SpatialReference':
+          collapseUIConfig['spatialReference'] = {
+            // 要显示属性的名称
+            label: LayerIndoShowTitle.spatialReference,
+            // 显示类型
+            type: LayerInfoShowType.spatialReference,
+            // 如果有面板，则决定面板是否显示
+            visible: false
+          }
+          break
+        case 'Extent':
+          collapseUIConfig['extent'] = {
+            // 要显示属性的名称
+            label: LayerIndoShowTitle.extent,
+            // 显示类型
+            type: LayerInfoShowType.extent
+          }
+          break
+        case 'TileInfo':
+          collapseUIConfig['tileInfo'] = {
+            // 要显示属性的名称
+            label: LayerIndoShowTitle.tileInfo,
+            // 显示类型
+            type: LayerInfoShowType.tileInfo,
+            // 如果有面板，则决定面板是否显示
+            visible: false
+          }
+          break
+      }
     })
 
     return collapseUIConfig
