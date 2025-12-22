@@ -296,7 +296,20 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
         textToCopy = JSON.stringify(value)
       }
 
-      await navigator.clipboard.writeText(textToCopy)
+      /*
+       * fix(30554):【图层管理】查看场景服务属性时，可复制服务基地址，失败
+       * 修改说明: 仅当navigator.clipboard存在，且当前环境是安全上下文时，使用navigator.clipboard方法，否则降级到传统方法
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2025-12-22
+       */
+      // 仅当navigator.clipboard存在，且当前环境是安全上下文时，使用navigator.clipboard方法
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(textToCopy)
+      }
+      // 否则降级到传统方法
+      else {
+        _legacyCopyTextToClipboard(textToCopy)
+      }
       message.success('内容已复制到剪切板中')
     } catch (err) {
       message.error('复制失败！')
@@ -693,6 +706,29 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     })
 
     return collapseUIConfig
+  }
+
+  /**
+   * 使用传统方法复制文本到剪贴板
+   * @param {String} text 要复制的文本
+   */
+  function _legacyCopyTextToClipboard(text) {
+    const textArea = document.createElement('textarea')
+    textArea.value = text
+
+    // 避免滚动到底部
+    textArea.style.top = '0'
+    textArea.style.left = '0'
+    textArea.style.position = 'fixed'
+    textArea.style.opacity = '0'
+
+    document.body.appendChild(textArea)
+    textArea.focus()
+    textArea.select()
+
+    // 复制内容到剪贴板
+    document.execCommand('copy')
+    document.body.removeChild(textArea)
   }
 
   return {
