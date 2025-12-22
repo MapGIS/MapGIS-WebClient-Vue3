@@ -6,6 +6,7 @@ export const useColorPickPanel = (props: ColorPickPanelProps, emit: SetupContext
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'props' variable starts being actually used in the future, please remove them.
   void props
+  void emit
 
   return {}
 }
