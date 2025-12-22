@@ -24,14 +24,15 @@ export const useColorPicker = (props: ColorPickerProps, emit: SetupContext<Color
   function onColorChange(val) {
     getPickColor(val)
     emit('change', val)
-    const rgba = val.rgba
-    const color = colorObjectToRgba(rgba, props.disableAlpha)
-    emit('update:color', color)
   }
 
   // 颜色拾取器选中事件回调
   function getPickColor(val) {
-    pickColor.value = colorObjectToRgba(val.rgba, props.disableAlpha)
+    // pickColor should reflect the configured colorFormat so UI shows desired format
+    pickColor.value =
+      props.colorFormat === 'hex'
+        ? colorObjectToHex(val.rgba, props.disableAlpha)
+        : colorObjectToRgba(val.rgba, props.disableAlpha)
   }
 
   function colorObjectToRgba(rgba, disableAlpha) {
@@ -46,6 +47,11 @@ export const useColorPicker = (props: ColorPickerProps, emit: SetupContext<Color
       colorStr = `rgb(${rgba.r}, ${rgba.g}, ${rgba.b})`
     }
     return colorStr
+  }
+
+  function colorObjectToHex(colorObj, disableAlpha) {
+    const c = tinycolor(colorObj)
+    return disableAlpha ? c.toHexString().toUpperCase() : c.toHex8String().toUpperCase()
   }
 
   function handleConfirmOk() {

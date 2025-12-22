@@ -37,8 +37,15 @@
       font-size: 12px;
       margin: 8px 0;
     }
-    :deep(.ant-input) {
-      height: 32px;
+    :deep(.ant-form-item-control-input-content) {
+      > .ant-input {
+        height: 32px;
+      }
+      .ant-input-password {
+        .ant-input {
+          background: transparent;
+        }
+      }
     }
   }
   &.ant-form-horizontal {
@@ -50,7 +57,6 @@
       }
       &-control {
         line-height: normal;
-        flex-direction: row;
         &-input {
           line-height: normal;
           &-content {

@@ -1,5 +1,6 @@
 <template>
   <a-form
+    ref="formRef"
     :class="[
       ns.b(),
       compact && ns.m('compact'),
@@ -9,24 +10,27 @@
       wrapperAlign === 'right' && ns.m('wrapper-align-right'),
       isFiexedWrapper && ns.m('fixed-wrapper')
     ]"
-    v-bind="formItemLayout"
+    v-bind="$attrs"
+    :labelCol="formItemLayout.labelCol"
+    :wrapperCol="formItemLayout.wrapperCol"
     :hideRequiredMark="hideRequiredMark"
     :labelAlign="labelAlign"
     :layout="layout"
     :colon="colon"
-    @submit="emit('submit', $event)"
   >
     <slot />
   </a-form>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { settingFormProps, settingFormEmits } from './types'
 import { useSettingForm } from './use-setting-form'
 
 defineOptions({
-  name: 'MapgisUiSettingForm'
+  name: 'MapgisUiSettingForm',
+  inheritAttrs: false
 })
 
 const props = defineProps(settingFormProps)
@@ -34,7 +38,26 @@ const emit = defineEmits(settingFormEmits)
 
 const ns = useNamespace('ui-setting-form')
 
-const { formItemLayout, isFiexedWrapper } = useSettingForm(props, emit)
+const formRef = ref(null)
+
+const {
+  formItemLayout,
+  isFiexedWrapper,
+  // 方法
+  clearValidate,
+  resetFields,
+  scrollToField,
+  validate,
+  validateFields
+} = useSettingForm(props, emit, formRef)
+
+defineExpose({
+  clearValidate,
+  resetFields,
+  scrollToField,
+  validate,
+  validateFields
+})
 </script>
 
 <style lang="less" scoped>

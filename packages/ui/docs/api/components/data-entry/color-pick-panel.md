@@ -14,17 +14,18 @@
 
 ### 属性
 
-| 参数           | 说明             | 类型                  | 默认值           | 版本 |
-| -------------- | ---------------- | --------------------- | ---------------- | ---- |
-| size           | 大小             | small\|default\|large | default          |      |
-| label          | 标题             | string\|slot          |                  |      |
-| color(v-model) | 颜色             | string                | rgb(255,255,102) |      |
-| showColorText  | 是否显示颜色文本 | boolean               | true             |      |
-| disableAlpha   | 是否禁用透明度   | boolean               | true             |      |
-| disableConfirm | 是否禁用确认框   | boolean               | true             |      |
-| labelCol       | 标签栅格占位格数 | number                | 6                |      |
-| wrapperCol     | 控件栅格占位格数 | number                | 18               |      |
-| colorStyle     | 颜色面板样式     | object                |                  |      |
+| 参数           | 说明               | 类型                  | 默认值           | 版本 |
+| -------------- | ------------------ | --------------------- | ---------------- | ---- |
+| size           | 大小               | small\|default\|large | default          |      |
+| label          | 标题               | string\|slot          |                  |      |
+| color(v-model) | 颜色               | string                | rgb(255,255,102) |      |
+| showColorText  | 是否显示颜色文本   | boolean               | true             |      |
+| disableAlpha   | 是否禁用透明度     | boolean               | true             |      |
+| colorFormat    | 颜色字符串输出格式 | rgb\|hex              | rgb              |      |
+| disableConfirm | 是否禁用确认框     | boolean               | true             |      |
+| labelCol       | 标签栅格占位格数   | number                | 6                |      |
+| wrapperCol     | 控件栅格占位格数   | number                | 18               |      |
+| colorStyle     | 颜色卡片样式       | object                |                  |      |
 
 ### 事件
 

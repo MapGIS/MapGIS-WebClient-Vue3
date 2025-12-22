@@ -24,6 +24,16 @@ export const colorPickerProps = {
     default: true
   },
   /**
+   * @description 颜色字符串输出格式：'rgb' 或 'hex'，默认 'rgb'
+   */
+  colorFormat: {
+    type: String,
+    default: 'rgb',
+    validator(v) {
+      return ['rgb', 'hex'].includes(v)
+    }
+  },
+  /**
    * @description 大小
    */
   size: {
@@ -47,7 +57,7 @@ export const colorPickerProps = {
     type: String
   },
   /**
-   * @description 样式
+   * @description 颜色卡片样式
    */
   colorStyle: {
     type: Object

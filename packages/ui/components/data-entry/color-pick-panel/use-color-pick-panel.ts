@@ -7,10 +7,5 @@ export const useColorPickPanel = (props: ColorPickPanelProps, emit: SetupContext
   // If the 'props' variable starts being actually used in the future, please remove them.
   void props
 
-  function inputChange(color) {
-    emit('change', color)
-    emit('update:color', props.disableAlpha ? color.hex : color.hex8)
-  }
-
-  return { inputChange }
+  return {}
 }

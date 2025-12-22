@@ -1,4 +1,10 @@
 <template>
+  <h4>HEX8</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex" :disableAlpha="false" colorFormat="hex"></mapgis-ui-color-picker>
+  <br />
+  <h4>HEX</h4>
+  <mapgis-ui-color-picker v-model:color="colorHex2" :disableAlpha="true" colorFormat="hex"></mapgis-ui-color-picker>
+  <br />
   <h4>RGBA</h4>
   <mapgis-ui-color-picker v-model:color="colorHex" :disableAlpha="false"></mapgis-ui-color-picker>
   <br />

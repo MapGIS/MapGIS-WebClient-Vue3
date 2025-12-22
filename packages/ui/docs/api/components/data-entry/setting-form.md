@@ -12,6 +12,8 @@
 
 ## API
 
+开发者仍然完全可以像使用原生 Form 组件一样来使用该组件，原生的属性、事件和方法都可用。
+
 ### 属性
 
 <br/>
@@ -25,7 +27,7 @@
 | hideRequiredMark   | 隐藏所有表单项的必选标记                                                                                | boolean                      | false         |      |
 | labelAlign         | 标签对齐方式                                                                                            | left\|right                  | left          |      |
 | wrapperAlign       | 内容对齐方式                                                                                            | left\|right                  | right         |      |
-| layout             | 表单布局                                                                                                | horizontal\|vertical\|inline | fixed         |      |
+| layout             | 表单布局                                                                                                | horizontal\|vertical\|inline | horizontal    |      |
 | itemLayout         | 表单项布局方式(栅格或固定)                                                                              | grid\|fixed                  | fixed         |      |
 | labelCol           | 标签布局，同 \<Col\> 组件，设置 span offset 值，如 {span: 3, offset: 12\} 或 sm: {span: 3, offset: 12\} | object                       | { span: 8 \}  |      |
 | wrapperCol         | 需要为输入控件设置布局样式时，使用该属性，用法同 labelCol                                               | object                       | { span: 16 \} |      |

@@ -13,9 +13,12 @@
           :color="color"
           :showColorText="showColorText"
           :disableAlpha="disableAlpha"
+          :colorFormat="colorFormat"
           :size="size"
           :disableConfirm="disableConfirm"
-          @change="inputChange"
+          :colorStyle="colorStyle"
+          @update:color="$emit('update:color', $event)"
+          @change="$emit('change', $event)"
         />
       </a-col>
     </a-row>
@@ -36,7 +39,7 @@ const emit = defineEmits(colorPickPanelEmits)
 
 const ns = useNamespace('ui-color-pick-panel')
 
-const { inputChange } = useColorPickPanel(props, emit)
+const {} = useColorPickPanel(props, emit)
 </script>
 
 <style lang="less" scoped>

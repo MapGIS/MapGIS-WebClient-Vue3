@@ -39,6 +39,7 @@
     :disableConfirm="disableConfirm"
     :labelCol="10"
     :wrapperCol="14"
+    colorFormat="hex"
   />
   <mapgis-ui-color-pick-panel
     :size="size"

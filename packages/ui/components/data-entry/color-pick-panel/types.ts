@@ -32,6 +32,16 @@ export const colorPickPanelProps = {
     default: true
   },
   /**
+   * @description 颜色字符串输出格式：'rgb' 或 'hex'，默认 'rgb'
+   */
+  colorFormat: {
+    type: String,
+    default: 'rgb',
+    validator(v) {
+      return ['rgb', 'hex'].includes(v)
+    }
+  },
+  /**
    * @description 是否禁用透明度
    */
   disableAlpha: {
@@ -60,7 +70,7 @@ export const colorPickPanelProps = {
     default: 18
   },
   /**
-   * @description 颜色面板样式
+   * @description 颜色卡片样式
    */
   colorStyle: {
     type: Object

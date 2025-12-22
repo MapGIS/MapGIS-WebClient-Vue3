@@ -104,7 +104,7 @@ export const settingFormProps = {
   }
 }
 
-export const settingFormEmits = { submit: (e: Event) => e instanceof Event }
+export const settingFormEmits = {}
 
 export type SettingFormProps = ExtractPropTypes<typeof settingFormProps>
 export type SettingFormEmits = typeof settingFormEmits
