@@ -275,16 +275,6 @@
           </template>
         </mapgis-ui-group-tab>
       </mapgis-ui-switch-panel>
-      <mapgis-ui-switch-panel v-model:checked="fogEffect" size="small" label="雾化效果">
-        <mapgis-ui-input-number-panel
-          v-model:value="fogEffectParams.density"
-          size="small"
-          label="密度"
-          :range="[0, 0.01]"
-          :step="0.0001"
-          :rangeShow="false"
-        />
-      </mapgis-ui-switch-panel>
     </a-tab-pane>
     <a-tab-pane key="effect" tab="特效" :class="ns.e('content')">
       <a-row>
@@ -370,8 +360,6 @@ const {
   snowParams,
   fog,
   fogParams,
-  fogEffect,
-  fogEffectParams,
   blackAndWhite,
   nightVision,
   bloom,

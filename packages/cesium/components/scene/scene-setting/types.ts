@@ -257,21 +257,8 @@ export const sceneSettingProps = {
   fogParams: {
     type: Object,
     default: () => {
-      return { alpha: 0.5, fogcolor: 'rgba(1.0,1.0,1.0,0.0)' }
+      return { alpha: 0.5, fogcolor: 'rgba(1.0,1.0,1.0,0.5)' }
     }
-  },
-  /**
-   * @description 是否显示雾化效果
-   */
-  fogEffect: {
-    type: Boolean,
-    default: undefined
-  },
-  /**
-   * @description 雾化效果参数，{density: 密度}
-   */
-  fogEffectParams: {
-    type: Object
   },
   /**
    * @description 黑白照片
