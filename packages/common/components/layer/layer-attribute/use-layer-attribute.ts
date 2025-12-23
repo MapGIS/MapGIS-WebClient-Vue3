@@ -180,16 +180,19 @@ export const useLayerAttribute = (
     {
       title: '层级',
       dataIndex: 'index',
+      width: '25%',
       key: 'index'
     },
     {
       title: '层级值',
       dataIndex: 'levelValue',
+      width: '25%',
       key: 'levelValue'
     },
     {
       title: '比例尺',
       dataIndex: 'scale',
+      width: '50%',
       key: 'scale'
     }
   ]
@@ -1207,9 +1210,28 @@ export const useLayerAttribute = (
     if (state.layerInfo.bandIds) {
       state.bandIdsDataSource = _getTableDataSourceByBandIds(state.layerInfo.bandIds)
     }
-    if (state.layerInfo.tileInfo) {
-      state.lodsDataSource = _getTableDataSourceByLODs(state.layerInfo.tileInfo.lods)
-      state.showLevelRange = _getShowLevelRange(state.layerInfo.tileInfo)
+    /*
+     * fix(30617): 【图层管理】wmts服务在前端应用中，图层属性中瓦片显示模式参数设置异常
+     * 修改说明: 当图层类型为WMTS图层时，要从activeLayer上获取tileInfo参数
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2025-12-23
+     */
+    let tileInfo
+    if (state.layerInfo.type === LayerType.WMTS) {
+      const { activeLayer } = state.layerInfo
+      const { tileMatrixSetId, tileMatrixSets } = activeLayer
+      for (let index = 0; index < tileMatrixSets.length; index++) {
+        if (tileMatrixSetId === tileMatrixSets[index].id) {
+          tileInfo = tileMatrixSets[index].tileInfo
+          break
+        }
+      }
+    } else {
+      tileInfo = state.layerInfo.tileInfo
+    }
+    if (tileInfo) {
+      state.lodsDataSource = _getTableDataSourceByLODs(tileInfo.lods)
+      state.showLevelRange = _getShowLevelRange(tileInfo)
     }
   }
 
