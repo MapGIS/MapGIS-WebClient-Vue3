@@ -516,7 +516,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
               }
             }
             break
-          case 'renderMode':
+          case 'isAntialiasing':
             config.formatFunction = (isAntialiasing: boolean) => {
               return isAntialiasing ? '已启用' : '未启用'
             }
@@ -590,7 +590,7 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
               return imageTransparency ? '透明' : '不透明'
             }
             break
-          case 'imageTransparency':
+          case 'requestVertexNormals':
             config.formatFunction = (requestVertexNormals: boolean) => {
               return requestVertexNormals ? '已启用' : '未启用'
             }
