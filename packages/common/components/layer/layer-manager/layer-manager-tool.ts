@@ -202,6 +202,24 @@ const defaultLayerOperationSet = {
     ],
     showModes: {}
   },
+  /*
+   * feat(30586):【图层管理】添加图层时，添加arcgis矢量瓦片服务后目录树中没有该服务
+   * 修改说明: 图层管理组件对接ArcGIS矢量瓦片子图层
+   * 版权所有: 武汉中地数码科技有限公司
+   * 修改人: 杨琨 2025-12-23
+   */
+  ArcGISVectorTileSublayer: {
+    operations: [
+      LayerOperationType.visible,
+      LayerOperationType.opacity,
+      LayerOperationType.divider,
+      LayerOperationType.info,
+      LayerOperationType.attribute,
+      LayerOperationType.divider,
+      LayerOperationType.rename
+    ],
+    showModes: {}
+  },
   IGSImageLayer: {
     operations: [
       LayerOperationType.visible,
