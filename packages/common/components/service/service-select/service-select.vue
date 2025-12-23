@@ -2,7 +2,7 @@
   <div :class="[ns.b()]">
     <mapgis-ui-setting-form layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-form-item label="服务类型">
-        <a-select v-model:value="serviceType">
+        <a-select v-model:value="serviceType" @change="handleServiceTypeChange">
           <a-select-option v-for="{ label, type } in showServiceTypes" :key="type" :value="type" :title="label">
             {{ label }}
           </a-select-option>
@@ -168,6 +168,7 @@ const {
   isThirdPartyServiceType,
   hasServiceRootUrl,
   // 方法
+  handleServiceTypeChange,
   handleServerConfigUseTokenChange,
   handleServerConfigSubmit,
   handleNeedServiceTokenChange,

@@ -1,4 +1,4 @@
-import { TokenAttachType } from '@mapgis/webclient-common'
+import { TokenAttachType, LayerType } from '@mapgis/webclient-common'
 import { reactive, toRefs, watch, computed } from 'vue'
 import type { SetupContext } from 'vue'
 import { ThirdPartyServiceTypes } from './types'
@@ -149,6 +149,13 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     }
   )
 
+  /**
+   * 服务类型改变时，清空服务地址
+   */
+  function handleServiceTypeChange() {
+    state.serviceUrl = null
+  }
+
   function handleServerConfigUseTokenChange() {
     if (!state.serverConfigFormData.useToken) {
       state.serverConfigFormData.token = ''
@@ -189,13 +196,18 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     let name = ''
 
     if (url && url.lastIndexOf('/') !== -1) {
-      if (type === 'GeoJSON') {
-        // GeoJSON获取最后的内容
+      if (
+        type === 'GeoJSON' ||
+        url.includes('/igs/rest/mrms/docs/') ||
+        url.includes('/igs/rest/mrms/tile/') ||
+        url.includes('/igs/rest/g3d/')
+      ) {
+        // GeoJSON、IGS1.0的地图服务、IGS1.0的瓦片服务、IGS1.0的G3D服务 获取最后的内容
         name = url.substring(url.lastIndexOf('/') + 1)
       } else {
         url = url.substring(0, url.lastIndexOf('/'))
-        if (type === 'IGSFeature') {
-          // IGSFeature获取倒数第三个/和倒数第二个/之间的内容
+        if (type === LayerType.IGSFeature || type === LayerType.ArcGISMapImage || type === LayerType.ArcGISVectorTile) {
+          // IGSFeature、ArcGISMapImage、ArcGISVectorTile获取倒数第三个/和倒数第二个/之间的内容
           if (url.lastIndexOf('/') !== -1) {
             url = url.substring(0, url.lastIndexOf('/'))
             name = url.slice(url.lastIndexOf('/') + 1)
@@ -234,6 +246,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     isThirdPartyServiceType,
     hasServiceRootUrl,
     // 方法
+    handleServiceTypeChange,
     handleServerConfigUseTokenChange,
     handleServerConfigSubmit,
     handleNeedServiceTokenChange,
