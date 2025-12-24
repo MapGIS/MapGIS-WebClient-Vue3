@@ -338,7 +338,13 @@
             </a-form-item>
             <!-- 多层次细节数组 -->
             <div>多层次细节数组</div>
-            <a-table size="small" :pagination="false" :dataSource="lodsDataSource" :columns="tileDisplaLodsColumns">
+            <a-table
+              size="small"
+              tableLayout="fixed"
+              :pagination="false"
+              :dataSource="lodsDataSource"
+              :columns="tileDisplaLodsColumns"
+            >
               <template #bodyCell="{ column, record }">
                 <template v-if="column.key === 'index'">
                   <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.index }}</span>
@@ -347,7 +353,12 @@
                   <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.levelValue }}</span>
                 </template>
                 <template v-if="column.key === 'scale'">
-                  <span :style="{ color: getTextColorByLevel(record.index) }">{{ record.scale }}</span>
+                  <span
+                    :title="record.scale"
+                    :class="ns.e('lod_scale')"
+                    :style="{ color: getTextColorByLevel(record.index) }"
+                    >{{ record.scale }}</span
+                  >
                 </template>
               </template>
             </a-table>
