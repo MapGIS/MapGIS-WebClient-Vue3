@@ -77,12 +77,6 @@ export const useStatusbar = () => {
     let cartesian
     if ('getCartesian3Position' in viewer) {
       cartesian = viewer.getCartesian3Position(screenPos)
-    } else {
-      cartesian = viewer.scene.pickPosition(screenPos)
-      if (!cartesian) {
-        // 通过默认的椭球体拾取经纬度坐标，高度不可参考
-        cartesian = viewer.scene.camera.pickEllipsoid(screenPos)
-      }
     }
 
     const ellipsoid = viewer.scene.globe.ellipsoid
@@ -95,7 +89,11 @@ export const useStatusbar = () => {
       const longitude = Cesium.Math.toDegrees(cartographic.longitude).toFixed(4)
       const latitude = Cesium.Math.toDegrees(cartographic.latitude).toFixed(4)
       const cameraHeight = Math.ceil(camera.positionCartographic.height).toFixed(0)
-      const height = Math.max(viewer.scene.globe.getHeight(cartographic) || 0, cartographic.height).toFixed(0)
+
+      // fix(30623):【状态栏】状态栏无法正确显示海拔高度0以下的值
+      // 修改说明：在getCartesian3Position已考虑了拾取不到点的情况，这里无需再去获取地表对应的高度值，直接cartographic.height就可以
+      // 修改人：龚跃健，2025-12-23
+      const height = cartographic.height.toFixed(0)
 
       const spanText = `经度:${longitude}°，纬度:${latitude}°，海拔高度: ${height}米，相机高度:${cameraHeight}米`
 
