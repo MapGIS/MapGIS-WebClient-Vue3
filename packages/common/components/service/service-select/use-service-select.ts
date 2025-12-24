@@ -197,7 +197,7 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
 
     if (url && url.lastIndexOf('/') !== -1) {
       if (
-        type === 'GeoJSON' ||
+        type === LayerType.GeoJSON ||
         url.includes('/igs/rest/mrms/docs/') ||
         url.includes('/igs/rest/mrms/tile/') ||
         url.includes('/igs/rest/g3d/')

@@ -328,7 +328,7 @@ export const clearTerrain = map => {
   if (!map) return
 
   // 查找并删除所有地形图层
-  const terrainLayers = map.layers.filter((layer: any) => layer.type === 'terrain')
+  const terrainLayers = map.layers.filter((layer: any) => layer.type === LayerType.terrain)
 
   terrainLayers.forEach((layer: any) => {
     map.remove(layer)
