@@ -32,7 +32,7 @@
           {{ transformLayerTitlePair.title }}
         </div>
       </a-form-item>
-      <mapgis-ui-group-tab title="位置" :isTitleBold="false">
+      <mapgis-ui-group-tab title="位置" :isTitleBold="false" tooltip="定位点在模型包围球的中心点">
         <template #handle>
           <mapgis-ui-iconfont
             @click="enableTranslateTool"
@@ -85,7 +85,7 @@
           </a-col>
         </a-row>
       </a-form-item>
-      <mapgis-ui-group-tab title="旋转" :isTitleBold="false">
+      <mapgis-ui-group-tab title="旋转" :isTitleBold="false" tooltip="旋转中心是模型包围球的中心点">
         <template #handle>
           <mapgis-ui-iconfont
             @click="enableRotateTool"
@@ -128,7 +128,7 @@
           </a-col>
         </a-row>
       </a-form-item>
-      <mapgis-ui-group-tab title="缩放" :isTitleBold="false">
+      <mapgis-ui-group-tab title="缩放" :isTitleBold="false" tooltip="缩放的中心点在模型局部坐标系的原点">
         <template #handle>
           <mapgis-ui-iconfont
             @click="enableScaleTool"
