@@ -87,10 +87,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     fog: props.fog,
     // 雾参数
     fogParams: { ...props.fogParams },
-    // 雾化
-    fogEffect: undefined,
-    // 雾化参数
-    fogEffectParams: props.fogEffectParams || {},
     // 黑白照片
     blackAndWhite: props.blackAndWhite,
     // 夜视效果
@@ -384,23 +380,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
   )
 
   watch(
-    () => state.fogEffect,
-    val => {
-      setFogEffect(val)
-    }
-  )
-
-  watch(
-    () => state.fogEffectParams,
-    val => {
-      setFogEffectParams(val)
-    },
-    {
-      deep: true
-    }
-  )
-
-  watch(
     () => state.blackAndWhite,
     val => {
       setBlackAndWhite(val)
@@ -476,8 +455,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     if (props.sun !== undefined) state.sun = props.sun
     if (props.moon !== undefined) state.moon = props.moon
     if (props.skyBox !== undefined) state.skyBox = props.skyBox
-    if (props.fogEffect !== undefined) state.fogEffect = props.fogEffect
-    if (props.fogEffectParams !== undefined) state.fogEffectParams = { ...props.fogEffectParams }
     if (props.bloom !== undefined) state.bloom = props.bloom
     if (props.bloomBrightness !== undefined) state.bloomBrightness = props.bloomBrightness
     if (props.bloomContrast !== undefined) state.bloomContrast = props.bloomContrast
@@ -523,8 +500,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     setSnowParams(state.snowParams)
     setFog(state.fog)
     setFogParams(state.fogParams)
-    setFogEffect(state.fogEffect)
-    setFogEffectParams(state.fogEffectParams)
     setBlackAndWhite(state.blackAndWhite)
     setNightVision(state.nightVision)
     setBloom(state.bloom)
@@ -572,8 +547,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     state.snowParams = getSnowParams()
     state.fog = getFog()
     state.fogParams = getFogParams()
-    state.fogEffect = getFogEffect()
-    state.fogEffectParams = getFogEffectParams()
     state.blackAndWhite = getBlackAndWhite()
     state.nightVision = getNightVision()
     state.bloom = getBloom()
@@ -1058,30 +1031,6 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
     return {
       alpha: state.fogParams?.alpha,
       fogcolor: state.fogParams?.fogcolor
-    }
-  }
-
-  function setFogEffect(config) {
-    if (config !== undefined) {
-      viewer.scene.fog.enabled = config
-    }
-  }
-
-  function getFogEffect() {
-    return viewer.scene.fog.enabled
-  }
-
-  function setFogEffectParams(config) {
-    if (config !== undefined) {
-      if (config.density) {
-        viewer.scene.fog.density = config.density
-      }
-    }
-  }
-
-  function getFogEffectParams() {
-    return {
-      density: viewer.scene.fog.density
     }
   }
 
