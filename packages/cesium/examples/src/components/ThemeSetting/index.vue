@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import { SkinOutlined } from '@ant-design/icons-vue'
-import { useAppStore } from '../../stores/app'
+import { useAppStore } from '../../store/app'
 
 const appStore = useAppStore()
 const { theme, themeOpacity, themeIndex } = storeToRefs(appStore)

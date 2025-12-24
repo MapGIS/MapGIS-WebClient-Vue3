@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { useAppStore } from '../../stores/app'
+import { useAppStore } from '../../store/app'
 
 const appStore = useAppStore()
 const { theme, themeOpacity, isDarkAlgorithm, themeIndex } = storeToRefs(appStore)
