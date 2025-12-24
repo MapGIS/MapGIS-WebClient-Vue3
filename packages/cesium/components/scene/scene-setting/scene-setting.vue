@@ -14,7 +14,13 @@
           <mapgis-ui-switch-panel v-model:checked="shadow" size="small" label="阴影" />
         </a-col>
         <a-col :span="12">
-          <mapgis-ui-switch-panel v-model:checked="depthTest" size="small" label="深度检测" />
+          <mapgis-ui-switch-panel
+            v-model:checked="depthTest"
+            size="small"
+            label="深度检测"
+            tooltip="关闭时：实体（广告牌、标签、折线、模型缓存等）始终绘制在地形之上（实体悬浮），不会被地形遮挡，但可能不真实。
+开启时：实体与地形进行深度测试，根据相对高度决定遮挡关系。实体可被地形遮挡，或插入地形，视觉效果更真实、准确。"
+          />
         </a-col>
       </a-row>
       <a-row>
