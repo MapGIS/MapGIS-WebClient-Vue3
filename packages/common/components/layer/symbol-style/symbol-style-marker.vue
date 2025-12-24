@@ -84,7 +84,7 @@
         </a-form-item>
       </mapgis-ui-switch-panel>
       <a-form-item v-if="isPictureMarkerSymbol" label="图片路径">
-        <a-input v-model:value="symbol.url" @change="updateSymbol" />
+        <a-input v-model:value.trim="symbol.url" @change="updateSymbol" />
       </a-form-item>
       <slot v-if="isPictureMarkerSymbol" name="size">
         <a-form-item v-if="isPictureMarkerSymbol && !isPictureSizeConfigurable" label="图片宽度">

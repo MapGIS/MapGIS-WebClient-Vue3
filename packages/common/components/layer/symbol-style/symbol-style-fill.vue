@@ -39,7 +39,7 @@
         </a-form-item>
       </slot>
       <a-form-item v-if="isPictureFillSymbol" label="图片路径">
-        <a-input v-model:value="symbol.url" @change="updateSymbol" />
+        <a-input v-model:value.trim="symbol.url" @change="updateSymbol" />
       </a-form-item>
       <a-form-item v-if="isPictureFillSymbol && isSizeConfigurable" label="图片宽度">
         <a-input-number v-model:value="symbol.width" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
