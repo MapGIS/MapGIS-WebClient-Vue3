@@ -257,7 +257,7 @@ export const sceneSettingProps = {
   fogParams: {
     type: Object,
     default: () => {
-      return { alpha: 0.5, fogcolor: 'rgba(1.0,1.0,1.0,0.5)' }
+      return { alpha: 0.3, fogcolor: 'rgba(255,255,255,1)' }
     }
   },
   /**
