@@ -84,7 +84,20 @@ export class IGSMapImageSubLayerService extends LayerService {
       return uniqueValues
     }
 
-    const queryOptions = { layerId: this.layer.id, returnStyle: false }
+    const queryOptions = {
+      layerId: this.layer.id,
+      returnStyle: false,
+      /*
+       * fix(30627):【图层管理】图层样式，区图层单值专题图在前端配置后显示异常
+       * 修改说明: 要素查询时，使用一值一类统计，可以获取某字段下的所有字段值
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2025-12-25
+       */
+      outStatistics: [
+        { statisticType: 'FUNCTION_COUNT', onStatisticField: field, outStatisticFieldName: field + '数量统计' }
+      ],
+      groupByFieldsForStatistics: field
+    }
     const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
     const features = queryResult?.data.featureSet?.features
 
