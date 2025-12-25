@@ -6,8 +6,12 @@ import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-c
 import dayjs from 'dayjs'
 import ShadowPopup from './shadow-popup.vue'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
+import weekday from 'dayjs/plugin/weekday'
+import localeData from 'dayjs/plugin/localeData'
 
 dayjs.extend(customParseFormat)
+dayjs.extend(weekday)
+dayjs.extend(localeData)
 
 export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['emit']) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
