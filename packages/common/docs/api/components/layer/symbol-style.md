@@ -52,11 +52,12 @@
 
 ### 属性
 
-| 参数              | 说明                   | 类型    | 默认值 | 版本 |
-| ----------------- | ---------------------- | ------- | ------ | ---- |
-| symbol            | 符号对象或符号JSON对象 | object  |        |      |
-| hasFormWrapper    | 是否采用form包装       | boolean | true   |      |
-| typeSwitchEnabled | 是否启用符号类型切换   | boolean | true   |      |
+| 参数              | 说明                                             | 类型    | 默认值 | 版本 |
+| ----------------- | ------------------------------------------------ | ------- | ------ | ---- |
+| symbol            | 符号对象或符号JSON对象                           | object  |        |      |
+| hasFormWrapper    | 是否采用form包装                                 | boolean | true   |      |
+| typeSwitchEnabled | 是否启用符号类型切换                             | boolean | true   |      |
+| renderMode        | 渲染方式，client：客户端渲染，server：服务端渲染 | string  | client |      |
 
 ### 事件
 

@@ -10,6 +10,7 @@ export const useSymbol = (props, emit) => {
   const symbolState = reactive({
     symbol: formatSymbol(props.symbol, zondy),
     hasFormWrapper: props.hasFormWrapper,
+    renderMode: props.renderMode,
     markerTypes: [
       {
         label: '简单标记',

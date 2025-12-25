@@ -6,6 +6,7 @@
         :symbol="symbol"
         :hasFormWrapper="false"
         :typeSwitchEnabled="typeSwitchEnabled"
+        :renderMode="renderMode"
         @change="emit('change', $event)"
       >
         <template #color>
@@ -20,6 +21,7 @@
         :symbol="symbol"
         :hasFormWrapper="false"
         :typeSwitchEnabled="typeSwitchEnabled"
+        :renderMode="renderMode"
         @change="emit('change', $event)"
       >
         <template #color>
@@ -31,6 +33,7 @@
         :symbol="symbol"
         :hasFormWrapper="false"
         :typeSwitchEnabled="typeSwitchEnabled"
+        :renderMode="renderMode"
         @change="emit('change', $event)"
       >
         <template #color>
@@ -43,6 +46,7 @@
         :hasFormWrapper="false"
         :typeSwitchEnabled="typeSwitchEnabled"
         :showText="attrs.showText"
+        :renderMode="renderMode"
         @change="emit('change', $event)"
       >
         <template #color>
@@ -69,7 +73,10 @@ const attrs = useAttrs()
 
 const ns = useNamespace('symbol-style')
 
-const { wrapperComponent, isMarkerSymbol, isLineSymbol, isFillSymbol, isTextSymbol } = useSymbolStyle(props, emit)
+const { wrapperComponent, renderMode, isMarkerSymbol, isLineSymbol, isFillSymbol, isTextSymbol } = useSymbolStyle(
+  props,
+  emit
+)
 </script>
 
 <style lang="less" scoped>

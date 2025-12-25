@@ -8,7 +8,8 @@ import {
   defaultSymbolOutlineWidth,
   getLineStyles,
   getFillStyles,
-  EngineEnum
+  EngineEnum,
+  SymbolRenderModeEnum
 } from '@mapgis/webclient-vue3-common-utils'
 import noneFill from './images/none-fill.png'
 import solidFill from './images/solid-fill.png'
@@ -40,6 +41,7 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     symbol,
     wrapperComponent,
     fillTypes,
+    renderMode,
     isFillSymbol,
     isSimpleFillSymbol,
     isPictureFillSymbol,
@@ -48,6 +50,9 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
   } = useSymbol(props, emit)
 
   const { SymbolType } = zondy.enum
+
+  // 符号轮廓样式备份
+  let outlineBack = null
 
   const state = reactive({
     outline: symbol.value.outline !== null,
@@ -83,8 +88,11 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
    */
   const isOffsetConfigurable = computed(() => {
     if (isPictureFillSymbol.value) {
-      // 当引擎类型为cesium或mapboxgl时，不支持该参数
-      if (viewState.engine === EngineEnum.Cesium || viewState.engine === EngineEnum.MapboxGL) {
+      // 当引擎类型为cesium或mapboxgl，且渲染方式为客户端端渲染时，不支持该参数
+      if (
+        (viewState.engine === EngineEnum.Cesium || viewState.engine === EngineEnum.MapboxGL) &&
+        renderMode.value === SymbolRenderModeEnum.Client
+      ) {
         return false
       }
     }
@@ -97,8 +105,8 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
    */
   const isSizeConfigurable = computed(() => {
     if (isPictureFillSymbol.value) {
-      // 当引擎类型为cesium时，不支持该参数
-      if (viewState.engine === EngineEnum.Cesium) {
+      // 当引擎类型为cesium，且渲染方式为客户端端渲染时，不支持该参数
+      if (viewState.engine === EngineEnum.Cesium && renderMode.value === SymbolRenderModeEnum.Client) {
         return false
       }
     }
@@ -128,17 +136,33 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     return true
   })
 
+  /**
+   * 是否显示缩放参数
+   */
+  const iSScaleConfigurable = computed(() => {
+    // 当渲染方式为服务端渲染时，不支持该参数
+    if (renderMode.value === SymbolRenderModeEnum.Server) {
+      return false
+    }
+    return true
+  })
+
   watch(
     () => state.outline,
     () => {
       if (state.outline) {
-        symbol.value.outline = {
-          type: SymbolType.simpleLine,
-          color: defaultSymbolOutlineColor,
-          width: defaultSymbolOutlineWidth,
-          style: 'solid'
+        if (outlineBack) {
+          symbol.value.outline = outlineBack
+        } else {
+          symbol.value.outline = {
+            type: SymbolType.simpleLine,
+            color: defaultSymbolOutlineColor,
+            width: defaultSymbolOutlineWidth,
+            style: 'solid'
+          }
         }
       } else {
+        outlineBack = symbol.value.outline
         symbol.value.outline = { type: SymbolType.simpleLine, color: defaultSymbolTransparentColor }
       }
 
@@ -158,6 +182,7 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     isSizeConfigurable,
     isOutlineStyleConfigurable,
     isOutlineWidthConfigurable,
+    iSScaleConfigurable,
     updateSymbol,
     updateSymbolType
   }

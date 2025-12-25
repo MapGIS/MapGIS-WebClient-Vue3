@@ -39,7 +39,7 @@
         </a-form-item>
       </slot>
       <a-form-item v-if="isPictureFillSymbol" label="图片路径">
-        <a-input v-model:value.trim="symbol.url" @change="updateSymbol" />
+        <a-input v-model:value.trim="symbol.url" placeholder="请输入网络图片地址..." @change="updateSymbol" />
       </a-form-item>
       <a-form-item v-if="isPictureFillSymbol && isSizeConfigurable" label="图片宽度">
         <a-input-number v-model:value="symbol.width" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
@@ -73,7 +73,7 @@
           @change="updateSymbol"
         />
       </a-form-item>
-      <a-form-item v-if="isPictureFillSymbol" label="X轴缩放">
+      <a-form-item v-if="isPictureFillSymbol && iSScaleConfigurable" label="X轴缩放">
         <mapgis-ui-input-number-panel
           size="medium"
           :rangeShow="false"
@@ -86,7 +86,7 @@
           @change="updateSymbol"
         />
       </a-form-item>
-      <a-form-item v-if="isPictureFillSymbol" label="Y轴缩放">
+      <a-form-item v-if="isPictureFillSymbol && iSScaleConfigurable" label="Y轴缩放">
         <mapgis-ui-input-number-panel
           size="medium"
           :rangeShow="false"
@@ -174,6 +174,7 @@ const {
   isSizeConfigurable,
   isOutlineStyleConfigurable,
   isOutlineWidthConfigurable,
+  iSScaleConfigurable,
   updateSymbol,
   updateSymbolType
 } = useSymbolStyleFill(props, emit)

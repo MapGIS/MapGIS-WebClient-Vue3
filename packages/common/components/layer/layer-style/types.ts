@@ -1,4 +1,5 @@
 import { isObject } from '@mapgis/webclient-vue3-ui-utils'
+import { SymbolRenderModeEnum } from '@mapgis/webclient-vue3-common-utils'
 import type { ExtractPropTypes } from 'vue'
 
 const layerStyleBaseProps = {
@@ -46,6 +47,13 @@ const layerStyleThemeBaseProps = {
   hasFormWrapper: {
     type: Boolean,
     default: true
+  },
+  /**
+   * @description 渲染方式，client：客户端渲染，server：服务端渲染
+   */
+  renderMode: {
+    type: String,
+    default: SymbolRenderModeEnum.Client
   }
 }
 

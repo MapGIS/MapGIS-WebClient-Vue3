@@ -25,8 +25,12 @@
             :title="themeType.desc"
             @click="handleThemeClick(themeType.type, $event)"
           />
-          <a-popconfirm  title="确定删除该专题图吗?" ok-text="确认" cancel-text="取消" @confirm="handleDeleteTheme">
-            <div v-show="activeThemeType === themeType.type && !isClientRendering" :class="[ns.em('theme-img', 'close')]" @click.stop="">
+          <a-popconfirm title="确定删除该专题图吗?" ok-text="确认" cancel-text="取消" @confirm="handleDeleteTheme">
+            <div
+              v-show="activeThemeType === themeType.type && !isClientRendering"
+              :class="[ns.em('theme-img', 'close')]"
+              @click.stop=""
+            >
               <mapgis-ui-iconfont type="mapgis-close" :class="[ns.em('theme-img', 'icon')]" />
             </div>
           </a-popconfirm>
@@ -39,6 +43,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
+        :renderMode="symbolRenderMode"
         @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-simple-theme>
@@ -48,6 +53,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
+        :renderMode="symbolRenderMode"
         @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-unique-theme>
@@ -57,6 +63,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
+        :renderMode="symbolRenderMode"
         @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-range-theme>
@@ -66,6 +73,7 @@
         :layer="styleLayer"
         :fields="fields"
         :hasFormWrapper="false"
+        :renderMode="symbolRenderMode"
         @rendererChange="emit('rendererChange', $event)"
       >
       </mapgis-layer-style-graduated-symbol-theme>
@@ -98,6 +106,7 @@ const {
   activeThemeType,
   styleLayer,
   fields,
+  symbolRenderMode,
   // 下面是计算属性
   isSimpleTheme,
   isUniqueTheme,

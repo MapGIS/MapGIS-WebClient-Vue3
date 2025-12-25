@@ -2,7 +2,12 @@ import { reactive, toRefs, computed, watch, onMounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { LayerStyleProps, LayerStyleEmits } from './types'
 import { useView, useTheme } from '@mapgis/webclient-vue3-common-hooks'
-import { findLoadedLayerAsync, isSublayer, LayerGeometryType } from '@mapgis/webclient-vue3-common-utils'
+import {
+  findLoadedLayerAsync,
+  isSublayer,
+  LayerGeometryType,
+  SymbolRenderModeEnum
+} from '@mapgis/webclient-vue3-common-utils'
 import pointSimpleImg from './images/point-simple.png'
 import pointUniqueImg from './images/point-unique.png'
 import pointRangeImg from './images/point-range.png'
@@ -142,6 +147,17 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
     })
   })
 
+  /**
+   * 符号渲染模式
+   */
+  const symbolRenderMode = computed(() => {
+    if (styleLayer.value.type === SubLayerType.IGSMapImageSub) {
+      return SymbolRenderModeEnum.Server
+    } else {
+      return SymbolRenderModeEnum.Client
+    }
+  })
+
   // 监听layerId、sublayerId的变化
   watch([() => props.layerId, () => props.sublayerId], () => {
     _init()
@@ -244,9 +260,9 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    * @private
    * @param {Object} layer 图层对象
    * @returns {Boolean} 是否是客户端渲染类型的图层
-  */
+   */
   function _isClientRendering(layer) {
-    return (layer.type === LayerType.IGSFeature && layer.renderMode !== "server") || layer.type === LayerType.GeoJSON
+    return (layer.type === LayerType.IGSFeature && layer.renderMode !== 'server') || layer.type === LayerType.GeoJSON
   }
 
   return {
@@ -260,6 +276,7 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
     isGraduatedSymbolTheme,
     showLayerSelect,
     validThemeTypes,
+    symbolRenderMode,
     // 下面是方法
     handleLayerSelectChange,
     handleThemeClick,
