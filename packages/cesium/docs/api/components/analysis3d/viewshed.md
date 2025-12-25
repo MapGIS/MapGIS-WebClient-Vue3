@@ -19,8 +19,8 @@
 | additionalHeight | 观察点的附加高度     | number | 1.8                      |      |
 | horizontalAngle  | 观察点的水平视角范围 | number | 60                       |      |
 | verticalAngle    | 观察点的垂直视角范围 | number | 60                       |      |
-| visibleColor     | 可视颜色             | string | rgba(0, 255, 0, 1.0)     |      |
-| invisibleColor   | 不可视颜色           | string | rgba(255, 0, 0, 1.0)     |      |
+| visibleColor     | 可视颜色             | string | rgba(0, 255, 0, 0.3)     |      |
+| invisibleColor   | 不可视颜色           | string | rgba(255, 0, 0, 0.3)     |      |
 | hintLineColor    | 提示线颜色           | string | rgba(255, 255, 255, 1.0) |      |
 | hintSurfaceColor | 提示面颜色           | string | rgba(79, 238, 215, 0.2)  |      |
 

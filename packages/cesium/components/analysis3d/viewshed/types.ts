@@ -28,14 +28,14 @@ export const viewshedProps = {
    */
   visibleColor: {
     type: String,
-    default: 'rgba(0, 255, 0, 1.0)'
+    default: 'rgba(0, 255, 0, 0.3)'
   },
   /**
    * @description 不可视颜色
    */
   invisibleColor: {
     type: String,
-    default: 'rgba(255, 0, 0, 1.0)'
+    default: 'rgba(255, 0, 0, 0.3)'
   },
   /**
    * @description 提示线颜色
