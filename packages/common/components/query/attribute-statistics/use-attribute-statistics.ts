@@ -748,7 +748,7 @@ export const useAttributeStatistics = (
             right: '5%',
             start: 60,
             end: 70, // 初始化滚动条
-            bottom: 30,
+            bottom: 80,
             height: 8,
             realtime: true,
             showDetail: false,

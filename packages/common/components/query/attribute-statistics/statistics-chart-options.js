@@ -19,7 +19,7 @@ const chartOptions = (textColor, borderColor) => {
     grid: {
       top: 30,
       left: 40,
-      bottom: 30,
+      bottom: 80,
       right: 10
     },
     legend: {
