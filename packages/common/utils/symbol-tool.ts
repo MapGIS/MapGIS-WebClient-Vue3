@@ -205,3 +205,9 @@ export const getFillStyles = () => {
 const _translateColor = color => {
   return 'rgba(' + color.red + ',' + color.green + ',' + color.blue + ',' + color.alpha + ')'
 }
+
+// 符号渲染模式枚举
+export enum SymbolRenderModeEnum {
+  Client = 'client',
+  Server = 'server'
+}

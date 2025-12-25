@@ -7,7 +7,8 @@ import {
   defaultSymbolOutlineColor,
   defaultSymbolOutlineWidth,
   getMarkerStyles,
-  EngineEnum
+  EngineEnum,
+  SymbolRenderModeEnum
 } from '@mapgis/webclient-vue3-common-utils'
 import circleMarker from './images/circle-marker.png'
 import squareMarker from './images/square-marker.png'
@@ -26,10 +27,14 @@ export const useSymbolStyleMarker = (
 
   const { viewState } = useView()
 
+  // 符号轮廓样式备份
+  let outlineBack = null
+
   const {
     symbol,
     wrapperComponent,
     markerTypes,
+    renderMode,
     isMarkerSymbol,
     isSimpleMarkerSymbol,
     isPictureMarkerSymbol,
@@ -54,21 +59,7 @@ export const useSymbolStyleMarker = (
    * 是否显示偏移参数
    */
   const isOffsetConfigurable = computed(() => {
-    if (isSimpleMarkerSymbol.value) {
-      // 当引擎类型为mapboxgl时，不支持该参数，当引擎类型为cesium且style为cicle时不支持该参数
-      if (
-        viewState.engine === EngineEnum.MapboxGL ||
-        (viewState.engine === EngineEnum.Cesium && symbol.value.style === 'circle')
-      ) {
-        return false
-      }
-    } else if (isPictureMarkerSymbol.value) {
-      // 当引擎类型为mapboxgl时，不支持该参数
-      if (viewState.engine === EngineEnum.MapboxGL) {
-        return false
-      }
-    }
-
+    // 任何情况均支持该参数
     return true
   })
 
@@ -77,11 +68,8 @@ export const useSymbolStyleMarker = (
    */
   const isAngleConfigurable = computed(() => {
     if (isSimpleMarkerSymbol.value) {
-      // 当引擎类型为mapboxgl时，不支持该参数，当引擎类型为cesium且style为cicle时不支持该参数
-      if (
-        viewState.engine === EngineEnum.MapboxGL ||
-        (viewState.engine === EngineEnum.Cesium && symbol.value.style === 'circle')
-      ) {
+      // 当引擎类型为mapboxgl，且渲染方式为客户端端渲染时，不支持该参数
+      if (viewState.engine === EngineEnum.MapboxGL && renderMode.value === SymbolRenderModeEnum.Client) {
         return false
       }
     }
@@ -122,8 +110,13 @@ export const useSymbolStyleMarker = (
     () => state.outline,
     () => {
       if (state.outline) {
-        symbol.value.outline = { color: defaultSymbolOutlineColor, width: defaultSymbolOutlineWidth }
+        if (outlineBack) {
+          symbol.value.outline = outlineBack
+        } else {
+          symbol.value.outline = { color: defaultSymbolOutlineColor, width: defaultSymbolOutlineWidth }
+        }
       } else {
+        outlineBack = symbol.value.outline
         symbol.value.outline = { color: defaultSymbolTransparentColor }
       }
 

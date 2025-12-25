@@ -20,6 +20,7 @@ export const useLayerStyleUniqueTheme = (
     isPointGeometryType,
     isLineGeometryType,
     isPolygonGeometryType,
+    renderMode,
     updateRenderer,
     createRendererSymbol,
     isRendererSymbolValid,
@@ -215,6 +216,7 @@ export const useLayerStyleUniqueTheme = (
   return {
     ...toRefs(state),
     renderer,
+    renderMode,
     // 计算属性
     validFields,
     uniqueValueInfoItems,

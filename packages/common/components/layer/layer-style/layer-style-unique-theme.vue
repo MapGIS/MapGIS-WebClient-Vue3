@@ -16,6 +16,7 @@
             :symbol="renderer.defaultSymbol"
             :typeSwitchEnabled="false"
             :hasFormWrapper="false"
+            :renderMode="renderMode"
             @change="handleDefaultSymbolChange"
           >
             <template #color>
@@ -62,6 +63,7 @@
                     <mapgis-symbol-style
                       :symbol="record.config.symbol"
                       :typeSwitchEnabled="false"
+                      :renderMode="renderMode"
                       @change="handleUniqueValueSymbolChange(record, $event)"
                     />
                   </template>
@@ -119,6 +121,7 @@ const {
   symbolGradientColor,
   symbolColorAlpha,
   renderer,
+  renderMode,
   // 计算属性
   validFields,
   uniqueValueInfoItems,

@@ -17,6 +17,7 @@ export const useTheme = (
   // 状态数据
   const themeState = reactive({
     fields: props.fields,
+    renderMode: props.renderMode,
     hasFormWrapper: props.hasFormWrapper,
     supportedThemeTypes: [],
     geometryType: LayerGeometryType.null,
@@ -189,13 +190,13 @@ export const useTheme = (
 
     switch (themeState.geometryType) {
       case LayerGeometryType.point:
-      /*
-       * fix(30292): 要素图层初始化进来就默认是统一专题图样式，应该先读取图层上的专题图参数再决定如何渲染UI
-       * 修改说明: isRendererSymbolValid方法内部仅判断symbol的类型。不再判断传入的symbol和默认构造的symbol对象是否相同
-       * 版权所有: 武汉中地数码科技有限公司
-       * 修改人: 杨琨 2025-12-10
-       */  
-      return symbolType === SymbolType.simpleMarker || symbolType === SymbolType.pictureMarker
+        /*
+         * fix(30292): 要素图层初始化进来就默认是统一专题图样式，应该先读取图层上的专题图参数再决定如何渲染UI
+         * 修改说明: isRendererSymbolValid方法内部仅判断symbol的类型。不再判断传入的symbol和默认构造的symbol对象是否相同
+         * 版权所有: 武汉中地数码科技有限公司
+         * 修改人: 杨琨 2025-12-10
+         */
+        return symbolType === SymbolType.simpleMarker || symbolType === SymbolType.pictureMarker
       case LayerGeometryType.line:
         return symbolType === SymbolType.simpleLine
       case LayerGeometryType.polygon:

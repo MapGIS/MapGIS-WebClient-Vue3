@@ -20,6 +20,7 @@ export const useLayerStyleRangeTheme = (
     isPointGeometryType,
     isLineGeometryType,
     isPolygonGeometryType,
+    renderMode,
     updateRenderer,
     createRendererSymbol,
     isRendererSymbolValid,
@@ -272,6 +273,7 @@ export const useLayerStyleRangeTheme = (
   return {
     ...toRefs(state),
     renderer,
+    renderMode,
     // 计算属性
     validFields,
     classBreakInfoItems,

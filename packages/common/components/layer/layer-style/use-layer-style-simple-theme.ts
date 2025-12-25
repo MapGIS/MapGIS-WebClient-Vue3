@@ -8,11 +8,18 @@ export const useLayerStyleSimpleTheme = (
   emit: SetupContext<LayerStyleSimpleThemeEmits>['emit']
 ) => {
   const { zondy } = useView()
-  const { renderer, wrapperComponent, isSimpleTheme, updateRenderer, createRendererSymbol, isRendererSymbolValid } =
-    useTheme(props, emit, {
-      createRenderer: _createRenderer,
-      checkRendererValid: _checkRendererValid
-    })
+  const {
+    renderer,
+    wrapperComponent,
+    isSimpleTheme,
+    renderMode,
+    updateRenderer,
+    createRendererSymbol,
+    isRendererSymbolValid
+  } = useTheme(props, emit, {
+    createRenderer: _createRenderer,
+    checkRendererValid: _checkRendererValid
+  })
 
   const { RendererType } = zondy.enum
 
@@ -48,6 +55,7 @@ export const useLayerStyleSimpleTheme = (
   return {
     ...toRefs(state),
     renderer,
+    renderMode,
     // 计算属性
     wrapperComponent,
     isSimpleTheme,

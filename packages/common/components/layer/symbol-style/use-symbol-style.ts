@@ -8,7 +8,10 @@ export const useSymbolStyle = (props: SymbolStyleProps, emit: SetupContext<Symbo
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { symbol, wrapperComponent, isMarkerSymbol, isLineSymbol, isFillSymbol, isTextSymbol } = useSymbol(props, emit)
+  const { symbol, wrapperComponent, renderMode, isMarkerSymbol, isLineSymbol, isFillSymbol, isTextSymbol } = useSymbol(
+    props,
+    emit
+  )
 
   const state = reactive({})
 
@@ -16,6 +19,7 @@ export const useSymbolStyle = (props: SymbolStyleProps, emit: SetupContext<Symbo
     ...toRefs(state),
     symbol,
     wrapperComponent,
+    renderMode,
     isMarkerSymbol,
     isLineSymbol,
     isFillSymbol,

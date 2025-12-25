@@ -3,7 +3,12 @@
     <component :is="wrapperComponent" layout="horizontal" itemLayout="grid" size="default" :class="ns.e('form')">
       <a-collapse expandIconPosition="end" v-if="isSimpleTheme && renderer" v-model:activeKey="activePanel">
         <a-collapse-panel header="符号" key="symbol">
-          <mapgis-symbol-style :symbol="renderer.symbol" :hasFormWrapper="false" @change="handleSymbolChange">
+          <mapgis-symbol-style
+            :symbol="renderer.symbol"
+            :hasFormWrapper="false"
+            :renderMode="renderMode"
+            @change="handleSymbolChange"
+          >
           </mapgis-symbol-style>
         </a-collapse-panel>
       </a-collapse>
@@ -25,10 +30,8 @@ const emit = defineEmits(layerStyleSimpleThemeEmits)
 
 const ns = useNamespace('layer-style-simple-theme')
 
-const { activePanel, renderer, wrapperComponent, isSimpleTheme, handleSymbolChange } = useLayerStyleSimpleTheme(
-  props,
-  emit
-)
+const { activePanel, renderer, wrapperComponent, renderMode, isSimpleTheme, handleSymbolChange } =
+  useLayerStyleSimpleTheme(props, emit)
 </script>
 
 <style lang="less" scoped>
