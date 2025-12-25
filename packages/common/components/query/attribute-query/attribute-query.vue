@@ -153,7 +153,12 @@
       :to="attributeTableContainerElement"
       v-if="queryResult.inAttributeTable && attributeTableContainerElement"
     >
-      <mapgis-ui-collapse-button v-model:collapsed="attributeTableCollapsed" direction="top" ghost />
+      <mapgis-ui-collapse-button
+        :class="[attributeTableCollapsed && ns.em('attribute-table-container', 'hide-button')]"
+        v-model:collapsed="attributeTableCollapsed"
+        direction="top"
+        ghost
+      />
       <mapgis-attribute-table-composer
         :layerParams="layerParams"
         :queryOtherOptions="queryOtherOptions"
@@ -227,4 +232,7 @@ defineExpose({
 
 <style lang="less" scoped>
 @import './style/index.less';
+</style>
+<style lang="less">
+@import './style/attribute-table.less';
 </style>
