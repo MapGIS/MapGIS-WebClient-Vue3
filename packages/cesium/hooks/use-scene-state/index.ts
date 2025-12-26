@@ -8,7 +8,9 @@ import {
   getFarToNearRatio,
   setFarToNearRatio,
   isSoftShadowsEnabled,
-  setSoftShadowsEnabled
+  setSoftShadowsEnabled,
+  isFxaaEnabled,
+  setFxaaEnabled
 } from '@mapgis/webclient-vue3-cesium-utils'
 
 export const useSceneState = () => {
@@ -22,6 +24,8 @@ export const useSceneState = () => {
   let previousLogarithmicDepthBuffer = false
   // 之前的软阴影状态
   let previousSoftShadows = false
+  // 之前的抗锯齿状态
+  let previousFxaa = false
   // 是否存在深度检测状态的备份
   let existDepthTestBackup = false
   // 是否存在远近比的备份
@@ -30,6 +34,8 @@ export const useSceneState = () => {
   let existLogarithmicDepthBufferBackup = false
   // 是否存在软阴影状态备份
   let existSoftShadowsBackup = false
+  // 是否存在抗锯齿状态备份
+  let existFxaaBackup = false
 
   /**
    * 备份深度检测状态
@@ -161,6 +167,38 @@ export const useSceneState = () => {
     }
   }
 
+  /**
+   * 备份抗锯齿状态
+   */
+  function backupFxaa() {
+    // 如果没有备份过则备份
+    if (!existFxaaBackup) {
+      // 备份抗锯齿状态
+      previousFxaa = isFxaaEnabled(viewer)
+      existFxaaBackup = true
+    }
+  }
+
+  /**
+   * 更新抗锯齿状态
+   * @param enabled 是否开启抗锯齿状态
+   */
+  function updateFxaa(enabled) {
+    // 设置抗锯齿状态
+    setFxaaEnabled(viewer, enabled)
+  }
+
+  /**
+   * 还原抗锯齿状态
+   */
+  function restoreFxaa() {
+    // 如果存在备份则还原
+    if (existFxaaBackup) {
+      setFxaaEnabled(viewer, previousFxaa)
+      existFxaaBackup = false
+    }
+  }
+
   return {
     backupDepthTest,
     updateDepthTest,
@@ -173,6 +211,9 @@ export const useSceneState = () => {
     restoreFarToNearRatio,
     backupSoftShadows,
     updateSoftShadows,
-    restoreSoftShadows
+    restoreSoftShadows,
+    backupFxaa,
+    updateFxaa,
+    restoreFxaa
   }
 }

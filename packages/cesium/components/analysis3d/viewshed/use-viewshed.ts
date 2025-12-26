@@ -19,17 +19,7 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
 
   const { zondy, Cesium, viewer } = useScene()
   const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
-  const {
-    backupDepthTest,
-    updateDepthTest,
-    restoreDepthTest,
-    backupLogarithmicDepthBuffer,
-    updateLogarithmicDepthBuffer,
-    restoreLogarithmicDepthBuffer,
-    backupFarToNearRatio,
-    updateFarToNearRatio,
-    restoreFarToNearRatio
-  } = useSceneState()
+  const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
 
   // 状态数据
   const state = reactive({
@@ -306,25 +296,19 @@ export const useViewshed = (props: ViewshedProps, emit: SetupContext<ViewshedEmi
    * 备份和更新场景状态
    */
   function _backupAndUpdateSceneState() {
-    // 备份并设置深度检测状态、对数深度缓存状态、远近比
+    // 备份并设置深度检测状态
     backupDepthTest()
-    backupLogarithmicDepthBuffer()
-    backupFarToNearRatio()
 
-    // 启用logarithmicDepthBuffer并适当调整farToNearRatio提高大规模或远距离可视域分析的精度
+    // 启用深度检测
     updateDepthTest(true)
-    updateLogarithmicDepthBuffer(true)
-    updateFarToNearRatio(1000000)
   }
 
   /**
    * 还原场景状态
    */
   function _restoreSceneState() {
-    // 还原深度检测状态、对数深度缓存状态、远近比
+    // 还原深度检测状态
     restoreDepthTest()
-    restoreLogarithmicDepthBuffer()
-    restoreFarToNearRatio()
   }
 
   return { ...toRefs(state), analysis, clearState }
