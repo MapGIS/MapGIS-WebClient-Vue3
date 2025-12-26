@@ -148,7 +148,10 @@
     </a-tab-pane>
     <a-tab-pane key="lighting" tab="光照" :class="ns.e('content')">
       <mapgis-ui-switch-panel v-model:checked="lighting" size="small" label="地表光照"> </mapgis-ui-switch-panel>
-      <mapgis-ui-group-tab title="光照类型">
+      <mapgis-ui-group-tab
+        title="地表光照类型"
+        tooltip="太阳光照：模拟真实太阳光照效果，根据太阳位置产生动态光照变化。顶点光照：基于顶点法向量的光照计算，只有地形包含法向量信息时才能看到效果差异。"
+      >
         <template #handle>
           <a-select v-model:value="lightMode" size="small" style="width: 120px">
             <a-select-option value="DAYNIGHT_SHADING">太阳光照</a-select-option>
