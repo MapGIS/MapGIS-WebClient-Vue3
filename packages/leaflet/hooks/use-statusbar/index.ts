@@ -1,8 +1,13 @@
-import { provide, inject } from 'vue'
+import { provide, inject, shallowRef } from 'vue'
 import { throttle } from 'lodash-es'
 import { useElement } from '../use-element'
 import { ViewEventType } from '@mapgis/webclient-common'
 export const useStatusbar = () => {
+  // 创建响应式引用
+  const statusbarHandlerRef = shallowRef(null)
+  // 提前提供依赖注入
+  provide('statusbarLeafletEventHandler', statusbarHandlerRef)
+
   // 获取地图视图元素相关信息
   const { statusbarClassName, getStatusbarElement } = useElement()
   // 如果地图视图里面创建了，那么在地图设置组件里面是可以直接操作的
@@ -42,7 +47,8 @@ export const useStatusbar = () => {
 
     if (isProvide) {
       // 创建后就提供给子组件，目前仅在地图视图上提供给子组件起作用，因为场景设置组件不再有需要这个的子组件了，所以场景设置是false
-      provide('statusbarLeafletEventHandler', handler)
+      // 更新响应式引用的值
+      statusbarHandlerRef.value = handler
     }
 
     // 鼠标未进入前显示视图中心点的位置信息
