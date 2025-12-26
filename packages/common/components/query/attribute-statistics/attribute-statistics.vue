@@ -83,12 +83,7 @@
       >
         <template #bodyCell="{ record, column }">
           <template v-if="column.dataIndex === 'color'">
-            <mapgis-ui-color-picker
-              v-model:color="record.color"
-              :disableAlpha="false"
-              :showColorText="false"
-              @change="val => (record.color = val)"
-            />
+            <mapgis-ui-color-picker v-model:color="record.color" :disableAlpha="false" :showColorText="false" />
           </template>
         </template>
       </a-table>
