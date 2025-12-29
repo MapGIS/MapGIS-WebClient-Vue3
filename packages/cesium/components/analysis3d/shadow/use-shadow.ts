@@ -21,7 +21,8 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   const componentInstance = getCurrentInstance()!
   const { zondy, Cesium, viewer } = useScene()
   const { onClick, clearAllEvents } = useMouseEvent()
-  const { backupSoftShadows, updateSoftShadows, restoreSoftShadows } = useSceneState()
+  const { backupSoftShadows, updateSoftShadows, restoreSoftShadows, backupFxaa, updateFxaa, restoreFxaa } =
+    useSceneState()
 
   const dateFormat = 'YYYY-MM-DD'
   const timeFormat = 'HH:mm:ss'
@@ -304,9 +305,13 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   function _backupAndUpdateSceneState() {
     // 备份并设置软阴影状态
     backupSoftShadows()
+    // 备份并设置抗锯齿状态
+    backupFxaa()
 
     // 启用软阴影
     updateSoftShadows(true)
+    // 启用抗锯齿
+    updateFxaa(true)
   }
 
   /**
@@ -315,6 +320,8 @@ export const useShadow = (props: ShadowProps, emit: SetupContext<ShadowEmits>['e
   function _restoreSceneState() {
     // 还原软阴影状态
     restoreSoftShadows()
+    // 还原抗锯齿状态
+    restoreFxaa()
   }
 
   return { ...toRefs(state), analysis, sunlightEffect, clearState }

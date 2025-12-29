@@ -14,14 +14,7 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
 
   const { getViewContainer } = useView()
   const { zondy, Cesium, viewer } = useScene()
-  const {
-    backupDepthTest,
-    updateDepthTest,
-    restoreDepthTest,
-    backupLogarithmicDepthBuffer,
-    updateLogarithmicDepthBuffer,
-    restoreLogarithmicDepthBuffer
-  } = useSceneState()
+  const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
   const { createViewerElement, destroyViewerElement, getViewerElement } = useElement()
 
   // 状态数据
@@ -239,22 +232,19 @@ export const useSkyline = (props: SkylineProps, emit: SetupContext<SkylineEmits>
    * 备份和更新场景状态
    */
   function _backupAndUpdateSceneState() {
-    // 备份并设置深度检测状态、对数深度缓存状态
+    // 备份并设置深度检测状态
     backupDepthTest()
-    backupLogarithmicDepthBuffer()
 
-    // 启用logarithmicDepthBuffer
+    // 启用深度检测
     updateDepthTest(true)
-    updateLogarithmicDepthBuffer(true)
   }
 
   /**
    * 还原场景状态
    */
   function _restoreSceneState() {
-    // 还原深度检测状态、对数深度缓存状态
+    // 还原深度检测状态
     restoreDepthTest()
-    restoreLogarithmicDepthBuffer()
   }
 
   return { ...toRefs(state), maskParentDivElement, analysis, clearState }

@@ -2,7 +2,7 @@ import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, onDeactiv
 import type { SetupContext } from 'vue'
 import type { SceneProjectorProps, SceneProjectorEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
-import { useScene, useMouseEvent } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
 import videojs from 'video.js'
 import 'video.js/dist/video-js.css'
 import { cloneDeep } from 'lodash-es'
@@ -17,6 +17,7 @@ export const useSceneProjector = (
   void emit
 
   const { zondy, Cesium, viewer } = useScene()
+  const { backupLogarithmicDepthBuffer, updateLogarithmicDepthBuffer, restoreLogarithmicDepthBuffer } = useSceneState()
   const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
 
   // 状态数据
@@ -281,6 +282,8 @@ export const useSceneProjector = (
   })
 
   onMounted(() => {
+    // 备份和更新场景状态
+    _backupAndUpdateSceneState()
     // 初始化场景投放，如果存在选择图层ID，并且该图层ID对应的投放列表中存在投放状态的投放，则开启投放
     _initProjectorObjects()
   })
@@ -339,6 +342,8 @@ export const useSceneProjector = (
 
     // 设置当前的模式为空
     state.mode = ''
+    // 还原场景状态
+    _restoreSceneState()
   }
 
   /**
@@ -1464,6 +1469,24 @@ export const useSceneProjector = (
       tooltip.destroy()
       tooltip = null
     }
+  }
+
+  /**
+   * 备份和更新场景状态
+   */
+  function _backupAndUpdateSceneState() {
+    // 备份并设置对数深度缓存状态
+    backupLogarithmicDepthBuffer()
+
+    updateLogarithmicDepthBuffer(true)
+  }
+
+  /**
+   * 还原场景状态
+   */
+  function _restoreSceneState() {
+    // 还原对数深度缓存状态
+    restoreLogarithmicDepthBuffer()
   }
 
   return {

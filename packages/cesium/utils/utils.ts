@@ -75,6 +75,22 @@ export function setSoftShadowsEnabled(viewer, enabled) {
 }
 
 /**
+ * 判断当前是否开启了抗锯齿
+ * @returns true:开启,false:关闭
+ */
+export function isFxaaEnabled(viewer) {
+  return viewer.scene.postProcessStages.fxaa.enabled
+}
+
+/**
+ * 设置是否开启抗锯齿
+ * @param {*} enabled true:开启，false:关闭
+ */
+export function setFxaaEnabled(viewer, enabled) {
+  viewer.scene.postProcessStages.fxaa.enabled = enabled
+}
+
+/**
  * 获取相机的位置
  * @returns {null | {lng: number, lat: number, height: *}}
  */
