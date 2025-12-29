@@ -943,7 +943,15 @@ export const useLayerAttribute = (
     if (layer) {
       const _headers = {}
       state.headersDataSource.forEach(header => {
-        _headers[header.name] = header.value
+        /*
+         * fix(30797):【图层管理】Mapgis矢量瓦片展开请求头，点击添加，服务直接不显示
+         * 修改说明: 修改请求头时，仅当请求头名称不为空时，才保存要设置的请求头参数
+         * 版权所有: 武汉中地数码科技有限公司
+         * 修改人: 杨琨 2025-12-29
+         */
+        if (header.name) {
+          _headers[header.name] = header.value
+        }
       })
       layer.headers = _headers
     }
