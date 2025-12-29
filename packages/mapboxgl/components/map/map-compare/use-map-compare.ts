@@ -240,11 +240,11 @@ export const useMapCompare = (
           // 确保参与卷帘图层的显示顺序与图层选择顺序一致
           compareMap.reorder(compareLayer, i)
         } else {
-          // 修改说明，目前js层无法完整clone layer的每个属性，因此改成notLoade重新请求
+          // 问题分析：克隆图层后，修改图层loadStatus和loaded状态，会导致图层顺序异常
+          // 修改说明：js层修订了图层克隆部分，可以直接克隆图层，并添加到卷帘视图中
+          // 修改人：龚跃健 2025-12-26
           const orignLayer = map.findLayerById(layerIds[i])
           const layer = orignLayer.clone()
-          layer.loadStatus = LoadStatus.notLoaded
-          layer.loaded = false
           layer.visible = visible
           layers.push(layer)
         }
