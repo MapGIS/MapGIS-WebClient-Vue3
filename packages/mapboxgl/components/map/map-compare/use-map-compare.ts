@@ -19,7 +19,7 @@ export const useMapCompare = (
 
   const { mapViewMapboxgl, map, zondy } = useMap()
 
-  const { LayerType, LayerEventType, LoadStatus } = zondy.enum
+  const { LayerType, LayerEventType } = zondy.enum
 
   // 状态数据
   const state = reactive({
