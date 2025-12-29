@@ -227,6 +227,14 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
     // 更新图层
     updateLayer(styleLayer.value)
 
+    /*
+     * fix(30635):【图层管理】图层样式，点图层，等级符号专题图，整个面板功能都没有生效，需要排查原因
+     * 修改说明: 根据符号渲染模式更新ThemeTypes属性
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2025-12-29
+     */
+    _updateThemeTypesByRenderMode(symbolRenderMode.value)
+
     // 初始化图层标题对
     _initLayerTitlePair()
 
@@ -263,6 +271,68 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    */
   function _isClientRendering(layer) {
     return (layer.type === LayerType.IGSFeature && layer.renderMode !== 'server') || layer.type === LayerType.GeoJSON
+  }
+
+  /**
+   * 根据符号渲染模式更新ThemeTypes属性
+   * @private
+   * @param {SymbolRenderModeEnum} renderMode 符号渲染模式
+   * @returns {Object} 更新后的ThemeTypes属性
+   */
+  function _updateThemeTypesByRenderMode(renderMode) {
+    switch (renderMode) {
+      case SymbolRenderModeEnum.Client:
+      default:
+        state.themeTypes[LayerGeometryType.point] = [
+          {
+            type: RendererType.simple,
+            name: '统一',
+            img: pointSimpleImg,
+            desc: simpleThemeTip
+          },
+          {
+            type: RendererType.uniqueValue,
+            name: '单值',
+            img: pointUniqueImg,
+            desc: uniqueThemeTip
+          },
+          {
+            type: RendererType.classBreak,
+            name: '分段',
+            img: pointRangeImg,
+            desc: rangeThemeTip
+          },
+          {
+            type: RendererType.rank,
+            name: '等级符号',
+            img: pointGraduatedSymbolImg,
+            desc: graduatedSymbolThemeTip
+          }
+        ]
+        break
+      case SymbolRenderModeEnum.Server:
+        state.themeTypes[LayerGeometryType.point] = [
+          {
+            type: RendererType.simple,
+            name: '统一',
+            img: pointSimpleImg,
+            desc: simpleThemeTip
+          },
+          {
+            type: RendererType.uniqueValue,
+            name: '单值',
+            img: pointUniqueImg,
+            desc: uniqueThemeTip
+          },
+          {
+            type: RendererType.classBreak,
+            name: '分段',
+            img: pointRangeImg,
+            desc: rangeThemeTip
+          }
+        ]
+        break
+    }
   }
 
   return {
