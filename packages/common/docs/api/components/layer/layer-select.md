@@ -25,6 +25,7 @@
 | maxTagTextLength         | 最大显示的标签文本长度                                             | number           | 6                                                            |      |
 | dropdownMatchSelectWidth | 下拉菜单是否和选择器同宽                                           | boolean          | false                                                        |      |
 | fieldNames               | 替换 treeNode 中 label,value,children 字段为 treeData 中对应的字段 | object           | {label: 'title',value: 'id',children: 'sublayers'\}          |
+| checkStrictly            | 父图层和子图层是否严格关联，true: 过滤后必须要有子图层，父图层才显示。false: 过滤后就算没有子图层，如果传了父图层类型，也显示 | boolean          | true                                                         |      |
 
 ### 事件
 

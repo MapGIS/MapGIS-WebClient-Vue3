@@ -166,8 +166,15 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
         return layer.visible && sublayerTypes.includes(layer.type) && filterLayerCallBack(parentLayerId, layer.id)
       }
 
-      // 如果图层有sublayers，过滤后必须有子图层才显示此图层
-      const allowedLayer = !hasSublayers ? layerTypes.includes(layer.type) : layer.sublayers?.length
+      let allowedLayer
+
+      if (props.checkStrictly) {
+        // 如果图层有sublayers，过滤后必须有子图层才显示此图层
+        allowedLayer = !hasSublayers ? layerTypes.includes(layer.type) : layer.sublayers?.length
+      } else {
+        // 图层类型是允许的或者有子图层
+        allowedLayer = layerTypes.includes(layer.type) || layer.sublayers?.length
+      }
 
       return layer.visible && allowedLayer && (layer.sublayers?.length ? true : filterLayerCallBack(parentLayerId))
     })

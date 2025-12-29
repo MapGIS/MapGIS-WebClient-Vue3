@@ -4,6 +4,7 @@
       <a-form-item label="图层">
         <mapgis-layer-select
           ref="layerSelectRef"
+          :checkStrictly="false"
           :layerTypes="layerTypes"
           :sublayerTypes="sublayerTypes"
           v-model:value="checkedLayerIds"
