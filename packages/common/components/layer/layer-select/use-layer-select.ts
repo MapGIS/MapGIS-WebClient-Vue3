@@ -201,11 +201,13 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
     for (const node of tree) {
       const currentRootId = rootId ?? node.id
 
-      if (node.sublayers?.length) {
+      const hasSublayers = node.sublayers?.length
+
+      if (hasSublayers) {
         result.push(..._collectSelectedLayers(node.sublayers, selectedIds, fn, isReverse, currentRootId))
       }
 
-      if (selectedIds.includes(node.key) === !isReverse) {
+      if (selectedIds.includes(node.key) === !isReverse && !hasSublayers) {
         result.push(fn(currentRootId, node.id))
       }
     }
