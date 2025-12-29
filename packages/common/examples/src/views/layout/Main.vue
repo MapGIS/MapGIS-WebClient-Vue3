@@ -381,8 +381,6 @@ function _addService(service) {
         break
       // 地形缓存服务
       case LayerType.terrain:
-        // 删除已加载的地形
-        _clearTerrain()
         // 添加新的地形
         layer = new TerrainCacheLayer({
           ...options
@@ -410,24 +408,6 @@ function _deleteService(service) {
   if (layer) {
     map.remove(layer)
   }
-}
-
-// 清空地形
-function _clearTerrain() {
-  map.layers.items.forEach(layer => {
-    if (layer.type === LayerType.terrain) {
-      map.remove(layer)
-      servicesConfig.forEach(item => {
-        if (item.children && item.children.length > 0) {
-          item.children.forEach(service => {
-            if (service.id === layer.id) {
-              service.state = 0
-            }
-          })
-        }
-      })
-    }
-  })
 }
 
 function _jumpService(service) {

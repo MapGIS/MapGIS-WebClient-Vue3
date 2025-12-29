@@ -321,21 +321,6 @@ export const getLayerName = type => {
 }
 
 /**
- * 清除地形图层
- * @param {object} map 3D场景/地图对象，必填
- */
-export const clearTerrain = map => {
-  if (!map) return
-
-  // 查找并删除所有地形图层
-  const terrainLayers = map.layers.filter((layer: any) => layer.type === LayerType.terrain)
-
-  terrainLayers.forEach((layer: any) => {
-    map.remove(layer)
-  })
-}
-
-/**
  * 添加图层
  * @param {object} zondy zondy命名空间，必填
  * @param {object} view 3D场景/地图视图对象，必填
@@ -442,8 +427,6 @@ export const addLayerByOptions = async (
       break
     // 地形缓存服务
     case LayerType.terrain:
-      // 删除已加载的地形
-      clearTerrain(map)
       newLayer = new zondy.layer.TerrainCacheLayer({ ...layerOptions })
       break
     default:
