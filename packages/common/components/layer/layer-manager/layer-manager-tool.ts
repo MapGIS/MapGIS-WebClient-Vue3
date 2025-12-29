@@ -78,7 +78,6 @@ const defaultLayerOperationSet = {
     operations: [
       LayerOperationType.visible,
       LayerOperationType.zoomTo,
-      LayerOperationType.opacity,
       LayerOperationType.divider,
       LayerOperationType.info,
       LayerOperationType.attribute,
