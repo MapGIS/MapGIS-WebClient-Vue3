@@ -120,10 +120,10 @@
           />
         </a-form-item>
         <a-form-item v-if="isMapGISTextSymbol" label="文本换行">
-          <a-switch v-model:checked="symbol.textWraps" @change="updateSymbol" />
+          <a-switch v-model:checked="symbol.textWraps" @change="updateSymbol" size="small" />
         </a-form-item>
         <a-form-item label="文本旋转">
-          <a-switch v-model:checked="symbol.rotated" @change="updateSymbol" />
+          <a-switch v-model:checked="symbol.rotated" @change="updateSymbol" size="small" />
         </a-form-item>
         <a-form-item v-if="symbol.rotated" label="旋转角度">
           <mapgis-ui-input-number-panel
