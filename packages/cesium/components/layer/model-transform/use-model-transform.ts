@@ -235,7 +235,12 @@ export const useModelTransform = (
   const resetModelTransform = () => {
     if (transformLayer && transformLayer.extendProps && transformLayer.extendProps.originalTransformArray) {
       changeModelTransform(transformLayer.extendProps.originalTransformArray.toString())
-      modelTransformTool.deactivate()
+      // 问题原因：这里只恢复了transformLayer对应的innerLayer上的矩阵，modelTransformTool里记录的还是通过各set方法设置后的矩阵，
+      // 此时，modelTransformTool与innerLayer上的矩阵已经不一样了，导致还原模型后，再调用modelTransformTool的set方法，实际显示效果与设置不符
+      // 但是目前还没有类似changeModelTransform的方法去设置modelTransformTool记录的矩阵
+      // 修改说明：在这里直接重新初始化modelTransformTool
+      // 修改人：龚跃健 2025-12-29
+      _initModelTransformTool()
       state.activedToolType = null
 
       state.modelCenter = _getModelCenter(transformInnerLayer)
