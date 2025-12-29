@@ -816,7 +816,7 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function setAdaptiveTransparencyParams(config) {
     if (config !== undefined) {
-      if (config.adaptiveTransparency) {
+      if (state.adaptiveTransparency) {
         _updateAdaptiveTransparency()
       }
     }
@@ -853,7 +853,8 @@ export const useSceneSetting = (props: SceneSettingProps, emit: SetupContext<Sce
 
   function setUndergroundParams(config) {
     if (config !== undefined) {
-      if (config.surfaceTransparency) {
+      // config.surfaceTransparency有可能为0，需要判断
+      if (config.surfaceTransparency !== undefined) {
         _updateUnderground()
       }
     }
