@@ -1,4 +1,4 @@
-import { toRefs, reactive, onUnmounted, onMounted, computed } from 'vue'
+import { toRefs, reactive, onUnmounted, onMounted, computed, nextTick } from 'vue'
 import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
 import { uuid } from '@mapgis/webclient-vue3-ui-utils'
 
@@ -46,12 +46,14 @@ export const useQueryResult = props => {
     destroyAttributeTable()
   })
 
-  function tryOpenAttributeTable() {
+  async function tryOpenAttributeTable() {
     if (!state.queryResult.inAttributeTable) {
       return
     }
 
     destroyAttributeTable()
+
+    await nextTick()
 
     createAttributeTableElement(state.queryResult.style, `mapgis-ui-placement--${state.queryResult.position}`)
     const containerElement = getAttributeTableElement()
