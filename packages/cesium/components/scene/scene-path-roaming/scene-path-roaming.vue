@@ -270,8 +270,8 @@
             :disabled="isStartRoaming"
             placeholder="请选择漫游插值方式"
           >
-            <a-select-option value="LagrangePolynomialApproximation">拉格朗日插值</a-select-option>
             <a-select-option value="LinearApproximation">线性近似</a-select-option>
+            <a-select-option value="LagrangePolynomialApproximation">拉格朗日插值</a-select-option>
             <a-select-option value="HermitePolynomialApproximation">埃尔米特插值</a-select-option>
           </a-select>
         </a-form-item>
