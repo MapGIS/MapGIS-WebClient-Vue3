@@ -31,7 +31,7 @@
                 <template #content>
                   <div :class="[ns.e('server-form')]">
                     <a-form :model="serverConfigFormData" layout="vertical">
-                      <a-form-item label="服务根地址">
+                      <a-form-item label="服务根地址" :help="serviceRootUrlHelp">
                         <a-textarea
                           v-model:value="serverConfigFormData.rootUrl"
                           :title="serverConfigFormData.rootUrl || 'http(s)://<server>:<port>/igs/rest/services'"
@@ -151,6 +151,7 @@ const ns = useNamespace('service-select')
 const {
   serviceRootUrl,
   serviceRootTokenValue,
+  serviceRootUrlHelp,
   serviceType,
   serviceUrl,
   serviceTokenKey,
