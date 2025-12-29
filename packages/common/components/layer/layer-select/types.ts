@@ -78,6 +78,15 @@ export const layerSelectProps = {
       value: 'key',
       children: 'sublayers'
     }
+  },
+  /**
+   * @description 父图层和子图层是否严格关联，true: 过滤后必须要有子图层，父图层才显示。false: 过滤后就算没有子图层，如果传了父图层类型，也显示
+   * @type Boolean
+   * @default true
+   */
+  checkStrictly: {
+    type: Boolean,
+    default: true
   }
 }
 
