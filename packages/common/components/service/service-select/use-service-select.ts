@@ -41,7 +41,11 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
     // 服务地址校验结果
     serviceUrlStatus: '',
     // 服务地址校验结果提示
-    serviceUrlHelp: ''
+    serviceUrlHelp: '',
+    // 服务根地址校验结果
+    serviceRootUrlStatus: '',
+    // 服务根地址校验结果提示
+    serviceRootUrlHelp: ''
   })
 
   // 可显示的服务类型列表
@@ -163,6 +167,44 @@ export const useServiceSelect = (props: ServiceSelectProps, emit: SetupContext<S
   }
 
   function handleServerConfigSubmit() {
+    // 对 serviceRootUrl 进行校验
+    const rootUrl = state.serverConfigFormData.rootUrl?.trim()
+
+    if (!rootUrl) {
+      state.serviceRootUrlStatus = 'error'
+      state.serviceRootUrlHelp = '服务根地址不能为空'
+      return
+    }
+
+    if (!validURL(rootUrl)) {
+      state.serviceRootUrlStatus = 'error'
+      state.serviceRootUrlHelp = '无效的服务根地址'
+      return
+    }
+
+    // 解析URL并校验路径
+    try {
+      const urlObj = new URL(rootUrl)
+      const pathname = urlObj.pathname
+
+      // 检查路径是否以 /igs/rest/services 开头
+      if (!pathname.startsWith('/igs/rest/services')) {
+        state.serviceRootUrlStatus = 'error'
+        state.serviceRootUrlHelp =
+          '服务根地址的路径部分必须以 /igs/rest/services 开头，例如：http(s)://<server>:<port>/igs/rest/services'
+        return
+      }
+
+      // 校验通过
+      state.serviceRootUrlStatus = 'success'
+      state.serviceRootUrlHelp = ''
+    } catch (error) {
+      state.serviceRootUrlStatus = 'error'
+      state.serviceRootUrlHelp = '无效的服务根地址格式'
+      return
+    }
+
+    // 如果校验通过，更新状态并关闭弹窗
     state.serviceRootUrl = state.serverConfigFormData.rootUrl
     state.serviceRootTokenValue = state.serverConfigFormData.token || ''
     state.serverConfigVisible = false
