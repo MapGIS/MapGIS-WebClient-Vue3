@@ -14,6 +14,18 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   const selfCenter = ref<Point>(undefined)
   let mapViewMapboxgl
 
+  // 在 setup 顶层定义响应式引用
+  const zondyRef = shallowRef(null)
+  const mapboxglRef = shallowRef(null)
+  const mapViewMapboxglRef = shallowRef(null)
+  const mapRef = shallowRef(null)
+
+  // 提供依赖注入
+  provide('zondy', zondyRef)
+  provide('mapboxgl', mapboxglRef)
+  provide('mapViewMapboxgl', mapViewMapboxglRef)
+  provide('map', mapRef)
+
   watch(
     () => props.center,
     () => {
@@ -78,11 +90,11 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
       viewId: props.viewId
     })
 
-    //提供给子组件
-    provide('zondy', shallowRef(zondy))
-    provide('mapboxgl', shallowRef(mapboxgl))
-    provide('mapViewMapboxgl', shallowRef(mapViewMapboxgl))
-    provide('map', shallowRef(mapViewMapboxgl.map))
+    // 更新响应式引用的值
+    zondyRef.value = zondy
+    mapboxglRef.value = mapboxgl
+    mapViewMapboxglRef.value = mapViewMapboxgl
+    mapRef.value = mapViewMapboxgl.map
 
     // 初始化状态栏
     if (props.statusbar) {

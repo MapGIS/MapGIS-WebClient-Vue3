@@ -13,6 +13,20 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   let viewer
   let sceneViewCesium
 
+  // 在 setup 顶层定义响应式引用
+  const zondyRef = shallowRef(null)
+  const cesiumRef = shallowRef(null)
+  const viewerRef = shallowRef(null)
+  const sceneViewCesiumRef = shallowRef(null)
+  const mapRef = shallowRef(null)
+
+  // 提供依赖注入
+  provide('zondy', zondyRef)
+  provide('Cesium', cesiumRef)
+  provide('viewer', viewerRef)
+  provide('sceneViewCesium', sceneViewCesiumRef)
+  provide('map', mapRef)
+
   watch(
     () => props.center,
     () => {
@@ -89,12 +103,13 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
 
     // 挂载在window上
     window['viewer'] = viewer
-    //提供给子组件
-    provide('zondy', shallowRef(zondy))
-    provide('Cesium', shallowRef(globalThis.Cesium))
-    provide('viewer', shallowRef(viewer))
-    provide('sceneViewCesium', shallowRef(sceneViewCesium))
-    provide('map', shallowRef(sceneViewCesium.map))
+
+    // 更新响应式引用的值
+    zondyRef.value = zondy
+    cesiumRef.value = globalThis.Cesium
+    viewerRef.value = viewer
+    sceneViewCesiumRef.value = sceneViewCesium
+    mapRef.value = sceneViewCesium.map
 
     // 初始化状态栏
     if (props.statusbar) {
