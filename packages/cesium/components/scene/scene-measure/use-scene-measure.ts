@@ -147,11 +147,11 @@ export const useSceneMeasure = (
       // 量算线样式
       lineStyle: {
         material: new Cesium.PolylineGlowMaterialProperty({
-          glowPower: 0.15,
+          glowPower: lineWidth / 10,
           color: new Cesium.Color.fromCssColorString(lineColor)
         }),
         depthFailMaterial: new Cesium.PolylineGlowMaterialProperty({
-          glowPower: 0.15,
+          glowPower: lineWidth / 10,
           color: new Cesium.Color.fromCssColorString(lineColor)
         })
       }
@@ -307,6 +307,7 @@ export const useSceneMeasure = (
       // 量算区域的绘制结果显示，区分地形、模型，为0代表在地形上绘制，为1代表在模型上绘制，为2代表同时在地形和模型上绘制
       classificationType: 2,
       lineStyle,
+      areaColor: new Cesium.Color.fromCssColorString(state.measureStyle.fillColor),
       // 回调函数，返回量测结果
       callBack(_result, _positions) {
         _resetActiveMeasureItem()
@@ -340,6 +341,8 @@ export const useSceneMeasure = (
       pointColor
     } = commonOptions.value
 
+    const { lineColor } = state.measureStyle
+
     // 三角量算属性
     const options = {
       isContinueDraw,
@@ -352,6 +355,7 @@ export const useSceneMeasure = (
       verticalOrigin,
       showBackground,
       backgroundColor,
+      lineColor: new Cesium.Color.fromCssColorString(lineColor),
       pointColor,
       // label 相对于设定点的偏移位置
       pixelOffset: new Cesium.Cartesian2(0, 50),
@@ -392,6 +396,8 @@ export const useSceneMeasure = (
       pointColor
     } = commonOptions.value
 
+    const { lineColor } = state.measureStyle
+
     const options = {
       isContinueDraw,
       isMultiple,
@@ -403,6 +409,7 @@ export const useSceneMeasure = (
       verticalOrigin,
       showBackground,
       backgroundColor,
+      lineColor: new Cesium.Color.fromCssColorString(lineColor),
       pointColor,
       pixelOffset: new Cesium.Cartesian2(0, -4),
       // 回调函数，返回量测结果
