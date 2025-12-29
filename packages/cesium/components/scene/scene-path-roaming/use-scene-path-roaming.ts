@@ -122,7 +122,7 @@ export const useScenePathRoaming = (
     pitch: 0,
     range: 1,
     animationType: 1,
-    interpolationAlgorithm: 'LagrangePolynomialApproximation',
+    interpolationAlgorithm: 'LinearApproximation',
     isLoop: true,
     showPath: true,
     showInfo: true,
