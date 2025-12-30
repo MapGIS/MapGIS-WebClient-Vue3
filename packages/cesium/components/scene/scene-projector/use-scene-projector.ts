@@ -1,8 +1,9 @@
-import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, onMounted, nextTick, onDeactivated, shallowReactive } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SceneProjectorProps, SceneProjectorEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
 import { useScene, useMouseEvent, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
+import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
 import videojs from 'video.js'
 import 'video.js/dist/video-js.css'
 import { cloneDeep } from 'lodash-es'
@@ -16,7 +17,12 @@ export const useSceneProjector = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { zondy, Cesium, viewer } = useScene()
+  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
+  const viewState = shallowReactive({
+    view: sceneViewCesium,
+    engine: 'cesium'
+  })
+  const { addPolygon, addRectangle, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
   const { backupLogarithmicDepthBuffer, updateLogarithmicDepthBuffer, restoreLogarithmicDepthBuffer } = useSceneState()
   const { onClick, onMouseMove, onRightClick, clearAllEvents } = useMouseEvent()
 
@@ -65,9 +71,6 @@ export const useSceneProjector = (
 
   // 拾取添加提示
   let tooltip = null
-
-  // 绘制工具
-  let drawTool = null
 
   // 场景投放对象映射
   let sceneProjectorObjectMap = {}
@@ -316,7 +319,7 @@ export const useSceneProjector = (
 
   function clearState() {
     // 停止绘制状态
-    _stopDrawElement()
+    _stopDraw()
   }
 
   function clear() {
@@ -646,7 +649,7 @@ export const useSceneProjector = (
    */
   function handleReturnProjectorList() {
     // 停止绘制状态
-    _stopDrawElement()
+    _stopDraw()
 
     // 设置当前的模式为投放列表
     state.mode = 'List'
@@ -723,7 +726,7 @@ export const useSceneProjector = (
     }
 
     // 停止绘制状态
-    _stopDrawElement()
+    _stopDraw()
 
     // 设置当前的模式为投放列表
     state.mode = 'List'
@@ -790,7 +793,7 @@ export const useSceneProjector = (
     })
     onRightClick(() => {
       // 停止绘制状态
-      _stopDrawElement()
+      _stopDraw()
     })
   }
 
@@ -881,7 +884,7 @@ export const useSceneProjector = (
    *
    * @param type 绘制类型
    */
-  function handleDrawElement(type: string) {
+  async function handleDrawElement(type: string) {
     // 绘制之前先移除graphic
     const {
       currentProjector: { id }
@@ -891,27 +894,34 @@ export const useSceneProjector = (
       graphicsLayer.removeGraphicByID(id)
     }
 
-    if (drawTool == null) {
-      drawTool = new zondy.cesium.DrawElement(viewer)
-      const cesiumColor = Cesium.Color.fromCssColorString('#FF0000').withAlpha(0.3)
-      drawTool.setGroundPrimitiveType('BOTH')
-      switch (type) {
-        case 'rectangle':
-          drawTool.startDrawingExtent({
-            color: cesiumColor,
-            callback: (result: object) => _drawElementCallback(result, type)
-          })
-          break
-        case 'polygon':
-          drawTool.startDrawingPolygon({
-            color: cesiumColor,
-            callback: (result: object) => _drawElementCallback(result, type)
-          })
-          break
-        default:
-          break
-      }
+    let geometry
+    let coordinates
+
+    switch (type) {
+      case 'rectangle':
+        // 获取绘制完成后的坐标
+        geometry = await asyncDrawWrapper(addRectangle)
+        const { xmin, ymin, xmax, ymax } = geometry
+        coordinates = [
+          [xmin, ymin],
+          [xmax, ymax]
+        ]
+        break
+      case 'polygon':
+        // 获取绘制完成后的坐标
+        geometry = await asyncDrawWrapper(addPolygon)
+        coordinates = geometry.coordinates[0] as [number, number, number][]
+        break
+      default:
+        break
     }
+    const areaCoords = coordinates.map((item: any[]) => {
+      return Cesium.Cartesian3.fromDegrees(item[0], item[1], item[2] || 0)
+    })
+    state.currentProjector.areaCoords = areaCoords
+    state.currentProjector.areaType = type
+    _createGraphic(state.currentProjector)
+    removeAllDraw()
   }
 
   /**
@@ -1148,45 +1158,6 @@ export const useSceneProjector = (
     targetVideoDom.height = height
     targetVideoDom.controls = true
     projectorVideoContainer.appendChild(targetVideoDom)
-  }
-
-  function _drawElementCallback(result, type) {
-    drawTool.stopDrawing()
-
-    if (!graphicsLayer) {
-      graphicsLayer = new zondy.cesium.GraphicsLayer(viewer, {})
-    }
-    let areaCoords = null
-
-    switch (type) {
-      case 'rectangle':
-        const {
-          extent: { west, south, east, north }
-        } = result
-        const westLng = Cesium.Math.toDegrees(west)
-        const eastLng = Cesium.Math.toDegrees(east)
-        const southLat = Cesium.Math.toDegrees(south)
-        const northLat = Cesium.Math.toDegrees(north)
-        const rectanglePosition = [
-          [eastLng, southLat], // 东南角
-          [westLng, northLat] // 西北角
-        ]
-        areaCoords = rectanglePosition.map((item: any[]) => {
-          return Cesium.Cartesian3.fromDegrees(item[0], item[1], item[2] || 0)
-        })
-        break
-      case 'polygon':
-        const { positions } = result
-        areaCoords = positions
-        break
-      default:
-        break
-    }
-    state.currentProjector.areaCoords = areaCoords
-    state.currentProjector.areaType = type
-    _createGraphic(state.currentProjector)
-    drawTool.destroy()
-    drawTool = null
   }
 
   function _initProjectorObjects() {
@@ -1439,15 +1410,12 @@ export const useSceneProjector = (
     }
   }
 
-  function _stopDrawElement() {
+  function _stopDraw() {
     // 清除所有事件
     clearAllEvents()
 
-    // 停止绘制对象
-    if (drawTool) {
-      drawTool.stopDrawing()
-      drawTool = null
-    }
+    // 停止绘制
+    stopDraw()
 
     // 销毁提示对象
     if (tooltip) {
