@@ -511,7 +511,7 @@ export const useSceneProjector = (
    * @param projector 投放
    */
   function handleProjectorLocationClick(projector) {
-    const { renderType, cameraPosition, orientation, areaCoords } = projector
+    const { renderType, cameraPosition, orientation } = projector
 
     if (renderType === 0) {
       // 摄像头参数投放方式
