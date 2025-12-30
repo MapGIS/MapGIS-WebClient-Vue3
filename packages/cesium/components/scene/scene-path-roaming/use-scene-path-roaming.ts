@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, ref, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, computed, ref, onDeactivated, watch } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ScenePathRoamingProps, ScenePathRoamingEmits } from './types'
 import { uuid, emptyImage } from '@mapgis/webclient-vue3-ui-utils'
@@ -105,14 +105,6 @@ export const useScenePathRoaming = (
     }
   ]
 
-  // 默认使用的model
-  const defualtModels = [
-    {
-      label: '无',
-      value: ''
-    }
-  ]
-
   // 默认使用的漫游参数
   const defaultRoamingParameters = {
     speed: 10,
@@ -211,11 +203,17 @@ export const useScenePathRoaming = (
     }
   })
 
-  // 如果外部传入的模型为空，则创建一个默认的模型列表
-  if (!state.models || state.models.length === 0) {
-    // 初始化默认的模型列表
-    state.models = defualtModels
-  }
+  /**
+   * 监听传入模型变化
+   */
+  watch(
+    () => props.models,
+    newVal => {
+      if (Array.isArray(newVal)) {
+        state.models = newVal
+      }
+    }
+  )
 
   onUnmounted(() => {
     clear()
