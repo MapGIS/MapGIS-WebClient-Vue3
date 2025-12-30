@@ -4,7 +4,7 @@ import type { LayerAttributeProps, LayerAttributeEmits } from './types'
 import { LayerAttributeTitle, LayerAttributeType } from './types'
 import { useView } from '@mapgis/webClient-vue3-common-hooks'
 import { findLayerByIdAsync } from '@mapgis/webclient-vue3-common-utils'
-import { LayerType, SubLayerType, LengthUnit, PictureFormat, ElevationMode } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType, LengthUnit, ElevationMode } from '@mapgis/webclient-common'
 
 interface UIConfigItem {
   label: string
@@ -119,22 +119,6 @@ export const useLayerAttribute = (
     {
       key: '米',
       value: LengthUnit.meter
-    }
-  ]
-
-  // 图片格式选择项
-  const pictureFormatOptions = [
-    {
-      key: 'PNG',
-      value: PictureFormat.png
-    },
-    {
-      key: 'JPEG',
-      value: PictureFormat.jpeg
-    },
-    {
-      key: 'SVG',
-      value: PictureFormat.svg
     }
   ]
 
@@ -433,7 +417,7 @@ export const useLayerAttribute = (
       field: 'imageFormat',
       // 对下拉框内容进行处理，以满足显示要求
       formatFunction: () => {
-        return pictureFormatOptions
+        return pictureFormatOptions.value
       }
     },
     tileSliceType: {
@@ -722,6 +706,39 @@ export const useLayerAttribute = (
     }
 
     return true
+  })
+
+  /*
+   * fix(30761): 【图层管理】图层管理-图层属性-图片格式切换到svg报错
+   * 修改说明: 图片格式数组从图层元信息中获取
+   * 版权所有: 武汉中地数码科技有限公司
+   * 修改人: 杨琨 2025-12-30
+   */
+  // 图片格式选项
+  const pictureFormatOptions = computed(() => {
+    const imageFormats = []
+    if (state.layerInfo && state.layerInfo.imageFormats) {
+      switch (state.layerInfo.type) {
+        case LayerType.IGSMapImage:
+        case LayerType.ArcGISMapImage:
+        case LayerType.WMS:
+        case SubLayerType.WMTSSub:
+          state.layerInfo.imageFormats.forEach(imageFormat => {
+            imageFormats.push({
+              key: imageFormat.toUpperCase(),
+              value: imageFormat.toLowerCase()
+            })
+          })
+        case LayerType.IGSTile:
+        default:
+          imageFormats.push({
+            key: 'PNG',
+            value: 'png'
+          })
+          break
+      }
+    }
+    return imageFormats
   })
 
   // 监听layerId、sublayerId和layer的变化
@@ -1330,11 +1347,11 @@ export const useLayerAttribute = (
     // 下面是计算属性
     showLayerSelect,
     showOpacity,
+    pictureFormatOptions,
     // 下面是普通数据
     layerTypes,
     sublayerTypes,
     lengthUnitOptions,
-    pictureFormatOptions,
     elevationInfoModeOptions,
     subDomainColumns,
     bandIdsColumns,

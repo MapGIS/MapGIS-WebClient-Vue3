@@ -620,11 +620,11 @@ const {
   // 下面是计算属性
   showLayerSelect,
   showOpacity,
+  pictureFormatOptions,
   // 下面是普通数据
   layerTypes,
   sublayerTypes,
   lengthUnitOptions,
-  pictureFormatOptions,
   elevationInfoModeOptions,
   subDomainColumns,
   bandIdsColumns,
