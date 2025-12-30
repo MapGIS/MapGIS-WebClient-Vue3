@@ -721,6 +721,19 @@ export const useScenePathRoaming = (
     }
   }
 
+  /**
+   * 路线漫游结束后需要重置为初始状态
+   */
+  function _handlePathRoamingEnd(result) {
+    if (state.currentEditRoamingParameters.isLoop) {
+      return
+    }
+
+    if (result.remainDistance === 0) {
+      handleStopRoaming()
+    }
+  }
+
   function _createScenePathRoamingTool() {
     const {
       speed,
@@ -787,7 +800,9 @@ export const useScenePathRoaming = (
       // 模型相对自身的平移值，单位为米。向前：offsetX；向左：offsetY；向上:offsetZ
       modelOffset,
       // 第一人称视角下，相机焦点的偏移值。向前：offsetX；向左：offsetY；向上:offsetZ
-      firstPersonCameraFocusOffset
+      firstPersonCameraFocusOffset,
+      // 路线漫游回调
+      callback: _handlePathRoamingEnd
     }
 
     // 锁定第一视角
