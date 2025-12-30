@@ -18,16 +18,16 @@
 
 ### 属性
 
-| 参数                   | 说明                                     | 类型                                | 默认值                                                 | 版本 |
-| ---------------------- | ---------------------------------------- | ----------------------------------- | ------------------------------------------------------ | ---- |
-| projectors             | 投放列表，以图层分类                     | [ProjectorLayer[]](#projectorlayer) | []                                                     |      |
-| defaultSelectedLayerId | 默认选择的图层ID                         | string                              | ''                                                     |      |
-| maxProjectedNum        | 最大处于投放状态的投放数量，超出后会提示 | number                              | 10                                                     |      |
-| disabledImageUrlInput  | 是否禁止输入图片地址                     | boolean                             | false                                                  |      |
-| modelUrl               | 相机模型地址                             | string                              | ''                                                     |      |
-| modelOffset            | 相机模型偏移量                           | object                              | { headingOffset: -90, pitchOffset: 0, rollOffset: 0 \} |      |
-| modelScale             | 相机模型缩放比例                         | number                              | 1                                                      |      |
-| imageUpload            | 图片上传具名插槽                         | slot                                |                                                        |      |
+| 参数                   | 说明                                                                                                                    | 类型                                | 默认值                                                 | 版本 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------ | ---- |
+| projectors             | 投放列表，以图层分类                                                                                                    | [ProjectorLayer[]](#projectorlayer) | []                                                     |      |
+| defaultSelectedLayerId | 默认选择的图层ID                                                                                                        | string                              | ''                                                     |      |
+| maxProjectedNum        | 最大处于投放状态的投放数量，超出后会提示                                                                                | number                              | 10                                                     |      |
+| disabledImageUrlInput  | 是否禁止输入图片地址                                                                                                    | boolean                             | false                                                  |      |
+| modelUrl               | 相机模型地址                                                                                                            | string                              | ''                                                     |      |
+| modelOffset            | 相机模型偏移量                                                                                                          | object                              | { headingOffset: -90, pitchOffset: 0, rollOffset: 0 \} |      |
+| modelScale             | 相机模型缩放比例                                                                                                        | number                              | 1                                                      |      |
+| imageUpload            | 图片上传具名插槽。提供onUpdateImageUrl属性，外部组件在获取到图片url后，可以调用onUpdateImageUrl 方法来更新投放图片的url | slot                                |                                                        |      |
 
 ### 方法
 
