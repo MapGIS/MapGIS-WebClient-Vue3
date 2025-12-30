@@ -66,7 +66,9 @@ export const useSceneProjector = (
       height: 200
     },
     // 当前已投放数量
-    currentProjectedNum: 0
+    currentProjectedNum: 0,
+    // 绘制投放区域坐标集
+    drawCoords: []
   })
 
   // 拾取添加提示
@@ -523,12 +525,32 @@ export const useSceneProjector = (
         }
       })
     } else {
-      // 绘制面投影方式绘制的区域存储为笛卡尔坐标
-      const rectangle = new Cesium.Rectangle.fromCartesianArray(areaCoords)
-      // 绘制投放方式下
-      viewer.camera.flyTo({
-        destination: rectangle
+      // 绘制面投影方式
+      // 如果是忽略边界点高度，使用指定的高度
+      const tempAreaCoords = state.drawCoords.map((item: any[]) => {
+        const height = state.currentProjector.heightReference === 1 ? state.currentProjector.offsetHeight : item[2]
+        return Cesium.Cartesian3.fromDegrees(item[0], item[1], height || 0)
       })
+      if (tempAreaCoords && tempAreaCoords.length > 0) {
+        // 使用包围球方式，会考虑坐标高度
+        const boundingSphere = Cesium.BoundingSphere.fromPoints(tempAreaCoords)
+
+        if (!Cesium.BoundingSphere.equals(boundingSphere, Cesium.BoundingSphere.ZERO)) {
+          viewer.camera.flyToBoundingSphere(boundingSphere, {
+            offset: new Cesium.HeadingPitchRange(
+              Cesium.Math.toRadians(0), // heading
+              Cesium.Math.toRadians(-90), // pitch - 向下看
+              boundingSphere.radius * 2.5 // range - 距离，使用包围球半径的倍数
+            )
+          })
+        } else {
+          // 如果包围盒无效，使用原始方法，不会考虑坐标高度
+          const rectangle = new Cesium.Rectangle.fromCartesianArray(tempAreaCoords)
+          viewer.camera.flyTo({
+            destination: rectangle
+          })
+        }
+      }
     }
   }
 
@@ -895,14 +917,13 @@ export const useSceneProjector = (
     }
 
     let geometry
-    let coordinates
 
     switch (type) {
       case 'rectangle':
         // 获取绘制完成后的坐标
         geometry = await asyncDrawWrapper(addRectangle)
         const { xmin, ymin, xmax, ymax } = geometry
-        coordinates = [
+        state.drawCoords = [
           [xmin, ymin],
           [xmax, ymax]
         ]
@@ -910,12 +931,12 @@ export const useSceneProjector = (
       case 'polygon':
         // 获取绘制完成后的坐标
         geometry = await asyncDrawWrapper(addPolygon)
-        coordinates = geometry.coordinates[0] as [number, number, number][]
+        state.drawCoords = geometry.coordinates[0] as [number, number, number][]
         break
       default:
         break
     }
-    const areaCoords = coordinates.map((item: any[]) => {
+    const areaCoords = state.drawCoords.map((item: any[]) => {
       return Cesium.Cartesian3.fromDegrees(item[0], item[1], item[2] || 0)
     })
     state.currentProjector.areaCoords = areaCoords
