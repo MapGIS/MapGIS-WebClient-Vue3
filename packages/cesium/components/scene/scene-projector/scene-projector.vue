@@ -268,11 +268,7 @@
                 :disabled="disabledImageUrlInput"
                 @change="handleProjectorParameterChange('source', currentProjector.image)"
               />
-              <slot name="imageUpload" :onUpdateImageUrl="onUpdateImageUrl">
-                <a-upload accept=".png,.jpg,.jpeg" :before-upload="onBeforeImageUpload" :showUploadList="false">
-                  <mapgis-ui-iconfont :class="[ns.em('operation', 'upload')]" type="mapgis-upload" />
-                </a-upload>
-              </slot>
+              <slot name="imageUpload" :onUpdateImageUrl="onUpdateImageUrl"> </slot>
             </a-flex>
           </a-form-item>
         </div>
@@ -592,7 +588,6 @@ const {
   handleRenderTypeChange,
   handleAddProjectorOk,
   handlePickCameraParams,
-  onBeforeImageUpload,
   onUpdateImageUrl,
   handleVideoUrlChange,
   handleVideoProtocolChange,

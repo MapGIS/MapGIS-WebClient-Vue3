@@ -795,21 +795,6 @@ export const useSceneProjector = (
   }
 
   /**
-   * 文件上传beforeImageUpload
-   * @param file 文件对象
-   */
-  function onBeforeImageUpload(file) {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.onload = () => {
-      state.currentProjector.image = reader.result
-      // 更新投放资源
-      handleProjectorParameterChange('source', reader.result)
-    }
-    return false
-  }
-
-  /**
    * 具名插槽imageUpload提供的默认方法，用于更新当前编辑/新增的投放设置中的图片路径
    *
    * @param image 图片上传后的访问路径/base64
@@ -1530,7 +1515,6 @@ export const useSceneProjector = (
     handleRenderTypeChange,
     handleAddProjectorOk,
     handlePickCameraParams,
-    onBeforeImageUpload,
     onUpdateImageUrl,
     handleVideoUrlChange,
     handleVideoProtocolChange,
