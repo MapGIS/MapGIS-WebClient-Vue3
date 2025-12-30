@@ -35,7 +35,7 @@ export const useAttributeTable = (
   const { zondy, viewState, map } = useView()
   const { toggle, isFullscreen } = useFullscreen(attributeTableContainerRef)
 
-  const { GeometryType } = zondy.enum
+  const { GeometryType, LayerType, SubLayerType } = zondy.enum
 
   const state = reactive({
     // 属性表加载状态
@@ -569,6 +569,18 @@ export const useAttributeTable = (
     // 如果外部指定了需要的字段列表，则在构造表格的列时，需要进行过滤
     if (outFields && outFields.length > 0) {
       fields = fields.filter(field => outFields.includes(field.name))
+    }
+
+    // 从layerService上获取layer对象
+    if (layerService.layer) {
+      const { type } = layerService.layer
+      // IGS的要素服务和地图服务进行展示时,添加FID字段
+      if ([LayerType.IGSFeature, SubLayerType.IGSMapImageSub].includes(type)) {
+        fields.unshift({
+          name: 'FID',
+          type: 'long'
+        })
+      }
     }
 
     // 是否使用水平滚动条
