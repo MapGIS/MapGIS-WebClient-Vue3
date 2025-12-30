@@ -235,6 +235,8 @@ export const useAttributeQuery = (
   function clearState() {}
 
   function handleLayerSelectChange() {
+    // 切换查询图层时清除查询条件
+    state.attributeFilter = undefined
     attributeQueryLayer.value = layerSelectRef.value.getSelectLayers()[0]
     _init()
   }
