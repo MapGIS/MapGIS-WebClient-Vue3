@@ -275,7 +275,7 @@
             <a-select-option value="HermitePolynomialApproximation">埃尔米特插值</a-select-option>
           </a-select>
         </a-form-item>
-        <a-form-item label="模型">
+        <a-form-item v-show="models.length" label="模型">
           <a-select
             v-model:value="currentEditRoamingParameters.modelUrl"
             :options="models"
