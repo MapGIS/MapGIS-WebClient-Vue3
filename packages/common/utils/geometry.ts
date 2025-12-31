@@ -1,5 +1,7 @@
 import { lineString, polygon, point } from '@turf/helpers'
 
+const DPI = 96
+
 /**
  * 计算当前绘制的几何图形对象范围
  * @param geometry 当前绘制的几何图形对象
@@ -57,32 +59,32 @@ export function calcGeometryRange(zondy, geometry) {
  * @param layer 计算缓冲距离的图层
  * @returns 缓冲距离
  */
-export function calcBufferDistance(zondy, viewState, geometry, layer, bufferDistance, bufferUnit) {
+export function calcBufferDistance(zondy, viewState, geometry, bufferDistance, bufferUnit) {
+  const { getMetersPerSpatialReference } = zondy.util
+
   // 默认缓冲距离，单位和图层的坐标系挂钩
   let calcDistance = 0.0001
 
-  if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-    // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-    const metersPerDegree = 103133.845
-    // 是否手动输入
-    switch (bufferUnit) {
-      case 'pixel':
-      default:
-        // 根据分辨率计算缓冲距离
-        calcDistance = calcBufferDistanceByResolution(zondy, viewState, geometry, metersPerDegree, bufferDistance)
-        break
-      case 'kilometer':
-        // 将千米转为米，之后计算缓冲距离
-        calcDistance = (bufferDistance * 1000) / metersPerDegree
-        break
-      case 'meter':
-        calcDistance = bufferDistance / metersPerDegree
-        break
-      case 'centimeter':
-        // 将厘米转为米，之后计算缓冲距离
-        calcDistance = bufferDistance / 100 / metersPerDegree
-        break
-    }
+  // 转为相同单位进行计算 单位: 米/坐标系单位
+  const metersPerCoordinateUnit = getMetersPerSpatialReference(geometry.spatialReference)
+  // 是否手动输入
+  switch (bufferUnit) {
+    case 'pixel':
+    default:
+      // 根据分辨率计算缓冲距离
+      calcDistance = calcBufferDistanceByResolution(zondy, viewState, metersPerCoordinateUnit, bufferDistance)
+      break
+    case 'kilometer':
+      // 将千米转为米，之后计算缓冲距离
+      calcDistance = (bufferDistance * 1000) / metersPerCoordinateUnit
+      break
+    case 'meter':
+      calcDistance = bufferDistance / metersPerCoordinateUnit
+      break
+    case 'centimeter':
+      // 将厘米转为米，之后计算缓冲距离
+      calcDistance = bufferDistance / 100 / metersPerCoordinateUnit
+      break
   }
 
   return calcDistance
@@ -95,158 +97,91 @@ export function calcBufferDistance(zondy, viewState, geometry, layer, bufferDist
  * @param layer 计算缓冲距离的图层
  * @returns 缓冲距离(像素)
  */
-export function calcPixelDistance(zondy, viewState, geometry, layer, bufferDistance, bufferUnit) {
+export function calcPixelDistance(zondy, viewState, geometry, bufferDistance, bufferUnit) {
   // 默认缓冲距离(像素)
   let calcDistance = bufferDistance || 1
 
-  if (layer && layer.spatialReference && layer.spatialReference.isWGS84) {
-    // 设置一度代表多少米，纬度不同，数值也不同，此处取武汉附近的纬度
-    const metersPerDegree = 103133.845
-
-    // 根据不同单位将距离转换为像素
-    switch (bufferUnit) {
-      case 'kilometer':
-        // 将千米转为米，再计算像素
-        calcDistance = convertMeterToPixel(zondy, viewState, (bufferDistance * 1000) / metersPerDegree, geometry)
-        break
-      case 'meter':
-        calcDistance = convertMeterToPixel(zondy, viewState, bufferDistance / metersPerDegree, geometry)
-        break
-      case 'centimeter':
-        // 将厘米转为米，再计算像素
-        calcDistance = convertMeterToPixel(zondy, viewState, bufferDistance / 100 / metersPerDegree, geometry)
-        break
-      case 'pixel':
-      default:
-        // 已经是像素单位，直接使用
-        calcDistance = bufferDistance
-        break
-    }
+  // 根据不同单位将距离转换为像素
+  switch (bufferUnit) {
+    case 'kilometer':
+      // 将千米转为米，再计算像素
+      calcDistance = convertMeterToPixel(zondy, viewState, bufferDistance * 1000, geometry)
+      break
+    case 'meter':
+      calcDistance = convertMeterToPixel(zondy, viewState, bufferDistance, geometry)
+      break
+    case 'centimeter':
+      // 将厘米转为米，再计算像素
+      calcDistance = convertMeterToPixel(zondy, viewState, bufferDistance / 100, geometry)
+      break
+    case 'pixel':
+    default:
+      // 已经是像素单位，直接使用
+      calcDistance = bufferDistance
+      break
   }
 
   return calcDistance
 }
 
 /**
- * 将经纬度距离转换为像素距离
- * @param degreeDistance 度数距离
+ * 将距离(米)转换为像素距离
+ * @param degreeDistance 距离(米)
  * @param geometry 几何对象
  * @returns 像素距离
  */
-function convertMeterToPixel(zondy, viewState, degreeDistance, geometry) {
-  // 实现从度数到像素的转换逻辑
-  // 这里需要根据当前视图的分辨率来计算
-  const { GeometryType } = zondy.enum
-  const geometryInfo = geometry.toJSON()
-  const coordinate = []
+function convertMeterToPixel(zondy, viewState, bufferDistance, geometry) {
+  const { getMetersPerSpatialReference } = zondy.util
 
-  switch (geometryInfo.type) {
-    case GeometryType.point:
-      coordinate.push(geometryInfo.coordinates[0])
-      coordinate.push(geometryInfo.coordinates[1])
-      break
-    // 其他类型的几何对象处理...
-  }
+  // 转为相同单位进行计算 单位: 米/坐标系单位
+  const metersPerCoordinateUnit = getMetersPerSpatialReference(geometry.spatialReference)
 
-  let resolution = 1 // 默认分辨率
+  // 根据比例尺计算分辨率  坐标系单位/像素
+  const resolution = getViewResolution(zondy, viewState)
 
-  if (viewState.viewMode === '2D') {
-    // 在2D模式下获取分辨率
-    const map = viewState.view.getInnerView()
-    const center = { lng: coordinate[0], lat: coordinate[1] }
-    const pixel = map.project(center)
-    const pixelRight = [pixel.x + 1, pixel.y]
-    const coordRight = map.unproject(pixelRight)
-    resolution = Math.abs(coordRight.lng - center.lng)
-  } else {
-    // 在3D模式下获取分辨率
-    const zoomAndResolution = getZoomAndResolutionOnCesium(viewState, {
-      lng: coordinate[0],
-      lat: coordinate[1]
-    })
-    if (zoomAndResolution && zoomAndResolution.resolution) {
-      resolution = zoomAndResolution.resolution / 103133.845 // 转换为度数分辨率
-    }
-  }
+  // 获取bufferDistance等于多少坐标系单位
+  const coordinateUnit = bufferDistance / metersPerCoordinateUnit
 
-  return degreeDistance / resolution
+  // 将坐标系单位转为像素
+  const pixel = coordinateUnit / resolution
+  return pixel
 }
 
 /**
  * 根据分辨率计算缓冲距离
- * @param geometry 当前绘制的几何图形对象
- * @param metersPerDegree 每度多少米
+ * @param metersPerCoordinateUnit 米/坐标系单位
  * @param bufferDistance 缓冲距离
  * @returns 缓冲距离
  */
-export function calcBufferDistanceByResolution(zondy, viewState, geometry, metersPerDegree, bufferDistance) {
-  const { GeometryType } = zondy.enum
-  const geometryInfo = geometry.toJSON()
-  // 设置默认缓冲距离，单位和图层的坐标系挂钩
-  let calcDistance = 0.0001
+export function calcBufferDistanceByResolution(zondy, viewState, metersPerCoordinateUnit, bufferDistance) {
+  const { getMetersPerSpatialReference } = zondy.util
 
-  // 如果没有metersPerDegree，则直接返回
-  if (!metersPerDegree) {
-    return calcDistance
-  }
+  // 根据比例尺计算分辨率  坐标系单位/像素
+  const resolution = getViewResolution(zondy, viewState)
+  // 获取设置的像素对应的坐标系单位
+  const pixelRange = resolution * bufferDistance
+  // 不确定投影坐标系,统一转为相同单位进行计算 单位: 米/坐标系单位
+  const viewMetersPerCoordinateUnit = getMetersPerSpatialReference(viewState.view.spatialReference)
 
-  const coordinate = []
-  switch (geometryInfo.type) {
-    case GeometryType.point:
-      coordinate.push(geometryInfo.coordinates[0])
-      coordinate.push(geometryInfo.coordinates[1])
-      break
-    case GeometryType.circle:
-      coordinate.push(geometryInfo.center[0])
-      coordinate.push(geometryInfo.center[1])
-      break
-    case GeometryType.extent:
-      coordinate.push((geometryInfo.xmin + geometryInfo.xmax) / 2)
-      coordinate.push((geometryInfo.ymin + geometryInfo.ymax) / 2)
-      break
-    case GeometryType.lineString:
-      coordinate.push(geometryInfo.coordinates[0][0])
-      coordinate.push(geometryInfo.coordinates[0][1])
-      break
-    case GeometryType.polygon:
-      coordinate.push(geometryInfo.coordinates[0][0][0])
-      coordinate.push(geometryInfo.coordinates[0][0][1])
-      break
-  }
-
-  // 在二三维上的处理，根据分辨率计算缓冲距离
-  if (viewState.viewMode === '2D') {
-    // 获取到引擎视图对象
-    const map = viewState.view.getInnerView()
-    // 获取地图中心点经纬度
-    const coord = {
-      lng: coordinate[0],
-      lat: coordinate[1]
-    }
-    // 将坐标点转换为屏幕像素坐标
-    const pixel = map.project(coord)
-
-    // 向右偏移1像素并转换回地理坐标
-    const pixelRight = [pixel.x + 1, pixel.y]
-    const coordRight = map.unproject(pixelRight)
-    const resolutionX = coordRight.lng - coord.lng // 经度方向分辨率（度/像素）
-
-    // 向上偏移1像素并转换回地理坐标（纬度方向）
-    const pixelUp = [pixel.x, pixel.y + 1]
-    const coordUp = map.unproject(pixelUp)
-    const resolutionY = coord.lat - coordUp.lat // 纬度方向分辨率（度/像素）
-    calcDistance = ((resolutionX + resolutionY) / 2) * bufferDistance
-  } else {
-    const zoomAndResolution = getZoomAndResolutionOnCesium(viewState, {
-      lng: coordinate[0],
-      lat: coordinate[1]
-    })
-    if (zoomAndResolution) {
-      calcDistance = (zoomAndResolution.resolution * bufferDistance) / metersPerDegree
-    }
-  }
+  // 将设置的像素对应的坐标系单位转为米后除以geometry中相同的坐标系单位得到缓冲距离
+  const calcDistance = (pixelRange * viewMetersPerCoordinateUnit) / metersPerCoordinateUnit
 
   return calcDistance
+}
+
+/**
+ * 获取当前视图分辨率
+ * @returns 当前视图分辨率
+ */
+export function getViewResolution(zondy, viewState) {
+  const { TileInfoUtil } = zondy.util
+  // 获取当前视图比例尺
+  const scale = viewState.view.getScale()
+  // 获取当前视图的投影坐标系
+  const spatialReference = viewState.view.spatialReference
+  // 根据比例尺计算分辨率  坐标系单位/像素
+  const resolution = TileInfoUtil.scaleToResolution(scale, DPI, spatialReference)
+  return resolution
 }
 
 /**

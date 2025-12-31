@@ -624,7 +624,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
                 zondy,
                 viewState,
                 geometry,
-                layer,
                 props.bufferDistance,
                 props.bufferUnit
               )
@@ -633,7 +632,6 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
                 zondy,
                 viewState,
                 geometry,
-                layer,
                 props.bufferDistance,
                 props.bufferUnit
               )
@@ -651,13 +649,12 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           layerService,
           layerQueryMethodName,
           layerQueryOptions,
-          updateLayerQueryOptions: ({ geometry, layer }) => {
+          updateLayerQueryOptions: ({ geometry }) => {
             layerQueryOptions.geometry = geometry
             layerQueryOptions.distance = calcBufferDistance(
               zondy,
               viewState,
               geometry,
-              layer,
               props.bufferDistance,
               props.bufferUnit
             )

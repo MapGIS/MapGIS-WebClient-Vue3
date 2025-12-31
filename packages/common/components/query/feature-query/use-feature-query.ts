@@ -508,17 +508,15 @@ export const useFeatureQuery = (
     })
 
     return firstLevelLayers.map(firstLevelLayer => {
-      const distance = calcBufferDistance(
-        zondy,
-        viewState,
-        queryGeometry,
-        firstLevelLayer,
-        state.bufferDistance,
-        state.bufferUnit
-      )
+      const distance = calcBufferDistance(zondy, viewState, queryGeometry, state.bufferDistance, state.bufferUnit)
       const sublayers = layers.filter(layer => {
         // 组图层需要从sublayers中过滤掉 originLayerType类型:"Group"/"SFeature"
-        if (isSublayer(layer, zondy) && layer.originLayerType !== 'Group' && layer.layer.id === firstLevelLayer.id) {
+        // ArcGIS地图服务中的originLayerType类型为"Group Layer"
+        if (
+          isSublayer(layer, zondy) &&
+          !['Group', 'Group Layer'].includes(layer.originLayerType) &&
+          layer.layer.id === firstLevelLayer.id
+        ) {
           return true
         }
 
