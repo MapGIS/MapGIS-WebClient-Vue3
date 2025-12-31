@@ -81,12 +81,12 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     showLessItems: true
   }
 
-  // 粒子特效默认发射参数
-  const defaultParticleParameters = {
+  // 火焰和烟雾默认发射参数
+  const defaultFireSmokeParticleParameters = {
     // 发射类型，BoxEmitter：盒状放射、CircleEmitter：圆形放射、ConeEmitter：锥形放射、SphereEmitter：球形放射
     emitterType: 'CircleEmitter',
     // 发射速率
-    emissionRate: 2,
+    emissionRate: 20.0,
     // 粒子图像大小
     imageSize: 5,
     // 生命周期
@@ -96,7 +96,29 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
     // 初始比例
     startScale: 1,
     // 结束比例
-    endScale: 4
+    endScale: 4,
+    // 粒子重力
+    gravity: 5.0
+  }
+
+  // 喷泉默认发射参数
+  const defaultFountainParticleParameters = {
+    // 发射类型，BoxEmitter：盒状放射、CircleEmitter：圆形放射、ConeEmitter：锥形放射、SphereEmitter：球形放射
+    emitterType: 'ConeEmitter',
+    // 发射速率
+    emissionRate: 15,
+    // 粒子大小
+    imageSize: 20,
+    // 生命周期
+    particleLife: [8.1, 2.1],
+    // 速度范围
+    speed: [0, 25],
+    // 初始比例
+    startScale: 0.5,
+    // 结束比例
+    endScale: 4,
+    // 粒子重力
+    gravity: -20.0
   }
 
   // 初始化默认的粒子符号列表
@@ -107,21 +129,21 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
         name: '火焰',
         icon: 'mapgis-huoyan',
         image: fireImg,
-        parameters: { ...defaultParticleParameters }
+        parameters: { ...defaultFireSmokeParticleParameters }
       },
       {
         id: 'smoke',
         name: '烟雾',
         icon: 'mapgis-yancong',
         image: smokeImg,
-        parameters: { ...defaultParticleParameters }
+        parameters: { ...defaultFireSmokeParticleParameters }
       },
       {
         id: 'fountain',
         name: '喷泉',
         icon: 'mapgis-penquan',
         image: fountainImg,
-        parameters: { ...defaultParticleParameters }
+        parameters: { ...defaultFountainParticleParameters }
       }
     ]
   }
@@ -461,6 +483,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
   function _createParticle(lng, lat, height, image, parameters) {
     const particle = new zondy.cesium.StableParticle(viewer, image, [lng, lat, height], {
       startColor: new Cesium.Color(1, 1, 1, 1),
+      endColor: new Cesium.Color(1, 1, 1, 1),
       emissionRate: parameters.emissionRate,
       imageSize: new Cesium.Cartesian2(parameters.imageSize, parameters.imageSize),
       minimumParticleLife: parameters.particleLife[0],
@@ -470,16 +493,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
       startScale: parameters.startScale,
       endScale: parameters.endScale,
       emitter: _createEmitterByType(parameters.emitterType),
-      gravity: 0.5,
-      heading: 0.0,
-      pitch: 0.0,
-      roll: 0.0,
-      minimumPixelSize: 64.0,
-      endColor: Cesium.Color.WHITE.withAlpha(0.0),
-      minimumImageSize: new Cesium.Cartesian2(25.0, 25.0),
-      maximumImageSize: new Cesium.Cartesian2(25.0, 25.0),
-      lifetime: 16.0,
-      viewHeight: -1
+      gravity: parameters.gravity
     })
     particle.start()
 
@@ -496,7 +510,7 @@ export const useParticleSystem = (props: ParticleSystemProps, emit: SetupContext
         emitter = new Cesium.CircleEmitter(5.0)
         break
       case 'ConeEmitter':
-        emitter = new Cesium.ConeEmitter(Cesium.Math.toRadians(30.0))
+        emitter = new Cesium.ConeEmitter(Cesium.Math.toRadians(5.0))
         break
       case 'SphereEmitter':
         emitter = new Cesium.SphereEmitter(5.0)
