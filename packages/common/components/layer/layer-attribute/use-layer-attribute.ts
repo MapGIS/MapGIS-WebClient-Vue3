@@ -729,6 +729,7 @@ export const useLayerAttribute = (
               value: imageFormat.toLowerCase()
             })
           })
+          break
         case LayerType.IGSTile:
         default:
           imageFormats.push({
