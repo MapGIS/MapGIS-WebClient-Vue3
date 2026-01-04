@@ -1,4 +1,4 @@
-import { LayerEventType, LayerType } from '@mapgis/webclient-common'
+import { LayerEventType, LayerType, TokenAttachType } from '@mapgis/webclient-common'
 /**
  * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
@@ -355,12 +355,23 @@ export const addLayerByOptions = async (
     tokenAttachType?
     tiledMap?
     tiledImage?
+    headers?
   },
   jump = true
 ) => {
   let newLayer = null
-  const { type, tiledMap, tiledImage } = layerOptions
-
+  const { type, tiledMap, tiledImage, tokenKey, tokenValue, tokenAttachType, headers } = layerOptions
+  if (tokenKey && tokenValue && !headers) {
+    // 问题分析：目前设置tokenAttachType为TokenAttachType.header无效，即设置了，token还是在url上，js层暂未实现
+    // 修改说明：如果设置了tokenAttachType为TokenAttachType.header，则将tokenKey和tokenValue设置到headers中
+    // 修改人：龚跃健-2026-01-04
+    if (tokenAttachType === TokenAttachType.header) {
+      delete layerOptions.tokenAttachType
+      delete layerOptions.tokenKey
+      delete layerOptions.tokenValue
+      layerOptions.headers = { [tokenKey]: tokenValue }
+    }
+  }
   switch (type) {
     // IGServer地图服务
     case LayerType.IGSMapImage:
