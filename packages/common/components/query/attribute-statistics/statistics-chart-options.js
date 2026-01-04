@@ -31,7 +31,7 @@ const chartOptions = (textColor, borderColor) => {
     xAxis: {
       type: 'category',
       axisLabel: {
-        rotate: 60,
+        rotate: 30,
         interval: 0, // 0控制x轴标签全部显示，1控制x轴标签间隔显示
         fontSize: 10,
         fontFamily: '微软雅黑',
