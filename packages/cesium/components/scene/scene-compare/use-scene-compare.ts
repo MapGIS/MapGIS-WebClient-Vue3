@@ -65,7 +65,7 @@ export const useSceneCompare = (
   })
 
   // 参与卷帘的图层对象集
-  let innerLayers
+  let layers
   // 卷帘操控元素
   let sliderElement
   // 卷帘操控元素的class类
@@ -127,11 +127,13 @@ export const useSceneCompare = (
    * @description 移除卷帘视图
    */
   function clearState() {
-    if (innerLayers && innerLayers.length > 0) {
-      for (let i = 0; i < innerLayers.length; i++) {
-        const layer = innerLayers[i]
-        layer.swipeEnabled = false
-        layer.swipeInverse = 0
+    if (layers && layers.length > 0) {
+      for (let i = 0; i < layers.length; i++) {
+        const layer = layers[i]
+        const swipeEnabled = false
+        const swipeInverse = 0
+        const extensionOptions = { ...layer.extensionOptions, swipeEnabled, swipeInverse }
+        layer.extensionOptions = extensionOptions
       }
     }
 
@@ -245,11 +247,17 @@ export const useSceneCompare = (
    * @description 设置已勾选图层的卷帘状态
    */
   function _compareLayers() {
-    innerLayers = layerSelectRef.value.getSelectInnerLayers()
-    for (let i = 0; i < innerLayers.length; i++) {
-      const layer = innerLayers[i]
-      layer.swipeEnabled = true
-      layer.swipeInverse = state.direction === 1 ? 1 : -1
+    layers = layerSelectRef.value.getSelectLayers()
+    for (let i = 0; i < layers.length; i++) {
+      const layer = layers[i]
+      // 问题原因：直接修改innerLayer对象上的属性，如果图层有子图层，设置子图层的显示隐藏后，
+      // innerLayer对象上的属性会被恢复默认值，导致这里设置的卷帘效果失效
+      // 修改说明：改成修改commonLayer对象上的extensionOptions属性
+      // 修改人：龚跃健 2025-12-31
+      const swipeEnabled = true
+      const swipeInverse = state.direction === 1 ? 1 : -1
+      const extensionOptions = { ...layer.extensionOptions, swipeEnabled, swipeInverse }
+      layer.extensionOptions = extensionOptions
     }
   }
 
