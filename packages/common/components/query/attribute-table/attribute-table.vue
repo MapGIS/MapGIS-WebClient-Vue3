@@ -43,7 +43,7 @@
         >
         </mapgis-ui-toolbar-command>
         <mapgis-ui-toolbar-space />
-        <a-dropdown>
+        <a-dropdown :getPopupContainer="() => attributeTableContainerRef">
           <mapgis-ui-toolbar-command
             title=""
             :icon="queryShowStyle.showMode === 'markerHighlight' ? 'mapgis-map-pin' : 'mapgis-area'"
@@ -56,7 +56,7 @@
             </a-menu>
           </template>
         </a-dropdown>
-        <a-dropdown>
+        <a-dropdown :getPopupContainer="() => attributeTableContainerRef">
           <mapgis-ui-toolbar-command title="" icon="mapgis-download" size="small" />
           <template #overlay>
             <a-menu @click="handleExportMenuClick">

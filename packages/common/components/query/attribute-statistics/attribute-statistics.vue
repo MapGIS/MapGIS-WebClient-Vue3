@@ -102,39 +102,57 @@
           <mapgis-ui-iconfont type="mapgis-left" />
         </template>
       </mapgis-ui-group-tab>
-      <div :class="ns.e('result-type')">
-        <a-radio-group v-model:value="statisticsResultShowType" size="small">
-          <a-radio-button value="chart"> 统计图 </a-radio-button>
-          <a-radio-button value="dataView"> 数据视图 </a-radio-button>
-        </a-radio-group>
-        <a-dropdown>
-          <a-button v-if="showStatisticsDataView" shape="circle" size="small">
-            <mapgis-ui-iconfont type="mapgis-download" />
-          </a-button>
-          <template #overlay>
-            <a-menu @click="handleExportMenuClick">
-              <a-menu-item key="json"> 导出为JSON </a-menu-item>
-              <a-menu-item key="csv"> 导出为CSV </a-menu-item>
-            </a-menu>
-          </template>
-        </a-dropdown>
-      </div>
-      <div :class="ns.e('result-content')">
-        <div
-          v-show="showStatisticsChart"
-          id="attributeStatisticsChart"
-          :class="ns.em('result-content', 'chart-container')"
-        ></div>
-        <div v-show="showStatisticsDataView" :class="ns.em('result-content', 'table-container')">
-          <a-table
-            bordered
-            size="small"
-            :pagination="{ size: 'small', showSizeChanger: false, showLessItems: true }"
-            :columns="statisticsResultTableColumns"
-            :data-source="statisticsResultTableData"
-            :scroll="{ y: 150 }"
-          >
-          </a-table>
+      <div :class="ns.e('attributeStatisticsContainer')" ref="attributeStatisticsContainerRef">
+        <div :class="ns.e('result-type')">
+          <a-radio-group v-model:value="statisticsResultShowType" size="small">
+            <a-radio-button value="chart"> 统计图 </a-radio-button>
+            <a-radio-button value="dataView"> 数据视图 </a-radio-button>
+          </a-radio-group>
+          <a-flex gap="small" align="center">
+            <!-- 
+            使用getPopupContainer解决全屏时a-dopdown组件弹窗不显示问题  
+            使用overlayStyle解决将a-dopdown组件限制在父元素内时a-menu组件的内容换行问题以及全屏时a-menu组件的内容显示不全问题
+            -->
+            <a-dropdown
+              :getPopupContainer="() => attributeStatisticsContainerRef"
+              :overlayStyle="isFullscreen ? {} : { whiteSpace: 'nowrap', minWidth: 'auto', maxWidth: 'none' }"
+            >
+              <a-button v-if="showStatisticsDataView" shape="circle" size="small">
+                <mapgis-ui-iconfont type="mapgis-download" />
+              </a-button>
+              <template #overlay>
+                <a-menu @click="handleExportMenuClick">
+                  <a-menu-item key="json"> 导出为JSON </a-menu-item>
+                  <a-menu-item key="csv"> 导出为CSV </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+            <mapgis-ui-toolbar-command
+              :title="isFullscreen ? '取消全屏' : '全屏'"
+              :icon="isFullscreen ? 'mapgis-collapse' : 'mapgis-expand'"
+              size="small"
+              @click="handleToggleScreen"
+            >
+            </mapgis-ui-toolbar-command>
+          </a-flex>
+        </div>
+        <div :class="ns.e('result-content')">
+          <div
+            v-show="showStatisticsChart"
+            id="attributeStatisticsChart"
+            :class="ns.em('result-content', 'chart-container')"
+          ></div>
+          <div v-show="showStatisticsDataView" :class="ns.em('result-content', 'table-container')">
+            <a-table
+              bordered
+              size="small"
+              :pagination="{ size: 'small', showSizeChanger: false, showLessItems: true }"
+              :columns="statisticsResultTableColumns"
+              :data-source="statisticsResultTableData"
+              :scroll="{ y: 150 }"
+            >
+            </a-table>
+          </div>
         </div>
       </div>
     </div>
@@ -158,6 +176,8 @@ const ns = useNamespace('attribute-statistics')
 
 const layerSelectRef = ref()
 
+const attributeStatisticsContainerRef = ref()
+
 const {
   selectedLayerId,
   layerTypes,
@@ -175,6 +195,7 @@ const {
   statisticsFieldTableData,
   showStatisticsResult,
   statisticsResultShowType,
+  isFullscreen,
   statisticsResultTableColumns,
   statisticsResultTableData,
   // 下面是计算属性
@@ -193,8 +214,9 @@ const {
   handleStatisticsFieldsChange,
   handleStatisticsTypeChange,
   handleReturnStatisticsSetting,
-  handleExportMenuClick
-} = useAttributeStatistics(props, emit, layerSelectRef)
+  handleExportMenuClick,
+  handleToggleScreen
+} = useAttributeStatistics(props, emit, layerSelectRef, attributeStatisticsContainerRef)
 
 defineExpose({
   statistics,

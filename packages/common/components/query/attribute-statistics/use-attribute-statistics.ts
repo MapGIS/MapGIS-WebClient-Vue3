@@ -16,6 +16,7 @@ import { useView } from '@mapgis/webclient-vue3-common-hooks'
 import type { LayerService } from '@mapgis/webclient-vue3-common-utils'
 import { findLayerByIdAsync, isSublayer, createLayerService } from '@mapgis/webclient-vue3-common-utils'
 import { generateColorSequence, getCSSVar } from '@mapgis/webclient-vue3-ui-utils'
+import { useFullscreen } from '@vueuse/core'
 import * as echarts from 'echarts'
 import { saveAs } from 'file-saver'
 import json2csv from 'json2csv/dist/json2csv.umd'
@@ -24,9 +25,12 @@ import chartOptions from './statistics-chart-options'
 export const useAttributeStatistics = (
   props: AttributeStatisticsProps,
   emit: SetupContext<AttributeStatisticsEmits>['emit'],
-  layerSelectRef
+  layerSelectRef,
+  attributeStatisticsContainerRef
 ) => {
   const { zondy, map } = useView()
+  const { toggle, isFullscreen } = useFullscreen(attributeStatisticsContainerRef)
+
   const { LayerType, SubLayerType, StatisticType } = zondy.enum
 
   const state = reactive({
@@ -296,6 +300,16 @@ export const useAttributeStatistics = (
     }
   )
 
+  watch(
+    () => isFullscreen.value,
+    () => {
+      // 更新echarts图表
+      if (statisticsChart) {
+        statisticsChart.resize()
+      }
+    }
+  )
+
   // 组件加载完毕事件
   onMounted(() => {
     _init()
@@ -422,6 +436,13 @@ export const useAttributeStatistics = (
         _exportCsv()
         break
     }
+  }
+
+  /**
+   * 全屏切换
+   */
+  function handleToggleScreen() {
+    toggle()
   }
 
   /**
@@ -834,6 +855,7 @@ export const useAttributeStatistics = (
 
   return {
     ...toRefs(state),
+    isFullscreen,
     // 下面是普通数据
     statisticsFieldTableColumn,
     // 下面是计算属性
@@ -852,6 +874,7 @@ export const useAttributeStatistics = (
     handleStatisticsFieldsChange,
     handleStatisticsTypeChange,
     handleReturnStatisticsSetting,
-    handleExportMenuClick
+    handleExportMenuClick,
+    handleToggleScreen
   }
 }
