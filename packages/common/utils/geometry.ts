@@ -9,15 +9,14 @@ const DPI = 96
  */
 export function calcGeometryRange(zondy, geometry) {
   const { GeometryType } = zondy.enum
-  const geometryInfo = geometry.toJSON()
   let range
 
-  switch (geometryInfo.type) {
+  switch (geometry.type) {
     case GeometryType.point:
-      range = point([geometryInfo.coordinates[0], geometryInfo.coordinates[1]])
+      range = point([geometry.coordinates[0], geometry.coordinates[1]])
       break
     case GeometryType.circle:
-      const { xmax, xmin, ymax, ymin } = geometryInfo.extent
+      const { xmax, xmin, ymax, ymin } = geometry.extent
       range = polygon([
         [
           [xmin, ymin],
@@ -31,19 +30,19 @@ export function calcGeometryRange(zondy, geometry) {
     case GeometryType.extent:
       range = polygon([
         [
-          [geometryInfo.xmin, geometryInfo.ymin],
-          [geometryInfo.xmax, geometryInfo.ymin],
-          [geometryInfo.xmax, geometryInfo.ymax],
-          [geometryInfo.xmin, geometryInfo.ymax],
-          [geometryInfo.xmin, geometryInfo.ymin]
+          [geometry.xmin, geometry.ymin],
+          [geometry.xmax, geometry.ymin],
+          [geometry.xmax, geometry.ymax],
+          [geometry.xmin, geometry.ymax],
+          [geometry.xmin, geometry.ymin]
         ]
       ])
       break
     case GeometryType.lineString:
-      range = lineString(geometryInfo.coordinates.map(point => [point[0], point[1]]))
+      range = lineString(geometry.coordinates.map(point => [point[0], point[1]]))
       break
     case GeometryType.polygon:
-      range = polygon(geometryInfo.coordinates.map(point => point))
+      range = polygon(geometry.coordinates.map(point => point))
       break
     default:
       break
