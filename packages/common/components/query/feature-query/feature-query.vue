@@ -62,7 +62,7 @@
           <a-input-number v-model:value="bufferDistance" :min="1" :step="1" />
         </a-form-item>
         <a-form-item label="缓冲单位">
-          <a-select v-model:value="bufferUnit" :options="unitArrayOptions"></a-select>
+          <a-select v-model:value="bufferUnit" :options="unitArrayOptions" @change="handleBufferUnitChange"></a-select>
         </a-form-item>
       </template>
       <slot name="config"></slot>
@@ -131,6 +131,7 @@ const {
   getAttributeTableMaxHeight,
   destroyAttributeTable,
   handleQueryClick,
+  handleBufferUnitChange,
   updateActiveQueryItem,
   updateGeometry,
   query,
