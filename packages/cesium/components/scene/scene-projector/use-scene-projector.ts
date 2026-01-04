@@ -922,10 +922,10 @@ export const useSceneProjector = (
       case 'rectangle':
         // 获取绘制完成后的坐标
         geometry = await asyncDrawWrapper(addRectangle)
-        const { xmin, ymin, xmax, ymax } = geometry
+        const { xmin, ymin, xmax, ymax, zmin, zmax } = geometry
         state.drawCoords = [
-          [xmin, ymin],
-          [xmax, ymax]
+          [xmin, ymin, zmin],
+          [xmax, ymax, zmax]
         ]
         break
       case 'polygon':
