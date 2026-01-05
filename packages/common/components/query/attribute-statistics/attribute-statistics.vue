@@ -43,7 +43,7 @@
           </a-select>
         </a-form-item>
         <a-form-item v-if="showRangeNum" label="分段数">
-          <a-input-number placeholder="请输入分段数" v-model:value="rangeNum" />
+          <a-input-number placeholder="请输入分段数" v-model:value="rangeNum" :min="1" />
         </a-form-item>
         <a-form-item label="统计字段">
           <a-select
@@ -104,7 +104,11 @@
       </mapgis-ui-group-tab>
       <div :class="ns.e('attributeStatisticsContainer')" ref="attributeStatisticsContainerRef">
         <div :class="ns.e('result-type')">
-          <a-radio-group v-model:value="statisticsResultShowType" size="small">
+          <a-radio-group
+            v-model:value="statisticsResultShowType"
+            size="small"
+            @change="handleStatisticsResultShowTypeChange"
+          >
             <a-radio-button value="chart"> 统计图 </a-radio-button>
             <a-radio-button value="dataView"> 数据视图 </a-radio-button>
           </a-radio-group>
@@ -140,7 +144,12 @@
           <div
             v-show="showStatisticsChart"
             id="attributeStatisticsChart"
-            :class="ns.em('result-content', 'chart-container')"
+            :class="[
+              ns.e('result-content'),
+              isFullscreen
+                ? ns.em('result-content', 'chart-container-fullscreen')
+                : ns.em('result-content', 'chart-container')
+            ]"
           ></div>
           <div v-show="showStatisticsDataView" :class="ns.em('result-content', 'table-container')">
             <a-table
@@ -149,7 +158,7 @@
               :pagination="{ size: 'small', showSizeChanger: false, showLessItems: true }"
               :columns="statisticsResultTableColumns"
               :data-source="statisticsResultTableData"
-              :scroll="{ y: 150 }"
+              :scroll="{ y: isFullscreen ? '100vh' : 150 }"
             >
             </a-table>
           </div>
@@ -214,6 +223,7 @@ const {
   handleStatisticsFieldsChange,
   handleStatisticsTypeChange,
   handleReturnStatisticsSetting,
+  handleStatisticsResultShowTypeChange,
   handleExportMenuClick,
   handleToggleScreen
 } = useAttributeStatistics(props, emit, layerSelectRef, attributeStatisticsContainerRef)

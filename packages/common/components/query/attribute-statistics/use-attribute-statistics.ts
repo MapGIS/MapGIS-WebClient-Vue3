@@ -134,6 +134,10 @@ export const useAttributeStatistics = (
   let layerService: LayerService
   // 统计结果图表
   let statisticsChart = null
+  // 展示dataZoom滑动条的临界值
+  const showDataZoomCount = 10
+  // 非全屏模式下echarts图的配置项
+  let echartsOptions
 
   // 统计字段信息表头
   const statisticsFieldTableColumn = [
@@ -304,9 +308,20 @@ export const useAttributeStatistics = (
     () => isFullscreen.value,
     () => {
       // 更新echarts图表
-      if (statisticsChart) {
-        statisticsChart.resize()
-      }
+      nextTick(() => {
+        // nextTick执行完后调用resize方法时，图表的高度并没有达到css样式中设置的高度，需要setTimeout一下
+        setTimeout(() => {
+          if (statisticsChart) {
+            // 有dataZoom的图表才进行计算
+            if (_hasDataZoom()) {
+              const option = _getSattisticsChartOption()
+              statisticsChart.setOption(option)
+            }
+
+            statisticsChart.resize()
+          }
+        }, 100)
+      })
     }
   )
 
@@ -421,6 +436,22 @@ export const useAttributeStatistics = (
     // 统计显示切换到图表
     state.statisticsResultShowType = 'chart'
     state.showStatisticsResult = false
+    echartsOptions = null
+  }
+
+  /**
+   * 统计结果展示类型变化事件
+   * @param e event事件
+   */
+  function handleStatisticsResultShowTypeChange(e) {
+    // 统计类型切换后容易出现统计图不显示问题，重新执行echarts图的resize事件
+    if (e.target.value === 'chart') {
+      nextTick(() => {
+        setTimeout(() => {
+          statisticsChart && statisticsChart.resize()
+        }, 100)
+      })
+    }
   }
 
   /**
@@ -442,7 +473,50 @@ export const useAttributeStatistics = (
    * 全屏切换
    */
   function handleToggleScreen() {
+    // 非全屏模式下记录echarts图的配置信息，用于退出全屏时进行还原
+    if (!isFullscreen.value && statisticsChart) {
+      echartsOptions = statisticsChart.getOption()
+    }
     toggle()
+  }
+
+  function _hasDataZoom() {
+    if (statisticsChart) {
+      return statisticsChart.getOption().dataZoom.length
+    }
+  }
+  /**
+   * 获取统计图配置项
+   * @returns echarts统计图配置项
+   */
+  function _getSattisticsChartOption() {
+    if (isFullscreen.value) {
+      const option = statisticsChart.getOption()
+      _calcDataZoom(option)
+      return option
+    } else {
+      return echartsOptions
+    }
+  }
+
+  /**
+   * 计算统计图配置项的dataZoom
+   * @param option 统计图配置项
+   */
+  function _calcDataZoom(option) {
+    const { dataZoom, xAxis } = option
+
+    // 获取x轴展示数据长度
+    const xAxisLength = xAxis[0].data.length
+
+    // x轴每个刻度占的百分比
+    const percentagePerPoint = 100 / xAxisLength
+    // 显示showDataZoomCount(10)个数据点（从末尾往前）
+    const end = 100
+    const start = Math.max(0, 100 - percentagePerPoint * showDataZoomCount)
+
+    dataZoom[0].start = start
+    dataZoom[0].end = end
   }
 
   /**
@@ -759,7 +833,7 @@ export const useAttributeStatistics = (
       statisticsChartOptions.legend.data = state.statisticsFields.map(statisticsField =>
         _getFieldDisplayName(statisticsField)
       )
-      if (keys.length > 10) {
+      if (keys.length > showDataZoomCount) {
         statisticsChartOptions.dataZoom = [
           {
             type: 'slider',
@@ -874,6 +948,7 @@ export const useAttributeStatistics = (
     handleStatisticsFieldsChange,
     handleStatisticsTypeChange,
     handleReturnStatisticsSetting,
+    handleStatisticsResultShowTypeChange,
     handleExportMenuClick,
     handleToggleScreen
   }
