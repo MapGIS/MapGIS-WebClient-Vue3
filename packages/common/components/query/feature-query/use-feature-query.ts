@@ -42,7 +42,7 @@ export const useFeatureQuery = (
 
   const { Feature } = zondy
   const { LayerType, SubLayerType, GeometryType } = zondy.enum
-  const { Projection } = zondy.geometry
+  const { Projection, GeometryEngine } = zondy.geometry
 
   const {
     getGraphicsLayer,
@@ -113,6 +113,9 @@ export const useFeatureQuery = (
 
   // 前一个绘制要素的id
   let preFeatureId
+
+  // 绘制点和线时显示的缓冲区范围要素
+  let bufferedPolygonFeature
 
   const defaultStyle = {
     ...defaultQueryDrawStyle
@@ -297,6 +300,14 @@ export const useFeatureQuery = (
   }
 
   /**
+   * 缓冲单位变化事件
+   */
+  function handleBufferUnitChange() {
+    // 重置缓冲距离为props中的缓冲距离值
+    state.bufferDistance = props.bufferDistance
+  }
+
+  /**
    * 组件初始化
    */
   function _init() {
@@ -331,6 +342,9 @@ export const useFeatureQuery = (
       if (preFeature) {
         graphicsLayer.remove(preFeature)
       }
+
+      // 移除缓冲区要素
+      _removeBufferedPolygon()
     }
   }
 
@@ -344,6 +358,10 @@ export const useFeatureQuery = (
       // 激活绘制工具进行绘制
       shallowState.geometry = await asyncDrawWrapper(draw)
       preFeatureId = shallowState.geometry.id
+
+      // 先移除缓冲区要素
+      _removeBufferedPolygon()
+      _addBufferedPolygon(draw)
     }
 
     // 不显示查询区域，则移除绘制内容
@@ -365,10 +383,14 @@ export const useFeatureQuery = (
         if (preFeature) {
           graphicsLayer.remove(preFeature)
         }
+        _removeBufferedPolygon()
       } else {
         shallowState.geometry = await asyncDrawWrapper(draw, _handleFirstPoint)
       }
+
       preFeatureId = shallowState.geometry.id
+
+      _addBufferedPolygon(draw)
       // 再次开启量算
       _startQueryDrawing(draw, true)
     } else {
@@ -540,6 +562,27 @@ export const useFeatureQuery = (
    */
   function _showQueryGeometry() {
     const { geometry } = shallowState
+
+    const symbol = _getSymbol(geometry)
+    if (symbol) {
+      // 添加
+      getGraphicsLayer().add(
+        new Feature({
+          // 几何
+          geometry,
+          // 样式
+          symbol
+        })
+      )
+    }
+  }
+
+  /**
+   * 根据几何范围对象获取对应几何类型的symbol对象
+   * @param geometry 几何范围对象
+   * @returns 几何范围类型的symbol对象
+   */
+  function _getSymbol(geometry) {
     const sketchStyle = _createSketchStyle()
     let symbol
 
@@ -563,16 +606,57 @@ export const useFeatureQuery = (
       }
     }
 
-    if (symbol) {
-      // 添加
-      getGraphicsLayer().add(
-        new Feature({
-          // 几何
-          geometry,
-          // 样式
-          symbol
-        })
-      )
+    return symbol
+  }
+
+  /**
+   * 获取缓冲距离 单位:米
+   * @param geometry 几何范围对象
+   * @returns 缓冲距离
+   */
+  function _getDistanceForMeters(geometry) {
+    const { getMetersPerSpatialReference } = zondy.util
+    const distance = calcBufferDistance(zondy, viewState, geometry, state.bufferDistance, state.bufferUnit)
+    // 将坐标系单位的缓冲距离转换成米
+    const metersPerCoordinateUnit = getMetersPerSpatialReference(geometry.spatialReference)
+
+    return distance * metersPerCoordinateUnit
+  }
+
+  /**
+   * 添加缓冲范围要素
+   * @param draw 绘制类型
+   */
+  function _addBufferedPolygon(draw) {
+    if (addPoint === draw || addPolyline === draw) {
+      const graphicsLayer = getGraphicsLayer()
+
+      // 获取缓冲距离
+      const distance = _getDistanceForMeters(shallowState.geometry)
+      // 生成缓冲距离几何范围
+      const bufferedPolygon = GeometryEngine.buffer(shallowState.geometry, distance)
+
+      // 获取Symbol样式
+      const bufferedPolygonSymbol = _getSymbol(bufferedPolygon)
+      // 构建feature对象
+      bufferedPolygonFeature = new Feature({
+        // 几何
+        geometry: bufferedPolygon,
+        // 样式
+        symbol: bufferedPolygonSymbol
+      })
+      graphicsLayer.add(bufferedPolygonFeature)
+    }
+  }
+
+  /**
+   * 移除缓冲范围要素
+   */
+  function _removeBufferedPolygon() {
+    if (bufferedPolygonFeature) {
+      const graphicsLayer = getGraphicsLayer()
+      graphicsLayer.remove(bufferedPolygonFeature)
+      bufferedPolygonFeature = null
     }
   }
 
@@ -627,6 +711,7 @@ export const useFeatureQuery = (
     updateGeometry,
     query,
     clearState,
-    handleQueryClick
+    handleQueryClick,
+    handleBufferUnitChange
   }
 }
