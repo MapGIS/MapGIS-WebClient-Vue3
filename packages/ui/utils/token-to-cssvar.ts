@@ -175,11 +175,7 @@ export function registerTokenToCSSVar(token: GlobalToken, targetElement: HTMLEle
       // 使用该唯一标识创建CSS规则，应用到元素及其子元素
       const cssWithSelector = `[data-mapgis-theme-id="${elementId}"] {${cssList.join('\n')}}`
       // 使用 updateCSS 函数更新样式，为指定元素创建主题
-      const container =
-        (targetElement.getRootNode() as HTMLElement)?.tagName === 'HTML'
-          ? document.head
-          : (targetElement.getRootNode() as HTMLElement) || document.head
-      updateCSS(cssWithSelector, `${elementId}-theme`, { attachTo: container })
+      updateCSS(cssWithSelector, `${elementId}-theme`)
     } else {
       // 应用到 root
       updateCSS(`:root {${cssList.join('\n')}}`, `${dynamicStyleMark}-dynamic-theme`)
