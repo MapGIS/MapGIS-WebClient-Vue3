@@ -155,7 +155,7 @@ function updateCSS(css: string, key: string, option: Options = {}) {
   return newNode
 }
 
-export function registerTokenToCSSVar(token: GlobalToken) {
+export function registerTokenToCSSVar(token: GlobalToken, targetElement: HTMLElement | null = null) {
   const variables: Record<string, any> = {}
   if (!token) return
 
@@ -165,6 +165,24 @@ export function registerTokenToCSSVar(token: GlobalToken) {
   }
   const cssList = Object.keys(variables).map(key => `${key}: ${variables[key]};`)
   if (canUseDom()) {
-    updateCSS(`:root {${cssList.join('\n')}}`, `${dynamicStyleMark}-dynamic-theme`)
+    if (targetElement) {
+      // 为指定元素生成唯一标识，以便应用CSS变量
+      const elementId =
+        targetElement.getAttribute('data-mapgis-theme-id') ||
+        `${dynamicStyleMark}-${Math.floor(Math.random() * 1000000)}`
+      targetElement.setAttribute('data-mapgis-theme-id', elementId)
+
+      // 使用该唯一标识创建CSS规则，应用到元素及其子元素
+      const cssWithSelector = `[data-mapgis-theme-id="${elementId}"] {${cssList.join('\n')}}`
+      // 使用 updateCSS 函数更新样式，为指定元素创建主题
+      const container =
+        (targetElement.getRootNode() as HTMLElement)?.tagName === 'HTML'
+          ? document.head
+          : (targetElement.getRootNode() as HTMLElement) || document.head
+      updateCSS(cssWithSelector, `${elementId}-theme`, { attachTo: container })
+    } else {
+      // 应用到 root
+      updateCSS(`:root {${cssList.join('\n')}}`, `${dynamicStyleMark}-dynamic-theme`)
+    }
   }
 }
