@@ -21,6 +21,8 @@ export * from './service/service-select'
 export * from './service/add-data'
 // 🛑🛑🛑 AUTO_EXPORT_PLACEHOLDER - DO NOT DELETE OR MODIFY 🛑🛑🛑
 
+export { addLayerByOptions } from '@mapgis/webclient-vue3-common-utils'
+
 import MapGISCommonComponents from './components'
 
 export * from './components'

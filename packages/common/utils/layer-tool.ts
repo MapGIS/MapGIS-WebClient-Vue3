@@ -1,4 +1,66 @@
 import { LayerEventType, LayerType, TokenAttachType } from '@mapgis/webclient-common'
+import { ServiceType } from './layer-type'
+
+/**
+ * 从 ServiceType 枚举动态生成服务类型匹配正则表达式
+ * 按长度降序排序，确保更长的模式（如 arcgis/MapServer）优先匹配
+ */
+function buildServiceTypeRegex(): RegExp {
+  const serviceTypes = Object.values(ServiceType)
+
+  // 分离 ArcGIS 类型和普通类型
+  const arcgisTypes: string[] = []
+  const normalTypes: string[] = []
+
+  serviceTypes.forEach(type => {
+    if (type.includes('/')) {
+      // ArcGIS 类型：arcgis/MapServer -> 提取 MapServer 部分用于匹配
+      const baseType = type.split('/').pop()!
+      if (!arcgisTypes.includes(baseType)) {
+        arcgisTypes.push(baseType)
+      }
+    } else {
+      // 普通类型
+      normalTypes.push(type)
+    }
+  })
+
+  // 按长度降序排序，确保更长的模式优先匹配
+  normalTypes.sort((a, b) => b.length - a.length)
+  arcgisTypes.sort((a, b) => b.length - a.length)
+
+  // 构建正则：先匹配 ArcGIS 类型（/arcgis/MapServer），再匹配普通类型（/MapServer）
+  const patterns: string[] = []
+
+  if (arcgisTypes.length > 0) {
+    // 转义特殊字符并构建 ArcGIS 匹配模式
+    const escapedArcgisTypes = arcgisTypes.map(type => escapeRegex(type)).join('|')
+    patterns.push(`arcgis/(?:${escapedArcgisTypes})`)
+  }
+
+  if (normalTypes.length > 0) {
+    // 转义特殊字符并构建普通类型匹配模式
+    const escapedNormalTypes = normalTypes.map(type => escapeRegex(type)).join('|')
+    patterns.push(escapedNormalTypes)
+  }
+
+  // 组合所有模式，按长度降序（长的在前）
+  const combinedPattern = patterns.join('|')
+  return new RegExp(`/(?:${combinedPattern})(?:/|$)`, 'i')
+}
+
+/**
+ * 转义正则表达式中的特殊字符
+ */
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * 服务类型匹配正则表达式（动态生成，按长度优先匹配）
+ */
+const SERVICE_TYPE_REGEX = buildServiceTypeRegex()
+
 /**
  * 根据图层ID获取common图层对象，同步方法，若图层未加载完毕，则无法找到图层，如果传了sublayerId，则返回的是子图层对象，没传则返回图层对象，没找到返回空对象
  * @param {Object} options 查询参数
@@ -336,6 +398,61 @@ export const clearTerrain = map => {
 }
 
 /**
+ * 尝试从完整 URL 或单纯路径中识别服务类型
+ * 使用统一正则匹配，按长度优先匹配（更长的模式优先）
+ * 注意：只能识别 ServiceType 枚举中的类型，无法识别其他类型
+ */
+export function detectServiceType(target: string): ServiceType | '' {
+  if (!target) {
+    return ''
+  }
+
+  const path = safeExtractPathname(target)
+
+  if (!path) {
+    return ''
+  }
+
+  const match = path.match(SERVICE_TYPE_REGEX)
+  if (!match) {
+    return ''
+  }
+
+  // 提取匹配到的服务类型字符串（去除前后的斜杠）
+  const matchedSegment = match[0].replace(/^\/|\/$/g, '')
+
+  // 判断是否是 ArcGIS 类型（包含 arcgis/ 前缀）
+  if (matchedSegment.startsWith('arcgis/')) {
+    // ArcGIS 类型：arcgis/MapServer -> 查找枚举值 arcgis/MapServer
+    const enumValue = Object.values(ServiceType).find(value => value === matchedSegment) as ServiceType | undefined
+    return enumValue || ''
+  } else {
+    // 普通类型：MapServer -> 查找枚举值 MapServer
+    const enumValue = Object.values(ServiceType).find(value => value === matchedSegment && !value.includes('/')) as
+      | ServiceType
+      | undefined
+    return enumValue || ''
+  }
+}
+
+/**
+ * 容错处理路径解析，兼容相对路径和非 URL 字符串
+ */
+function safeExtractPathname(target: string): string {
+  try {
+    const parsed = new URL(target)
+    return parsed.pathname
+  } catch (error) {
+    // target 可能是一个 path
+    if (target.startsWith('http://') || target.startsWith('https://')) {
+      return ''
+    }
+
+    return target
+  }
+}
+
+/**
  * 添加图层
  * @param {object} zondy zondy命名空间，必填
  * @param {object} view 3D场景/地图视图对象，必填
@@ -348,7 +465,7 @@ export const addLayerByOptions = async (
   view,
   map,
   layerOptions: {
-    type
+    type?
     url
     tokenKey?
     tokenValue?
@@ -360,7 +477,13 @@ export const addLayerByOptions = async (
   jump = true
 ) => {
   let newLayer = null
-  const { type, tiledMap, tiledImage, tokenKey, tokenValue, tokenAttachType, headers } = layerOptions
+  const { tiledMap, tiledImage, tokenKey, tokenValue, tokenAttachType, headers } = layerOptions
+  let { type } = layerOptions
+
+  if (!type) {
+    type = detectServiceType(layerOptions.url)
+  }
+
   if (tokenKey && tokenValue && !headers) {
     // 问题分析：目前设置tokenAttachType为TokenAttachType.header无效，即设置了，token还是在url上，js层暂未实现
     // 修改说明：如果设置了tokenAttachType为TokenAttachType.header，则将tokenKey和tokenValue设置到headers中
@@ -372,6 +495,7 @@ export const addLayerByOptions = async (
       layerOptions.headers = { [tokenKey]: tokenValue }
     }
   }
+
   switch (type) {
     // IGServer地图服务
     case LayerType.IGSMapImage:

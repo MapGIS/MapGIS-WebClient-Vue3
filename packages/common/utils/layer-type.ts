@@ -1,5 +1,23 @@
 import { LayerType, SubLayerType } from '@mapgis/webclient-common'
 
+export enum ServiceType {
+  MapServer = 'MapServer',
+  TileServer = 'TileServer',
+  VectorTileServer = 'VectorTileServer',
+  ImageServer = 'ImageServer',
+  FeatureServer = 'FeatureServer',
+  WMSServer = 'WMSServer',
+  WMTSServer = 'WMTSServer',
+  WFSServer = 'WFSServer',
+  WCSServer = 'WCSServer',
+  ArcGISMapServer = 'arcgis/MapServer',
+  ArcGISVectorTileServer = 'arcgis/VectorTileServer',
+  SceneServer = 'SceneServer',
+  M3dServer = 'M3dServer',
+  _3DTilesServer = '3DTilesServer',
+  TerrainServer = 'TerrainServer'
+}
+
 /**
  * @description M3D模型缓存图层
  */
