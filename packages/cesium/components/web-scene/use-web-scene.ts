@@ -1,4 +1,4 @@
-import { ref, watch, provide, onMounted, markRaw, shallowRef } from 'vue'
+import { ref, watch, provide, onMounted, onUnmounted, markRaw, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebSceneProps, WebSceneEmits } from './types'
 import { zondy, Point } from '@mapgis/webclient-common'
@@ -86,6 +86,12 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
       })
     } else {
       init()
+    }
+  })
+
+  onUnmounted(() => {
+    if (sceneViewCesium) {
+      sceneViewCesium.destroy()
     }
   })
 

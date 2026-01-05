@@ -1,4 +1,4 @@
-import { ref, watch, provide, onMounted, shallowRef } from 'vue'
+import { ref, watch, provide, onMounted, onUnmounted, shallowRef } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
 import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
@@ -80,6 +80,12 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
 
   onMounted(() => {
     init()
+  })
+
+  onUnmounted(() => {
+    if (mapViewMapboxgl) {
+      mapViewMapboxgl.destroy()
+    }
   })
 
   function init() {
