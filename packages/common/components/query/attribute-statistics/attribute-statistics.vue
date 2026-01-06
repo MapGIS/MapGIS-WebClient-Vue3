@@ -102,7 +102,13 @@
           <mapgis-ui-iconfont type="mapgis-left" />
         </template>
       </mapgis-ui-group-tab>
-      <div :class="ns.e('attributeStatisticsContainer')" ref="attributeStatisticsContainerRef">
+      <div
+        :class="[
+          ns.e('attributeStatisticsContainer'),
+          isFullscreen && ns.em('attributeStatisticsContainer', 'fullscreen')
+        ]"
+        ref="attributeStatisticsContainerRef"
+      >
         <div :class="ns.e('result-type')">
           <a-radio-group
             v-model:value="statisticsResultShowType"
