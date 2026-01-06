@@ -18,7 +18,7 @@ const chartOptions = (textColor, borderColor) => {
     },
     grid: {
       top: 30,
-      left: 40,
+      left: 50,
       bottom: 80,
       right: 10
     },
