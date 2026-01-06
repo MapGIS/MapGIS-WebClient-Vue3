@@ -147,7 +147,7 @@ export const useLayerAttribute = (
   ]
 
   // 瓦片显示模式择项
-  // todo: Common@17.7.25库的TileDisplayMode枚举未导出，导出后此处value值使用枚举替代
+  // todo: Common@17.7.26库的TileDisplayMode枚举未导出，导出后此处value值使用枚举替代
   const tileDisplayModeOptions = [
     {
       key: '瓦片拉伸',
