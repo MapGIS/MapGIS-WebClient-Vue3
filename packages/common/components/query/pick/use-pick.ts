@@ -288,6 +288,10 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           !['Group', 'Group Layer'].includes(layer.originLayerType)) ||
         [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSImage, LayerType.IGSFeature].includes(layer.type)
       ) {
+        // 先判断图层是否可见
+        if (!layer.visible) {
+          return false
+        }
         // 由于hitTest支持FeatureLayer，所以对于LayerType.IGSFeature，如果它在map则不需要再进行查询
         if (layer.type === LayerType.IGSFeature && map.findLayerById(layer.id)) {
           return false
@@ -341,7 +345,8 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
     const subLayersInExtent = queryLayersInExtent.filter(
       layer =>
         [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub].includes(layer.type) &&
-        !['Group', 'Group Layer'].includes(layer.originLayerType)
+        !['Group', 'Group Layer'].includes(layer.originLayerType) &&
+        layer.visible
     )
     const sublayerServiceCacheId = _buildSublayerServiceCache(subLayersInExtent)
 
@@ -512,7 +517,7 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    * 传出能够进行拾取的图层
    */
   function _emitPickLayers() {
-    const allPickLayers = map.layers.items.filter(layer => defaultLayerTypes.includes(layer.type))
+    const allPickLayers = map.layers.items.filter(layer => defaultLayerTypes.includes(layer.type) && layer.visible)
 
     // 如果没有传入拾取图层则使用地图视图上能够进行拾取的图层
     if (!props.pickLayers && !props.pickLayerIds) {
@@ -530,15 +535,57 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
   function _buildLayerServiceCache(layers) {
     layers.forEach(layer => {
       // 获取子图层, IGS影像图层无allSublayers属性
-      const sublayers = layer.allSublayers
-        ? layer.allSublayers.items.filter(layer => !['Group', 'Group Layer'].includes(layer.originLayerType))
-        : []
+      const sublayers = layer.allSublayers ? _getVisbleSublayers(layer.allSublayers.items) : []
 
       _buildOrCreateLayerService(
         layer,
-        sublayers.map(item => item.id)
+        sublayers.filter(item => item.visible).map(item => item.id),
+        true
       )
     })
+  }
+
+  /**
+   * 获取图层可见状态的子图层列表
+   * @param allSublayers 子图层列表
+   * @returns 可见状态的子图层列表
+   */
+  function _getVisbleSublayers(allSublayers) {
+    // 先过滤隐藏的子图层
+    let visibleSublayers = allSublayers.filter(
+      item => item.visible && !['Group', 'Group Layer'].includes(item.originLayerType)
+    )
+    // 找到组图层，根据组图层的状态过滤组图层下的子图层
+    const groupLayers = allSublayers.filter(
+      item => ['Group', 'Group Layer'].includes(item.originLayerType) && !item.visible
+    )
+    if (groupLayers.length) {
+      groupLayers.forEach(item => {
+        visibleSublayers = visibleSublayers.filter(sublayer => {
+          return !_checkParentLayerIsTargetLayer(sublayer, item)
+        })
+      })
+    }
+
+    return visibleSublayers
+  }
+
+  /**
+   * 判断layer对象的父级图层是否是目标layer对象
+   * @param layer layer对象
+   * @param targetLayer 目标layer对象
+   * @returns true/false
+   */
+  function _checkParentLayerIsTargetLayer(layer, targetLayer) {
+    if (layer?.parent?.id === targetLayer.id) {
+      return true
+    }
+
+    if (layer?.parent?.parent) {
+      return _checkParentLayerIsTargetLayer(layer.parent, targetLayer)
+    } else {
+      return false
+    }
   }
 
   /**
@@ -569,13 +616,14 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    * 创建图层服务缓存
    * @param layer 图层对象
    * @param sublayerIds 子图层id数组
+   * @param useCurrentSublayerIds 是否使用当前子图层id数组
    */
-  function _buildOrCreateLayerService(layer, sublayerIds) {
+  function _buildOrCreateLayerService(layer, sublayerIds, useCurrentSublayerIds = false) {
     // 不存在则构建图层服务对象
     if (!layerServiceCache[layer.id]) {
       _buildLayerService(layer, sublayerIds)
     } else {
-      _updateLayerService(layer, sublayerIds)
+      _updateLayerService(layer, sublayerIds, useCurrentSublayerIds)
     }
   }
 
@@ -697,31 +745,40 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
    * 更新图层的layerService对象
    * @param layer 图层对象
    * @param sublayerIds 子图层id数组
+   * @param useCurrentSublayerIds 是否使用当前子图层id数组
    */
-  function _updateLayerService(layer, sublayerIds) {
+  function _updateLayerService(layer, sublayerIds, useCurrentSublayerIds) {
     const layerType = layer.type
     switch (layerType) {
       case LayerType.IGSMapImage:
       case LayerType.ArcGISMapImage:
         // 如果存在则更新layerQueryOptions中的layerDefs属性
         const { layerQueryOptions } = layerServiceCache[layer.id]
-        // 如果sublayerIds中有新增的子图层id，在layerDefs中添加
-        const updateLayerIds = layerQueryOptions.layerDefs
-          ? sublayerIds.filter(item => !layerQueryOptions.layerDefs.find(layerDef => layerDef.layerId === item))
-          : sublayerIds
-        if (updateLayerIds.length) {
-          if (layerQueryOptions.layerDefs) {
-            layerQueryOptions.layerDefs.push(
-              ...updateLayerIds.map(item => {
+        // 每次拾取图层会更新layerservice中的layerDefs对象，只需要考虑新增的子图层id，在layerDefs中添加即可
+        if (useCurrentSublayerIds) {
+          layerQueryOptions.layerDefs = sublayerIds.map(item => {
+            return { layerId: item }
+          })
+        } else {
+          // 如果sublayerIds中有新增的子图层id，在layerDefs中添加
+          const updateLayerIds = layerQueryOptions.layerDefs
+            ? sublayerIds.filter(item => !layerQueryOptions.layerDefs.find(layerDef => layerDef.layerId === item))
+            : sublayerIds
+          if (updateLayerIds.length) {
+            if (layerQueryOptions.layerDefs) {
+              layerQueryOptions.layerDefs.push(
+                ...updateLayerIds.map(item => {
+                  return { layerId: item }
+                })
+              )
+            } else {
+              layerQueryOptions.layerDefs = updateLayerIds.map(item => {
                 return { layerId: item }
               })
-            )
-          } else {
-            layerQueryOptions.layerDefs = updateLayerIds.map(item => {
-              return { layerId: item }
-            })
+            }
           }
         }
+
         break
       case LayerType.IGSFeature:
       case LayerType.IGSImage:
