@@ -85,6 +85,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   onUnmounted(() => {
     if (mapViewMapboxgl) {
       mapViewMapboxgl.destroy()
+      mapViewMapboxgl = null
     }
   })
 

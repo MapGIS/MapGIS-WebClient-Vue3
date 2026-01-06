@@ -1,4 +1,4 @@
-import { ref, watch, provide, onMounted, onUnmounted, shallowRef } from 'vue'
+import { ref, watch, provide, onMounted, onUnmounted, shallowRef, useAttrs } from 'vue'
 import type { SetupContext } from 'vue'
 import type { WebMapProps, WebMapEmits } from './types'
 import { zondy, Point, ViewEventType } from '@mapgis/webclient-common'
@@ -9,6 +9,7 @@ import '@mapgis/leaflet/dist/leaflet.css'
 
 export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['emit']) => {
   const { createStatusbar } = useStatusbar()
+  const attrs = useAttrs()
 
   const initialized = ref(false)
   const selfCenter = ref<Point>(undefined)
@@ -85,6 +86,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
   onUnmounted(() => {
     if (mapViewLeaflet) {
       mapViewLeaflet.destroy()
+      mapViewLeaflet = null
     }
   })
 
@@ -92,6 +94,7 @@ export const useWebMap = (props: WebMapProps, emit: SetupContext<WebMapEmits>['e
     mapViewLeaflet = new MapViewLeaflet({
       zoomControl: false,
       ...props,
+      ...attrs,
       map: props.map,
       center: selfCenter.value,
       viewId: props.viewId

@@ -92,6 +92,7 @@ export const useWebScene = (props: WebSceneProps, emit: SetupContext<WebSceneEmi
   onUnmounted(() => {
     if (sceneViewCesium) {
       sceneViewCesium.destroy()
+      sceneViewCesium = null
     }
   })
 
