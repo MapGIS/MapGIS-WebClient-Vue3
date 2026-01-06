@@ -17,20 +17,70 @@ export const useLayers = (view: any) => {
 
   onMounted(() => {
     // 监听图层删除完毕事件
-    view.on(LayerEventType.layerViewRemove, handleLayerChange)
+    view.on(LayerEventType.layerViewRemove, handleLayerCreateOrRemove)
+    // 监听图层更新事件
+    view.on(LayerEventType.layerUpdate, handleLayerUpdate)
     // 监听图层视图创建完毕事件
-    view.on(LayerEventType.layerViewCreated, handleLayerChange)
+    view.on(LayerEventType.layerViewCreated, handleLayerCreateOrRemove)
   })
 
   onUnmounted(() => {
-    view.off(LayerEventType.layerViewRemove, handleLayerChange)
-    view.off(LayerEventType.layerViewCreated, handleLayerChange)
+    view.off(LayerEventType.layerViewRemove, handleLayerCreateOrRemove)
+    view.off(LayerEventType.layerUpdate, handleLayerUpdate)
+    view.off(LayerEventType.layerViewCreated, handleLayerCreateOrRemove)
   })
 
   function handleLayerChange() {
     // 图层改变事件
     allLayers = map.layers.items
     layerList.value = _filterLayerList()
+  }
+
+  function handleLayerCreateOrRemove(e) {
+    const { sourceTarget } = e
+
+    // view.overlays记录临时创建图层，如草图编辑中的graphicLayer，不被图层管理组件进行管理
+    // 由临时图层创建产生的事件不触发更新事件
+    const eventInOverlays = _checkSourceTargetInOverlays(sourceTarget)
+    if (!eventInOverlays) {
+      handleLayerChange()
+    }
+  }
+
+  function handleLayerUpdate(e) {
+    const { layer, sourceTarget, updateContent } = e
+
+    let updateLayer
+
+    // 包含子图层属性更新和图层属性更新
+    if (Array.isArray(updateContent)) {
+      for (let i = 0; i < updateContent.length; i++) {
+        // 由临时图层创建产生的更新事件不触发更新
+        if (!_checkSourceTargetInOverlays(sourceTarget)) {
+          const updateDetail = updateContent[i]
+
+          const { name, type } = updateDetail
+
+          // 判断是子图层属性更新还是图层属性更新
+          if (type === 'sublayer-update-content') {
+            // 子图层属性更新
+            // 父图层处于隐藏状态下子图层的显示隐藏不再触发更新
+            if (name === 'visible' && layer.visible) {
+              updateLayer = true
+            }
+          } else {
+            // 图层属性更新
+            if (name === 'visible') {
+              updateLayer = true
+            }
+          }
+        }
+      }
+    }
+
+    if (updateLayer) {
+      handleLayerChange()
+    }
   }
 
   /**
@@ -88,6 +138,23 @@ export const useLayers = (view: any) => {
    */
   function getSubLayerById(layer: Layer, id: string | number) {
     return layer.findSublayerById(id)
+  }
+
+  /**
+   * view监听事件触发对象是否为overlays临时图层
+   * @param sourceTarget view监听事件中的sourceTarget参数
+   * @returns 是否为overlays临时图层触发
+   */
+  function _checkSourceTargetInOverlays(sourceTarget) {
+    if (view.overlays === sourceTarget) {
+      return true
+    }
+
+    if (sourceTarget.parent) {
+      return _checkSourceTargetInOverlays(sourceTarget.parent)
+    } else {
+      return false
+    }
   }
 
   /**
