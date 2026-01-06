@@ -31,7 +31,7 @@ export const useAttributeStatistics = (
   const { zondy, map } = useView()
   const { toggle, isFullscreen } = useFullscreen(attributeStatisticsContainerRef)
 
-  const { LayerType, SubLayerType, StatisticType } = zondy.enum
+  const { LayerType, SubLayerType, OutStatisticType } = zondy.enum
 
   const state = reactive({
     // 选择的图层ID
@@ -91,37 +91,37 @@ export const useAttributeStatistics = (
     statisticsTypeOptions: [
       {
         label: '求和',
-        value: StatisticType.functionSum,
+        value: OutStatisticType.functionSum,
         disabled: false
       },
       {
         label: '平均值',
-        value: StatisticType.functionAvg,
+        value: OutStatisticType.functionAvg,
         disabled: false
       },
       {
         label: '最大值',
-        value: StatisticType.functionMax,
+        value: OutStatisticType.functionMax,
         disabled: false
       },
       {
         label: '最小值',
-        value: StatisticType.functionMin,
+        value: OutStatisticType.functionMin,
         disabled: false
       },
       {
         label: '计数',
-        value: StatisticType.functionCount,
+        value: OutStatisticType.functionCount,
         disabled: false
       },
       {
         label: '方差',
-        value: StatisticType.functionVariance,
+        value: OutStatisticType.functionVariance,
         disabled: false
       },
       {
-        label: '离差',
-        value: StatisticType.functionStandardDeviation,
+        label: '标准差',
+        value: OutStatisticType.functionStandardDeviation,
         disabled: false
       }
     ]
@@ -354,7 +354,7 @@ export const useAttributeStatistics = (
     })
     const statisticsOptions = {
       outStatistics,
-      groupFields: state.groupField
+      groupFields: _getStatisticsGroupField()
     }
     const queryResult = await layerService.queryStatistics(statisticsOptions)
     const statisticsResult = _getStatisticsResult(queryResult)
@@ -537,6 +537,24 @@ export const useAttributeStatistics = (
   }
 
   /**
+   * 获取分组统计的信息
+   * @returns 分组统计的信息
+   */
+  function _getStatisticsGroupField() {
+    const { groupMode, groupField, rangeNum } = state
+
+    let statisticsGroupField
+    if (groupMode === 'unique') {
+      statisticsGroupField = groupField
+    } else {
+      // 等js层修订后，此处可传入数组
+      statisticsGroupField = JSON.stringify([
+        { segmentCount: rangeNum, groupFieldName: groupField, groupType: 'SEGMENT' }
+      ])
+    }
+    return statisticsGroupField
+  }
+  /**
    * 获取统计结果
    * @param queryResult 查询结果
    * @returns 统计结果
@@ -546,9 +564,8 @@ export const useAttributeStatistics = (
       return null
     }
 
-    const { groupField, groupMode, rangeNum, statisticsFields, statisticsType } = state
+    const { groupField, statisticsFields } = state
 
-    let statisticsResultData
     const resultData = []
     const resultDataset = []
 
@@ -562,56 +579,7 @@ export const useAttributeStatistics = (
       resultData.push(data)
     })
 
-    if (groupMode === 'unique') {
-      statisticsResultData = resultData
-    } else {
-      statisticsResultData = resultData.map(item => {
-        const keys = Object.keys(item).map(Number)
-        const max = Math.max(...keys)
-        const min = Math.min(...keys)
-        const num = (max - min) / rangeNum
-        const limistArr: any = []
-        const dataObjPart = {}
-
-        for (let index = 1; index <= rangeNum; index++) {
-          const arr1 = Number(keys[0]) + (index - 1) * num
-          const arr2 = Number(keys[0]) + index * num
-          limistArr.push([arr1, arr2])
-        }
-
-        for (let index = 0; index < limistArr.length; index++) {
-          const limits = limistArr[index]
-          const arr: any = []
-          for (const key in item) {
-            if (index === limistArr.length - 1) {
-              if (Number(key) >= limits[0] && Number(key) <= limits[1]) {
-                arr.push(Number(item[key]))
-              }
-            } else {
-              if (Number(key) >= limits[0] && Number(key) < limits[1]) {
-                arr.push(Number(item[key]))
-              }
-            }
-          }
-          let res
-          if (arr.length > 0) {
-            if ([StatisticType.functionSum, StatisticType.functionCount].includes(statisticsType)) {
-              res = arr.reduce((item, sum) => {
-                return item + sum
-              }, 0)
-            } else if (statisticsType === StatisticType.functionMax) {
-              res = Math.max(...arr)
-            } else if (statisticsType === StatisticType.functionMin) {
-              res = Math.min(...arr)
-            }
-          } else {
-            res = 0
-          }
-          dataObjPart[limits] = res
-        }
-        return dataObjPart
-      })
-    }
+    const statisticsResultData = resultData
 
     resultDataset.push([
       `${_getFieldDisplayName(groupField)}(分组)`,
@@ -764,7 +732,7 @@ export const useAttributeStatistics = (
       if (hasStringType) {
         // statisticsFields中包含了字符串类型的字段，则statisticsType只能选择计数
         state.statisticsTypeOptions.forEach(item => {
-          if (item.value === StatisticType.functionCount) {
+          if (item.value === OutStatisticType.functionCount) {
             item.disabled = false
           } else {
             item.disabled = true
@@ -772,7 +740,7 @@ export const useAttributeStatistics = (
         })
 
         // 如果当前statisticsType与可选值不匹配，置空statisticsType
-        if (state.statisticsType && state.statisticsType !== StatisticType.functionCount) {
+        if (state.statisticsType && state.statisticsType !== OutStatisticType.functionCount) {
           state.statisticsType = undefined
         }
       }
@@ -783,7 +751,7 @@ export const useAttributeStatistics = (
     const stringType = ['string']
     if (state.statisticsType) {
       // statisticsType的值不为计数时，atisticsFields只能选number类型的字段
-      if (state.statisticsType !== StatisticType.functionCount) {
+      if (state.statisticsType !== OutStatisticType.functionCount) {
         state.statisticsFieldOptions.forEach(item => {
           if (stringType.includes(item.type)) {
             item.disabled = true
