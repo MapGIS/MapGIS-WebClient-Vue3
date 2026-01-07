@@ -3,7 +3,25 @@ import { LayerService } from './layer-service'
 import { exportLayerAttributes } from './layer-export'
 import { zondy } from '@mapgis/webclient-common'
 
-const { GeometryType, StatisticType } = zondy.enum
+const { GeometryType, OutStatisticType } = zondy.enum
+
+// ArcGIS字段与IGS字段对应关系
+const ArcGISFieldTypeToIGSFieldType = {
+  esriFieldTypeString: 'string',
+  esriFieldTypeDouble: 'double',
+  esriFieldTypeSmallInteger: 'long',
+  esriFieldTypeInteger: 'long',
+  esriFieldTypeDate: 'date',
+  esriFieldTypeSingle: 'short',
+  // 无对应类型的不进行转换
+  esriFieldTypeOID: 'esriFieldTypeOID',
+  esriFieldTypeGlobalID: 'esriFieldTypeGlobalID',
+  esriFieldTypeGUID: 'esriFieldTypeGUID',
+  esriFieldTypeGeometry: 'esriFieldTypeGeometry',
+  esriFieldTypeBlob: 'esriFieldTypeBlob',
+  esriFieldTypeRaster: 'esriFieldTypeRaster',
+  esriFieldTypeXML: 'esriFieldTypeXML'
+}
 
 export class ArcGISMapImageSubLayerService extends LayerService {
   parentLayer
@@ -18,9 +36,26 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       return {
         name: field.name,
         alias: field.alias,
-        type: field.type
+        type: this._convertFieldsType(field.type)
       }
     })
+  }
+
+  async getUniqueValues(field: string): Promise<any[]> {
+    const queryOptions: any = {
+      layerId: this.layer.id,
+      outStatistics: [
+        { statisticType: 'FUNCTION_COUNT', onStatisticField: field, outStatisticFieldName: field + '数量统计' }
+      ],
+      groupByFieldsForStatistics: field
+    }
+
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+
+    const features = queryResult?.data?.featureSet?.features
+    const uniqueValues = features.map(feature => feature.attributes[field])
+
+    return [...new Set(uniqueValues)]
   }
 
   async queryFeaturesCount(options: LayerQueryOptions): Promise<number> {
@@ -36,14 +71,14 @@ export class ArcGISMapImageSubLayerService extends LayerService {
   async queryFeatures(options: LayerQueryOptions): Promise<any> {
     const queryResult = await this._queryFeatures(options)
 
-    return queryResult.featureSet.features
+    return queryResult.featureSet?.features || []
   }
 
   async queryStatistics(options: LayerStatisticsOptions): Promise<any> {
     const queryResult = await this._queryStatistics(options)
 
     // 统计查询时返回的featureSet中features为空数组
-    return queryResult.features
+    return queryResult?.featureSet?.features
   }
 
   async exportAttributes(queryOptions: LayerQueryOptions, exportOptions: ExportOptions): Promise<any> {
@@ -62,10 +97,14 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       where: attributeFilter,
       outFields: fieldList ? fieldList.toString() : '*',
       returnCountOnly,
-      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
+      // 查询要素总数时resultOffset会对结果有影响
+      resultOffset: returnCountOnly ? 0 : pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize
     })
 
+    if (queryResult.data?.featureSet?.fields) {
+      this._convertFieldsType(queryResult.data.featureSet.fields)
+    }
     return queryResult.data
   }
 
@@ -74,7 +113,7 @@ export class ArcGISMapImageSubLayerService extends LayerService {
 
     const queryOptions = {
       layerId: this.layer.id,
-      outStatistics: this._outStatisticsToArcGISOutStatistics(outStatistics),
+      outStatistics,
       groupByFieldsForStatistics: groupFields
     }
 
@@ -104,25 +143,25 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       const { statisticType } = item
       // count | sum | min | max | avg | stddev | var
       switch (statisticType) {
-        case StatisticType.functionSum:
+        case OutStatisticType.functionSum:
           item.statisticType = 'sum'
           break
-        case StatisticType.functionMin:
+        case OutStatisticType.functionMin:
           item.statisticType = 'min'
           break
-        case StatisticType.functionMax:
+        case OutStatisticType.functionMax:
           item.statisticType = 'max'
           break
-        case StatisticType.functionAvg:
+        case OutStatisticType.functionAvg:
           item.statisticType = 'avg'
           break
-        case StatisticType.functionStandardDeviation:
+        case OutStatisticType.functionStandardDeviation:
           item.statisticType = 'stddev'
           break
-        case StatisticType.functionCount:
+        case OutStatisticType.functionCount:
           item.statisticType = 'count'
           break
-        case StatisticType.functionVariance:
+        case OutStatisticType.functionVariance:
           item.statisticType = 'var'
           break
         default:
@@ -130,5 +169,20 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       }
       return item
     })
+  }
+
+  /**
+   * ArcGIS字段类型转为IGS字段类型
+   * @param fields ArcGIS字段类型
+   * @returns 转换后的字段类型
+   */
+  _convertFieldsType(fields) {
+    if (fields instanceof Array) {
+      fields.forEach(field => {
+        field.type = ArcGISFieldTypeToIGSFieldType[field.type] || field.type
+      })
+    } else {
+      return ArcGISFieldTypeToIGSFieldType[fields] || fields
+    }
   }
 }
