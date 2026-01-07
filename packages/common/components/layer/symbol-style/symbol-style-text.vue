@@ -166,7 +166,6 @@
             <a-form-item label="字体粗细">
               <a-select v-model:value="symbol.font.weight" @change="updateSymbol">
                 <a-select-option value="normal"> 正常 </a-select-option>
-                <a-select-option value="bold"> 粗 </a-select-option>
                 <a-select-option value="bolder"> 较粗 </a-select-option>
                 <a-select-option value="lighter"> 较细 </a-select-option>
               </a-select>
