@@ -103,6 +103,10 @@ export const useAttributeTable = (
   // 视图变化是否由选择行缩放操作触发标识
   let isViewChangeBySelectionZoom = false
 
+  // 排序字段类型
+  const numberArr: Array<string> = ['BYTE', 'SHORT', 'INT', 'LONG', 'FLOAT', 'DOUBLE', 'BINARY']
+  const timeArr: Array<string> = ['TIME', 'DATE', 'TIMESTAMP']
+
   // 初始化默认的绘查询结果显示样式
   if (!props.queryShowStyle || !Object.keys(props.queryShowStyle).length) {
     state.queryShowStyle = { ...defaultQueryShowStyle }
@@ -605,7 +609,8 @@ export const useAttributeTable = (
         column.width = `${100 / fields.length}%`
       }
 
-      const sortable = !['GEOMETRY', 'STRING'].includes(field.type.toUpperCase())
+      // 确保排序可用，不可用的字段不显示排序
+      const sortable = [...numberArr, ...timeArr].includes(field.type.toUpperCase())
 
       if (sortable) {
         column.sorter = (a, b) => _sorterFunciton(a.attributes[column.key], b.attributes[column.key], field.type)
@@ -622,9 +627,6 @@ export const useAttributeTable = (
    * 属性表排序方法
    */
   function _sorterFunciton(a: any, b: any, type: string) {
-    const numberArr: Array<string> = ['BYTE', 'SHORT', 'INT', 'LONG', 'FLOAT', 'DOUBLE', 'BINARY']
-    const timeArr: Array<string> = ['TIME', 'DATE', 'TIMESTAMP']
-
     // 数字类型的排序
     if (numberArr.includes(type.toUpperCase())) {
       return a - b

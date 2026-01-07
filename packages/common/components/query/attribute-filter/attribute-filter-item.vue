@@ -38,15 +38,30 @@
             :class="ns.e('options')"
           >
             <template #addonAfter v-if="isUniqueField">
-              <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
-                <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>
+              <!-- dropdownMatchSelectWidth为false会关闭虚拟滚动，数据量大的情况下会导致滚动卡顿问题 -->
+              <a-select
+                v-model:value="expression.value"
+                :dropdownStyle="{
+                  minWidth: '100px'
+                }"
+              >
+                <a-select-option v-for="value in valueOptions" :key="value" :title="value">
+                  {{ value }}
+                </a-select-option>
               </a-select>
             </template>
           </a-input-number>
           <a-input v-else placeholder="请输入值" v-model:value="expression.value" :class="ns.e('options')">
             <template #addonAfter v-if="isUniqueField">
-              <a-select v-model:value="expression.value" :dropdownMatchSelectWidth="false">
-                <a-select-option v-for="value in valueOptions" :key="value"> {{ value }} </a-select-option>
+              <a-select
+                v-model:value="expression.value"
+                :dropdownStyle="{
+                  minWidth: '100px'
+                }"
+              >
+                <a-select-option v-for="value in valueOptions" :key="value" :title="value">
+                  {{ value }}
+                </a-select-option>
               </a-select>
             </template>
           </a-input>
