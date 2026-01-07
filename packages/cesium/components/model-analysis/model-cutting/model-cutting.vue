@@ -96,6 +96,7 @@
       </a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
+    <mapgis-ui-mask :parentDivElement="maskParentDivElement" :loading="maskShow" :text="maskText" />
   </div>
 </template>
 
@@ -133,6 +134,9 @@ const {
   sublayerTypes,
   cuttingTypeOptions,
   cuttingType,
+  maskShow,
+  maskText,
+  maskParentDivElement,
   isAnalysisDisabled,
   handleCuttingTypeChange,
   updateLayers,
