@@ -35,7 +35,13 @@
 
       <!-- 布尔类型 -->
       <template v-for="(config, key) in booleanUIConfig" :key="key">
-        <a-form-item :key="key" :label="config.label" v-if="config.type === LayerAttributeType.boolean">
+        <a-form-item :key="key" v-if="config.type === LayerAttributeType.boolean">
+          <template #label>
+            <span style="padding-right: 3px">{{ config.label }}</span>
+            <a-tooltip v-if="config.description" placement="topLeft" :title="config.description">
+              <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
+            </a-tooltip>
+          </template>
           <a-switch
             size="small"
             v-model:checked="layerInfo[config.field]"

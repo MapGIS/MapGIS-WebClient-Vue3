@@ -1,11 +1,11 @@
-import { reactive, shallowReactive, toRefs, computed, onUnmounted, watch, onDeactivated } from 'vue'
+import { reactive, shallowReactive, toRefs, computed, onUnmounted, watch, onDeactivated, onMounted } from 'vue'
 import type { SetupContext } from 'vue'
 import type { ModelCuttingProps, ModelCuttingEmits } from './types'
 import { CuttingTypeEnum } from './types'
 import { useScene, useSceneState } from '@mapgis/webclient-vue3-cesium-hooks'
-import { useSketchEditor } from '@mapgis/webclient-vue3-common-hooks'
+import { useSketchEditor, useView } from '@mapgis/webclient-vue3-common-hooks'
 import { transformColor } from '@mapgis/webclient-vue3-cesium-utils'
-import { LayerType, SubLayerType } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType, LayerEventType } from '@mapgis/webclient-common'
 
 export const useModelCutting = (
   props: ModelCuttingProps,
@@ -17,7 +17,8 @@ export const useModelCutting = (
   void props
   void emit
 
-  const { sceneViewCesium, zondy, Cesium, viewer } = useScene()
+  const { getViewContainer } = useView()
+  const { sceneViewCesium, zondy, Cesium, viewer, map } = useScene()
   const { backupDepthTest, updateDepthTest, restoreDepthTest } = useSceneState()
   const viewState = shallowReactive({
     view: sceneViewCesium,
@@ -54,7 +55,10 @@ export const useModelCutting = (
     // 图层类型列表
     layerTypes: [LayerType.M3DModelCache, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache]
+    sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache],
+    // 遮罩
+    maskShow: false,
+    maskText: '正在分析中, 请稍等...'
   })
 
   // 分析工具
@@ -77,6 +81,8 @@ export const useModelCutting = (
   let animationRaf
   // 绘制的坐标
   let drawCoordinates
+  // 是否有执行过剖切
+  let hasAnalysisResult = false
 
   // 剖切方向
   const direction = computed(() => {
@@ -96,6 +102,10 @@ export const useModelCutting = (
 
   // 分析按钮是否禁用
   const isAnalysisDisabled = computed(() => !state.checkedLayerIds.length)
+
+  const maskParentDivElement = computed(() => {
+    return getViewContainer()
+  })
 
   /**
    * 坐标轴改变
@@ -141,6 +151,12 @@ export const useModelCutting = (
 
   onUnmounted(() => {
     clearState()
+    map.off(LayerEventType.layerUpdate, _onFillClipChange)
+  })
+
+  onMounted(() => {
+    // 监听图层的fillClip属性改变, 开启/关闭剖面封边
+    map.on(LayerEventType.layerUpdate, _onFillClipChange)
   })
 
   onDeactivated(() => {
@@ -192,11 +208,38 @@ export const useModelCutting = (
   }
 
   function clearState() {
+    hasAnalysisResult = false
+
     _stopAnimation()
     modelCuttingAnalysis?.removeAll()
     modelCuttingAnalysis = null
     drawCoordinates = null
     _restoreSceneState()
+  }
+
+  /**
+   * 监听到图层的fillClip属性改变
+   */
+  function _onFillClipChange(e) {
+    const fillClipChange = e.updateContent.find(item => item.name === 'fillClip')
+
+    if (fillClipChange) {
+      state.maskShow = true
+      // 在里面再监听一次的原因是在这个时候，innerLayers才是能拿到的，才可以进行重新分析
+      sceneViewCesium.once(LayerEventType.layerViewUpdate, data => {
+        const { updateContent } = data
+        const isFillClipChange = updateContent.find(item => item.name === 'fillClip')
+
+        if (hasAnalysisResult && isFillClipChange) {
+          // 如果之前分析过了，那么要重新分析，因为设置剖面会重新构造图层，分析结果会消失
+          modelCuttingAnalysis.removeAll()
+          modelCuttingAnalysis = _createAnalysis()
+          _startModelCutting()
+        }
+
+        state.maskShow = false
+      })
+    }
   }
 
   /**
@@ -227,6 +270,8 @@ export const useModelCutting = (
       default:
         break
     }
+
+    hasAnalysisResult = true
   }
 
   /**
@@ -253,12 +298,13 @@ export const useModelCutting = (
     }
 
     const pnts = []
-    drawCoordinates.forEach(([lon, lat]) => {
-      pnts.push(lon)
-      pnts.push(lat)
+    drawCoordinates.forEach(([lon, lat, height]) => {
+      const pnt = new Cesium.Cartesian3(lon, lat, height)
+
+      pnts.push(pnt)
     })
 
-    modelCuttingAnalysis.createModelCuttingPolygon(
+    modelCuttingAnalysis.createModelCuttingVolume(
       pnts,
       //裁剪深度
       state.minCutting,
@@ -544,7 +590,7 @@ export const useModelCutting = (
     analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
 
     return new zondy.cesium.CuttingTool(viewer, [...analysisInnerLayers], {
-      isCuttingTerrain: true,
+      isCuttingTerrain: false,
       onErrorCallback(type, msg) {
         console.warn('错误信息：' + type + ':' + msg)
       }
@@ -573,6 +619,7 @@ export const useModelCutting = (
     cuttingTypeOptions,
     layerSelectRef,
     isAnalysisDisabled,
+    maskParentDivElement,
     handleCuttingTypeChange,
     updateLayers,
     dynamicAnalysis,

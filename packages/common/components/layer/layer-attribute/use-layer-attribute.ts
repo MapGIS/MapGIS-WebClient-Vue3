@@ -659,6 +659,11 @@ export const useLayerAttribute = (
                   // 数据处理函数
                   formatFunction: null
                 }
+
+                if (item.name === 'fillClip') {
+                  config.description =
+                    '该功能要求模型缓存中每个图元(Primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致'
+                }
               }
             }
             // 当属性类型为其他类型时，读取默认UI配置进行显示
