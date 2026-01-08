@@ -745,6 +745,7 @@ export const useBasicPlotting = (
    * @param draw 绘制对象
    */
   async function _startPlottingDrawing(draw) {
+    stopDraw()
     if (!state.currentSelectedLayerId) {
       return
     }
