@@ -66,9 +66,7 @@ export const useSceneProjector = (
       height: 200
     },
     // 当前已投放数量
-    currentProjectedNum: 0,
-    // 绘制投放区域坐标集
-    drawCoords: []
+    currentProjectedNum: 0
   })
 
   // 拾取添加提示
@@ -511,7 +509,7 @@ export const useSceneProjector = (
    * @param projector 投放
    */
   function handleProjectorLocationClick(projector) {
-    const { renderType, cameraPosition, orientation } = projector
+    const { renderType, cameraPosition, orientation, drawCoords } = projector
 
     if (renderType === 0) {
       // 摄像头参数投放方式
@@ -527,7 +525,7 @@ export const useSceneProjector = (
     } else {
       // 绘制面投影方式
       // 如果是忽略边界点高度，使用指定的高度
-      const tempAreaCoords = state.drawCoords.map((item: any[]) => {
+      const tempAreaCoords = drawCoords.map((item: any[]) => {
         const height = state.currentProjector.heightReference === 1 ? state.currentProjector.offsetHeight : item[2]
         return Cesium.Cartesian3.fromDegrees(item[0], item[1], height || 0)
       })
@@ -917,13 +915,15 @@ export const useSceneProjector = (
     }
 
     let geometry
+    // 绘制坐标
+    let drawCoords
 
     switch (type) {
       case 'rectangle':
         // 获取绘制完成后的坐标
         geometry = await asyncDrawWrapper(addRectangle)
         const { xmin, ymin, xmax, ymax, zmin, zmax } = geometry
-        state.drawCoords = [
+        drawCoords = [
           [xmin, ymin, zmin],
           [xmax, ymax, zmax]
         ]
@@ -931,15 +931,18 @@ export const useSceneProjector = (
       case 'polygon':
         // 获取绘制完成后的坐标
         geometry = await asyncDrawWrapper(addPolygon)
-        state.drawCoords = geometry.coordinates[0] as [number, number, number][]
+        drawCoords = geometry.coordinates[0] as [number, number, number][]
         break
       default:
         break
     }
-    const areaCoords = state.drawCoords.map((item: any[]) => {
+    const areaCoords = drawCoords.map((item: any[]) => {
       return Cesium.Cartesian3.fromDegrees(item[0], item[1], item[2] || 0)
     })
+    // 投放区域坐标，为Cartesian3坐标
     state.currentProjector.areaCoords = areaCoords
+    // 绘制坐标，为经纬度坐标，这里保存一下，方便跳转的时候，基于高度设置类型动态设置高度后，转成Cartesian3坐标
+    state.currentProjector.drawCoords = drawCoords
     state.currentProjector.areaType = type
     _createGraphic(state.currentProjector)
     removeAllDraw()
