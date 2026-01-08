@@ -8,7 +8,8 @@
             <template #title>
               <span>
                 当前功能目前支持M3D 2.0及以上版本格式、3D Tiles1.0和3D Tiles 1.1版本格式；
-                要求模型缓存中每个图元(Primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致
+                要求模型缓存中每个图元(Primitive)都是封闭的几何体，且构成该几何体的面的法线指向一致;
+                暂不支持带有纹理的模型
               </span>
             </template>
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
