@@ -1,4 +1,4 @@
-import { reactive, toRefs, onUnmounted, computed, onDeactivated } from 'vue'
+import { reactive, toRefs, onUnmounted, onMounted, computed, onDeactivated } from 'vue'
 import type { SetupContext } from 'vue'
 import { SectionDirectionEnum } from './types'
 import type { ModelSectionProps, ModelSectionEmits } from './types'
@@ -15,9 +15,9 @@ export const useModelSection = (
   void props
   void emit
 
-  const { zondy, Cesium, viewer, sceneViewCesium } = useScene()
+  const { zondy, Cesium, map, viewer, sceneViewCesium } = useScene()
   const { getInnerLayer, getLayerById, getInnerLayerByParent } = useLayers(sceneViewCesium)
-  const { LayerType, SubLayerType } = zondy.enum
+  const { LayerType, SubLayerType, LayerEventType } = zondy.enum
 
   // 状态数据
   const state = reactive({
@@ -34,6 +34,12 @@ export const useModelSection = (
 
   // 绘制工具
   let drawTool = null
+
+  // 绘制的坐标位置
+  let positions
+
+  // 是否有剖面分析结果
+  let hasAnalysisResult = false
 
   // 当前选中图层的innerLayer
   let analysisInnerLayer
@@ -60,6 +66,12 @@ export const useModelSection = (
 
   onUnmounted(() => {
     clearState()
+    map.off(LayerEventType.layerUpdate, _onLayerUpdate)
+  })
+
+  onMounted(() => {
+    // 监听图层的fillClip属性改变, 开启/关闭剖面封边
+    map.on(LayerEventType.layerUpdate, _onLayerUpdate)
   })
 
   onDeactivated(() => {
@@ -81,6 +93,8 @@ export const useModelSection = (
   function clearState() {
     drawTool?.stopDrawing()
     drawTool = null
+    positions = null
+    hasAnalysisResult = false
     // 移除剖面几何
     if (analysisInnerLayer) {
       analysisInnerLayer.removeAllSectionGeometry()
@@ -125,29 +139,69 @@ export const useModelSection = (
     return innerLayer
   }
 
+  /**
+   * 监听到图层的属性更新
+   */
+  function _onLayerUpdate(e) {
+    // 监听到这些属性更改，图层会重新渲染
+    const innerLayerRender = e.updateContent.find(item => ['fillClip', 'enableSection'].includes(item.name))
+
+    if (innerLayerRender) {
+      // 在里面再监听一次的原因是在这个时候，innerLayers才是能拿到的，才可以进行重新分析
+      sceneViewCesium.once(LayerEventType.layerViewUpdate, data => {
+        const { updateContent } = data
+        const isInnerLayerRender = updateContent.find(item => ['fillClip', 'enableSection'].includes(item.name))
+
+        if (hasAnalysisResult && isInnerLayerRender) {
+          // 如果之前分析过了，那么要重新分析，因为设置剖面会重新构造图层，分析结果会消失
+          _analysisWithDrawElement()
+        }
+      })
+    }
+  }
+
+  /**
+   * 设置几何剖面
+   */
+  function _setSectionGeometry() {
+    const isHorizontal = state.sectionDirection === SectionDirectionEnum.Horizontal
+
+    for (let i = 0; i < positions.length - 1; ++i) {
+      const geom = new Cesium.SectionPlaneGeometry({
+        positions: [positions[i], positions[i + 1]],
+        // 设置topHeight和bottomHeight相同值，避免因向量方向导致正反面裁剪的深度不一致
+        topHeight: state.sectionSize,
+        bottomHeight: state.sectionSize,
+        isHorizontal
+      })
+      // 设置只显示剖面,可以配合CuttingTool工具同时显示模型和剖面实现封边效果
+      analysisInnerLayer.sectionOnly(true)
+      // 向m3d图层设置剖面几何
+      analysisInnerLayer.addSectionGeometry({ geometry: geom })
+    }
+
+    hasAnalysisResult = true
+  }
+
   function _analysisWithDrawElement() {
     analysisInnerLayer = layerSelectRef.value.getSelectInnerLayers()[0]
-    if (drawTool == null) {
+
+    if (positions?.length) {
+      // 移除剖面几何
+      if (analysisInnerLayer) {
+        analysisInnerLayer.removeAllSectionGeometry()
+      }
+      // 重新设置剖面
+      _setSectionGeometry()
+    } else if (drawTool == null) {
       drawTool = new zondy.cesium.DrawElement(viewer)
 
       drawTool.startDrawingPolyline({
         callback(result) {
-          const positions = result.positions
-          const isHorizontal = state.sectionDirection === SectionDirectionEnum.Horizontal
+          positions = result.positions
+          // 设置剖面
+          _setSectionGeometry()
 
-          for (let i = 0; i < positions.length - 1; ++i) {
-            const geom = new Cesium.SectionPlaneGeometry({
-              positions: [positions[i], positions[i + 1]],
-              // 设置topHeight和bottomHeight相同值，避免因向量方向导致正反面裁剪的深度不一致
-              topHeight: state.sectionSize,
-              bottomHeight: state.sectionSize,
-              isHorizontal
-            })
-            // 设置只显示剖面,可以配合CuttingTool工具同时显示模型和剖面实现封边效果
-            analysisInnerLayer.sectionOnly(true)
-            // 向m3d图层设置剖面几何
-            analysisInnerLayer.addSectionGeometry({ geometry: geom })
-          }
           drawTool.stopDrawing()
         }
       })

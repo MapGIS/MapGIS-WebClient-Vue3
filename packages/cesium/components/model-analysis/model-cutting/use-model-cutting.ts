@@ -221,16 +221,16 @@ export const useModelCutting = (
    * 监听到图层的fillClip属性改变
    */
   function _onFillClipChange(e) {
-    const fillClipChange = e.updateContent.find(item => item.name === 'fillClip')
+    const innerLayerRender = e.updateContent.find(item => ['fillClip', 'enableSection'].includes(item.name))
 
-    if (fillClipChange) {
+    if (innerLayerRender) {
       state.maskShow = true
       // 在里面再监听一次的原因是在这个时候，innerLayers才是能拿到的，才可以进行重新分析
       sceneViewCesium.once(LayerEventType.layerViewUpdate, data => {
         const { updateContent } = data
-        const isFillClipChange = updateContent.find(item => item.name === 'fillClip')
+        const isInnerLayerRender = updateContent.find(item => ['fillClip', 'enableSection'].includes(item.name))
 
-        if (hasAnalysisResult && isFillClipChange) {
+        if (hasAnalysisResult && isInnerLayerRender) {
           // 如果之前分析过了，那么要重新分析，因为设置剖面会重新构造图层，分析结果会消失
           modelCuttingAnalysis.removeAll()
           modelCuttingAnalysis = _createAnalysis()
