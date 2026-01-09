@@ -22,7 +22,12 @@
           :class="ns.e('style')"
           :popupClassName="ns.e('popup')"
         >
-          <a-select-option v-for="style in markerStyles" :value="style.value" :key="style.value" :title="style.label">
+          <a-select-option
+            v-for="style in showMarkerStyles"
+            :value="style.value"
+            :key="style.value"
+            :title="style.label"
+          >
             <SymbolSvgRenderer :symbol="{ ...symbol, style: style.value, size: 20 }"></SymbolSvgRenderer>
           </a-select-option>
         </a-select>
@@ -58,6 +63,7 @@
         label="显示轮廓"
         size="small"
         layout="horizontal"
+        :disabled="disabledShowOutlineSwitch"
         :labelCol="{ span: 8 }"
         :wrapperCol="{ span: 16 }"
       >
@@ -157,7 +163,6 @@ const ns = useNamespace('symbol-style-marker')
 
 const {
   outline,
-  markerStyles,
   symbol,
   wrapperComponent,
   markerTypes,
@@ -168,6 +173,8 @@ const {
   isAngleConfigurable,
   isStyleConfigurable,
   isPictureSizeConfigurable,
+  showMarkerStyles,
+  disabledShowOutlineSwitch,
   updateSymbol,
   updateSymbolType
 } = useSymbolStyleMarker(props, emit)
