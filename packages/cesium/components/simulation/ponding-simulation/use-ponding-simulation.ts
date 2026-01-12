@@ -10,7 +10,8 @@ import { area, polygon } from '@turf/turf'
 
 export const usePondingSimulation = (
   props: PondingSimulationProps,
-  emit: SetupContext<PondingSimulationEmits>['emit']
+  emit: SetupContext<PondingSimulationEmits>['emit'],
+  pondingTimeInputRef
 ) => {
   // Here void operator is used to avoid TypeScript's unused variable warning (ts(6133)).
   // If the 'emit' variable starts being actually used in the future, please remove them.
@@ -37,6 +38,10 @@ export const usePondingSimulation = (
     polygonVisible: props.polygonVisible,
     // 降雨时间
     pondingTime: props.pondingTime,
+    // 降雨时间选择列表
+    pondingTimeList: [12, 24, 36, 72],
+    // 自定义的降雨时间
+    newPondingTime: undefined,
     // 降雨等级
     rainFallLevel: RainFallLevelEnum.Small,
     // 降雨体积
@@ -103,6 +108,10 @@ export const usePondingSimulation = (
     }
   }
 
+  if (props.pondingTime !== undefined) {
+    state.pondingTimeList = Array.from(new Set([...state.pondingTimeList, props.pondingTime])).sort((a, b) => a - b)
+  }
+
   const maskParentDivElement = computed(() => {
     return getViewContainer()
   })
@@ -137,6 +146,24 @@ export const usePondingSimulation = (
   onDeactivated(() => {
     clearState()
   })
+
+  function addPondingTime(e) {
+    // 阻止默认事件
+    e.preventDefault()
+
+    if (state.newPondingTime) {
+      // 按从小到大的顺序排列
+      state.pondingTimeList = Array.from(new Set([...state.pondingTimeList, state.newPondingTime])).sort(
+        (a, b) => a - b
+      )
+      state.pondingTime = state.newPondingTime
+      state.newPondingTime = undefined
+
+      setTimeout(() => {
+        pondingTimeInputRef.value?.focus()
+      }, 0)
+    }
+  }
 
   async function simulate() {
     if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
@@ -583,6 +610,7 @@ export const usePondingSimulation = (
     maskParentDivElement,
     refreshEnabled,
     // 方法
+    addPondingTime,
     refresh,
     continueStartOrPause,
     setRainFallDaily,

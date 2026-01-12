@@ -13,7 +13,30 @@
         </a-select>
       </a-form-item>
       <a-form-item label="降雨时间">
-        <a-input-number v-model:value="pondingTime" :min="0" :step="1" addon-after="小时" />
+        <a-select
+          v-model:value="pondingTime"
+          placeholder="请选择降雨时间"
+          :options="pondingTimeList.map(item => ({ label: `${item} 小时`, value: item }))"
+        >
+          <template #dropdownRender="{ menuNode: menu }">
+            <v-nodes :vnodes="menu" />
+            <a-divider style="margin: 4px 0" />
+            <a-flex>
+              <a-input-number
+                ref="pondingTimeInputRef"
+                v-model:value="newPondingTime"
+                :min="0"
+                placeholder="请输入降雨时间"
+              />
+              <a-button @click="addPondingTime" style="margin-left: 8px">
+                <template #icon>
+                  <mapgis-ui-iconfont type="mapgis-plus" class="anticon" />
+                </template>
+                确定
+              </a-button>
+            </a-flex>
+          </template>
+        </a-select>
       </a-form-item>
       <a-form-item label="积水颜色">
         <mapgis-ui-color-picker v-model:color="floodColor" :showColorText="false" />
@@ -67,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { defineComponent, ref } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { pondingSimulationProps, pondingSimulationEmits, RainFallLevelEnum } from './types'
 import { usePondingSimulation } from './use-ponding-simulation'
@@ -80,6 +104,20 @@ const emit = defineEmits(pondingSimulationEmits)
 
 const ns = useNamespace('3d-ponding-simulation')
 
+const pondingTimeInputRef = ref()
+
+const VNodes = defineComponent({
+  props: {
+    vnodes: {
+      type: Object,
+      required: true
+    }
+  },
+  render() {
+    return this.vnodes
+  }
+})
+
 const {
   rainFallDaily,
   rainFallLevel,
@@ -91,6 +129,8 @@ const {
   minHeight,
   maxHeight,
   pondingTime,
+  pondingTimeList,
+  newPondingTime,
   isPaused,
   timeMarks,
   polygonVisible,
@@ -100,12 +140,13 @@ const {
   maskParentDivElement,
   refreshEnabled,
   // 方法
+  addPondingTime,
   refresh,
   setRainFallDaily,
   continueStartOrPause,
   simulate,
   clearState
-} = usePondingSimulation(props, emit)
+} = usePondingSimulation(props, emit, pondingTimeInputRef)
 
 defineExpose({
   simulate,
