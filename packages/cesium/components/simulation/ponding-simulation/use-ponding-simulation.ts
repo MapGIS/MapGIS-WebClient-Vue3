@@ -61,6 +61,8 @@ export const usePondingSimulation = (
 
   // 当前填挖方分析对象
   let currentCutFillAnalysis = null
+  // 当前绘制的积水仿真区域经纬度坐标数组
+  let currentLnglats = null
   // 当前的积水仿真对象
   let currentInundataionAnalysis = null
   // 当前水面反射对象
@@ -149,23 +151,35 @@ export const usePondingSimulation = (
 
     const geometry = await asyncDrawWrapper(addPolygon)
     const coordinates = geometry.coordinates[0] as [number, number, number][]
-    const lnglats = coordinates.map(([lng, lat]) => [lng, lat])
+    // 记录当前绘制的范围，用于计算降雨体积和重新模拟时计算降雨体积
+    currentLnglats = coordinates.map(([lng, lat]) => [lng, lat])
+
     // 将经纬度坐标转为笛卡尔，形成多边形范围
     state.drawPolygonPositions = getCartesian3FromDegrees(Cesium, coordinates)
     // 是否显示绘制区域
     _changePolygonVisible(state.polygonVisible)
+
+    // 开始模拟
+    _startSimulate()
+  }
+
+  /**
+   * 开始模拟
+   */
+  function _startSimulate() {
     state.maskShow = true
 
     // 计算积水仿真的高度并进行仿真模拟
-    _computeRainfallVol(lnglats)
+    _computeRainfallVol(currentLnglats)
     _computeAnalysisHeight()
   }
 
   function refresh() {
     // 清除之前的分析结果
     _clearAnalysis(true)
-    // 更新分析参数并执行
-    _handleSimutation()
+
+    // 重新模拟
+    _startSimulate()
   }
 
   function clearState() {
@@ -178,6 +192,8 @@ export const usePondingSimulation = (
     removeAllDraw()
     // 隐藏进度信息
     state.progressVisible = false
+    // 清除当前绘制的积水仿真区域经纬度坐标数组
+    currentLnglats = null
   }
 
   /**
