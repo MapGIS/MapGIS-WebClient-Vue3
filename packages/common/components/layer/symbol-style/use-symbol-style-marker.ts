@@ -44,7 +44,6 @@ export const useSymbolStyleMarker = (
 
   const state = reactive({
     outline: symbol.value.outline !== null,
-    markerStyles: getMarkerStyles(),
     stylePictures: {
       circle: circleMarker,
       square: squareMarker,
@@ -54,6 +53,9 @@ export const useSymbolStyleMarker = (
       x: xMarker
     }
   })
+
+  // ui上进行单独控制的symbol样式
+  const specialSybolStyles = ['cross', 'x']
 
   /**
    * 是否显示偏移参数
@@ -106,6 +108,34 @@ export const useSymbolStyleMarker = (
     return false
   })
 
+  /**
+   * 样式选择下拉框中显示的符号样式
+   */
+  const showMarkerStyles = computed(() => {
+    // 获取符号样式
+    const markerStyles = getMarkerStyles()
+
+    // 关闭轮廓后不显示'+'和'x'
+    if (!state.outline) {
+      return markerStyles.filter(item => !specialSybolStyles.includes(item.value))
+    }
+
+    return markerStyles
+  })
+
+  /**
+   * 是否禁用显示轮廓开关
+   */
+  const disabledShowOutlineSwitch = computed(() => {
+    const symbolStyle = symbol.value.style
+
+    // 选择'+'和'x'样式后不能关闭"显示轮廓"选项
+    if (specialSybolStyles.includes(symbolStyle)) {
+      return true
+    }
+    return false
+  })
+
   watch(
     () => state.outline,
     () => {
@@ -136,6 +166,8 @@ export const useSymbolStyleMarker = (
     isAngleConfigurable,
     isStyleConfigurable,
     isPictureSizeConfigurable,
+    showMarkerStyles,
+    disabledShowOutlineSwitch,
     updateSymbol,
     updateSymbolType
   }

@@ -12,6 +12,7 @@
         <a-switch
           v-if="size === 'default'"
           v-model:checked="_checked"
+          :disabled="disabled"
           :class="ns.e('switch')"
           checked-children="开启"
           un-checked-children="关闭"
@@ -21,6 +22,7 @@
         <a-switch
           v-else
           v-model:checked="_checked"
+          :disabled="disabled"
           :class="ns.em('switch', 'small')"
           size="small"
           @change="changeChecked"
