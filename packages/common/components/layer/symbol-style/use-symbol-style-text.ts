@@ -45,20 +45,6 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
     return true
   })
 
-  /**
-   * 是否显示边框
-   */
-  const isBorderLineConfigurable = computed(() => {
-    if (isSimpleTextSymbol.value) {
-      // 只有当引擎类型为leaflet时，才支持该参数
-      if (viewState.engine === EngineEnum.Leaflet) {
-        return true
-      }
-    }
-
-    return false
-  })
-
   // 是否是2D模式
   const is2DMode = computed(() => {
     return viewState.viewMode === '2D'
@@ -94,7 +80,6 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
     isSimpleTextSymbol,
     isMapGISTextSymbol,
     isBackgroundColorConfigurable,
-    isBorderLineConfigurable,
     updateSymbol,
     updateSymbolType
   }
