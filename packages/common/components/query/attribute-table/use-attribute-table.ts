@@ -696,7 +696,7 @@ export const useAttributeTable = (
   /**
    * 处理地图视图变化事件
    */
-  function _handleViewChangeEvent(e) {
+  function _handleViewChangeEvent(_e) {
     // 勾选属性表的行视图变化不进行查询
     if (!isViewChangeBySelectionZoom) {
       // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
