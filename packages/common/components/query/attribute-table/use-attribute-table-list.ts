@@ -13,7 +13,9 @@ export const useAttributeTableList = (
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
-  const { getViewContainer } = useView()
+  const { zondy, getViewContainer } = useView()
+
+  const { LayerType } = zondy.enum
 
   const state = reactive({
     // 当前激活的tab页
@@ -66,7 +68,8 @@ export const useAttributeTableList = (
     // 创建组图层服务对象
     groupLayerService = createGroupLayerService(props.layerParams.layer)
     // 如果组图层服务对象创建成功，则允许导出
-    state.exportable = groupLayerService !== null
+    // ArcGIS地图服务没有多图层要素导出接口，不显示导出按钮
+    state.exportable = groupLayerService && groupLayerService.layer.type !== LayerType.ArcGISMapImage
 
     // 获取有数据的tab页
     _getActiveTabKey()
