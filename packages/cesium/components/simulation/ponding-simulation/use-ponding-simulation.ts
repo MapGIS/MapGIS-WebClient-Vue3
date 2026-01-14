@@ -7,6 +7,7 @@ import { useSketchEditor, useView } from '@mapgis/webclient-vue3-common-hooks'
 import { getCartesian3FromDegrees } from '@mapgis/webclient-vue3-cesium-utils'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
 import { area, polygon } from '@turf/turf'
+import { cloneDeep } from 'lodash-es'
 
 export const usePondingSimulation = (
   props: PondingSimulationProps,
@@ -68,6 +69,8 @@ export const usePondingSimulation = (
   let currentCutFillAnalysis = null
   // 当前绘制的积水仿真区域经纬度坐标数组
   let currentLnglats = null
+  // 当前模拟仿真视图范围
+  let currentSimulateMapBound = null
   // 当前的积水仿真对象
   let currentInundataionAnalysis = null
   // 当前水面反射对象
@@ -188,6 +191,11 @@ export const usePondingSimulation = (
 
     // 开始模拟
     _startSimulate()
+
+    // 记录当前进行积水仿真时的视图范围信息
+    const { roll, pitch, heading, position } = viewer.camera
+    // position必须转为普通对象，flyTo的时候再构建Cesium.Cartesian3对象，不然flyTo会失效
+    currentSimulateMapBound = { roll, pitch, heading, position: cloneDeep(position) }
   }
 
   /**
@@ -205,6 +213,15 @@ export const usePondingSimulation = (
     // 清除之前的分析结果
     _clearAnalysis(true)
 
+    // 回到模拟仿真的区域
+    handleSimulateLocationClick()
+
+    // 判断是否有地形
+    if (viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider) {
+      message.warning('使用积水仿真功能时，请添加一个STK地形图层或者MapGIS地形图层！')
+      return
+    }
+
     // 重新模拟
     _startSimulate()
   }
@@ -221,6 +238,8 @@ export const usePondingSimulation = (
     state.progressVisible = false
     // 清除当前绘制的积水仿真区域经纬度坐标数组
     currentLnglats = null
+    // 清除记录的视图范围
+    currentSimulateMapBound = null
   }
 
   /**
@@ -258,6 +277,23 @@ export const usePondingSimulation = (
         _removeRain()
         currentInundataionAnalysis.pause()
       }
+    }
+  }
+
+  /**
+   * 回到模拟仿真位置
+   */
+  function handleSimulateLocationClick() {
+    if (currentSimulateMapBound) {
+      const { roll, pitch, heading, position } = currentSimulateMapBound
+      viewer.camera.flyTo({
+        destination: new Cesium.Cartesian3(position.x, position.y, position.z),
+        orientation: {
+          heading,
+          pitch,
+          roll
+        }
+      })
     }
   }
 
@@ -351,6 +387,7 @@ export const usePondingSimulation = (
     try {
       // 根据地形获高度范围获取实际进行填挖方的高度范围
       const { minHeight, maxHeight } = await _getCutFillData(midH)
+
       const initialMidHeight = (minHeight + maxHeight) / 2
       // 积水仿真最低高度
       state.minHeight = Number(minHeight.toFixed(3))
@@ -360,6 +397,12 @@ export const usePondingSimulation = (
       if (fillVolume <= state.rainFallVol) {
         state.maxHeight = Number(maxHeight.toFixed(3))
         state.maskShow = false
+
+        // 如果最低点和最高点相同，无需进行模拟
+        if (state.minHeight === state.maxHeight) {
+          message.warning('当前地形最低点与最高点相同，无积水效果，请检查地形服务是否正常！')
+          return
+        }
 
         _handleSimutation()
         return
@@ -614,6 +657,7 @@ export const usePondingSimulation = (
     refresh,
     continueStartOrPause,
     setRainFallDaily,
+    handleSimulateLocationClick,
     simulate,
     clearState
   }

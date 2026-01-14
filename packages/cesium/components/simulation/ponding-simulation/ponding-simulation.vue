@@ -61,7 +61,7 @@
         <a-form-item label="积水高程">
           <a-input :value="currentHeight" readonly addon-after="米" />
         </a-form-item>
-        <a-flex :class="ns.e('progress')">
+        <a-flex :class="ns.e('progress')" align="center">
           <a-slider
             :min="minHeight"
             :step="0.001"
@@ -71,12 +71,26 @@
             :class="ns.em('progress', 'slider')"
           >
           </a-slider>
-          <mapgis-ui-iconfont
-            :class="ns.em('progress', 'action')"
-            :type="isPaused ? 'mapgis-play-circle' : 'mapgis-pause-circle'"
-            @click="continueStartOrPause"
-          >
-          </mapgis-ui-iconfont>
+          <a-flex gap="4" align="center">
+            <mapgis-ui-icon-identity
+              :title="isPaused ? '播放' : '暂停'"
+              :class="ns.em('progress', 'action')"
+              :icon="isPaused ? 'mapgis-play-circle' : 'mapgis-pause-circle'"
+              :width="16"
+              :height="16"
+              @click="continueStartOrPause"
+            >
+            </mapgis-ui-icon-identity>
+            <mapgis-ui-icon-identity
+              title="回到模拟仿真位置"
+              :class="[ns.e('operation'), ns.em('operation', 'location')]"
+              icon="mapgis-target-lock"
+              :width="18"
+              :height="18"
+              @click="handleSimulateLocationClick"
+            >
+            </mapgis-ui-icon-identity>
+          </a-flex>
         </a-flex>
       </template>
     </mapgis-ui-setting-form>
@@ -144,6 +158,7 @@ const {
   refresh,
   setRainFallDaily,
   continueStartOrPause,
+  handleSimulateLocationClick,
   simulate,
   clearState
 } = usePondingSimulation(props, emit, pondingTimeInputRef)
