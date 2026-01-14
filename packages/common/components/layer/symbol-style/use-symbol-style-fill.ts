@@ -84,23 +84,6 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
   })
 
   /**
-   * 是否显示偏移参数
-   */
-  const isOffsetConfigurable = computed(() => {
-    if (isPictureFillSymbol.value) {
-      // 当引擎类型为cesium或mapboxgl，且渲染方式为客户端端渲染时，不支持该参数
-      if (
-        (viewState.engine === EngineEnum.Cesium || viewState.engine === EngineEnum.MapboxGL) &&
-        renderMode.value === SymbolRenderModeEnum.Client
-      ) {
-        return false
-      }
-    }
-
-    return true
-  })
-
-  /**
    * 是否显示图片大小参数
    */
   const isSizeConfigurable = computed(() => {
@@ -178,7 +161,6 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
     isFillSymbol,
     isSimpleFillSymbol,
     isPictureFillSymbol,
-    isOffsetConfigurable,
     isSizeConfigurable,
     isOutlineStyleConfigurable,
     isOutlineWidthConfigurable,

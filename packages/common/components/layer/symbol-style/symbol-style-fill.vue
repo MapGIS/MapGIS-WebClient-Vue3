@@ -47,32 +47,6 @@
       <a-form-item v-if="isPictureFillSymbol && isSizeConfigurable" label="图片高度">
         <a-input-number v-model:value="symbol.height" :min="0" :step="1" addon-after="像素" @change="updateSymbol" />
       </a-form-item>
-      <a-form-item v-if="isPictureFillSymbol && isOffsetConfigurable" label="X轴偏移">
-        <mapgis-ui-input-number-panel
-          size="medium"
-          :rangeShow="false"
-          :range="[-100, 100]"
-          :labelCol="{ span: 0 }"
-          :wrapperCol="{ span: 24 }"
-          :step="1"
-          v-model:value="symbol.xoffset"
-          addon-after="像素"
-          @change="updateSymbol"
-        />
-      </a-form-item>
-      <a-form-item v-if="isPictureFillSymbol && isOffsetConfigurable" label="Y轴偏移">
-        <mapgis-ui-input-number-panel
-          size="medium"
-          :rangeShow="false"
-          :range="[-100, 100]"
-          :labelCol="{ span: 0 }"
-          :wrapperCol="{ span: 24 }"
-          :step="1"
-          v-model:value="symbol.yoffset"
-          addon-after="像素"
-          @change="updateSymbol"
-        />
-      </a-form-item>
       <a-form-item v-if="isPictureFillSymbol && iSScaleConfigurable" label="X轴缩放">
         <mapgis-ui-input-number-panel
           size="medium"
@@ -131,7 +105,7 @@
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
-            :range="[1, 100]"
+            :range="[0, 100]"
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             :step="1"
@@ -170,7 +144,6 @@ const {
   isFillSymbol,
   isSimpleFillSymbol,
   isPictureFillSymbol,
-  isOffsetConfigurable,
   isSizeConfigurable,
   isOutlineStyleConfigurable,
   isOutlineWidthConfigurable,
