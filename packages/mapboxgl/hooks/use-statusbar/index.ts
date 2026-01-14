@@ -42,6 +42,18 @@ export const useStatusbar = () => {
 
     mapView.on(ViewEventType.pointerMove, updatePositionThrottled)
     mapView.on(ViewEventType.viewChange, updateZoomThrottled)
+    /*
+     * fix(31007): Vue3组件坐标拾取，在非经纬度坐标系下显示异常
+     * 修改说明: 在innerViewCreated事件中鼠标未进入前显示视图中心点的位置信息
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2026-1-14
+     */
+    mapView.on(ViewEventType.innerViewCreated, () => {
+      // 鼠标未进入前显示视图中心点的位置信息
+      const center = mapView.getCenter()
+      _updatePosition(mapView, center.coordinates)
+      _updateZoom(mapView, mapView.getZoom())
+    })
 
     handler = { updatePositionThrottled, updateZoomThrottled }
 
@@ -50,11 +62,6 @@ export const useStatusbar = () => {
       // 更新响应式引用的值
       statusbarHandlerRef.value = handler
     }
-
-    // 鼠标未进入前显示视图中心点的位置信息
-    const center = mapboxglMap.getCenter()
-    _updatePosition(mapView, [center.lng, center.lat])
-    _updateZoom(mapView, mapboxglMap.getZoom())
   }
 
   function destroyStatusbar(mapView) {
@@ -92,7 +99,20 @@ export const useStatusbar = () => {
   }
 
   function _updateStatusbarText(mapView) {
-    const spanText = `经度:${longitude}°，纬度:${latitude}°，级别: ${zoom}`
+    /*
+     * fix(31007): Vue3组件坐标拾取，在非经纬度坐标系下显示异常
+     * 修改说明: 参考一张图逻辑，若地图视图的坐标系是地理坐标系，则显示 经度: {经度}°，纬度: {纬度}°，级别: {级别}，若地图视图的坐标系是非地理坐标系，则显示 x: {x}°，y: {y}°，级别: {级别}
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2026-1-14
+     */
+    let spanText
+    if (mapView && mapView.spatialReference) {
+      if (mapView.spatialReference.isGeographic) {
+        spanText = `经度:${longitude}°，纬度:${latitude}°，级别: ${zoom}`
+      } else {
+        spanText = `x:${longitude}，y:${latitude}，级别: ${zoom}`
+      }
+    }
 
     const statusbarElement = getStatusbarElement(_getMapboxGLMap(mapView))
 
