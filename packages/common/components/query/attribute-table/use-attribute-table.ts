@@ -14,7 +14,7 @@ import {
   ElevationInfo,
   ElevationMode
 } from '@mapgis/webclient-common'
-import { cloneDeep, throttle } from 'lodash-es'
+import { cloneDeep, throttle, debounce } from 'lodash-es'
 import dayjs from 'dayjs'
 import { useFullscreen } from '@vueuse/core'
 import defaultMarkerImage from './images/marker.png'
@@ -98,8 +98,8 @@ export const useAttributeTable = (
   let preFeature
   // 鼠标移动的节流函数
   let throttlePointerMove
-  // 视图变化的节流函数
-  let throttleViewChange
+  // 视图变化的防抖函数
+  let debounceViewChange
   // 视图变化是否由选择行缩放操作触发标识
   let isViewChangeBySelectionZoom = false
 
@@ -688,14 +688,15 @@ export const useAttributeTable = (
    * 添加地图视图变化事件
    */
   function _addViewChangeEventListener() {
-    throttleViewChange = throttle(_handleViewChangeEvent, 1000)
-    viewState.view.on(ViewEventType.viewChange, throttleViewChange)
+    // 二维视图上监听视图变化事件会触发moveend和zommend两次回调，使用防抖函数处理使属性表查询只生效一次
+    debounceViewChange = debounce(_handleViewChangeEvent, 500)
+    viewState.view.on(ViewEventType.viewChange, debounceViewChange)
   }
 
   /**
    * 处理地图视图变化事件
    */
-  function _handleViewChangeEvent() {
+  function _handleViewChangeEvent(e) {
     // 勾选属性表的行视图变化不进行查询
     if (!isViewChangeBySelectionZoom) {
       // 特定场景下不进行查询，如单\双击属性表视图变化、勾选属性表的行视图变化
@@ -715,10 +716,10 @@ export const useAttributeTable = (
   function _removeViewChangeEventListener() {
     // 重置范围过滤的geometry
     filterWithMapQueryGeometry = undefined
-    if (throttleViewChange) {
-      viewState.view.off(ViewEventType.viewChange, throttleViewChange)
+    if (debounceViewChange) {
+      viewState.view.off(ViewEventType.viewChange, debounceViewChange)
       // 清除节流函数
-      throttleViewChange.cancel()
+      debounceViewChange.cancel()
     }
   }
 
