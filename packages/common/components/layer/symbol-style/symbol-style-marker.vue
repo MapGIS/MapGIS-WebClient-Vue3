@@ -79,7 +79,7 @@
           <mapgis-ui-input-number-panel
             size="medium"
             :rangeShow="false"
-            :range="[1, 100]"
+            :range="[0, 100]"
             :labelCol="{ span: 0 }"
             :wrapperCol="{ span: 24 }"
             :step="1"
