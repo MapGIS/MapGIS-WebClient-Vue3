@@ -160,7 +160,6 @@
               <a-select v-model:value="symbol.font.style" @change="updateSymbol">
                 <a-select-option value="normal"> 正常 </a-select-option>
                 <a-select-option value="italic"> Italic斜体 </a-select-option>
-                <a-select-option value="oblique"> Oblique斜体 </a-select-option>
               </a-select>
             </a-form-item>
             <a-form-item label="字体粗细">
@@ -216,27 +215,6 @@
               </a-form-item>
               <a-form-item label="背景图片">
                 <a-input v-model:value="symbol.backgroundImage" @change="updateSymbol" />
-              </a-form-item>
-            </a-collapse-panel>
-          </a-collapse>
-          <a-collapse v-if="isBorderLineConfigurable" expandIconPosition="end">
-            <a-collapse-panel header="外边框设置">
-              <a-form-item label="外边框颜色">
-                <mapgis-ui-color-picker
-                  v-model:color="symbol.borderLineColor"
-                  :disableAlpha="false"
-                  :showColorText="false"
-                  @change="updateSymbol"
-                />
-              </a-form-item>
-              <a-form-item label="外边框宽度">
-                <a-input-number
-                  v-model:value="symbol.borderLineSize"
-                  :min="1"
-                  :step="1"
-                  addon-after="像素"
-                  @change="updateSymbol"
-                />
               </a-form-item>
             </a-collapse-panel>
           </a-collapse>
@@ -380,7 +358,6 @@ const {
   isSimpleTextSymbol,
   isMapGISTextSymbol,
   isBackgroundColorConfigurable,
-  isBorderLineConfigurable,
   availableFonts,
   updateSymbol,
   updateSymbolType
