@@ -14,7 +14,7 @@ export const pondingSimulationProps = {
    */
   rainFallDaily: {
     type: Number,
-    default: 200
+    default: 1000
   },
   /**
    * @description 降雨时间（小时）

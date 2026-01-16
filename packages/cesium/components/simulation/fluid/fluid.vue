@@ -375,7 +375,7 @@
         <a-button type="primary" @click="simulate">仿真</a-button>
       </a-tooltip>
       <a-button type="primary" @click="handleStartOrPause" :disabled="!startOrpauseEnabled">
-        {{ isPaused ? '开始' : '暂停' }}
+        {{ isPaused ? '继续' : '暂停' }}
       </a-button>
       <a-button @click="clearState">清除</a-button>
     </mapgis-ui-setting-footer>
