@@ -150,6 +150,11 @@ export const useModelExplosion = (
     // 合并所有结果
     cureentFeatureList = featureLists.flat()
 
+    if (cureentFeatureList?.length > 1000) {
+      state.explosionFieldList = []
+      return
+    }
+
     // 设置分组字段
     _setExplosionField()
 
