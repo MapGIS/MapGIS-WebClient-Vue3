@@ -34,21 +34,34 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
   /**
    * 是否显示背景颜色
    */
-  const isBackgroundColorConfigurable = computed(() => {
-    if (isSimpleTextSymbol.value) {
-      // 当引擎类型为mapboxgl时，不支持该参数
-      if (viewState.engine === EngineEnum.MapboxGL) {
-        return false
-      }
-    }
+  const isBackgroundColorConfigurable = computed(() => _isFeatureConfigurable('backgroundColor'))
 
-    return true
-  })
+  /**
+   * 是否显示字体样式设置项
+   */
+  const isFontStyleConfigurable = computed(() => _isFeatureConfigurable('fontStyle'))
 
   // 是否是2D模式
   const is2DMode = computed(() => {
     return viewState.viewMode === '2D'
   })
+
+  /**
+   * 检查特定配置项是否在当前环境下可配置
+   * @param feature 特性名称
+   */
+  function _isFeatureConfigurable(feature: string): boolean {
+    if (isSimpleTextSymbol.value) {
+      if (viewState.engine === EngineEnum.MapboxGL) {
+        // 可以扩展更多引擎限制规则
+        const mapboxglUnsupportFeatures = ['backgroundColor', 'fontStyle']
+        if (mapboxglUnsupportFeatures.includes(feature)) {
+          return false
+        }
+      }
+    }
+    return true
+  }
 
   /**
    * 初始化字体
@@ -80,6 +93,7 @@ export const useSymbolStyleText = (props: SymbolStyleTextProps, emit: SetupConte
     isSimpleTextSymbol,
     isMapGISTextSymbol,
     isBackgroundColorConfigurable,
+    isFontStyleConfigurable,
     updateSymbol,
     updateSymbolType
   }

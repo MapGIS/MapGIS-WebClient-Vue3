@@ -156,26 +156,28 @@
                 @change="updateSymbol"
               />
             </a-form-item>
-            <a-form-item label="字体样式">
-              <a-select v-model:value="symbol.font.style" @change="updateSymbol">
-                <a-select-option value="normal"> 正常 </a-select-option>
-                <a-select-option value="italic"> Italic斜体 </a-select-option>
-              </a-select>
-            </a-form-item>
-            <a-form-item label="字体粗细">
-              <a-select v-model:value="symbol.font.weight" @change="updateSymbol">
-                <a-select-option value="normal"> 正常 </a-select-option>
-                <a-select-option value="bolder"> 较粗 </a-select-option>
-                <a-select-option value="lighter"> 较细 </a-select-option>
-              </a-select>
-            </a-form-item>
-            <a-form-item label="装饰元素">
-              <a-select v-model:value="symbol.font.decoration" @change="updateSymbol">
-                <a-select-option value="none"> 无装饰元素 </a-select-option>
-                <a-select-option value="underline"> 显示文字下划线 </a-select-option>
-                <a-select-option value="line-through"> 显示文字删除线 </a-select-option>
-              </a-select>
-            </a-form-item>
+            <template v-if="isFontStyleConfigurable">
+              <a-form-item label="字体样式">
+                <a-select v-model:value="symbol.font.style" @change="updateSymbol">
+                  <a-select-option value="normal"> 正常 </a-select-option>
+                  <a-select-option value="italic"> Italic斜体 </a-select-option>
+                </a-select>
+              </a-form-item>
+              <a-form-item label="字体粗细">
+                <a-select v-model:value="symbol.font.weight" @change="updateSymbol">
+                  <a-select-option value="normal"> 正常 </a-select-option>
+                  <a-select-option value="bolder"> 较粗 </a-select-option>
+                  <a-select-option value="lighter"> 较细 </a-select-option>
+                </a-select>
+              </a-form-item>
+              <a-form-item label="装饰元素">
+                <a-select v-model:value="symbol.font.decoration" @change="updateSymbol">
+                  <a-select-option value="none"> 无装饰元素 </a-select-option>
+                  <a-select-option value="underline"> 显示文字下划线 </a-select-option>
+                  <a-select-option value="line-through"> 显示文字删除线 </a-select-option>
+                </a-select>
+              </a-form-item>
+            </template>
           </a-collapse-panel>
           <a-collapse v-if="isMapGISTextSymbol" expandIconPosition="end">
             <a-collapse-panel header="背景设置">
@@ -358,6 +360,7 @@ const {
   isSimpleTextSymbol,
   isMapGISTextSymbol,
   isBackgroundColorConfigurable,
+  isFontStyleConfigurable,
   availableFonts,
   updateSymbol,
   updateSymbolType
