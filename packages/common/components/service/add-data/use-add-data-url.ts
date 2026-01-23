@@ -11,7 +11,12 @@ export const useAddDataUrl = (props: AddDataUrlProps, emit: SetupContext<AddData
 
   const { zondy, map, viewState } = useView()
 
-  const state = reactive({ enabledAddData: false, serviceInfo: null })
+  const state = reactive({ enabledAddData: false, serviceInfo: null, showMode: props.showMode })
+
+  // 在leaflet和mapboxgl引擎下，不需要显示3D服务
+  if (viewState.viewMode === '2D') {
+    state.showMode = '2D'
+  }
 
   function handleServiceChange(serviceInfo) {
     state.serviceInfo = { ...serviceInfo }

@@ -33,7 +33,7 @@ const emit = defineEmits(addDataUrlEmits)
 
 const ns = useNamespace('add-data-url')
 
-const { enabledAddData, serviceInfo, handleServiceChange, handleAddData } = useAddDataUrl(props, emit)
+const { enabledAddData, serviceInfo, showMode, handleServiceChange, handleAddData } = useAddDataUrl(props, emit)
 </script>
 
 <style lang="less" scoped>
