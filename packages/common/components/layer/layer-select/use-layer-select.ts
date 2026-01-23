@@ -244,14 +244,28 @@ export const useLayerSelect = (props: LayerSelectProps, emit: SetupContext<Layer
    * 图层列表长度发生改变的时候，当前选中的节点需要同步改变，即删掉图层列表中不存在的节点
    */
   function _handleLayerLengthChange() {
-    const checkedLayerIds = _collectSelectedLayers<string>(
-      treeLayers.value,
-      checkedLayerIdsArray,
-      (_, id: string) => id
-    )
+    checkedLayerIdsArray = _getSelectedLayerKeys(treeLayers.value, checkedLayerIdsArray)
 
-    const val: string | string[] = props.multiple ? checkedLayerIds : checkedLayerIds[0] || ''
+    const val: string | string[] = props.multiple ? checkedLayerIdsArray : checkedLayerIdsArray[0] || ''
     emit('update:value', val)
+  }
+
+  /**
+   * 获取选中图层的key
+   */
+  function _getSelectedLayerKeys(tree: Layer[], selectedIds: Array<string>): string[] {
+    const result: string[] = []
+
+    for (const node of tree) {
+      const hasSublayers = node.sublayers?.length
+
+      if (hasSublayers) {
+        result.push(..._getSelectedLayerKeys(node.sublayers, selectedIds))
+      } else if (selectedIds.includes(node.key)) {
+        result.push(node.key)
+      }
+    }
+    return result
   }
 
   /**
