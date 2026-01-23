@@ -20,20 +20,6 @@
           </a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="isSimpleLineSymbol" label="线头样式">
-        <a-select v-model:value="symbol.cap" @change="updateSymbol">
-          <a-select-option value="round"> 圆头 </a-select-option>
-          <a-select-option value="butt"> 平头 </a-select-option>
-          <a-select-option value="square"> 方头 </a-select-option>
-        </a-select>
-      </a-form-item>
-      <a-form-item v-if="isSimpleLineSymbol" label="拐角样式">
-        <a-select v-model:value="symbol.join" @change="updateSymbol">
-          <a-select-option value="round"> 圆角 </a-select-option>
-          <a-select-option value="miter"> 尖角 </a-select-option>
-          <a-select-option value="bevel"> 斜角 </a-select-option>
-        </a-select>
-      </a-form-item>
       <slot name="color">
         <a-form-item v-if="isSimpleLineSymbol" label="颜色">
           <mapgis-ui-color-picker
