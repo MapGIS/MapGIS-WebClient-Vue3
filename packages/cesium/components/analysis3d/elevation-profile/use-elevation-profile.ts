@@ -62,7 +62,9 @@ export const useElevationProfile = (
     clearState()
 
     const profile2dChartContainer = getViewerElement(viewer, profile2dChartContainerClassName)
-    profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
+    if (profile2dChartContainer) {
+      profile2dChartContainer.removeEventListener('contextmenu', _preventContextMenu)
+    }
 
     destroyViewerElement(viewer, profile2dChartContainerClassName)
   })
