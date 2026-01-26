@@ -937,7 +937,7 @@ export const useAttributeTable = (
       // 添加标注
       const markers = features.map(feature => {
         // 计算几何中心
-        const center = _calcGeometryCenter(feature.geometry)
+        const center = _calcGeometryLabelPoint(feature.geometry)
 
         // 构造标注
         const marker = new Feature({
@@ -950,7 +950,7 @@ export const useAttributeTable = (
             width: state.queryShowStyle.markerStyle.width,
             height: state.queryShowStyle.markerStyle.height,
             xoffset: 0,
-            yoffset: -state.queryShowStyle.markerStyle.height / 2
+            yoffset: state.queryShowStyle.markerStyle.height / 2
           }),
           elevationInfo: new ElevationInfo({
             mode: ElevationMode.OnTheScene
@@ -1059,10 +1059,10 @@ export const useAttributeTable = (
   }
 
   /**
-   * 计算几何对象的中心点
+   * 计算几何对象的几何label点
    */
-  function _calcGeometryCenter(geometry) {
-    let center = GeometryEngine.getCentroid(geometry)
+  function _calcGeometryLabelPoint(geometry) {
+    let center = GeometryEngine.getLabelPoint(geometry)
     if (!center) {
       const { extent } = _formatGeometry(geometry)
 
@@ -1263,7 +1263,7 @@ export const useAttributeTable = (
 
         if (feature) {
           // 一定要是本图层中存在的要素
-          let center = _calcGeometryCenter(feature.geometry)
+          let center = _calcGeometryLabelPoint(feature.geometry)
           // 弹窗显示需要经纬度坐标，将geometry对象转为经纬度坐标系
           center = _getLatLngGeometry(center)
 

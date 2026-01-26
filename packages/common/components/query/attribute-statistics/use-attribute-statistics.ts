@@ -547,10 +547,7 @@ export const useAttributeStatistics = (
     if (groupMode === 'unique') {
       statisticsGroupField = groupField
     } else {
-      // 等js层修订后，此处可传入数组
-      statisticsGroupField = JSON.stringify([
-        { segmentCount: rangeNum, groupFieldName: groupField, groupType: 'SEGMENT' }
-      ])
+      statisticsGroupField = [{ segmentCount: rangeNum, groupFieldName: groupField, groupType: 'SEGMENT' }]
     }
     return statisticsGroupField
   }

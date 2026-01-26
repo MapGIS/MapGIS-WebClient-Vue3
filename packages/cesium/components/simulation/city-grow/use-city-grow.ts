@@ -346,7 +346,7 @@ export const useCityGrow = (props: CityGrowProps, emit: SetupContext<CityGrowEmi
             sublayerId: '0',
             spatialRel: 'Intersects',
             geometry: grid.extent,
-            resultRecordCount: 40
+            resultRecordCount: 400
           })
           .then(res => {
             res.features.forEach(feature => {
