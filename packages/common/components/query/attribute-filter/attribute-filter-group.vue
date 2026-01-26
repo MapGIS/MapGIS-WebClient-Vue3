@@ -21,6 +21,7 @@
           :expression="subExpression"
           :fields="fields"
           :layerService="layerService"
+          :layerQueryOptions="layerQueryOptions"
         >
         </AttributeFilterItem>
       </a-collapse-panel>

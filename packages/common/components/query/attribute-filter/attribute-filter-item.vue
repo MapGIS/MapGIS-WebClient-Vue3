@@ -76,6 +76,7 @@ import type { PropType } from 'vue'
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
 import { useAttributeFilterItem } from './use-attribute-filter-item'
 import { BaseExpression } from './attribute-filter-expression'
+import { LayerQueryOptions } from '../feature-query/types'
 
 const props = defineProps({
   expression: {
@@ -86,6 +87,9 @@ const props = defineProps({
   },
   layerService: {
     type: Object
+  },
+  layerQueryOptions: {
+    type: Object as PropType<LayerQueryOptions>
   }
 })
 

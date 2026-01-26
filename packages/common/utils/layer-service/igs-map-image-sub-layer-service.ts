@@ -75,14 +75,16 @@ export class IGSMapImageSubLayerService extends LayerService {
     }
   }
 
-  async getUniqueValues(field: string): Promise<any[]> {
+  async getUniqueValues(field: string, options?: LayerQueryOptions): Promise<any[]> {
     let uniqueValues
 
     if (this.igsFeatureLayerServiceV1) {
-      uniqueValues = await this.igsFeatureLayerServiceV1.getUniqueValues(field)
+      uniqueValues = await this.igsFeatureLayerServiceV1.getUniqueValues(field, options)
 
       return uniqueValues
     }
+
+    const baseQueryOptions = options ? this._convertQueryOptions(options) : undefined
 
     const queryOptions = {
       layerId: this.layer.id,
@@ -98,7 +100,9 @@ export class IGSMapImageSubLayerService extends LayerService {
       ],
       groupByFieldsForStatistics: field
     }
-    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(
+      baseQueryOptions ? { ...queryOptions, ...baseQueryOptions } : queryOptions
+    )
     const features = queryResult?.data.featureSet?.features
 
     uniqueValues = features.map(feature => feature.attributes[field])
@@ -149,18 +153,7 @@ export class IGSMapImageSubLayerService extends LayerService {
   }
 
   async _queryFeaturesByMapServer(options) {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
-
-    const queryOptions = {
-      layerId: this.layer.id,
-      geometry,
-      distance,
-      returnCountOnly,
-      where: attributeFilter,
-      outfields: fieldList ? fieldList.toString() : undefined,
-      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
-      resultRecordCount: pageSize
-    }
+    const queryOptions = this._convertQueryOptions(options)
 
     const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
 
@@ -195,5 +188,28 @@ export class IGSMapImageSubLayerService extends LayerService {
     })
 
     this.igsFeatureLayerServiceV1 = new IGSFeatureLayerService(featureLayer)
+  }
+
+  /**
+   * 转换查询选项
+   *
+   * @param options 查询选项
+   * @returns 转换后的查询选项
+   */
+  _convertQueryOptions(options: LayerQueryOptions) {
+    const { geometry, distance, attributeFilter, fieldList, featureIds, returnCountOnly, pageNumber, pageSize } =
+      options
+
+    return {
+      layerId: this.layer.id,
+      geometry,
+      distance,
+      returnCountOnly,
+      where: attributeFilter,
+      outfields: fieldList ? fieldList.toString() : undefined,
+      objectIds: featureIds ? featureIds.toString() : undefined,
+      resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
+      resultRecordCount: pageSize
+    }
   }
 }

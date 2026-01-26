@@ -72,6 +72,10 @@ export const useAttributeTable = (
     filterVisible: false,
     // 属性过滤表达式
     filterExpression: '',
+    // 查询参数featureIds
+    featureIds: [],
+    // 属性表要素查询参数
+    layerQueryOptions: null,
     // 内置的属性统计相关参数
     statisticsVisible: false
   })
@@ -82,6 +86,8 @@ export const useAttributeTable = (
   let queryGeometry
   // 查询属性条件
   let queryFilter
+  // 查询要素id条件
+  let queryFeatureIds
   // 范围过滤的查询几何
   let filterWithMapQueryGeometry
   // 属性表勾选项的范围
@@ -487,10 +493,33 @@ export const useAttributeTable = (
 
   /**
    * 属性过滤提交
+   * @param filterExpression 属性过滤条件
+   * @param featureIds featureIds
    */
-  function handleFilterSubmit() {
-    state.filterVisible = false
+  function handleFilterSubmit(filterExpression, featureIds) {
+    // 处理filterExpression和featureIds
+    state.filterExpression = filterExpression
+    state.featureIds = featureIds
 
+    _attributeFilterExecuteQuery()
+  }
+
+  /**
+   * 属性过滤重置
+   */
+  function handleFilterReset() {
+    // 重置filterExpression和featureIds
+    state.filterExpression = ''
+    state.featureIds = props.layerParams.featureIds || []
+
+    _attributeFilterExecuteQuery()
+  }
+
+  /**
+   * 属性过滤查询
+   */
+  function _attributeFilterExecuteQuery() {
+    state.filterVisible = false
     // 重置分页page
     state.pagination.current = 1
     // 重新查询
@@ -513,6 +542,13 @@ export const useAttributeTable = (
     queryGeometry = layerParams.geometry
     // 查询属性条件
     queryFilter = layerParams.attributeFilter
+    // 查询要素id
+    queryFeatureIds = layerParams.featureIds || []
+
+    // featureIds
+    if (layerParams.featureIds) {
+      state.featureIds = layerParams.featureIds
+    }
 
     if (layerService) {
       const fields = await layerService.getFields()
@@ -539,6 +575,9 @@ export const useAttributeTable = (
 
     // 构造查询选项
     const queryOptions = _buildQueryOptions()
+
+    // 记录查询参数
+    state.layerQueryOptions = queryOptions
 
     // 查询总数
     state.pagination.total = await layerService.queryFeaturesCount(queryOptions)
@@ -874,6 +913,7 @@ export const useAttributeTable = (
   function _buildQueryOptions() {
     // 属性条件需要考虑传入的条件和过滤条件
     let attributeFilter = queryFilter
+    let attributeFeatureIds = [...queryFeatureIds]
 
     if (state.filterExpression && state.filterExpression.trim().length > 0) {
       if (queryFilter && queryFilter.trim().length > 0) {
@@ -884,10 +924,16 @@ export const useAttributeTable = (
       }
     }
 
+    if (state.featureIds && state.featureIds.length) {
+      attributeFeatureIds = state.featureIds
+    }
+
+    // 注意:IGS中where条件和objectIds条件同时存在时objectIds的优先级较高会导致where条件失效
     const queryOptions = {
       geometry: state.filterWithMap ? filterWithMapQueryGeometry : queryGeometry,
       distance: props.layerParams.distance,
       attributeFilter,
+      featureIds: attributeFeatureIds,
       fieldList: props.layerParams.fieldList,
       pageNumber: state.pagination.current,
       pageSize: state.pagination.pageSize
@@ -1400,6 +1446,7 @@ export const useAttributeTable = (
     handleClearSelection,
     handleToggleScreen,
     handleClose,
-    handleFilterSubmit
+    handleFilterSubmit,
+    handleFilterReset
   }
 }

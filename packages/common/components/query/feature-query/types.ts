@@ -140,12 +140,16 @@ export interface QueryItem {
   action?: Function
 }
 
-export interface QueryLayerParams {
-  layer: object // layer对象
+export interface LayerQueryOptions {
   geometry?: object // 查询几何，存在则采用该参数，不存在则采用公共的查询几何
   distance?: number // 查询距离，对点查询和线查询有效
   attributeFilter?: string // 属性过滤条件
   fieldList?: string[] // 返回的字段列表
+  featureIds?: number[] // 要素id列表
+}
+
+export interface QueryLayerParams extends LayerQueryOptions {
+  layer: object // layer对象
   sublayers?: QueryLayerParams[] // 查询子图层列表
 }
 

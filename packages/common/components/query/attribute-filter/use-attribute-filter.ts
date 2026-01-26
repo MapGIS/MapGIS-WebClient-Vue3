@@ -36,7 +36,13 @@ export const useAttributeFilter = (
     // 图层类型列表
     layerTypes: [LayerType.ArcGISMapImage, LayerType.IGSMapImage, LayerType.IGSFeature],
     // 子图层类型列表
-    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub]
+    sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
+    // 要素id过滤条件
+    featureIds: props.featureIds,
+    // 要素id可选值
+    valueOptions: [],
+    // 查询类型
+    searchType: 'condition'
   })
 
   // 当前进行属性过滤的图层
@@ -82,6 +88,16 @@ export const useAttributeFilter = (
     return true
   })
 
+  // 是否使用条件查询
+  const isConditionSearch = computed(() => {
+    return state.searchType === 'condition'
+  })
+
+  // 是否使用要素id查询
+  const isFeatureIdSearch = computed(() => {
+    return state.searchType === 'featureId'
+  })
+
   // 监听layerId、sublayerId的变化
   watch([() => props.layerId, () => props.sublayerId], () => {
     _init()
@@ -93,6 +109,16 @@ export const useAttributeFilter = (
     () => {
       attributeFilterLayer.value = props.layer
       _init()
+    }
+  )
+
+  // 监听过滤方式，要素id查询时进行要素请求获取可选择的要素id
+  watch(
+    () => state.searchType,
+    () => {
+      if (isFeatureIdSearch.value) {
+        _getFeatureIds()
+      }
     }
   )
 
@@ -109,6 +135,14 @@ export const useAttributeFilter = (
 
     // 获取字段信息
     state.fields = await layerService.value.getFields()
+
+    // 默认添加一个表达式
+    handleAddExpression()
+
+    // 如果是要素id查询则进行要素查询请求
+    if (isFeatureIdSearch.value) {
+      await _getFeatureIds()
+    }
   })
 
   watch(
@@ -119,6 +153,20 @@ export const useAttributeFilter = (
     {
       immediate: true,
       deep: true
+    }
+  )
+
+  watch(
+    () => props.filterExpression,
+    () => {
+      state.compoundExpression = parseSQLExpression(props.filterExpression)
+    }
+  )
+
+  watch(
+    () => props.featureIds,
+    () => {
+      state.featureIds = props.featureIds
     }
   )
 
@@ -145,7 +193,12 @@ export const useAttributeFilter = (
    */
   function apply() {
     emit('update:filterExpression', state.filterExpression)
-    emit('submit', state.filterExpression)
+    // 属性过滤信息根据当前过滤方式进行返回
+    emit(
+      'submit',
+      isConditionSearch.value ? state.filterExpression : '',
+      isFeatureIdSearch.value ? state.featureIds : []
+    )
   }
 
   /**
@@ -154,9 +207,10 @@ export const useAttributeFilter = (
   function reset() {
     state.compoundExpression = parseSQLExpression(props.filterExpression)
     state.filterExpression = expressionToSQL(state.compoundExpression)
+    state.featureIds = props.featureIds
 
     emit('update:filterExpression', state.filterExpression)
-    emit('submit', state.filterExpression)
+    emit('reset', state.filterExpression, state.featureIds)
   }
 
   /**
@@ -168,6 +222,8 @@ export const useAttributeFilter = (
 
     // 图层切换后重新初始化compoundExpression
     state.compoundExpression = createCompoundExpression('AND', [])
+    // 重置featureIds
+    state.featureIds = []
   }
 
   /**
@@ -228,6 +284,35 @@ export const useAttributeFilter = (
   }
 
   /**
+   * 获取要素id列表
+   */
+  async function _getFeatureIds() {
+    if (!attributeFilterLayer.value) return
+
+    let featureId
+    // 如果是IGS地图服务子图层和IGS要素服务，需要展示FID字段信息
+    if ([SubLayerType.IGSMapImageSub, LayerType.IGSFeature].includes(attributeFilterLayer.value.type)) {
+      featureId = 'FID'
+    } else {
+      // 如果是ArcGIS地图服务子图层，需要展示objectId字段信息
+      featureId = 'objectid'
+    }
+
+    // IGS服务中objectid和fid通过统计查询无法获取到值，只能通过要素查询获取所有要素进行过滤
+    // 如果传入了查询参数则使用查询参数进行查询
+    const layerQueryOptions: any = props.layerQueryOptions ? { ...props.layerQueryOptions } : {}
+    const total = await layerService.value.queryFeaturesCount(layerQueryOptions)
+
+    // 查询到总数后直接请求所有数据进字段过滤
+    layerQueryOptions.pageSize = total
+    // returnIdsOnly属性js层修订后使用
+    // layerQueryOptions.returnIdsOnly = true
+    const featureSet = await layerService.value.queryFeatures(layerQueryOptions)
+
+    state.valueOptions = featureSet.map(feature => feature.attributes[featureId])
+  }
+
+  /**
    * 清除上一次queryServer
    */
   function _clearLastRecord() {
@@ -242,6 +327,8 @@ export const useAttributeFilter = (
     attributeFilterLayerTitlePair,
     attributeFilterEnabled,
     showLayerSelect,
+    isConditionSearch,
+    isFeatureIdSearch,
     // 下面是方法
     clearState,
     apply,

@@ -49,6 +49,8 @@ export const useAttributeQuery = (
     attributeFilter: props.attributeFilter,
     // 返回的字段列表
     fieldList: props.fieldList,
+    // 要素id过滤条件
+    featureIds: props.featureIds,
     // 是否显示属性过滤条件构造器
     showAttributeFilterBuilder: false,
     // 属性值查询数量
@@ -62,7 +64,11 @@ export const useAttributeQuery = (
     // 子图层类型列表
     sublayerTypes: [SubLayerType.ArcGISMapImageSub, SubLayerType.IGSMapImageSub],
     // 属性表组件是否收起
-    attributeTableCollapsed: false
+    attributeTableCollapsed: false,
+    // 要素id可选值
+    valueOptions: [],
+    // 查询类型
+    searchType: 'condition'
   })
 
   // 显式声明shallowState的类型
@@ -170,6 +176,16 @@ export const useAttributeQuery = (
     return true
   })
 
+  // 是否使用条件查询
+  const isConditionSearch = computed(() => {
+    return state.searchType === 'condition'
+  })
+
+  // 是否使用要素id查询
+  const isFeatureIdSearch = computed(() => {
+    return state.searchType === 'featureId'
+  })
+
   // 监听layerId、sublayerId的变化
   watch([() => props.layerId, () => props.sublayerId], () => {
     _init()
@@ -193,6 +209,16 @@ export const useAttributeQuery = (
     }
   )
 
+  // 监听过滤方式，要素id查询时进行要素请求获取可选择的要素id
+  watch(
+    () => state.searchType,
+    () => {
+      if (isFeatureIdSearch.value) {
+        _getFeatureIds()
+      }
+    }
+  )
+
   watchEffect(async () => {
     if (!attributeQueryLayer.value) {
       // 清除上一次的记录
@@ -208,12 +234,21 @@ export const useAttributeQuery = (
 
     // 获取字段信息
     const fields = await layerService.getFields()
-    state.fieldTableData = fields.map(field => {
-      return {
-        ...field,
-        type: fieldTypeCN[field.type.toUpperCase()]
-      }
-    })
+
+    // 如果是要素id查询则进行要素查询请求
+    if (isFeatureIdSearch.value) {
+      await _getFeatureIds()
+    }
+
+    // 过滤掉fieldTypeCN定义之外的字段
+    state.fieldTableData = fields
+      .filter(field => fieldTypeCN[field.type.toUpperCase()])
+      .map(field => {
+        return {
+          ...field,
+          type: fieldTypeCN[field.type.toUpperCase()]
+        }
+      })
   })
 
   // 组件加载完毕事件
@@ -237,6 +272,7 @@ export const useAttributeQuery = (
   function handleLayerSelectChange() {
     // 切换查询图层时清除查询条件
     state.attributeFilter = undefined
+    state.featureIds = []
     attributeQueryLayer.value = layerSelectRef.value.getSelectLayers()[0]
     _init()
   }
@@ -252,13 +288,19 @@ export const useAttributeQuery = (
    * 查询按钮点击事件
    */
   function handleAttributeQueryClick() {
-    const { attributeFilter } = state
+    const { fieldList, attributeFilter, featureIds } = state
 
     // 构建查询对象
     shallowState.layerParams = {
       layer: attributeQueryLayer.value,
-      attributeFilter,
-      fieldList: state.fieldList
+      fieldList
+    }
+
+    // 根据当前查询类型传递不同的查询参数
+    if (isConditionSearch.value) {
+      shallowState.layerParams.attributeFilter = attributeFilter
+    } else {
+      shallowState.layerParams.featureIds = featureIds
     }
 
     shallowState.queryOtherOptions = {}
@@ -418,6 +460,35 @@ export const useAttributeQuery = (
     state.fieldValueTableData = []
   }
 
+  /**
+   * 获取要素id列表
+   */
+  async function _getFeatureIds() {
+    if (!layerService) return
+
+    let featureId
+    // 如果是IGS地图服务子图层和IGS要素服务，需要展示FID字段信息
+    if ([SubLayerType.IGSMapImageSub, LayerType.IGSFeature].includes(layerService.layer.type)) {
+      featureId = 'FID'
+    } else {
+      // 如果是ArcGIS地图服务子图层，需要展示objectId字段信息
+      featureId = 'objectid'
+    }
+
+    // objectid和fid通过统计查询无法获取到值，只能通过要素查询获取所有要素进行过滤
+    // 如果传入了查询参数则使用查询参数进行查询
+    const layerQueryOptions: any = props.layerQueryOptions ? { ...props.layerQueryOptions } : {}
+    const total = await layerService.queryFeaturesCount(layerQueryOptions)
+
+    // 查询到总数后直接请求所有数据进字段过滤
+    layerQueryOptions.pageSize = total
+    // returnIdsOnly属性js层修订后使用
+    // layerQueryOptions.returnIdsOnly = true
+    const featureSet = await layerService.queryFeatures(layerQueryOptions)
+
+    state.valueOptions = featureSet.map(feature => feature.attributes[featureId])
+  }
+
   return {
     ...toRefs(state),
     ...(toRefs(shallowState) as ToRefs<AttributeQueryShallowState>),
@@ -431,6 +502,8 @@ export const useAttributeQuery = (
     attributeQueryLayerTitlePair,
     attributeQueryEnabled,
     showLayerSelect,
+    isConditionSearch,
+    isFeatureIdSearch,
     // 下面是方法
     clearState,
     handleLayerSelectChange,

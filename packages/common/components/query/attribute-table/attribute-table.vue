@@ -161,9 +161,13 @@
       @cancel="filterVisible = false"
     >
       <mapgis-attribute-filter
-        v-model:filterExpression="filterExpression"
+        showAttributeSearchType
+        :filterExpression="filterExpression"
+        :featureIds="featureIds"
+        :layerQueryOptions="layerQueryOptions"
         :layer="layerParams.layer"
         @submit="handleFilterSubmit"
+        @reset="handleFilterReset"
       >
       </mapgis-attribute-filter>
     </a-modal>
@@ -212,6 +216,8 @@ const {
   selectedShowMode,
   filterVisible,
   filterExpression,
+  featureIds,
+  layerQueryOptions,
   statisticsVisible,
   // 下面是计算属性
   hightlightable,
@@ -239,7 +245,8 @@ const {
   handleClearSelection,
   handleToggleScreen,
   handleClose,
-  handleFilterSubmit
+  handleFilterSubmit,
+  handleFilterReset
 } = useAttributeTable(props, emit, attributeTableContainerRef, attributeTableRef)
 </script>
 

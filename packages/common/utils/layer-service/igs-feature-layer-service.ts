@@ -49,8 +49,20 @@ export class IGSFeatureLayerService extends LayerService {
     }
   }
 
-  async getUniqueValues(field: string): Promise<any[]> {
-    const queryResult = await this.layer.queryFeatures({ returnStyle: false })
+  async getUniqueValues(field: string, options?: LayerQueryOptions): Promise<any[]> {
+    const baseQueryOptions = options ? this._convertQueryOptions(options) : null
+
+    const queryOptions = {
+      returnStyle: false,
+      outStatistics: [
+        { statisticType: 'FUNCTION_COUNT', onStatisticField: field, outStatisticFieldName: field + '数量统计' }
+      ],
+      groupByFieldsForStatistics: field
+    }
+    const queryResult = await this.layer.queryFeatures(
+      baseQueryOptions ? { ...queryOptions, ...baseQueryOptions } : queryOptions
+    )
+
     const uniqueValues = queryResult.features.map(feature => feature.attributes[field])
 
     return [...new Set(uniqueValues)]
@@ -93,13 +105,15 @@ export class IGSFeatureLayerService extends LayerService {
    * @returns 转换后的查询选项
    */
   _convertQueryOptions(options: LayerQueryOptions) {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
+    const { geometry, distance, attributeFilter, fieldList, featureIds, returnCountOnly, pageNumber, pageSize } =
+      options
 
     return {
       geometry,
       distance,
       where: attributeFilter,
       outfields: fieldList ? fieldList.toString() : undefined,
+      objectIds: featureIds ? featureIds.toString() : undefined,
       returnCountOnly,
       resultOffset: pageNumber && pageSize && (pageNumber - 1) * pageSize,
       resultRecordCount: pageSize

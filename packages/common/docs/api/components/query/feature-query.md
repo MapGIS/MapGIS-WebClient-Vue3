@@ -46,17 +46,27 @@
 | query                         | 查询                   |      |
 | clearState                    | 清除查询状态和查询结果 |      |
 
+### LayerQueryOptions
+
+查询图层参数
+
+```javascript
+export interface LayerQueryOptions {
+  geometry?: object // 查询几何，存在则采用该参数，不存在则采用公共的查询几何
+  distance?: number // 查询距离，对点查询和线查询有效
+  attributeFilter?: string // 属性过滤条件
+  fieldList?: string[] // 返回的字段列表
+  featureIds?: number[] // 要素id列表
+}
+```
+
 ### QueryLayerParams
 
 查询图层参数，支持用户直接传入查询图层列表，当同时存在layerId和sublayerId时，优先使用该参数。
 
 ```javascript
-export interface QueryLayerParams {
-  layer: object // layer对象，可以是webclient-common库的图层对象或者子图层对象，当前支持MapGIS地图服务、MapGIS要素服务、ArcGIS地图服务
-  geometry?: object // 查询几何，存在则采用该参数，不存在则采用公共的查询几何
-  distance?: number // 查询距离，对点查询和线查询有效
-  attributeFilter?: string // 属性过滤条件
-  fieldList?: string[] // 返回的字段列表
+export interface QueryLayerParams extends LayerQueryOptions {
+  layer: object // layer对象
   sublayers?: QueryLayerParams[] // 查询子图层列表
 }
 ```

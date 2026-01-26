@@ -41,13 +41,28 @@ export class ArcGISMapImageSubLayerService extends LayerService {
     })
   }
 
-  async getUniqueValues(field: string): Promise<any[]> {
-    const queryOptions: any = {
-      layerId: this.layer.id,
-      outStatistics: [
-        { statisticType: 'FUNCTION_COUNT', onStatisticField: field, outStatisticFieldName: field + '数量统计' }
-      ],
-      groupByFieldsForStatistics: field
+  async getUniqueValues(field: string, options?: LayerQueryOptions): Promise<any[]> {
+    let queryOptions
+    const baseQueryOptions = options ? this._convertQueryOptions(options) : undefined
+
+    // ArcGIS服务不支持要素查询携带objectIds参数，如果参数携带了objectIds直接使用要素查询再过滤字段
+    if (baseQueryOptions?.objectIds) {
+      // 设置查询数
+      const queryCount = options.featureIds.length
+      baseQueryOptions.resultRecordCount = queryCount
+
+      queryOptions = baseQueryOptions
+    } else {
+      // 统计参数
+      const statisticsOptions = {
+        layerId: this.layer.id,
+        outStatistics: [
+          { statisticType: 'FUNCTION_COUNT', onStatisticField: field, outStatisticFieldName: field + '数量统计' }
+        ],
+        groupByFieldsForStatistics: field
+      }
+
+      queryOptions = baseQueryOptions ? { ...statisticsOptions, ...baseQueryOptions } : statisticsOptions
     }
 
     const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
@@ -88,19 +103,8 @@ export class ArcGISMapImageSubLayerService extends LayerService {
   }
 
   async _queryFeatures(options: LayerQueryOptions): Promise<any> {
-    const { geometry, distance, attributeFilter, fieldList, returnCountOnly, pageNumber, pageSize } = options
-
-    const queryResult = await this.parentLayer._mapServer.queryFeatures({
-      layerId: this.layer.id,
-      geometry: geometry ? this._convertGeometry(geometry) : undefined,
-      distance,
-      where: attributeFilter,
-      outFields: fieldList ? fieldList.toString() : '*',
-      returnCountOnly,
-      // 查询要素总数时resultOffset会对结果有影响
-      resultOffset: returnCountOnly ? 0 : pageNumber && pageSize && (pageNumber - 1) * pageSize,
-      resultRecordCount: pageSize
-    })
+    const queryOptions = this._convertQueryOptions(options)
+    const queryResult = await this.parentLayer._mapServer.queryFeatures(queryOptions)
 
     if (queryResult.data?.featureSet?.fields) {
       this._convertFieldsType(queryResult.data.featureSet.fields)
@@ -131,6 +135,40 @@ export class ArcGISMapImageSubLayerService extends LayerService {
         return geometry.toPolygon()
       default:
         return geometry
+    }
+  }
+
+  /**
+   * 转换属性过滤条件为ArcGIS地图服务的属性过滤条件
+   * @param attributeFilter 属性过滤条件
+   * @returns ArcGIS地图服务的属性过滤条件
+   */
+  _convertAttributeFilter(attributeFilter) {
+    // ArcGIS地图服务的属性过滤条件中'!='符号为'<>'
+    return attributeFilter.replaceAll('!=', '<>')
+  }
+
+  /**
+   * 转换查询选项
+   *
+   * @param options 查询选项
+   * @returns 转换后的查询选项
+   */
+  _convertQueryOptions(options: LayerQueryOptions) {
+    const { geometry, distance, attributeFilter, fieldList, featureIds, returnCountOnly, pageNumber, pageSize } =
+      options
+
+    return {
+      layerId: this.layer.id,
+      geometry: geometry ? this._convertGeometry(geometry) : undefined,
+      distance,
+      where: attributeFilter ? this._convertAttributeFilter(attributeFilter) : undefined,
+      outFields: fieldList ? fieldList.toString() : '*',
+      objectIds: featureIds ? featureIds.toString() : undefined,
+      returnCountOnly,
+      // 查询要素总数时resultOffset会对结果有影响
+      resultOffset: returnCountOnly ? 0 : pageNumber && pageSize && (pageNumber - 1) * pageSize,
+      resultRecordCount: pageSize
     }
   }
 
@@ -185,4 +223,6 @@ export class ArcGISMapImageSubLayerService extends LayerService {
       return ArcGISFieldTypeToIGSFieldType[fields] || fields
     }
   }
+
+  _cover
 }

@@ -44,6 +44,18 @@
   &__filter-action-clear {
     padding: 8px;
   }
+  &__options {
+    :deep(.ant-select-selector) {
+      padding-inline-end: 16px;
+      .ant-select-selection-overflow {
+        max-height: 100px;
+        overflow-y: auto;
+      }
+    }
+    :deep(.ant-select-clear) {
+      inset-inline-end: 4px;
+    }
+  }
   &__footer {
     width: 100%;
     margin-top: 8px;
