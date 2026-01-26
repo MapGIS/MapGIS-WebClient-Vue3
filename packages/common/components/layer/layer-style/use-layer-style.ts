@@ -151,7 +151,9 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    * 符号渲染模式
    */
   const symbolRenderMode = computed(() => {
-    if (styleLayer.value.type === SubLayerType.IGSMapImageSub) {
+    if (!styleLayer.value) {
+      return SymbolRenderModeEnum.Client
+    } else if (styleLayer.value.type === SubLayerType.IGSMapImageSub) {
       return SymbolRenderModeEnum.Server
     } else {
       return SymbolRenderModeEnum.Client
@@ -270,7 +272,11 @@ export const useLayerStyle = (props: LayerStyleProps, emit: SetupContext<LayerSt
    * @returns {Boolean} 是否是客户端渲染类型的图层
    */
   function _isClientRendering(layer) {
-    return (layer.type === LayerType.IGSFeature && layer.renderMode !== 'server') || layer.type === LayerType.GeoJSON
+    if (layer) {
+      return (layer.type === LayerType.IGSFeature && layer.renderMode !== 'server') || layer.type === LayerType.GeoJSON
+    } else {
+      return false
+    }
   }
 
   /**
