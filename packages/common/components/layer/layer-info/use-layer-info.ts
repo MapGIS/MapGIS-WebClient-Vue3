@@ -14,6 +14,8 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
 
   const { map, zondy, viewState } = useView()
 
+  let layer
+
   // 状态数据
   const state = reactive({
     // 当前选中图层的id
@@ -161,13 +163,14 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
     [() => props.layerId, () => props.sublayerId, () => props.layer],
     async () => {
       if (props.layer) {
-        state.layerInfo = props.layer
+        layer = props.layer
       } else {
-        state.layerInfo = await _findLayerById({
+        layer = await _findLayerById({
           layerId: props.layerId,
           sublayerId: props.sublayerId
         })
       }
+      state.layerInfo = layer ? layer.toJSON() : {}
       /*
        * fix(30546): Vue3图层管理组件，对接最新的图层capabilties属性
        * 修改说明: Vue3图层管理组件，对接最新的图层capabilties属性
@@ -185,7 +188,8 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
   watch(
     () => state.checkedLayerId,
     () => {
-      state.layerInfo = layerSelectRef.value.getSelectLayers()[0]
+      layer = layerSelectRef.value.getSelectLayers()[0]
+      state.layerInfo = layer ? layer.toJSON() : {}
       _init()
     }
   )
@@ -379,9 +383,16 @@ export const useLayerInfo = (props: LayerInfoProps, emit: SetupContext<LayerInfo
 
   // 初始化
   function _init() {
-    if (state.layerInfo) {
-      state.labelUIConfig = _getLabelUIConfig(state.layerInfo.capabilities)
-      state.collapseUIConfig = _getCollapseUIConfig(state.layerInfo.capabilities)
+    if (layer) {
+      /*
+       * fix(10078): common库10.7.8.5版本以后，图层toJSON导出的capabilities对象过大，因此删除了capabilities属性，组件库需要对接
+       * 修改说明: 图层属性和图层信息组件中，从图层上直接获取capabilities参数
+       * 版权所有: 武汉中地数码科技有限公司
+       * 修改人: 杨琨 2026-1-26
+       */
+      const capabilities = layer.capabilities?.toJSON()
+      state.labelUIConfig = _getLabelUIConfig(capabilities)
+      state.collapseUIConfig = _getCollapseUIConfig(capabilities)
     }
   }
 

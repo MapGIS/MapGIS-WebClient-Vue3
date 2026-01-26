@@ -1188,6 +1188,15 @@ export const useLayerAttribute = (
       return
     }
     state.layerInfo = layer.toJSON()
+
+    /*
+     * fix(10078): common库10.7.8.5版本以后，图层toJSON导出的capabilities对象过大，因此删除了capabilities属性，组件库需要对接
+     * 修改说明: 图层属性和图层信息组件中，从图层上直接获取capabilities参数
+     * 版权所有: 武汉中地数码科技有限公司
+     * 修改人: 杨琨 2026-1-26
+     */
+    const capabilities = layer.capabilities?.toJSON()
+
     /*
      * fix(30546): Vue3图层管理组件，对接最新的图层capabilties属性
      * 修改说明: Vue3图层管理组件，对接最新的图层capabilties属性
@@ -1196,7 +1205,7 @@ export const useLayerAttribute = (
      */
     // 获取UI配置
     state.labelUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'label',
       excludeConfigs: [
         defaultSelectUIConfig,
@@ -1206,7 +1215,7 @@ export const useLayerAttribute = (
       ]
     })
     state.booleanUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'boolean',
       excludeConfigs: [
         defaultSelectUIConfig,
@@ -1216,22 +1225,22 @@ export const useLayerAttribute = (
       ]
     })
     state.selectUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'select',
       defaultUIConfig: defaultSelectUIConfig
     })
     state.activeLayerUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'activeLayer',
       defaultUIConfig: defaultActiveLayerUIConfig
     })
     state.opacityUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'opacity',
       defaultUIConfig: defaultOpacityUIConfig
     })
     state.collapseUIConfig = _getUIConfig({
-      capability: state.layerInfo.capabilities,
+      capability: capabilities,
       type: 'collapse',
       defaultUIConfig: defaultCollapseUIConfig
     })
