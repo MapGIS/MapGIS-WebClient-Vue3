@@ -36,6 +36,7 @@ import { useAttributeFilterGroup } from './use-attribute-filter-group'
 import AttributeFilterItem from './attribute-filter-item.vue'
 import AttributeFilterItemHeader from './attribute-filter-item-header.vue'
 import { LogicalExpressionGroup } from './attribute-filter-expression'
+import type { LayerQueryOptions } from '../feature-query/types'
 
 const props = defineProps({
   expression: {
@@ -46,6 +47,9 @@ const props = defineProps({
   },
   layerService: {
     type: Object
+  },
+  layerQueryOptions: {
+    type: Object as PropType<LayerQueryOptions>
   }
 })
 
