@@ -1,7 +1,7 @@
 import { toRefs, reactive } from 'vue'
 import type { SetupContext } from 'vue'
 import type { SymbolStyleLineProps, SymbolStyleLineEmits } from './types'
-import { useSymbol } from '@mapgis/webclient-vue3-common-hooks'
+import { useSymbol, useView } from '@mapgis/webclient-vue3-common-hooks'
 import { getLineStyles } from '@mapgis/webclient-vue3-common-utils'
 import dashLine from './images/dash-line.png'
 import dashDotLine from './images/dash-dot-line.png'
@@ -20,11 +20,15 @@ export const useSymbolStyleLine = (props: SymbolStyleLineProps, emit: SetupConte
   // If the 'emit' variable starts being actually used in the future, please remove them.
   void emit
 
+  const { viewState } = useView()
+
   const { symbol, wrapperComponent, lineTypes, isLineSymbol, isSimpleLineSymbol, updateSymbol, updateSymbolType } =
     useSymbol(props, emit)
 
   const state = reactive({
-    lineStyles: getLineStyles(),
+    lineStyles: getLineStyles({
+      engine: viewState.engine
+    }),
     stylePictures: {
       dash: dashLine,
       'dash-dot': dashDotLine,

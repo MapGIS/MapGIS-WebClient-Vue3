@@ -1,6 +1,7 @@
 export const defaultSymbolTransparentColor = 'rgba(255, 255, 255, 0)'
 export const defaultSymbolOutlineColor = 'rgba(255, 0, 0, 1)'
 export const defaultSymbolOutlineWidth = 2
+import { EngineEnum } from '@mapgis/webclient-vue3-common-utils'
 
 /**
  * 将符号对象转为组件需要的JSON对象
@@ -112,53 +113,90 @@ export const getMarkerStyles = () => {
  * 获取线样式数组
  * @return 线样式数组
  */
-export const getLineStyles = () => {
-  return [
-    {
-      label: '实线',
-      value: 'solid'
-    },
-    {
-      label: '短点线',
-      value: 'short-dot'
-    },
-    {
-      label: '点线',
-      value: 'dot'
-    },
-    {
-      label: '短虚线',
-      value: 'short-dash'
-    },
-    {
-      label: '虚线',
-      value: 'dash'
-    },
-    {
-      label: '长虚线',
-      value: 'long-dash'
-    },
-    {
-      label: '短点划线',
-      value: 'short-dash-dot'
-    },
-    {
-      label: '点划线',
-      value: 'dash-dot'
-    },
-    {
-      label: '长点划线',
-      value: 'long-dash-dot'
-    },
-    {
-      label: '短双点划线',
-      value: 'short-dash-dot-dot'
-    },
-    {
-      label: '长双点划线',
-      value: 'long-dash-dot-dot'
-    }
-  ]
+export const getLineStyles = options => {
+  options = options || {}
+  /*
+   * fix(31001): Vue3-【基础标绘】-线标绘：有两种线样式设置不起效
+   * 修改说明: 当引擎类型为Cesium时，隐藏不支持的线样式选项
+   * 版权所有: 武汉中地数码科技有限公司
+   * 修改人: 杨琨 2026-1-23
+   */
+  const { engine = EngineEnum.Cesium } = options
+  if (engine === EngineEnum.Cesium) {
+    return [
+      {
+        label: '实线',
+        value: 'solid'
+      },
+      {
+        label: '短点线',
+        value: 'short-dot'
+      },
+      {
+        label: '点线',
+        value: 'dot'
+      },
+      {
+        label: '短虚线',
+        value: 'short-dash'
+      },
+      {
+        label: '虚线',
+        value: 'dash'
+      },
+      {
+        label: '长虚线',
+        value: 'long-dash'
+      }
+    ]
+  } else {
+    return [
+      {
+        label: '实线',
+        value: 'solid'
+      },
+      {
+        label: '短点线',
+        value: 'short-dot'
+      },
+      {
+        label: '点线',
+        value: 'dot'
+      },
+      {
+        label: '短虚线',
+        value: 'short-dash'
+      },
+      {
+        label: '虚线',
+        value: 'dash'
+      },
+      {
+        label: '长虚线',
+        value: 'long-dash'
+      },
+      {
+        label: '短点划线',
+        value: 'short-dash-dot'
+      },
+      {
+        label: '点划线',
+        value: 'dash-dot'
+      },
+      {
+        label: '长点划线',
+        value: 'long-dash-dot'
+      },
+      {
+        label: '短双点划线',
+        value: 'short-dash-dot-dot'
+      },
+      {
+        label: '长双点划线',
+        value: 'long-dash-dot-dot'
+      }
+    ]
+  }
 }
 
 /**
