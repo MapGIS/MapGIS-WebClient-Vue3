@@ -22,28 +22,55 @@
             {{ attributeQueryLayerTitlePair.title }}
           </div>
         </a-form-item>
-        <mapgis-ui-group-tab title="查询条件" :isTitleBold="false">
-          <template #handle>
-            <mapgis-ui-iconfont
-              type="mapgis-bianji"
-              :class="[ns.e('filter-edit'), !attributeQueryEnabled && ns.em('filter-edit', 'disabled')]"
-              @click="attributeQueryEnabled && handleShowAttributeFilterBuilderChange()"
-            ></mapgis-ui-iconfont>
-          </template>
-        </mapgis-ui-group-tab>
-        <a-space direction="vertical" style="width: 100%">
+        <a-form-item
+          label="过滤方式"
+          v-if="showAttributeSearchType"
+          tooltip="两种查询方式不能同时生效，只生效当前选择的过滤的方式"
+        >
+          <a-select v-model:value="searchType">
+            <a-select-option value="condition">属性条件</a-select-option>
+            <a-select-option value="featureId">要素ID</a-select-option>
+          </a-select>
+        </a-form-item>
+        <template v-if="isConditionSearch">
+          <mapgis-ui-group-tab title="查询条件" :isTitleBold="false">
+            <template #handle>
+              <mapgis-ui-iconfont
+                type="mapgis-bianji"
+                :class="[ns.e('filter-edit'), !attributeQueryEnabled && ns.em('filter-edit', 'disabled')]"
+                @click="attributeQueryEnabled && handleShowAttributeFilterBuilderChange()"
+              ></mapgis-ui-iconfont>
+            </template>
+          </mapgis-ui-group-tab>
           <a-textarea
             v-model:value="attributeFilter"
             :auto-size="{ minRows: 4, maxRows: 4 }"
             placeholder="请输入查询条件"
             allow-clear
           />
+        </template>
+        <a-form-item v-if="isFeatureIdSearch" label="要素ID" tooltip="根据要素唯一ID快速查询">
+          <a-select
+            v-model:value="featureIds"
+            placeholder="请输入或选择查询值"
+            mode="multiple"
+            allowClear
+            :disabled="!valueOptions.length"
+            :class="ns.e('options')"
+          >
+            <a-select-option v-for="value in valueOptions" :key="value" :title="value">
+              {{ value }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
+        <mapgis-ui-setting-footer :divider="false">
           <a-button type="primary" block :disabled="!attributeQueryEnabled" @click="handleAttributeQueryClick">
             查询
           </a-button>
-        </a-space>
+        </mapgis-ui-setting-footer>
       </div>
     </mapgis-ui-setting-form>
+
     <a-flex v-if="showAttributeFilterBuilder" vertical :class="ns.e('filter-builder')">
       <a-row :gutter="6">
         <a-col :span="14">
@@ -191,6 +218,9 @@ const layerSelectRef = ref()
 
 const {
   selectedLayerId,
+  searchType,
+  featureIds,
+  valueOptions,
   attributeFilter,
   fieldTableData,
   fieldValueCount,
@@ -211,6 +241,8 @@ const {
   attributeQueryLayerTitlePair,
   attributeQueryEnabled,
   showLayerSelect,
+  isConditionSearch,
+  isFeatureIdSearch,
   // 下面是方法
   clearState,
   handleLayerSelectChange,

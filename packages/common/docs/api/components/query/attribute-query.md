@@ -24,9 +24,12 @@
 | layerId         | 图层Id，传入图层Id来查找图层，监听属性                               | string                                                                          |        |      |
 | sublayerId      | 子图层Id，通过图层Id和子图层Id来查找子图层，监听属性                 | string                                                                          |        |      |
 | attributeFilter | 属性过滤条件                                                         | string                                                                          | ''     |      |
+| featureIds | 要素id过滤条件 | number[] | [] | |
+| layerQueryOptions | 查询参数 | [LayerQueryOptions](/api/components/query/feature-query.html#layerqueryoptions) |  | |
+| showAttributeSearchType | 是否显示属性过滤查询方式 | boolean | false | |
 | fieldList       | 返回的字段列表                                                       | string[]                                                                        |        |      |
 | queryShowStyle  | 查询结果显示样式                                                     | [QueryShowStyle](/api/components/query/feature-query.html#queryshowstyle)       |        |      |
-| queryResult     | 查询结果控制参数                                                     | [QueryResultParams](/api/components/query/feature-query.html#queryresultparams) |
+| queryResult     | 查询结果控制参数                                                     | [QueryResultParams](/api/components/query/feature-query.html#queryresultparams) |||
 
 ### 事件
 

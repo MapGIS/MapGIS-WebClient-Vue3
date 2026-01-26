@@ -102,7 +102,7 @@ export const useAttributeFilterItem = (props, emit) => {
     state.valueOptions = []
 
     if (props.layerService && props.expression.field) {
-      let result = await props.layerService.getUniqueValues(props.expression.field)
+      let result = await props.layerService.getUniqueValues(props.expression.field, props.layerQueryOptions)
       // getUniqueValues返回的值类型都变成了字符串，此处转回number类型
       if (state.isNumberValue || state.isUniqueField) {
         // 获取当前字段信息，如果为string类型不做转换

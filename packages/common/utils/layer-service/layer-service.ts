@@ -24,6 +24,7 @@ export interface LayerQueryOptions {
   geometry?: object
   distance?: number
   attributeFilter?: string
+  featureIds?: number[]
   fieldList?: string[]
   returnCountOnly?: boolean
   pageNumber?: number
@@ -99,9 +100,12 @@ export abstract class LayerService {
   /**
    * 获取某个字段的所有唯一值
    * @param field 指定字段
+   * @param options 查询条件
    */
-  getUniqueValues(field: string): Promise<any[]> {
-    throw new Error(`Method 'queryFeatures()' must be implemented in a subclass. args: field = ${field}`)
+  getUniqueValues(field: string, options?: LayerQueryOptions): Promise<any[]> {
+    throw new Error(
+      `Method 'queryFeatures()' must be implemented in a subclass. args: field = ${field}; options = ${options}`
+    )
   }
 
   /**
