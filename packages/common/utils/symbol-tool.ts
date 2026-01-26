@@ -111,6 +111,8 @@ export const getMarkerStyles = () => {
 
 /**
  * 获取线样式数组
+ * @param {Object} options 构造参数
+ * @param {EngineEnum} [options.engine = EngineEnum.Cesium] 引擎类型
  * @return 线样式数组
  */
 export const getLineStyles = options => {
