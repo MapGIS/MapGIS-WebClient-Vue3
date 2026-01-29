@@ -24,7 +24,7 @@ export const useModelCutting = (
     view: sceneViewCesium,
     engine: 'cesium'
   })
-  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw } = useSketchEditor(viewState)
+  const { addPolygon, addPolyline, asyncDrawWrapper, removeAllDraw, stopDraw } = useSketchEditor(viewState)
 
   // 状态数据
   const state = reactive({
@@ -215,6 +215,9 @@ export const useModelCutting = (
     modelCuttingAnalysis = null
     drawCoordinates = null
     _restoreSceneState()
+
+    stopDraw()
+    removeAllDraw()
   }
 
   /**
@@ -459,7 +462,7 @@ export const useModelCutting = (
         scaleWidth = (xmax - xmin) / radius
         break
       case 'Z':
-        const height = zmax - zmin
+        const height = (zmax - zmin) / 2
         state.min = -Math.floor(height)
         state.max = Math.floor(height)
         state.distance = 0
@@ -495,10 +498,8 @@ export const useModelCutting = (
     if (m3dSet instanceof Cesium.Cesium3DTileset) {
       const range = { xmin, ymin, xmax, ymax, zmin, zmax }
       Object.keys(range).forEach(item => {
-        if (item == 'xmin' || item == 'ymin') range[item] = -layersBoundingSphereRadius
-        if (item == 'xmax' || item == 'ymax') range[item] = layersBoundingSphereRadius
-        if (item == 'zmin') range[item] = -layersBoundingSphereRadius / 2
-        if (item == 'zmax') range[item] = layersBoundingSphereRadius / 2
+        if (item == 'xmin' || item == 'ymin' || item == 'zmin') range[item] = -layersBoundingSphereRadius
+        if (item == 'xmax' || item == 'ymax' || item == 'zmax') range[item] = layersBoundingSphereRadius
       })
       return range
     }
