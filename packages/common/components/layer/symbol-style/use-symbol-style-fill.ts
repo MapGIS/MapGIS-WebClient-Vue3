@@ -67,9 +67,7 @@ export const useSymbolStyleFill = (props: SymbolStyleFillProps, emit: SetupConte
       horizontal: horizontalFill,
       vertical: verticalFill
     },
-    lineStyles: getLineStyles({
-      engine: viewState.engine
-    }),
+    lineStyles: getLineStyles(),
     lineStylePictures: {
       dash: dashLine,
       'dash-dot': dashDotLine,
