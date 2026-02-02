@@ -1,4 +1,4 @@
-import { getCurrentInstance, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated } from 'vue'
+import { getCurrentInstance, onMounted, onUnmounted, reactive, toRefs, watch, onDeactivated, markRaw } from 'vue'
 import type { SetupContext } from 'vue'
 import type { PickProps, PickEmits } from './types'
 import { useView, useElement } from '@mapgis/webclient-vue3-common-hooks'
@@ -418,10 +418,12 @@ export const usePick = (props: PickProps, emit: SetupContext<PickEmits>['emit'])
           }
         }
 
+        // 通过hitTest获取到的对象组装成树结构时直接赋值给会state中的对象会被Vue劫持，影响性能
+        // 对象较大不适合进行深拷贝，使用markRaw处理
         if (!queryResult[layer.id]) {
-          queryResult[layer.id] = [item]
+          queryResult[layer.id] = [markRaw(item)]
         } else {
-          queryResult[layer.id].push(item)
+          queryResult[layer.id].push(markRaw(item))
         }
       }
     }
