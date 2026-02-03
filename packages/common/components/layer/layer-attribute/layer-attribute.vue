@@ -301,22 +301,27 @@
 
           <!-- 瓦片显示模式类型 -->
           <a-collapse-panel
-            v-if="config.type === LayerAttributeType.tileDisplayMode && isSupportTileDisplayMode(layerInfo.type)"
+            v-if="
+              config.type === LayerAttributeType.tileDisplayStrategy && isSupportTileDisplayStrategy(layerInfo.type)
+            "
             :key="key"
             :header="`${config.label}`"
           >
             <!-- 瓦片显示模式 -->
             <a-form-item>
               <template #label>
-                <span>瓦片显示模式</span>
+                <span>显示策略</span>
                 <a-tooltip title="超过瓦片的请求层级范围后，设置拉伸瓦片还是隐藏瓦片">
                   <mapgis-ui-iconfont type="mapgis-info-circle" />
                 </a-tooltip>
               </template>
 
-              <a-select v-model:value="layerInfo.tileDisplayMode" @change="changeLayerAttribute('tileDisplayMode')">
+              <a-select
+                v-model:value="layerInfo.tileDisplayStrategy"
+                @change="changeLayerAttribute('tileDisplayStrategy')"
+              >
                 <a-select-option
-                  v-for="selectConfig in tileDisplayModeOptions"
+                  v-for="selectConfig in tileDisplayStrategyOptions"
                   :value="selectConfig.value"
                   :key="selectConfig.key"
                   >{{ selectConfig.key }}</a-select-option
@@ -645,7 +650,7 @@ const {
   activeLayerUIConfig,
   opacityUIConfig,
   collapseUIConfig,
-  tileDisplayModeOptions,
+  tileDisplayStrategyOptions,
   showLevelRange,
   tileDisplaLodsColumns,
   // 下面是方法
@@ -678,7 +683,7 @@ const {
   getSelectConfigs,
   changeShowLevelRange,
   getTextColorByLevel,
-  isSupportTileDisplayMode
+  isSupportTileDisplayStrategy
 } = useLayerAttribute(props, emit, layerSelectRef)
 </script>
 

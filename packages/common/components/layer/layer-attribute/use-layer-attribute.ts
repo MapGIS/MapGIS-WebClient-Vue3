@@ -147,14 +147,14 @@ export const useLayerAttribute = (
   ]
 
   // 瓦片显示模式择项
-  // todo: Common@17.7.26库的TileDisplayMode枚举未导出，导出后此处value值使用枚举替代
-  const tileDisplayModeOptions = [
+  // todo: Common@17.7.26库的tileDisplayStrategy枚举未导出，导出后此处value值使用枚举替代
+  const tileDisplayStrategyOptions = [
     {
-      key: '瓦片拉伸',
+      key: '超出层级后拉伸',
       value: 'stretch'
     },
     {
-      key: '瓦片隐藏',
+      key: '超出层级后隐藏',
       value: 'hide'
     }
   ]
@@ -570,11 +570,11 @@ export const useLayerAttribute = (
       // 显示类型
       type: LayerAttributeType.extent
     },
-    tileDisplayMode: {
+    tileDisplayStrategy: {
       // 要显示属性的名称
-      label: LayerAttributeTitle.tileDisplayMode,
+      label: LayerAttributeTitle.tileDisplayStrategy,
       // 显示类型
-      type: LayerAttributeType.tileDisplayMode
+      type: LayerAttributeType.tileDisplayStrategy
     },
     tileInfo: {
       // 要显示属性的名称
@@ -1171,7 +1171,7 @@ export const useLayerAttribute = (
    * @param type 图层类型，用于判断是否支持瓦片显示模式
    * @returns 如果支持瓦片显示模式则返回true，否则返回false
    */
-  function isSupportTileDisplayMode(type: string) {
+  function isSupportTileDisplayStrategy(type: string) {
     return (
       type === LayerType.IGSTile ||
       type === LayerType.ArcGISTile ||
@@ -1375,7 +1375,7 @@ export const useLayerAttribute = (
     outFieldsColumns,
     extendPropsColumns,
     extensionOptionsColumns,
-    tileDisplayModeOptions,
+    tileDisplayStrategyOptions,
     tileDisplaLodsColumns,
     // 下面是方法
     changeLayerAttribute,
@@ -1407,6 +1407,6 @@ export const useLayerAttribute = (
     getSelectConfigs,
     changeShowLevelRange,
     getTextColorByLevel,
-    isSupportTileDisplayMode
+    isSupportTileDisplayStrategy
   }
 }
