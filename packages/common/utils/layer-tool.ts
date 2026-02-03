@@ -1,4 +1,4 @@
-import { LayerEventType, LayerType, TokenAttachType } from '@mapgis/webclient-common'
+import { LayerEventType, LayerType, TokenAttachType, SubLayerType } from '@mapgis/webclient-common'
 import { ServiceType } from './layer-type'
 
 /**
@@ -376,6 +376,30 @@ export const getLayerName = type => {
       return 'ECharts图层'
     case LayerType.MapV:
       return 'MapV图层'
+    case SubLayerType.ArcGISMapImageSub:
+      return 'ArcGIS地图图片子图层'
+    case SubLayerType.ArcGISVectorTileSub:
+      return 'ArcGIS矢量瓦片子图层'
+    case SubLayerType.IGSMapImageSub:
+      return 'IGS地图图片子图层'
+    case SubLayerType.IGSSceneSub:
+      return 'IGS场景子图层'
+    case SubLayerType.IGSSceneSubLabel:
+      return 'IGS场景注记子图层'
+    case SubLayerType.IGSSceneSubM3DCache:
+      return 'IGS场景模型缓存子图层'
+    case SubLayerType.IGSSceneSubMapRef:
+      return 'IGS场景覆盖物子图层'
+    case SubLayerType.IGSSceneSubTerrian:
+      return 'IGS场景地形子图层'
+    case SubLayerType.IGSVectorTileSub:
+      return 'IGS矢量瓦片子图层'
+    case SubLayerType.ISSceneSubS3MCache:
+      return 'iServer模型缓存子图层'
+    case SubLayerType.WMSSub:
+      return 'WMS子图层'
+    case SubLayerType.WMTSSub:
+      return 'WMTS子图层'
     case LayerType.unknown:
     default:
       return '自定义图层'
