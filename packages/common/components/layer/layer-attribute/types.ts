@@ -25,7 +25,7 @@ export enum LayerAttributeType {
   activeLayer = 'activeLayer',
   modelSetting = 'modelSetting',
   button = 'button',
-  tileDisplayMode = 'tileDisplayMode'
+  tileDisplayStrategy = 'tileDisplayStrategy'
 }
 
 export enum LayerAttributeTitle {
@@ -76,7 +76,7 @@ export enum LayerAttributeTitle {
   extensionOptions = '额外初始化参数',
   modelSetting = '模型设置',
   modelTransform = '模型变换',
-  tileDisplayMode = '瓦片显示模式',
+  tileDisplayStrategy = '瓦片显示策略',
   fillClip = '剖切封边'
 }
 
