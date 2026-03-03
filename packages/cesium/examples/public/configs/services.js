@@ -71,11 +71,11 @@ window.SERVICES_CONFIG = [
               {
                 // 子图层id
                 id: '0',
+                enableSection: true,
                 // 子图层初始化参数
                 extensionOptions: {
                   // 开启自动跳转
-                  autoReset: true,
-                  hasSectionGeometry: true
+                  autoReset: true
                 }
               }
             ]

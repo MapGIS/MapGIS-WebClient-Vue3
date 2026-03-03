@@ -10,6 +10,14 @@ export enum ExplosionGroupType {
 }
 
 /**
+ * 模型爆炸方式
+ */
+export enum ExplosionType {
+  Axis, // 轴向
+  Radius // 径向
+}
+
+/**
  * 模型爆炸方向
  */
 export enum ExplosionAxis {

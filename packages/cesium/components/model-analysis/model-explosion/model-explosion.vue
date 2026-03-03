@@ -36,6 +36,13 @@
           </a-select-option>
         </a-select>
       </a-form-item>
+      <!-- 爆炸方式 -->
+      <a-form-item label="爆炸方式">
+        <a-select v-model:value="explosionType">
+          <a-select-option :value="ExplosionType.Axis">轴向</a-select-option>
+          <a-select-option :value="ExplosionType.Radius">径向</a-select-option>
+        </a-select>
+      </a-form-item>
       <a-form-item>
         <template #label>
           <span style="padding-right: 3px">分组方式</span>
@@ -49,7 +56,10 @@
             <mapgis-ui-iconfont type="mapgis-info"></mapgis-ui-iconfont>
           </a-tooltip>
         </template>
-        <a-select v-model:value="explosionGroupType" :disabled="!enableExplosionGroup">
+        <a-select
+          v-model:value="explosionGroupType"
+          :disabled="!enableExplosionGroup || explosionType === ExplosionType.Radius"
+        >
           <a-select-option :value="ExplosionGroupType.Unique">单值</a-select-option>
           <a-select-option :value="ExplosionGroupType.Range">分段</a-select-option>
         </a-select>
@@ -57,7 +67,7 @@
       <a-form-item v-if="explosionGroupType === ExplosionGroupType.Range" label="初始分段数">
         <a-input-number v-model:value="segments" :step="1" :min="1" :max="maxSegments" />
       </a-form-item>
-      <a-form-item label="爆炸方向">
+      <a-form-item v-if="explosionType === ExplosionType.Axis" label="爆炸方向">
         <a-select v-model:value="explosionDirection">
           <a-select-option :value="ExplosionAxis.X">X 轴</a-select-option>
           <a-select-option :value="ExplosionAxis.Y">Y 轴</a-select-option>
@@ -98,7 +108,7 @@
 
 <script setup lang="ts">
 import { useNamespace } from '@mapgis/webclient-vue3-ui-hooks'
-import { modelExplosionProps, modelExplosionEmits, ExplosionGroupType, ExplosionAxis } from './types'
+import { modelExplosionProps, modelExplosionEmits, ExplosionGroupType, ExplosionAxis, ExplosionType } from './types'
 import { useModelExplosion } from './use-model-explosion'
 import { ref } from 'vue'
 
@@ -120,6 +130,7 @@ const {
   segments,
   maxSegments,
   enableExplosionGroup,
+  explosionType,
   explosionGroupType,
   explosionFieldList,
   explosionField,

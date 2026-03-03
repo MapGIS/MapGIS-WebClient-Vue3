@@ -1,8 +1,8 @@
 import { watch, reactive, toRefs, computed, onDeactivated, onUnmounted } from 'vue'
 import type { SetupContext } from 'vue'
-import { ExplosionGroupType, ExplosionAxis } from './types'
+import { ExplosionGroupType, ExplosionAxis, ExplosionType } from './types'
 import type { ModelExplosionProps, ModelExplosionEmits } from './types'
-import { LayerType, SubLayerType } from '@mapgis/webclient-common'
+import { LayerType, SubLayerType, LayerEventType } from '@mapgis/webclient-common'
 import { useScene } from '@mapgis/webclient-vue3-cesium-hooks'
 import { useLayers } from '@mapgis/webclient-vue3-common-hooks'
 import { message } from '@mapgis/webclient-vue3-ui-utils'
@@ -37,6 +37,8 @@ export const useModelExplosion = (
     layerTypes: [LayerType.M3DModelCache, LayerType.IGSScene, LayerType.cesium3DTilesModelCache],
     // 子图层类型列表
     sublayerTypes: [SubLayerType.IGSSceneSub, SubLayerType.IGSSceneSubM3DCache],
+    // 爆炸方式
+    explosionType: ExplosionType.Axis,
     // 分组方式
     explosionGroupType: ExplosionGroupType.Unique,
     // 分段数
@@ -65,6 +67,9 @@ export const useModelExplosion = (
   // features的长度（旧值）
   let previousFeaturesLength = 0
 
+  // 保存原始 enableSection 状态
+  const originalStates = new Map()
+
   /**
    * 是否允许分析按钮点击
    */
@@ -88,19 +93,18 @@ export const useModelExplosion = (
   /**
    * 爆炸字段改变
    */
-  watch(
-    () => state.explosionField,
-    (newValue: string) => {
-      _handleExplosionFieldChange(newValue)
-    }
-  )
+  watch([() => state.explosionField, () => state.explosionType], ([newField, _newType]) => {
+    _handleExplosionFieldChange(newField)
+  })
 
   onUnmounted(() => {
     clearState()
+    _resetLayerStatus()
   })
 
   onDeactivated(() => {
     clearState()
+    _resetLayerStatus()
   })
 
   /**
@@ -115,13 +119,35 @@ export const useModelExplosion = (
       currentExplosionAnalysis = _createAnalysis()
     }
 
-    switch (state.explosionGroupType) {
-      case ExplosionGroupType.Unique:
-        _handleExplosionUnique()
-        break
-      case ExplosionGroupType.Range:
-        _handleExplosionRange()
-        break
+    // 保存选中的图层
+    const selectLayers = layerSelectRef.value.getSelectLayers()
+    // 图层的enableSection属性是否更新
+    let isUpdate = false
+
+    // 如果图层的enableSection属性为true,将enableSection设置为false，否则影响爆炸分析性能
+    selectLayers.forEach(layer => {
+      if (layer?.enableSection) {
+        // 保存原始的enableSection属性；后续恢复
+        originalStates.set(layer, layer.enableSection)
+        layer.enableSection = false
+        isUpdate = true
+      }
+    })
+
+    // 如果图层的enableSection属性更新了，则更新完成后执行爆炸分析
+    if (isUpdate) {
+      sceneViewCesium.once(LayerEventType.layerViewUpdate, data => {
+        const { updateContent } = data
+        const isInnerLayerRender = updateContent.find(item => ['enableSection'].includes(item.name))
+
+        if (isInnerLayerRender) {
+          analysisInnerLayers = layerSelectRef.value.getSelectInnerLayers()
+          _handleExplosion()
+        }
+      })
+    } else {
+      // 直接执行爆炸分析
+      _handleExplosion()
     }
   }
 
@@ -220,19 +246,31 @@ export const useModelExplosion = (
     const axis = state.explosionDirection
     const fieldSet = new Set()
 
-    const processedFeatures = cureentFeatureList
-      .sort((a, b) => a.center[axis] - b.center[axis])
-      .reduce((result, feature) => {
-        const field = feature.properties[state.explosionField]
-        // 过滤掉没有 field 值的项，并进行去重
-        if (field !== undefined && !fieldSet.has(field)) {
-          fieldSet.add(field)
-          result.push({
-            field
-          })
-        }
-        return result
-      }, [])
+    let processedFeatures =
+      state.explosionType === ExplosionType.Axis
+        ? cureentFeatureList.sort((a, b) => a.center[axis] - b.center[axis])
+        : cureentFeatureList
+
+    // 过滤并去重
+    processedFeatures = processedFeatures.reduce((result, feature) => {
+      const field = feature.properties[state.explosionField]
+      // 过滤掉没有 field 值的项，并进行去重
+      if (field !== undefined && !fieldSet.has(field)) {
+        fieldSet.add(field)
+        result.push({
+          field,
+          center: feature.center
+        })
+      }
+      return result
+    }, [])
+
+    if (state.explosionType === ExplosionType.Radius) {
+      // 设置径向模式下的数据源
+      _setExplosionDataSourceByRadius(processedFeatures)
+
+      return
+    }
 
     if (state.explosionGroupType === ExplosionGroupType.Range) {
       // 设置分组数
@@ -243,12 +281,85 @@ export const useModelExplosion = (
       // 保存要素长度旧值
       previousFeaturesLength = processedFeatures.length
 
-      // 设置单值模式下的数据源
+      // 设置分段模式下的数据源
       _setExplosionDataSourceByRange(processedFeatures)
     } else {
-      // 设置分段模式下的数据源
+      // 设置单值模式下的数据源
       _setExplosionDataSourceByUnique(processedFeatures)
     }
+  }
+
+  /**
+   * 径向爆炸模式下的数据源处理
+   */
+  function _setExplosionDataSourceByRadius(processedFeatures) {
+    // 新增逻辑：计算中心点、采样点和向量
+    const overallCenter = _calculateOverallCenter(processedFeatures)
+    const samplePoints = _samplePointsOnSphere(overallCenter, state.explosionDistance, processedFeatures.length)
+    const vectors = _calculateVectors(samplePoints, processedFeatures)
+    // 获取爆炸数据源
+    state.explosionFieldsDataSource = processedFeatures.map((feature, index) => {
+      const { x, y, z } = vectors[index]
+
+      return {
+        unique: feature.field,
+        config: `${x},${y},${z}`
+      }
+    })
+  }
+
+  /**
+   * 计算所有 Feature 的整体中心点
+   */
+  function _calculateOverallCenter(features: any[]) {
+    if (!features?.length) return Cesium.Cartesian3.ZERO
+
+    const sum = new Cesium.Cartesian3()
+    features.forEach(feature => {
+      Cesium.Cartesian3.add(sum, feature.center, sum)
+    })
+
+    return Cesium.Cartesian3.divideByScalar(sum, features.length, new Cesium.Cartesian3())
+  }
+
+  /**
+   * 在包围球表面均匀采样点
+   * @param center 球心
+   * @param radius 半径
+   * @param count 采样点数量
+   */
+  function _samplePointsOnSphere(center, radius: number, count: number) {
+    if (count <= 1) {
+      return [new Cesium.Cartesian3(center.x, center.y, center.z)] // 直接返回中心点
+    }
+
+    const points = []
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5)) // 黄金角近似均匀分布
+
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / (count - 1)) * 2 // y ∈ [-1, 1]
+      const radiusAtY = Math.sqrt(1 - y * y)
+      const theta = goldenAngle * i
+      const x = Math.cos(theta) * radiusAtY
+      const z = Math.sin(theta) * radiusAtY
+
+      const point = new Cesium.Cartesian3(center.x + x * radius, center.y + y * radius, center.z + z * radius)
+      points.push(point)
+    }
+
+    return points
+  }
+
+  /**
+   * 计算爆炸的方向向量
+   */
+  function _calculateVectors(samplePoints, features: any[]) {
+    return samplePoints.map((point, index) => {
+      const featureCenter = features[index]?.center
+      if (!featureCenter) return Cesium.Cartesian3.ZERO
+
+      return Cesium.Cartesian3.subtract(featureCenter, point, new Cesium.Cartesian3())
+    })
   }
 
   /**
@@ -272,13 +383,13 @@ export const useModelExplosion = (
   }
 
   /**
-   * 处理爆炸字段发生改变
+   * 处理爆炸字段或者爆炸方式发生改变
    */
   function _handleExplosionFieldChange(val: string) {
     const fieldItem = state.explosionFieldList.find(item => item.field === val)
-
+    if (!fieldItem) return
     // 分段类型只支持字段为number的情况
-    if (fieldItem && fieldItem.type !== 'number') {
+    if (fieldItem.type !== 'number' || state.explosionType === ExplosionType.Radius) {
       state.explosionGroupType = ExplosionGroupType.Unique
       state.enableExplosionGroup = false
     } else {
@@ -340,6 +451,34 @@ export const useModelExplosion = (
 
     if (state.explosionFieldList?.length) {
       state.explosionField = state.explosionFieldList[0].field
+    }
+  }
+
+  /**
+   * 恢复爆炸时设置的图层enableSection状态值
+   */
+  function _resetLayerStatus() {
+    originalStates.forEach((originalValue, layer) => {
+      layer.enableSection = originalValue
+    })
+
+    originalStates.clear()
+  }
+
+  /**
+   * 执行爆炸
+   */
+  function _handleExplosion() {
+    switch (state.explosionGroupType) {
+      case ExplosionGroupType.Unique:
+        _handleExplosionUnique()
+        break
+      case ExplosionGroupType.Range:
+        _handleExplosionRange()
+        break
+      default:
+        console.warn(`未知的爆炸分组类型：${state.explosionGroupType}`)
+        break
     }
   }
 
