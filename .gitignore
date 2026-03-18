@@ -36,3 +36,4 @@ pnpm-debug.log*
 stats.html
 
 *-lock.yaml
+CHANGELOG.md

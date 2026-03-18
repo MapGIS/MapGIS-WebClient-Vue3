@@ -4,6 +4,63 @@ const os = require('os')
 const inquirer = require('inquirer')
 const handlebars = require('handlebars')
 
+// 支持的命令行参数
+const CLI_OPTIONS = {
+  '--name': 'componentName',
+  '--module': 'targetModule',
+  '--dir': 'targetModuleDir',
+  '-n': 'componentName',
+  '-m': 'targetModule',
+  '-d': 'targetModuleDir'
+}
+
+// 解析命令行参数
+function parseArgs() {
+  const args = process.argv.slice(2)
+
+  // 检查是否请求帮助
+  if (args.includes('--help') || args.includes('-h')) {
+    printHelp()
+    process.exit(0)
+  }
+
+  const result = {}
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (CLI_OPTIONS[arg] && args[i + 1] && !args[i + 1].startsWith('-')) {
+      result[CLI_OPTIONS[arg]] = args[i + 1]
+      i++
+    }
+  }
+
+  return result
+}
+
+// 打印帮助信息
+function printHelp() {
+  console.log(
+    `
+MapGIS 组件生成器
+
+用法:
+  pnpm cc [选项]
+
+选项:
+  -n, --name <name>     组件名称（PascalCase，必填）
+  -m, --module <module> 目标模块（ui/common/mapboxgl/leaflet/cesium，必填）
+  -d, --dir <dir>       组件目录（kebab-case，可选）
+
+示例:
+  pnpm cc -n Button -m ui
+  pnpm cc -n WebMap -m mapboxgl -d map
+  pnpm cc --name SceneControl --module cesium --dir scene/control
+
+更多信息请参考 README.md
+  `.trim()
+  )
+}
+
 const PLACEHOLDER_MARKER = '🛑🛑🛑'
 const INDEX_PLACEHOLDER_TEXTS = {
   EXPORT: `${PLACEHOLDER_MARKER} AUTO_EXPORT_PLACEHOLDER`
@@ -45,28 +102,49 @@ const toKebabCase = str =>
 
 async function generateComponent() {
   try {
-    // 1. 获取用户输入
-    const answers = await inquirer.prompt([
-      {
-        type: 'input',
-        name: 'componentName',
-        message: '组件名称（PascalCase）:',
-        validate: input => /^[A-Z][A-Za-z0-9]*$/.test(input)
-      },
-      {
-        type: 'input',
-        name: 'targetModule',
-        message: '组件模块（如ui等模块）:',
-        default: 'ui',
-        validate: input => !!input.trim()
-      },
-      {
-        type: 'input',
-        name: 'targetModuleDir',
-        message: '组件目录（kebab-case，相对组件模块components目录，如果存在多级目录时，请以/分隔，默认为空）:',
-        default: ''
+    // 1. 获取用户输入（支持命令行参数和非交互式模式）
+    const cliArgs = parseArgs()
+    let answers
+
+    // 检查是否提供了所有必要参数
+    const hasRequiredArgs = cliArgs.componentName && cliArgs.targetModule
+
+    if (hasRequiredArgs) {
+      // 非交互式模式：使用命令行参数
+      answers = {
+        componentName: cliArgs.componentName,
+        targetModule: cliArgs.targetModule,
+        targetModuleDir: cliArgs.targetModuleDir || ''
       }
-    ])
+      console.log('📦 使用命令行参数生成组件:')
+      console.log(`   组件名称: ${answers.componentName}`)
+      console.log(`   目标模块: ${answers.targetModule}`)
+      console.log(`   组件目录: ${answers.targetModuleDir || '(根目录)'}`)
+      console.log('')
+    } else {
+      // 交互式模式：使用 inquirer 提问
+      answers = await inquirer.prompt([
+        {
+          type: 'input',
+          name: 'componentName',
+          message: '组件名称（PascalCase）:',
+          validate: input => /^[A-Z][A-Za-z0-9]*$/.test(input)
+        },
+        {
+          type: 'input',
+          name: 'targetModule',
+          message: '组件模块（如ui等模块）:',
+          default: 'ui',
+          validate: input => !!input.trim()
+        },
+        {
+          type: 'input',
+          name: 'targetModuleDir',
+          message: '组件目录（kebab-case，相对组件模块components目录，如果存在多级目录时，请以/分隔，默认为空）:',
+          default: ''
+        }
+      ])
+    }
 
     // 2. 路径处理
     const projectRoot = path.resolve(process.cwd(), 'packages')

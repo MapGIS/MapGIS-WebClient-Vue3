@@ -452,6 +452,43 @@ changelog
 
 本项目提供了基于Handlebars引擎的组件模板，可通过命名`pnpm cc`交互式的进行组件创建，上面的N多步骤一键搞定！！！
 
+#### 交互式模式
+
+```bash
+pnpm cc
+```
+
+#### 命令行参数模式（推荐用于 AI/脚本调用）
+
+```bash
+# 完整参数
+pnpm cc --name MyComponent --module mapboxgl --dir map/overlay
+
+# 简写形式
+pnpm cc -n MyComponent -m mapboxgl -d map/overlay
+```
+
+**参数说明：**
+
+| 参数       | 简写 | 说明                                          | 是否必填 |
+| ---------- | ---- | --------------------------------------------- | -------- |
+| `--name`   | `-n` | 组件名称（PascalCase）                        | 是       |
+| `--module` | `-m` | 目标模块（ui/common/mapboxgl/leaflet/cesium） | 是       |
+| `--dir`    | `-d` | 组件目录（kebab-case，多级用 `/` 分隔）       | 否       |
+
+**使用示例：**
+
+```bash
+# 在 ui 包根目录创建组件
+pnpm cc -n Button -m ui
+
+# 在 mapboxgl 包的 map 目录下创建组件
+pnpm cc -n WebMap -m mapboxgl -d map
+
+# 在 cesium 包的多级目录创建组件
+pnpm cc -n SceneControl -m cesium -d scene/control
+```
+
 ```
 PS E:\MapGIS-WebClient-Vue3> pnpm cc
 
